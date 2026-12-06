@@ -3,7 +3,8 @@
 This repository holds two things: the Auth0 Management App, a server-rendered Blazor Web App on .NET 11 that lets an
 Admin manage the Users and Roles of one Auth0 Tenant, and the Workshop in `factory/`, the software factory that builds
 it. `src/` and `tests/` hold the scaffold (a Home page, the AppHost and the first tests), and `factory/` holds
-`checks.sh`; the planned layout is in `docs/CONTRIBUTING.md`.
+`checks.sh`, `config.json`, the Workshop library (`factory/src/Workshop/`), its scripts (`factory/bin/`) and their
+tests; the planned layout is in `docs/CONTRIBUTING.md`.
 
 The app isn't a template, so don't write docs or code for "apps generated from it". A change to how work is done (checks,
 agents, branch and PR process) goes into the Workshop, not the app.
@@ -44,6 +45,7 @@ The repo uses pnpm for Node tooling; npm is refused.
 factory/checks.sh                                       # every lint, build and fast test; what "ready to push" means
 factory/checks.sh --merge                               # adds the slow tier (AppHost and E2E tests)
 git config core.hooksPath .github/hooks                 # once per clone: the pre-push hook runs checks.sh
+dotnet run factory/bin/job.cs -- list                   # the Workshop's jobs (new, move, show, list)
 dotnet build Auth0Management.slnx                       # build
 dotnet test --project tests/<Project>/<Project>.csproj  # one test project
 dotnet run --project src/UI                             # the app alone
@@ -61,6 +63,8 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
   profile, which needs a developer certificate.
 - `checks.sh` writes each test project's coverage to `TestResults/<Project>.cobertura.xml` and merges them with
   ReportGenerator (a local tool in `dotnet-tools.json`) into `TestResults/coverage/`; CI uploads that folder.
+- The scripts in `factory/bin/` are C# file-based apps, which turn reflection-based JSON off: list every type the
+  Workshop serializes in `factory/src/Workshop/WorkshopJson.cs`. `factory/` never references `src/`.
 - The Tailwind CLI writes `src/UI/wwwroot/css/app.css`, which git ignores; edit `src/UI/Styles/app.tailwind.css`.
 
 ## Git workflow (interim, until the Workshop defines it)

@@ -446,4 +446,6 @@ docs/coverage/
 
 # The Workshop: job state and per-job worktrees (docs/plans/workshop.md)
 /factory/jobs/
+# The Workshop's scripts live in factory/bin/, which the [Bb]in/ rule above would hide.
+!/factory/bin/
 /.worktrees/

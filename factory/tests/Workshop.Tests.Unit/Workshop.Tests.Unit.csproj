@@ -1,5 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+	<!-- The scripts in factory/bin/ are file-based apps, which turn reflection-based JSON off. The tests run the same
+	     way, so a type missing from WorkshopJson fails here, not only when a script runs. -->
+	<PropertyGroup>
+		<JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+	</PropertyGroup>
+
 	<ItemGroup>
 		<PackageReference Include="FluentAssertions" />
 		<PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
