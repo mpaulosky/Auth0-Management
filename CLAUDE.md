@@ -40,6 +40,9 @@ formatting and naming.
 The repo uses pnpm for Node tooling; npm is refused.
 
 ```bash
+factory/checks.sh                                       # every lint, build and fast test; what "ready to push" means
+factory/checks.sh --merge                               # adds the slow tier (AppHost and E2E tests)
+git config core.hooksPath .github/hooks                 # once per clone: the pre-push hook runs checks.sh
 dotnet build Auth0Management.slnx                       # build
 dotnet test --project tests/<Project>/<Project>.csproj  # one test project
 dotnet run --project src/UI                             # the app alone
