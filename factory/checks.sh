@@ -43,11 +43,15 @@ list_files() { git ls-files --cached --others --exclude-standard -- "$@" 2>/dev/
 step "pnpm install"
 pnpm install --frozen-lockfile
 
+# Lint the repository's own files only: a glob would also reach gitignored output, such as the
+# coverage report's Markdown in TestResults/.
+mapfile -t markdown_files < <(list_files '*.md')
 step "Markdown"
-pnpm exec markdownlint-cli2 "**/*.md" "#node_modules"
+pnpm exec markdownlint-cli2 "${markdown_files[@]}"
 
+mapfile -t yaml_files < <(list_files '*.yml' '*.yaml')
 step "YAML"
-yamllint -c .yamllint.yml --strict .
+yamllint -c .yamllint.yml --strict "${yaml_files[@]}"
 
 mapfile -t workflows < <(list_files '.github/workflows/*.yml' '.github/workflows/*.yaml')
 if ((${#workflows[@]} > 0)); then
