@@ -8,6 +8,7 @@
 	<Folder Name="/tests/">
 		<Project Path="tests/AppHost.Tests.Integration/AppHost.Tests.Integration.csproj" />
 		<Project Path="tests/Architecture.Tests/Architecture.Tests.csproj" />
+		<Project Path="tests/Domain.Tests.Unit/Domain.Tests.Unit.csproj" />
 		<Project Path="tests/UI.Tests.Integration/UI.Tests.Integration.csproj" />
 		<Project Path="tests/UI.Tests.Unit/UI.Tests.Unit.csproj" />
 	</Folder>

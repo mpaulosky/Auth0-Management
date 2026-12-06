@@ -46,7 +46,7 @@ factory/                                -- The Workshop: the software factory th
 src/                                    -- The app's source code
   AppHost/                              -- Aspire AppHost (local orchestration, E2E host)
   Domain/                               -- Shared Kernel: Result, Result<T>, ApplicationConstants
-    Abstractions/                       -- Operation outcomes (Result, Result<T>, ResultErrorCode)
+    Abstractions/                       -- Operation outcomes (Result, Result<T>, ResultError)
     Constants/                          -- Names the app relies on (policy, role, cookies)
   ServiceDefaults/                      -- Aspire service defaults (telemetry, health checks)
   UI/                                   -- Blazor Web App (server-rendered)
