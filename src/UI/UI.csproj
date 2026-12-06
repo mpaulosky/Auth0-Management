@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+	<PropertyGroup>
+		<UserSecretsId>4792281c-56f8-45c8-962b-740ebf4e7c24</UserSecretsId>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="../Domain/Domain.csproj" />
+		<ProjectReference Include="../ServiceDefaults/ServiceDefaults.csproj" />
+	</ItemGroup>
+
+</Project>
