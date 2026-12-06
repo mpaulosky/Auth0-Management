@@ -59,6 +59,8 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
   `dnx aspire.cli`. Without either it fails with ASPIRE009.
 - Tests that start the AppHost pass `--DOTNET_LAUNCH_PROFILE=http`; otherwise the testing builder picks the `https`
   profile, which needs a developer certificate.
+- `checks.sh` writes each test project's coverage to `TestResults/<Project>.cobertura.xml` and merges them with
+  ReportGenerator (a local tool in `dotnet-tools.json`) into `TestResults/coverage/`; CI uploads that folder.
 - The Tailwind CLI writes `src/UI/wwwroot/css/app.css`, which git ignores; edit `src/UI/Styles/app.tailwind.css`.
 
 ## Git workflow (interim, until the Workshop defines it)
