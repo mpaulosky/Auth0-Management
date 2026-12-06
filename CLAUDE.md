@@ -1,0 +1,64 @@
+# CLAUDE.md
+
+This repository holds two things: the Auth0 Management App, a server-rendered Blazor Web App on .NET 11 that lets an
+Admin manage the Users and Roles of one Auth0 Tenant, and the Workshop in `factory/`, the software factory that builds
+it. `src/`, `tests/` and `factory/` are still empty: the planned layout is in `docs/CONTRIBUTING.md`.
+
+The app isn't a template, so don't write docs or code for "apps generated from it". A change to how work is done (checks,
+agents, branch and PR process) goes into the Workshop, not the app.
+
+@CONTEXT.md
+
+## Standards
+
+Coding rules live in `.claude/rules/` and load when you work on matching files: `csharp.md`, `blazor.md`,
+`architecture.md` and `testing.md`. `docs/CODING_STANDARDS.md` indexes them for people. `.editorconfig` wins on
+formatting and naming.
+
+## Auth0 and the Management API
+
+- Two Auth0 applications: a Regular Web Application signs Admins in (`Auth0:Domain`, `:ClientId`, `:ClientSecret`),
+  and a separate Machine to Machine application calls the Management API (`Auth0:Management:Domain`, `:ClientId`,
+  `:ClientSecret`). Never reuse the sign-in credentials for the Management API.
+- The Machine to Machine application gets only `read:users`, `update:users`, `read:roles`, `create:roles`,
+  `read:role_members`, `create:role_members` and `delete:role_members`. A feature that needs another scope adds it to the
+  README's scope table.
+- The app never changes a User's password, username or identifier, never creates or deletes Users, and never deletes
+  Roles.
+- Management API calls run on the server, inside a slice's handler, behind an interface tests can substitute. Its
+  failures (not found, rate limited, a field Auth0 won't change) come back as a failed `Result` with a stable code, such
+  as `"User.NotFound"` or `"Role.AlreadyExists"`.
+- Access, refresh and Management API tokens stay on the server: never in the browser, the logs or `localStorage`.
+- Credentials come from user secrets or environment variables (`Auth0__Domain` and so on). Never commit them.
+- Map the Auth0 role claim to `ClaimTypes.Role` once, at startup.
+- Every page and endpoint that reads or changes Users or Roles requires the Admin policy (`[Authorize]`).
+  `<AuthorizeView>` only shows or hides UI; it isn't a security boundary.
+- Sign-in and sign-out redirect only to local URLs: check `returnUrl` with `Url.IsLocalUrl` or use `LocalRedirect`.
+
+## Commands
+
+The repo uses pnpm for Node tooling; npm is refused.
+
+```bash
+dotnet build Auth0Management.slnx                       # build
+dotnet test --project tests/<Project>/<Project>.csproj  # one test project
+dotnet run --project src/UI                             # the app alone
+aspire run                                              # the app and the Aspire dashboard, over HTTPS
+pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file with .markdownlint-cli2.jsonc
+```
+
+## Gotchas
+
+- Run test projects one at a time. `dotnet test --solution` under Microsoft.Testing.Platform can report zero tests
+  while the project runs pass.
+- Building the AppHost needs the Aspire CLI: `aspire` on `PATH`, or `dnx` (in the .NET SDK folder) so the build can run
+  `dnx aspire.cli`. Without either it fails with ASPIRE009.
+- Tests that start the AppHost pass `--DOTNET_LAUNCH_PROFILE=http`; otherwise the testing builder picks the `https`
+  profile, which needs a developer certificate.
+- The Tailwind CLI writes `src/UI/wwwroot/css/app.css`, which git ignores; edit `src/UI/Styles/app.tailwind.css`.
+
+## Git workflow (interim, until the Workshop defines it)
+
+- Every change starts from an issue. Branches are `feature/{issue}-{slug}` or `fix/{issue}-{slug}`.
+- Pull requests target `main`, include tests for what they change, and are merged by the maintainer.
+- Commit subjects are `<type>(<scope>): <Summary>`, for example `feat(users): Add User search`.
