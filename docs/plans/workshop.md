@@ -209,14 +209,15 @@ E2E tests take snapshots with [Verify.Playwright](https://nuget.org/packages/Ver
 ## GitHub environments
 
 Secrets live in GitHub environments, not repository secrets, so a workflow job reads only the secrets of the
-environment it declares (`environment: <name>`). The owner's script creates them; each is added when a workflow first
-reads it, not up front.
+environment it declares (`environment: <name>`). The owner's script creates them once the repository is public and the
+workflow that reads each one exists (decided 2026-12-06). Until then CI runs only checks that need no secrets, which
+covers the fast tier: the first test that signs in comes with the slow tier (step 11).
 
 | Environment | Secrets | Read by | Deployment branches | Added when |
 | --- | --- | --- | --- | --- |
-| `ci` | Auth0 settings and E2E test users (`TEST_ENV`) | The CI test jobs | `main` and `refs/pull/*/merge` | The CI workflow lands with the first test that signs in |
-| `review` | `CLAUDE_CODE_OAUTH_TOKEN` | A GitHub Claude Review workflow, if one is added | `refs/pull/*/merge` (and `main` under `pull_request_target`) | That workflow is added |
-| `release` | `RELEASE_PR_PAT` (fine-grained), and the token for release posts | Release workflows | `main` (and tags `v*` if releases are tag-triggered) | A release workflow is added |
+| `ci` | Auth0 settings and E2E test users (`TEST_ENV`) | The CI test jobs | `main` and `refs/pull/*/merge` | After going public, with the CI workflow in place |
+| `review` | `CLAUDE_CODE_OAUTH_TOKEN` | A GitHub Claude Review workflow, if one is added | `refs/pull/*/merge` (and `main` under `pull_request_target`) | After going public, with that workflow in place |
+| `release` | `RELEASE_PR_PAT` (fine-grained), and the token for release posts | Release workflows | `main` (and tags `v*` if releases are tag-triggered) | After going public, with a release workflow in place |
 
 No environment has required reviewers or a wait timer: on a private repository GitHub offers only branch rules and
 secrets. Once the repository is public they become available, and stay optional.
