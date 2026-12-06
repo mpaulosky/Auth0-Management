@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- The build needs the Aspire CLI bundle (the dashboard and DCP): it uses the `aspire` CLI on PATH, or sets the
+	     matching one up with `dnx aspire.cli` when `dnx` is on PATH. -->
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Aspire.Hosting.AppHost" />
+		<PackageReference Include="Aspire.Hosting.Dotnet" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="../Domain/Domain.csproj" IsAspireProjectResource="false" />
+		<ProjectReference Include="../UI/UI.csproj" />
+	</ItemGroup>
+
+</Project>

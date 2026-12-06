@@ -2,7 +2,8 @@
 
 This repository holds two things: the Auth0 Management App, a server-rendered Blazor Web App on .NET 11 that lets an
 Admin manage the Users and Roles of one Auth0 Tenant, and the Workshop in `factory/`, the software factory that builds
-it. `src/`, `tests/` and `factory/` are still empty: the planned layout is in `docs/CONTRIBUTING.md`.
+it. `src/` and `tests/` hold the scaffold (a Home page, the AppHost and the first tests), and `factory/` holds
+`checks.sh`; the planned layout is in `docs/CONTRIBUTING.md`.
 
 The app isn't a template, so don't write docs or code for "apps generated from it". A change to how work is done (checks,
 agents, branch and PR process) goes into the Workshop, not the app.
