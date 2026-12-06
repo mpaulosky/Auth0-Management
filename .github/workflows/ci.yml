@@ -1,0 +1,120 @@
+---
+name: CI
+
+# One job runs factory/checks.sh, the same checks the pre-push hook runs, so CI and a local run
+# can't drift apart (docs/plans/workshop.md, "One list of checks for the gate and CI"). The slow
+# tier (checks.sh --merge) is added with build-order step 11.
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+  NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
+  SHFMT_VERSION: "3.14.1"
+  SHFMT_SHA256: 76e77641faa025814b77f153b29796b8e6fa2fca03e0c76a691608b86c7ea7bf
+  ACTIONLINT_VERSION: "1.7.12"
+  ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Holds the test secrets (TEST_ENV). Its branch rules allow main and refs/pull/*/merge.
+    environment: ci
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ github.workspace }}/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+
+      # package.json's packageManager pins pnpm; corepack installs that version.
+      - name: Enable pnpm
+        run: corepack enable pnpm
+
+      # The linters checks.sh needs, at the versions the plan's machines use. shellcheck comes with the runner.
+      - name: Install linters
+        run: |
+          pipx install yamllint==1.38.0
+          pipx install zizmor==1.30.1
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -sSfL -o "$RUNNER_TEMP/bin/shfmt" \
+            "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_amd64"
+          echo "${SHFMT_SHA256}  $RUNNER_TEMP/bin/shfmt" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/bin/shfmt"
+          archive="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${archive}"
+          echo "${ACTIONLINT_SHA256}  $RUNNER_TEMP/$archive" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/bin" actionlint
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      # TEST_ENV holds NAME=value lines (Auth0 settings, E2E users). Each value is masked, then exported
+      # to the next step. Unset (before the secrets are added, and on Dependabot runs), it exports nothing.
+      - name: Load test secrets
+        env:
+          TEST_ENV: ${{ secrets.TEST_ENV }}
+        run: |
+          [ -n "$TEST_ENV" ] || exit 0
+          while IFS= read -r line || [ -n "$line" ]; do
+            case "$line" in '' | '#'*) continue ;; esac
+            name="${line%%=*}"
+            value="${line#*=}"
+            if ! [[ "$name" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || [ "$name" = "$line" ]; then
+              echo "::error::TEST_ENV has a line that isn't NAME=value"
+              exit 1
+            fi
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done <<< "$TEST_ENV"
+
+      - name: Run checks
+        run: factory/checks.sh
+
+      # The merged report's Markdown summary, shown on the run's page.
+      - name: Coverage summary
+        if: ${{ !cancelled() }}
+        run: |
+          summary=TestResults/coverage/SummaryGithub.md
+          if [ -f "$summary" ]; then
+            cat "$summary" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results
+          # Each project's Cobertura file and the merged report in coverage/.
+          path: TestResults/
+          if-no-files-found: ignore
