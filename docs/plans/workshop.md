@@ -203,8 +203,24 @@ E2E tests take snapshots with [Verify.Playwright](https://nuget.org/packages/Ver
 - **UX reviewer:** [Playwright MCP](https://playwright.dev/dotnet/docs/getting-started-mcp) with `--isolated`, so jobs
   never share a browser, to click through flows.
 - **Ports:** the builder gets `5100 + 10n`, UX `5101 + 10n` and UI `5102 + 10n`, where `n` is the job number.
-- **Sign-in:** Admin pages need Auth0. Reviewers sign in as the E2E test users, read from user secrets locally and from
-  repository secrets in CI. No fake sign-in path is added to the app.
+- **Sign-in:** Admin pages need Auth0. Reviewers sign in as the E2E test users, read from user secrets locally and from the
+  `ci` environment's secrets in CI. No fake sign-in path is added to the app.
+
+## GitHub environments
+
+Secrets live in GitHub environments, not repository secrets, so a workflow job reads only the secrets of the
+environment it declares (`environment: <name>`). The owner's script creates them once the repository is public and the
+workflow that reads each one exists (decided 2026-12-06). Until then CI runs only checks that need no secrets, which
+covers the fast tier: the first test that signs in comes with the slow tier (step 11).
+
+| Environment | Secrets | Read by | Deployment branches | Added when |
+| --- | --- | --- | --- | --- |
+| `ci` | Auth0 settings and E2E test users (`TEST_ENV`) | The CI test jobs | `main` and `refs/pull/*/merge` | After going public, with the CI workflow in place |
+| `review` | `CLAUDE_CODE_OAUTH_TOKEN` | A GitHub Claude Review workflow, if one is added | `refs/pull/*/merge` (and `main` under `pull_request_target`) | After going public, with that workflow in place |
+| `release` | `RELEASE_PR_PAT` (fine-grained), and the token for release posts | Release workflows | `main` (and tags `v*` if releases are tag-triggered) | After going public, with a release workflow in place |
+
+No environment has required reviewers or a wait timer: on a private repository GitHub offers only branch rules and
+secrets. Once the repository is public they become available, and stay optional.
 
 ## Escalate to a human
 
@@ -216,7 +232,6 @@ product decision.
 
 - Create the GitHub repository (`mpaulosky/Auth0-Management`) and push `main`.
 - Create the labels `workshop`, `workshop:needs-info` and `workshop:needs-human`.
-- Add the Auth0 settings and E2E test users to the repository's secrets (the owner has a script for this).
 - Add `/factory/jobs/` and `/.worktrees/` to `.gitignore`.
 - Scaffold the app (solution, projects, test projects) so `checks.sh` has something to check.
 
@@ -226,16 +241,20 @@ Each step is one small issue and PR, in this order:
 
 1. Scaffold the app solution and test projects, the lint configs and the `pre-push` hook; `checks.sh` fast tier passes
    on `main`.
-2. `config.json` and `job.cs` (state, legal moves, queue, labels) with unit tests.
-3. `gate.cs` (fast tier, protected paths, test-count, test-first and coverage checks; push only after a pass) with unit
+2. The owner's CI workflow, calling `factory/checks.sh` (see "One list of checks for the gate and CI"), with its test
+   jobs in the `ci` environment.
+3. Make the repository public, once the CI workflow is green on `main`: scan the whole history for secrets first, run
+   no `review` or `release` workflow on fork PRs, and never check out a fork's code under `pull_request_target`.
+4. `config.json` and `job.cs` (state, legal moves, queue, labels) with unit tests.
+5. `gate.cs` (fast tier, protected paths, test-count, test-first and coverage checks; push only after a pass) with unit
    tests.
-4. `route.cs` with unit tests.
-5. Agents: intake, spec-writer, builder.
-6. Agents: reviewer-code, reviewer-security, approver; `job.cs merge`.
-7. The `/workshop` skill; first end-to-end run on a small issue at concurrency 1.
-8. `shoot.cs`, Playwright MCP, reviewer-ui and reviewer-ux.
-9. The slow tier and the snapshot rules in `gate.cs --merge`.
-10. Cost per job from transcripts, and a dashboard if it's still wanted.
+6. `route.cs` with unit tests.
+7. Agents: intake, spec-writer, builder.
+8. Agents: reviewer-code, reviewer-security, approver; `job.cs merge`.
+9. The `/workshop` skill; first end-to-end run on a small issue at concurrency 1.
+10. `shoot.cs`, Playwright MCP, reviewer-ui and reviewer-ux.
+11. The slow tier and the snapshot rules in `gate.cs --merge`.
+12. Cost per job from transcripts, and a dashboard if it's still wanted.
 
 ## Decisions
 
