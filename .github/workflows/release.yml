@@ -180,7 +180,7 @@ jobs:
         env:
           PR_TITLE: ${{ steps.pr.outputs.title }}
         run: |
-          if echo "$PR_TITLE" | grep -q '\[skip-release\]'; then
+          if grep -q '\[skip-release\]' <<<"$PR_TITLE"; then
             echo "eligible=false" >> "$GITHUB_OUTPUT"
             echo "reason=automated docs PR opted out via [skip-release] marker" >> "$GITHUB_OUTPUT"
           else
