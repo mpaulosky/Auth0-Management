@@ -1,0 +1,74 @@
+using System.Diagnostics.CodeAnalysis;
+
+using Aspire.Hosting;
+using Aspire.Hosting.ApplicationModel;
+using Aspire.Hosting.Testing;
+
+using Domain.Constants;
+
+using Microsoft.Playwright;
+
+namespace UI.Tests.E2E;
+
+/// <summary>
+///   Starts the app through the AppHost and connects to a browser in Playwright's Docker image, once for all the E2E
+///   tests.
+/// </summary>
+[SuppressMessage(
+	"Maintainability", "CA1515", Justification = "xUnit passes it to the public HomeTests' constructor, so it must be public.")]
+public sealed class AppFixture : IAsyncLifetime
+{
+	private static readonly TimeSpan s_startupTimeout = TimeSpan.FromMinutes(3);
+
+	private DistributedApplication? _application;
+	private BrowserServer? _server;
+	private IPlaywright? _playwright;
+	private IBrowser? _browser;
+
+	/// <summary>The app's address.</summary>
+	public Uri BaseAddress { get; private set; } = new("http://127.0.0.1/");
+
+	/// <summary>The browser.</summary>
+	public IBrowser Browser => _browser ?? throw new InvalidOperationException("The fixture hasn't started yet.");
+
+	/// <inheritdoc />
+	public async ValueTask InitializeAsync()
+	{
+		using CancellationTokenSource startupTimeout = new(s_startupTimeout);
+		Task<BrowserServer> server = BrowserServer.StartAsync(startupTimeout.Token);
+
+		// The http profile needs no developer certificate, so the tests run in CI too (see AppHost.Tests.Integration).
+		IDistributedApplicationTestingBuilder builder = await DistributedApplicationTestingBuilder
+			.CreateAsync<global::Projects.AppHost>(["--DOTNET_LAUNCH_PROFILE=http"], startupTimeout.Token)
+			.ConfigureAwait(false);
+		_application = await builder.BuildAsync(startupTimeout.Token).ConfigureAwait(false);
+		await _application.StartAsync(startupTimeout.Token).ConfigureAwait(false);
+		await _application.ResourceNotifications.WaitForResourceHealthyAsync(
+			ApplicationConstants.Website, WaitBehavior.StopOnResourceUnavailable, startupTimeout.Token).ConfigureAwait(false);
+		BaseAddress = _application.GetEndpoint(ApplicationConstants.Website, "http");
+
+		_server = await server.ConfigureAwait(false);
+		_playwright = await Playwright.CreateAsync().ConfigureAwait(false);
+		_browser = await _playwright.Chromium.ConnectAsync(_server.Endpoint).ConfigureAwait(false);
+	}
+
+	/// <inheritdoc />
+	public async ValueTask DisposeAsync()
+	{
+		if (_browser is not null)
+		{
+			await _browser.DisposeAsync().ConfigureAwait(false);
+		}
+
+		_playwright?.Dispose();
+		if (_server is not null)
+		{
+			await _server.DisposeAsync().ConfigureAwait(false);
+		}
+
+		if (_application is not null)
+		{
+			await _application.DisposeAsync().ConfigureAwait(false);
+		}
+	}
+}
