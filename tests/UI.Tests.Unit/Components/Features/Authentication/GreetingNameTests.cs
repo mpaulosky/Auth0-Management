@@ -91,6 +91,32 @@ public class GreetingNameTests
 		result.Should().Be("<b>Jane</b>");
 	}
 
+	[Fact]
+	public void For_PrincipalWithoutIdentity_ReturnsNull()
+	{
+		// Arrange
+		ClaimsPrincipal principal = new();
+
+		// Act
+		string? result = GreetingName.For(principal);
+
+		// Assert
+		result.Should().BeNull();
+	}
+
+	[Fact]
+	public void For_NullPrincipal_ThrowsArgumentNullException()
+	{
+		// Arrange
+		ClaimsPrincipal principal = null!;
+
+		// Act
+		Func<string?> act = () => GreetingName.For(principal);
+
+		// Assert
+		act.Should().Throw<ArgumentNullException>();
+	}
+
 	// A null value leaves that claim off the User. The Where drops those, so the Select never sees a null Value.
 	private static ClaimsPrincipal CreateUser(params (string Type, string? Value)[] claims) =>
 		new(new ClaimsIdentity(
