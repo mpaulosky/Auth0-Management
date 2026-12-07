@@ -90,8 +90,9 @@ on this machine.
 set -euo pipefail
 pnpm install --frozen-lockfile
 
-# Lint: Markdown, YAML, workflows, shell scripts
+# Lint: Markdown, HTML, YAML, workflows, shell scripts
 pnpm exec markdownlint-cli2 "**/*.md"
+pnpm exec html-validate $(git ls-files '*.html')
 yamllint -c .yamllint.yml .
 actionlint
 zizmor --offline --min-severity medium .github/
@@ -109,10 +110,11 @@ for p in Architecture.Tests Domain.Tests.Unit UI.Tests.Unit UI.Tests.Integration
 done
 ```
 
-- markdownlint-cli2 is a root devDependency, so its version is pinned in `pnpm-lock.yaml`. yamllint, actionlint, zizmor,
-  shellcheck and shfmt are installed on the machine; `checks.sh` stops with a clear message naming any that's missing.
+- markdownlint-cli2 and html-validate are root devDependencies, so their versions are pinned in `pnpm-lock.yaml`.
+  html-validate checks that pages are valid HTML, not their style, so a generated release entry can't fail on taste.
+  yamllint, actionlint, zizmor, shellcheck and shfmt are installed on the machine; `checks.sh` stops with a clear message naming any that's missing.
 - The linters skip what doesn't exist yet: no workflows means no actionlint run.
-- The same configs (`.markdownlint-cli2.jsonc`, `.yamllint.yml`, `.editorconfig`) drive the local run and CI, so a pass
+- The same configs (`.markdownlint-cli2.jsonc`, `.htmlvalidate.json`, `.yamllint.yml`, `.editorconfig`) drive the local run and CI, so a pass
   here is a pass there.
 
 **Slow tier, before merge only** (`gate --merge`): `AppHost.Tests.Integration` and `UI.Tests.E2E`, including the
