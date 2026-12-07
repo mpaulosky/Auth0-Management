@@ -58,6 +58,23 @@ public class UsersPageTests : BunitContext
 	}
 
 	[Fact]
+	public async Task Dispose_WhileLoading_CancelsTheLoad()
+	{
+		// Arrange
+		TaskCompletionSource<Result<IReadOnlyList<UserSummary>>> pending = new();
+		CancellationToken loadToken = CancellationToken.None;
+		_managementApi.ListUsersAsync(Arg.Do<CancellationToken>(token => loadToken = token)).Returns(pending.Task);
+		Render<UsersPage>();
+
+		// Act
+		await DisposeComponentsAsync();
+
+		// Assert
+		loadToken.IsCancellationRequested.Should().BeTrue();
+		pending.SetCanceled(loadToken);
+	}
+
+	[Fact]
 	public void Render_NoUsers_ShowsEmptyState()
 	{
 		// Arrange
