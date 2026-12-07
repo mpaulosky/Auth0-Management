@@ -65,8 +65,9 @@ The table lives in `factory/config.json` under `routing`, as model aliases (`hai
 `route.cs <issue>` reads intake's `risk` and `surfaces` from `factory/jobs/<issue>/intake.json` and writes the reviewers
 to `route.json` beside it.
 
-Prices for the per-job cost figure (USD per million tokens, checked 2026-12-06 against
-[Anthropic's pricing page](https://platform.claude.com/docs/en/about-claude/pricing)):
+Prices for the per-job cost figure (USD per million tokens, checked 2026-12-06 and again 2026-12-07 against
+[Anthropic's pricing page](https://platform.claude.com/docs/en/about-claude/pricing)). They live under `prices` in
+`factory/config.json`, keyed by model ID; a dated model ID (`claude-opus-5-5-20261101`) takes its model's price:
 
 | Model ID | Input | Output | 5m cache write | 1h cache write | Cache read |
 | --- | --- | --- | --- | --- | --- |
