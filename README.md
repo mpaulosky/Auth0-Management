@@ -14,6 +14,7 @@ that builds it.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.12](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.12) | 2026-12-07 | fix(workshop): Unblock the checks: dashboard shutdown and shellcheck 0.12 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-138-fix-workshop-unblock-the-checks-dashboard-shutdown-and-shellcheck-0-12.md) |
 | [v0.1.11](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.11) | 2026-12-07 | test(auth): Pick the handler fixture by its full name | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-134-test-auth-pick-the-handler-fixture-by-its-full-name.md) |
 | [v0.1.10](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.10) | 2026-12-07 | test(auth): Merge the duplicate authentication handler rule helpers | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-130-test-auth-merge-the-duplicate-authentication-handler-rule-helpers.md) |
 | [v0.1.9](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.9) | 2026-12-07 | chore(workshop): Clean up merged branches and worktrees | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-128-chore-workshop-clean-up-merged-branches-and-worktrees.md) |
@@ -23,7 +24,6 @@ that builds it.
 | [v0.1.5](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.5) | 2026-12-07 | feat(workshop): Lint HTML in checks.sh | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-114-feat-workshop-lint-html-in-checks-sh.md) |
 | [v0.1.4](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.4) | 2026-12-07 | test(auth): Keep authentication handlers out of the UI assembly | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-107-test-auth-keep-authentication-handlers-out-of-the-ui-assembly.md) |
 | [v0.1.3](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.3) | 2026-12-07 | fix(auth): Correct the TestAuthHandler doc comments | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-106-fix-auth-correct-the-testauthhandler-doc-comments.md) |
-| [v0.1.2](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.2) | 2026-12-07 | feat(workshop): Work two jobs at a time | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-104-feat-workshop-work-two-jobs-at-a-time.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
