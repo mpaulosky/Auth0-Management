@@ -67,16 +67,34 @@ public class HeaderSignInTests
 	private static NetArchTest.Rules.TestResult ApplyHeaderSignInRule(Conditions conditions) =>
 		conditions.MeetCustomRule(new HeaderSignInRule()).GetResult();
 
-	// A type meets this rule when it could sign a caller in from request headers. The IL scan covers the type's nested
-	// types too, since the compiler moves the bodies of lambdas, closures and async methods into nested types.
+	// A type meets this rule when it could sign a caller in from request headers: it sets HttpContext.User; it calls
+	// SignInAsync and reads a request header; or it's a claims transformation or middleware that reads headers. The IL
+	// scan covers the type's nested types too, since the compiler moves the bodies of lambdas, closures and async
+	// methods into nested types.
+	//
+	// Known gaps, which a per-type IL scan doesn't see:
+	// - a header read reached through a helper in another type;
+	// - a header read in an inline app.Use lambda, which compiles into Program's closure type, and Program is none of
+	//   the types that run before authorization (only a HttpContext.User assignment there is flagged);
+	// - a principal changed in place (context.User.AddIdentity(...)) rather than replaced;
+	// - other pipeline extension points (IEndpointFilter, IAuthorizationHandler, IAuthorizationMiddlewareResultHandler,
+	//   MVC filters) that read headers;
+	// - SignInAsync with a principal built from a header read through IHeaderDictionary handed in from elsewhere,
+	//   since the SignInAsync check looks only for HttpRequest.Headers, so setting a response header doesn't count.
 	private sealed class HeaderSignInRule : ICustomRule
 	{
 		private const string HttpNamespace = "Microsoft.AspNetCore.Http";
+		private const string AuthenticationNamespace = "Microsoft.AspNetCore.Authentication";
 
 		public bool MeetsRule(TypeDefinition type)
 		{
 			List<TypeDefinition> declared = [.. SelfAndNested(type)];
 			if (declared.Exists(SetsUser))
+			{
+				return true;
+			}
+
+			if (declared.Exists(SignsIn) && declared.Exists(ReadsRequestHeaders))
 			{
 				return true;
 			}
@@ -106,6 +124,22 @@ public class HeaderSignInTests
 				DeclaringType: { Namespace: HttpNamespace, Name: "HttpContext" or "DefaultHttpContext" },
 			});
 
+		// AuthenticationHttpContextExtensions.SignInAsync and IAuthenticationService.SignInAsync issue a real
+		// authentication cookie, so a principal built from a request header there signs the caller in.
+		private static bool SignsIn(TypeDefinition type) =>
+			Instructions(type).Any(instruction => instruction.Operand is MethodReference
+			{
+				Name: "SignInAsync",
+				DeclaringType.Namespace: AuthenticationNamespace,
+			});
+
+		private static bool ReadsRequestHeaders(TypeDefinition type) =>
+			Instructions(type).Any(instruction => instruction.Operand is MethodReference
+			{
+				Name: "get_Headers",
+				DeclaringType: { Namespace: HttpNamespace, Name: "HttpRequest" },
+			});
+
 		// A claims transformation or middleware runs on every request before authorization, so a header it reads could
 		// decide who the caller is. Hoisted locals of an async method become fields, so field types count as well.
 		private static bool ReadsHeaders(TypeDefinition type) =>
@@ -125,7 +159,8 @@ public class HeaderSignInTests
 			type is { Namespace: HttpNamespace, Name: "IHeaderDictionary" };
 
 		// NetArchTest's interface checks compare Cecil definitions and may miss an interface a base type implements, so
-		// the rule resolves the type with reflection, as AuthenticationHandlerTests does.
+		// the rule resolves the type with reflection, as AuthenticationHandlerTests does. A type that doesn't resolve
+		// throws on purpose: the rule can't tell whether it's safe, and a hard failure says so louder than a listing.
 		private static bool RunsBeforeAuthorization(TypeDefinition type)
 		{
 			string name = $"{ToReflectionName(type.FullName)}, {type.Module.Assembly.FullName}";
