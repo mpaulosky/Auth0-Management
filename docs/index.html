@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.19">v0.1.19</a></td>
+                <td>2026-12-07</td>
+                <td>fix(workshop): Open a dashboard tab only when none is open</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-156-fix-workshop-open-a-dashboard-tab-only-when-none-is-open.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.18">v0.1.18</a></td>
                 <td>2026-12-07</td>
                 <td>test(auth): Add a static rule against header-driven sign-in</td>
@@ -282,12 +288,6 @@
                 <td>test(auth): Merge the duplicate authentication handler rule helpers</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-130-test-auth-merge-the-duplicate-authentication-handler-rule-helpers.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.9">v0.1.9</a></td>
-                <td>2026-12-07</td>
-                <td>chore(workshop): Clean up merged branches and worktrees</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-128-chore-workshop-clean-up-merged-branches-and-worktrees.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-07">7 Dec 2026</time><span class="post-tag">v0.1.19</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-156-fix-workshop-open-a-dashboard-tab-only-when-none-is-open.md">fix(workshop): Open a dashboard tab only when none is open</a></h3>
+              <p class="post-excerpt">dashboard.cs -- --serve --open opened a new browser tab on every /workshop run, even when a tab was already showing the board.</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/156">PR #156</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-07">7 Dec 2026</time><span class="post-tag">v0.1.18</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-130-test-auth-merge-the-duplicate-authentication-handler-rule-helpers.md">test(auth): Merge the duplicate authentication handler rule helpers</a></h3>
               <p class="post-excerpt">In tests/Architecture.Tests/AuthenticationHandlerTests.cs, the two identical ApplyAuthenticationHandlerRule overloads become one private helper that takes the result of ShouldNot().</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/130">PR #130</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-07">7 Dec 2026</time><span class="post-tag">v0.1.9</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-128-chore-workshop-clean-up-merged-branches-and-worktrees.md">chore(workshop): Clean up merged branches and worktrees</a></h3>
-              <p class="post-excerpt">factory/bin/clean.cs removes the branches and worktrees that merged pull requests leave behind. /workshop runs it at the start of a run, after each job merges and at the end.</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/128">PR #128</a></p>
             </article>
           </li>
         </ul>
