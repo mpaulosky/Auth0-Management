@@ -75,7 +75,8 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
   It reads the job's `kind` from `intake.json`: refactor and test-fix jobs skip test-first, a refactor may not touch
   `tests/` and a test-fix may not touch `src/`.
 - The Workshop's agents are `.claude/agents/workshop-*.md`. `AgentFilesTests` pins each one's model and tools: intake
-  reads untrusted issue text, so it has no shell and no Write, and the orchestrator saves its `intake.json`.
+  reads untrusted issue text, and the reviewers and approver read a diff grown from it, so none of them has a shell or
+  Write. The orchestrator saves their answers (`intake.json`, `review-<reviewer>.json`) and the `review.diff` they read.
 - The scripts in `factory/bin/` are C# file-based apps, which turn reflection-based JSON off: list every type the
   Workshop serializes in `factory/src/Workshop/WorkshopJson.cs`. `factory/` never references `src/`.
 - The Tailwind CLI writes `src/UI/wwwroot/css/app.css`, which git ignores; edit `src/UI/Styles/app.tailwind.css`.
