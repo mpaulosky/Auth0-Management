@@ -10,12 +10,14 @@
 namespace UI.Components.Features.Users;
 
 /// <summary>
-///   Registers the Users feature: the Machine to Machine application's settings and the Management API boundary.
+///   Registers the Users feature: the Machine to Machine application's settings, the Management API boundary and the
+///   handler behind the Users page.
 /// </summary>
 public static class UsersFeature
 {
 	/// <summary>
-	///   Adds the Users feature's options, its HTTP client and the <see cref="IManagementApi" /> singleton.
+	///   Adds the Users feature's options, its HTTP client, the <see cref="IManagementApi" /> singleton and the scoped
+	///   <see cref="GetUsersHandler" />.
 	/// </summary>
 	/// <param name="services">The service collection to add to.</param>
 	/// <param name="configuration">The app's configuration.</param>
@@ -33,6 +35,8 @@ public static class UsersFeature
 
 		// A singleton, so the client-credentials token it caches is reused across requests until it nears expiry.
 		services.AddSingleton<IManagementApi, Auth0ManagementApi>();
+
+		services.AddScoped<GetUsersHandler>();
 
 		return services;
 	}
