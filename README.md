@@ -39,6 +39,7 @@ Its settings come from user secrets or environment variables, never from the sig
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.17](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.17) | 2026-12-07 | fix(workshop): Let a job with a new package reach the approver | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-152-fix-workshop-let-a-job-with-a-new-package-reach-the-approver.md) |
 | [v0.1.16](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.16) | 2026-12-07 | fix(workshop): Run the dashboard's port tests alone | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-150-fix-workshop-run-the-dashboard-s-port-tests-alone.md) |
 | [v0.1.15](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.15) | 2026-12-07 | feat(users): Connect to the Management API | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-144-feat-users-connect-to-the-management-api.md) |
 | [v0.1.14](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.14) | 2026-12-07 | test(auth): Prove the type name escaping in the handler rule | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-146-test-auth-prove-the-type-name-escaping-in-the-handler-rule.md) |
@@ -48,7 +49,6 @@ Its settings come from user secrets or environment variables, never from the sig
 | [v0.1.10](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.10) | 2026-12-07 | test(auth): Merge the duplicate authentication handler rule helpers | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-130-test-auth-merge-the-duplicate-authentication-handler-rule-helpers.md) |
 | [v0.1.9](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.9) | 2026-12-07 | chore(workshop): Clean up merged branches and worktrees | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-128-chore-workshop-clean-up-merged-branches-and-worktrees.md) |
 | [v0.1.8](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.8) | 2026-12-07 | fix(tests): Keep developer user secrets out of the tests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-125-fix-tests-keep-developer-user-secrets-out-of-the-tests.md) |
-| [v0.1.7](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.7) | 2026-12-07 | docs(users): Plan user management from the Articles app | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-122-docs-users-plan-user-management-from-the-articles-app.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
