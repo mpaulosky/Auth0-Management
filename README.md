@@ -39,6 +39,7 @@ Its settings come from user secrets or environment variables, never from the sig
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.20](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.20) | 2026-12-07 | feat(users): List Users with their Roles | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-165-feat-users-list-users-with-their-roles.md) |
 | [v0.1.19](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.19) | 2026-12-07 | fix(workshop): Open a dashboard tab only when none is open | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-156-fix-workshop-open-a-dashboard-tab-only-when-none-is-open.md) |
 | [v0.1.18](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.18) | 2026-12-07 | test(auth): Add a static rule against header-driven sign-in | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-154-test-auth-add-a-static-rule-against-header-driven-sign-in.md) |
 | [v0.1.17](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.17) | 2026-12-07 | fix(workshop): Let a job with a new package reach the approver | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-152-fix-workshop-let-a-job-with-a-new-package-reach-the-approver.md) |
@@ -48,7 +49,6 @@ Its settings come from user secrets or environment variables, never from the sig
 | [v0.1.13](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.13) | 2026-12-07 | test(auth): Guard other header-driven sign-in paths in the app | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-141-test-auth-guard-other-header-driven-sign-in-paths-in-the-app.md) |
 | [v0.1.12](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.12) | 2026-12-07 | fix(workshop): Unblock the checks: dashboard shutdown and shellcheck 0.12 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-138-fix-workshop-unblock-the-checks-dashboard-shutdown-and-shellcheck-0-12.md) |
 | [v0.1.11](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.11) | 2026-12-07 | test(auth): Pick the handler fixture by its full name | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-134-test-auth-pick-the-handler-fixture-by-its-full-name.md) |
-| [v0.1.10](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.10) | 2026-12-07 | test(auth): Merge the duplicate authentication handler rule helpers | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-130-test-auth-merge-the-duplicate-authentication-handler-rule-helpers.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
