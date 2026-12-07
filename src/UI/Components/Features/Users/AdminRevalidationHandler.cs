@@ -1,0 +1,101 @@
+// ============================================
+// Copyright (c) 2026. All rights reserved.
+// File Name :     AdminRevalidationHandler.cs
+// Company :       mpaulosky
+// Author :        Teqslamer
+// Solution Name : Blazor-Server
+// Project Name :  UI
+// =============================================
+
+using System.Security.Claims;
+
+using Domain.Abstractions;
+using Domain.Constants;
+
+namespace UI.Components.Features.Users;
+
+/// <summary>
+///   Decides whether a circuit's signed-in User may keep the authentication state they have: an Admin keeps it only
+///   while they're still a member of the Tenant's Admin Role.
+/// </summary>
+/// <remarks>
+///   It reads the Admin Role's members rather than the User's Roles, so it needs only the <c>read:roles</c> and
+///   <c>read:role_members</c> scopes the app already has.
+/// </remarks>
+public sealed partial class AdminRevalidationHandler
+{
+	private readonly IManagementApi _managementApi;
+	private readonly ILogger<AdminRevalidationHandler> _logger;
+
+	/// <summary>
+	///   Creates the handler.
+	/// </summary>
+	/// <param name="managementApi">The Management API boundary.</param>
+	/// <param name="logger">Logs a Management API call that failed.</param>
+	public AdminRevalidationHandler(IManagementApi managementApi, ILogger<AdminRevalidationHandler> logger)
+	{
+		_managementApi = managementApi;
+		_logger = logger;
+	}
+
+	/// <summary>
+	///   Checks whether the User's authentication state is still valid.
+	/// </summary>
+	/// <param name="user">The circuit's User.</param>
+	/// <param name="cancellationToken">Cancels the Management API calls; a cancellation propagates.</param>
+	/// <returns>
+	///   <see langword="true" /> for a Visitor, a User without the Admin Role, an Admin who's still a member of the
+	///   Tenant's Admin Role, or when the Management API call failed, which keeps the state until the next check.
+	///   <see langword="false" /> for an Admin with no identifier, or one the Tenant's Admin Role no longer includes.
+	/// </returns>
+	public async Task<bool> IsStillValidAsync(ClaimsPrincipal user, CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(user);
+
+		if (user.Identity?.IsAuthenticated != true || !user.IsInRole(ApplicationConstants.AdminRole))
+		{
+			return true;
+		}
+
+		string? userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+		if (string.IsNullOrEmpty(userId))
+		{
+			return false;
+		}
+
+		Result<IReadOnlyList<RoleSummary>> roles =
+			await _managementApi.ListRolesAsync(cancellationToken).ConfigureAwait(false);
+		if (roles.Failure)
+		{
+			return KeepState(roles);
+		}
+
+		RoleSummary? adminRole = (roles.Value ?? []).FirstOrDefault(role =>
+			string.Equals(role.Name, ApplicationConstants.AdminRole, StringComparison.Ordinal));
+		if (adminRole is null)
+		{
+			return false;
+		}
+
+		Result<IReadOnlyList<UserSummary>> members =
+			await _managementApi.ListRoleMembersAsync(adminRole.Id, cancellationToken).ConfigureAwait(false);
+		if (members.Failure)
+		{
+			return KeepState(members);
+		}
+
+		return (members.Value ?? []).Any(member => string.Equals(member.Id, userId, StringComparison.Ordinal));
+	}
+
+	private bool KeepState(Result failed)
+	{
+		// Only called for a failed Result, and a failed Result always has an Error.
+		LogRevalidationFailed(failed.Error!.Code);
+
+		return true;
+	}
+
+	[LoggerMessage(Level = LogLevel.Warning,
+		Message = "Revalidating an Admin's access failed with {ErrorCode}; their access stays until the next check")]
+	private partial void LogRevalidationFailed(string errorCode);
+}
