@@ -45,7 +45,7 @@ formatting and naming.
 The repo uses pnpm for Node tooling; npm is refused.
 
 ```bash
-/workshop run                                           # in Claude Code: work the queue, one job at a time
+/workshop run                                           # in Claude Code: work the queue, up to two jobs at once
 factory/checks.sh                                       # every lint, build and fast test; what "ready to push" means
 factory/checks.sh --merge                               # adds the slow tier (AppHost and E2E tests)
 git config core.hooksPath .github/hooks                 # once per clone: the pre-push hook runs checks.sh

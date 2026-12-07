@@ -267,8 +267,9 @@ Each step is one small issue and PR, in this order:
 ## Decisions
 
 - **Merge method: squash** (`gh pr merge --squash`), decided 2026-12-06.
-- **Concurrency: 1**, decided 2026-12-06. The Workshop works on one issue at a time, so open PRs never collide on
-  shared files or fall behind each other's merges on GitHub. Raise it only by a decision recorded here.
+- **Concurrency: 2**, decided 2026-12-07 as a trial; it was 1. Two jobs are built and reviewed side by side and merged
+  one at a time. The second brings in `main` before its next gate, and goes back to the builder if their changes
+  conflict. Change it only by a decision recorded here.
 - **Everything is checked locally before a push**, decided 2026-12-06: lints, build and tests run in the gate, and the
   branch is pushed only when they pass.
 - **Test-first**, decided 2026-12-06: see "Test-first".
