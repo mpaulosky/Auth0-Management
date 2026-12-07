@@ -48,6 +48,7 @@ git config core.hooksPath .github/hooks                 # once per clone: the pr
 dotnet run factory/bin/job.cs -- list                   # the Workshop's jobs (new, move, show, list, queue, next)
 dotnet run factory/bin/gate.cs -- <issue> [--push]      # gate the job's worktree at .worktrees/<issue>; push on a pass
 dotnet run factory/bin/gate.cs -- --baseline            # on a clean main: record its test count for later gates
+dotnet run factory/bin/route.cs -- <issue>              # reviewers and models from the job's intake.json
 dotnet build Auth0Management.slnx                       # build
 dotnet test --project tests/<Project>/<Project>.csproj  # one test project
 dotnet run --project src/UI                             # the app alone
