@@ -44,6 +44,7 @@ questions, passes feedback to an escalated job, or files a new issue.
 | Job state | `factory/bin/job.cs` | C# file-based app; the only writer of `job.json`; refuses illegal moves; squash-merges through `gh api`, pinned to the checked head |
 | Gate | `factory/bin/gate.cs` | Runs `checks.sh` from the main checkout in the job's worktree; `--merge` adds the slow tier |
 | Route | `factory/bin/route.cs` | Risk and surfaces to reviewers and models |
+| Cleanup | `factory/bin/clean.cs` | Deletes merged branches and their worktrees, at a run's start, after each merge and at its end |
 | Screenshots | `factory/bin/shoot.cs` | Playwright for .NET; see "Browser" |
 | Checks | `factory/checks.sh` | The repo's checks; the only stack-specific script |
 | Config | `factory/config.json` | Concurrency, rounds, labels, routing, protected paths, ports, prices |
