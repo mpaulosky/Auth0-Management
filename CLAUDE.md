@@ -67,7 +67,8 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
 - `job.cs queue`, `next` and the moves to and from NeedsInfo and Escalated call GitHub through `gh api`, which fills
   `{owner}/{repo}` from the repository it runs in. Tests substitute `ICommandRunner` or `IIssueTracker`; none calls gh.
 - `gate.cs` runs the main checkout's `checks.sh --in .worktrees/<issue>`, so a job can't weaken its own checks, and
-  writes `gate.json` and `gate.log` to `factory/jobs/<issue>/`. Only `job.cs` moves a job.
+  writes `gate.json` and `gate.log` to `factory/jobs/<issue>/`. Only `job.cs` moves a job. It also fails a branch whose
+  first `src/` change comes before a `tests/` commit, or that leaves a changed `src/` file under 80% line coverage.
 - The scripts in `factory/bin/` are C# file-based apps, which turn reflection-based JSON off: list every type the
   Workshop serializes in `factory/src/Workshop/WorkshopJson.cs`. `factory/` never references `src/`.
 - The Tailwind CLI writes `src/UI/wwwroot/css/app.css`, which git ignores; edit `src/UI/Styles/app.tailwind.css`.
