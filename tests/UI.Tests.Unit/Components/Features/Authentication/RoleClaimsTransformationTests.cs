@@ -189,6 +189,36 @@ public class RoleClaimsTransformationTests
 		result.FindAll(ClaimTypes.Role).Select(claim => claim.Value).Should().Equal("Admin");
 	}
 
+	[Theory]
+	[InlineData("[\" \"]")]
+	[InlineData("[\"Admin\",\" \"]", "Admin")]
+	public async Task TransformAsync_WhitespaceOnlyJsonArrayEntry_DropsIt(string roleClaimValue, params string[] expected)
+	{
+		// Arrange
+		ClaimsPrincipal principal =
+			CreateAuthenticatedPrincipal(new Claim(Auth0Options.DefaultRoleClaimType, roleClaimValue));
+
+		// Act
+		ClaimsPrincipal result = await _sut.TransformAsync(principal);
+
+		// Assert
+		result.FindAll(ClaimTypes.Role).Select(claim => claim.Value).Should().Equal(expected);
+	}
+
+	[Fact]
+	public async Task TransformAsync_JsonArrayEntryWithSurroundingWhitespace_KeepsItUntrimmed()
+	{
+		// Arrange
+		ClaimsPrincipal principal =
+			CreateAuthenticatedPrincipal(new Claim(Auth0Options.DefaultRoleClaimType, "[\" Admin \"]"));
+
+		// Act
+		ClaimsPrincipal result = await _sut.TransformAsync(principal);
+
+		// Assert
+		result.FindAll(ClaimTypes.Role).Select(claim => claim.Value).Should().Equal(" Admin ");
+	}
+
 	[Fact]
 	public async Task TransformAsync_RoleAlreadyPresent_DoesNotAddItAgain()
 	{
