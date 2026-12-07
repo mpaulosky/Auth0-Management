@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-07 | [docs(users): Plan user management from the Articles app](2026-12-07-pr-122-docs-users-plan-user-management-from-the-articles-app.md) | release,automation |
 | 2026-12-07 | [feat(workshop): Label issues that are being worked](2026-12-07-pr-116-feat-workshop-label-issues-that-are-being-worked.md) | release,automation |
 | 2026-12-07 | [feat(workshop): Lint HTML in checks.sh](2026-12-07-pr-114-feat-workshop-lint-html-in-checks-sh.md) | release,automation |
 | 2026-12-07 | [test(auth): Keep authentication handlers out of the UI assembly](2026-12-07-pr-107-test-auth-keep-authentication-handlers-out-of-the-ui-assembly.md) | release,automation |
