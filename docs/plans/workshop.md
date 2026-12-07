@@ -120,7 +120,7 @@ visual snapshots.
 - Run test projects one at a time; never `dotnet test --solution`.
 - `UseSharedCompilation=false` keeps parallel worktrees from sharing a compiler server.
 - `--locked-mode` needs `RestorePackagesWithLockFile` in `Directory.Build.props`.
-- Install Playwright's browsers once per machine, not per worktree.
+- The E2E tests' browser runs in Playwright's Docker image, so no machine installs browsers.
 - The gate fails when the number of tests that ran drops below `main`'s.
 - `checks.sh` never rewrites files: no `--fix`, no snapshot accept.
 - A repository `pre-push` hook runs `checks.sh` for pushes made by hand too, so people and the Workshop are held to the
@@ -192,8 +192,11 @@ A job fails the gate if it modifies or deletes any of: `factory/**`, `.claude/**
 
 ## Visual snapshots
 
-E2E tests take snapshots with [Verify.Playwright](https://nuget.org/packages/Verify.Playwright) (MIT), which stores
-`.verified.png` baselines beside the tests. Baselines aren't protected, since real UI changes need new ones, but:
+E2E tests take screenshots with Playwright and compare them byte for byte with `.verified.png` baselines in a
+`Snapshots/` folder beside the tests, through a small helper of our own (`tests/UI.Tests.E2E/Snapshot.cs`). A mismatch
+writes a `.received.png` beside the baseline. The browser runs in Playwright's Docker image, so every machine renders
+the same pixels (decided 2026-12-07, with the helper chosen over Verify, whose build now needs a sponsorship
+declaration). Baselines aren't protected, since real UI changes need new ones, but:
 
 1. `checks.sh` never accepts a new snapshot.
 2. The gate fails when a baseline changes on a job intake didn't flag `ui`.

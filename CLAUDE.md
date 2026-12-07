@@ -94,6 +94,11 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
   each configured Palette to `factory/jobs/<issue>/shots/`. Playwright installs its own Chromium on first use; where it
   can't download one, set `WORKSHOP_CHROMIUM` to a Chromium on the machine. Playwright for .NET needs reflection-based
   JSON, so `shoot.cs` turns it back on; the Workshop library stays source-generated.
+- `UI.Tests.E2E` starts the app through the AppHost and drives Chromium in Playwright's Docker image
+  (`mcr.microsoft.com/playwright:v<version>-noble`, matching `Microsoft.Playwright`), so screenshots are the same bytes
+  on every machine; `checks.sh --merge` needs a running Docker. `Snapshot.MatchAsync` compares a screenshot with
+  `Snapshots/<name>.verified.png` and writes `<name>.received.png` on a mismatch; a person accepts a change by renaming
+  it over the baseline. Bump the image tag in `BrowserServer.cs` with the package.
 - The Tailwind CLI writes `src/UI/wwwroot/css/app.css`, which git ignores; edit `src/UI/Styles/app.tailwind.css`.
 
 ## Git workflow (interim, until the Workshop defines it)

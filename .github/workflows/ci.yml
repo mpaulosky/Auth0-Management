@@ -1,9 +1,10 @@
 ---
 name: CI
 
-# One job runs factory/checks.sh, the same checks the pre-push hook runs, so CI and a local run
-# can't drift apart (docs/plans/workshop.md, "One list of checks for the gate and CI"). The slow
-# tier (checks.sh --merge) is added with build-order step 11.
+# One job runs factory/checks.sh --merge, the checks the pre-push hook runs plus the slow tier
+# (AppHost and E2E tests), so CI and a local run can't drift apart (docs/plans/workshop.md, "One
+# list of checks for the gate and CI"). The E2E tests' browser runs in Playwright's Docker image,
+# which the runner's Docker pulls.
 
 "on":
   push:
@@ -99,7 +100,7 @@ jobs:
           done <<< "$TEST_ENV"
 
       - name: Run checks
-        run: factory/checks.sh
+        run: factory/checks.sh --merge
 
       # The merged report's Markdown summary, shown on the run's page.
       - name: Coverage summary
