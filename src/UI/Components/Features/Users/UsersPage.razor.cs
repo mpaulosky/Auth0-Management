@@ -24,25 +24,16 @@ public sealed partial class UsersPage
 
 	private const string NotSet = "Not set";
 
-	private const string OutcomeKey = "UsersPage.Outcome";
-
 	private const string AdminAccessLostMessage =
 		"You no longer have Admin access, so the Users are hidden. Reload the page or sign in again.";
 
 	private readonly CancellationTokenSource _loading = new();
-
-	private PersistingComponentStateSubscription? _persisting;
-
-	private Outcome? _outcome;
 
 	private IReadOnlyList<UserWithRoles>? _users;
 
 	private string? _errorMessage;
 
 	private bool _adminAccessLost;
-
-	[Inject]
-	private PersistentComponentState ApplicationState { get; set; } = default!;
 
 	/// <summary>
 	///   The circuit's authentication state. It changes when Admin revalidation fails, and the page then drops the Users
@@ -54,7 +45,6 @@ public sealed partial class UsersPage
 	/// <inheritdoc />
 	public void Dispose()
 	{
-		_persisting?.Dispose();
 		_loading.Cancel();
 		_loading.Dispose();
 	}
@@ -64,16 +54,6 @@ public sealed partial class UsersPage
 	{
 		if (await HasLostAdminAccessAsync().ConfigureAwait(true))
 		{
-			return;
-		}
-
-		_persisting = ApplicationState.RegisterOnPersisting(PersistOutcome);
-
-		// The prerender already loaded the Users and left its outcome, so the interactive render shows it as it is.
-		if (ApplicationState.TryTakeFromJson(OutcomeKey, out Outcome? persisted) && persisted is not null)
-		{
-			Show(persisted);
-
 			return;
 		}
 
@@ -95,31 +75,14 @@ public sealed partial class UsersPage
 			return;
 		}
 
-		Show(result.Failure ? new Outcome(null, result.Error?.Code) : new Outcome(result.Value ?? [], null));
-	}
-
-	private void Show(Outcome outcome)
-	{
-		_outcome = outcome;
-		if (outcome.Users is null)
+		if (result.Failure)
 		{
-			_errorMessage = MessageFor(outcome.ErrorCode);
+			_errorMessage = MessageFor(result.Error?.Code);
 
 			return;
 		}
 
-		_users = outcome.Users;
-	}
-
-	private Task PersistOutcome()
-	{
-		// Only a finished load is worth keeping; a page left mid-load has nothing to hand on.
-		if (_outcome is not null)
-		{
-			ApplicationState.PersistAsJson(OutcomeKey, _outcome);
-		}
-
-		return Task.CompletedTask;
+		_users = result.Value ?? [];
 	}
 
 	/// <inheritdoc />
@@ -167,7 +130,4 @@ public sealed partial class UsersPage
 
 	private static string CellTextClass(string? value) =>
 		value is null ? "italic text-slate-600 dark:text-slate-300" : "";
-
-	// What a load came to: the Users, or (when Users is null) the failure's code, which picks the message shown.
-	private sealed record Outcome(IReadOnlyList<UserWithRoles>? Users, string? ErrorCode);
 }
