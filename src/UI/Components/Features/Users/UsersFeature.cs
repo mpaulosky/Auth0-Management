@@ -7,17 +7,22 @@
 // Project Name :  UI
 // =============================================
 
+using Microsoft.AspNetCore.Components.Authorization;
+
 namespace UI.Components.Features.Users;
 
 /// <summary>
-///   Registers the Users feature: the Machine to Machine application's settings, the Management API boundary and the
-///   handler behind the Users page.
+///   Registers the Users feature: the Machine to Machine application's settings, the Management API boundary, the
+///   handler behind the Users page and the revalidation that switches an open circuit to unauthenticated once the
+///   Admin Role is removed in the Tenant, which the open Users page reacts to by hiding its Users.
 /// </summary>
 public static class UsersFeature
 {
 	/// <summary>
 	///   Adds the Users feature's options, its HTTP client, the <see cref="IManagementApi" /> singleton and the scoped
-	///   <see cref="GetUsersHandler" />.
+	///   <see cref="GetUsersHandler" />, and the Admin revalidation: its options, the scoped
+	///   <see cref="AdminRevalidationHandler" /> and <see cref="AdminRevalidatingAuthenticationStateProvider" /> as the
+	///   <see cref="AuthenticationStateProvider" />.
 	/// </summary>
 	/// <param name="services">The service collection to add to.</param>
 	/// <param name="configuration">The app's configuration.</param>
@@ -37,6 +42,17 @@ public static class UsersFeature
 		services.AddSingleton<IManagementApi, Auth0ManagementApi>();
 
 		services.AddScoped<GetUsersHandler>();
+
+		services.AddOptions<AdminRevalidationOptions>()
+			.BindConfiguration(AdminRevalidationOptions.SectionName)
+			.ValidateDataAnnotations()
+			.ValidateOnStart();
+
+		services.AddScoped<AdminRevalidationHandler>();
+
+		// AddScoped, not TryAdd: AddRazorComponents, called first, already registered its own provider, and the last
+		// registration wins.
+		services.AddScoped<AuthenticationStateProvider, AdminRevalidatingAuthenticationStateProvider>();
 
 		return services;
 	}
