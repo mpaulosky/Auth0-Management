@@ -46,8 +46,8 @@ public sealed record ReleaseLabel(string Text, string Link)
 
 		// "--long" always ends in "-<count>-g<sha>", so the tag is whatever comes before the last two hyphens.
 		string describe = describeOutput.Trim();
-		int shaHyphen = describe.LastIndexOf('-');
-		int countHyphen = shaHyphen > 0 ? describe.LastIndexOf('-', shaHyphen - 1) : -1;
+		int shaHyphen = describe.LastIndexOf('-', StringComparison.Ordinal);
+		int countHyphen = shaHyphen > 0 ? describe.LastIndexOf('-', shaHyphen - 1, StringComparison.Ordinal) : -1;
 
 		if (countHyphen <= 0
 			|| !int.TryParse(describe.AsSpan(countHyphen + 1, shaHyphen - countHyphen - 1), NumberStyles.None,

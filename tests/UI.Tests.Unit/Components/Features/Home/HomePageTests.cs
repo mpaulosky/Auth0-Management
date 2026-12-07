@@ -10,6 +10,7 @@ public class HomePageTests : BunitContext
 	public void Render_Always_ShowsTheAppNameAsTheHeading()
 	{
 		// Arrange
+		AddAuthorization();
 
 		// Act
 		IRenderedComponent<HomePage> page = Render<HomePage>();

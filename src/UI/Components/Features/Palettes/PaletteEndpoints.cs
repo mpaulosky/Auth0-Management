@@ -71,8 +71,8 @@ public static class PaletteEndpoints
 		Result<Palette> result = handler.Handle(new SetPaletteCommand(form["palette"]));
 		if (result.Failure)
 		{
-			return TypedResults.Problem(detail: result.Error, statusCode: StatusCodes.Status400BadRequest,
-				extensions: new Dictionary<string, object?> { ["code"] = result.Details });
+			return TypedResults.Problem(detail: result.Error!.Message, statusCode: StatusCodes.Status400BadRequest,
+				extensions: new Dictionary<string, object?> { ["code"] = result.Error.Code });
 		}
 
 		context.Response.Cookies.Append(ApplicationConstants.PaletteCookie, result.Value.ToCookieValue(),

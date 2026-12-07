@@ -78,8 +78,8 @@ public static class ThemeEndpoints
 		// Only a crafted post can send an unknown value, so it gets ProblemDetails rather than a friendly page.
 		if (result.Failure)
 		{
-			return TypedResults.Problem(detail: result.Error, statusCode: StatusCodes.Status400BadRequest,
-				extensions: [new KeyValuePair<string, object?>("code", result.Details)]);
+			return TypedResults.Problem(detail: result.Error!.Message, statusCode: StatusCodes.Status400BadRequest,
+				extensions: [new KeyValuePair<string, object?>("code", result.Error.Code)]);
 		}
 
 		// The cookie holds the same lowercase name as data-theme. No cookie means System, which has no name, so choosing

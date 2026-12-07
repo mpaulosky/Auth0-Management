@@ -18,7 +18,10 @@ public class HealthEndpointsTests
 		// Arrange
 		using WebApplicationFactory<Program> baseFactory = new();
 		using WebApplicationFactory<Program> factory =
-			baseFactory.WithWebHostBuilder(builder => builder.UseEnvironment(environment));
+			baseFactory.WithWebHostBuilder(builder => builder.UseEnvironment(environment)
+				.UseSetting("Auth0:Domain", "tenant.example.auth0.com")
+				.UseSetting("Auth0:ClientId", "test-client-id")
+				.UseSetting("Auth0:ClientSecret", "test-client-secret"));
 		using HttpClient client = factory.CreateClient();
 
 		// Act

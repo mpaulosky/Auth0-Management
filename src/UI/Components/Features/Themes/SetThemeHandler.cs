@@ -38,7 +38,7 @@ public sealed class SetThemeHandler
 	/// <param name="command">The posted command.</param>
 	/// <returns>
 	///   A successful <see cref="Result{T}" /> holding the matching <see cref="Theme" />, or a failed one with
-	///   <see cref="ResultErrorCode.Validation" /> and <see cref="Result.Details" /> equal to <c>"Theme.Unknown"</c>.
+	///   an <see cref="ResultError.Code" /> equal to <c>"Theme.Unknown"</c>.
 	/// </returns>
 	public Result<Theme> Handle(SetThemeCommand command)
 	{
@@ -50,7 +50,7 @@ public sealed class SetThemeHandler
 		{
 			ValidationFailure error = validation.Errors[0];
 
-			return Result.Fail<Theme>(error.ErrorMessage, ResultErrorCode.Validation, error.ErrorCode);
+			return Result.Fail<Theme>(error.ErrorCode, error.ErrorMessage);
 		}
 
 		// The validator has narrowed the value to light, dark or system, and FromCookie maps system to System.

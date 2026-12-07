@@ -34,12 +34,12 @@ public sealed class SetPaletteHandler
 
 	/// <summary>
 	///   Validates <paramref name="command" /> and returns the matching <see cref="Palette" />, or a failed
-	///   result carrying the validation error code in <see cref="Result.Details" />.
+	///   result whose <see cref="Result.Error" /> carries the validation error code.
 	/// </summary>
 	/// <param name="command">The posted Palette command.</param>
 	/// <returns>
 	///   A successful <see cref="Result{T}" /> holding the <see cref="Palette" />, or a failed one with
-	///   <see cref="ResultErrorCode.Validation" /> and <c>Details</c> equal to <c>"Palette.Unknown"</c>.
+	///   an <see cref="ResultError.Code" /> equal to <c>"Palette.Unknown"</c>.
 	/// </returns>
 	public Result<Palette> Handle(SetPaletteCommand command)
 	{
@@ -50,7 +50,7 @@ public sealed class SetPaletteHandler
 		{
 			ValidationFailure error = validation.Errors[0];
 
-			return Result.Fail<Palette>(error.ErrorMessage, ResultErrorCode.Validation, error.ErrorCode);
+			return Result.Fail<Palette>(error.ErrorCode, error.ErrorMessage);
 		}
 
 		return Result.Ok(Palette.FromCookie(command.Value));
