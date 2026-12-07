@@ -82,6 +82,8 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
 - The Workshop's agents are `.claude/agents/workshop-*.md`. `AgentFilesTests` pins each one's model and tools: intake
   reads untrusted issue text, and the reviewers and approver read a diff grown from it, so none of them has a shell or
   Write. The orchestrator saves their answers (`intake.json`, `review-<reviewer>.json`) and the `review.diff` they read.
+  The UX reviewer's one extra is its own Playwright MCP server (`@playwright/mcp` pinned, `--isolated --headless`),
+  pointed at the job's app on its UX port; the UI reviewer reads `shoot.cs`'s screenshots.
 - `.claude/skills/workshop/SKILL.md` is the orchestrator. Only a person starts it (`disable-model-invocation`): it
   spawns the agents, runs the scripts and saves the agents' answers, and never edits code or `job.json` itself.
 - The scripts in `factory/bin/` are C# file-based apps, which turn reflection-based JSON off: list every type the
