@@ -41,8 +41,9 @@ public class AdminRevalidationHandlerTests
 			{
 				data.Add(call, ManagementApiErrors.RateLimited);
 				data.Add(call, ManagementApiErrors.Unavailable);
-				data.Add(call, ManagementApiErrors.Forbidden);
 			}
+
+			data.Add("members", ManagementApiErrors.RoleNotFound);
 
 			return data;
 		}
@@ -138,11 +139,13 @@ public class AdminRevalidationHandlerTests
 		valid.Should().BeTrue();
 	}
 
-	[Fact]
-	public async Task IsStillValidAsync_ManagementApiFails_LogsWarningWithCodeAndNoSecrets()
+	[Theory]
+	[MemberData(nameof(BoundaryFailures))]
+	public async Task IsStillValidAsync_ManagementApiFails_LogsWarningWithCodeAndNoSecrets(string failingCall,
+		string code)
 	{
 		// Arrange
-		SetFailure("members", ManagementApiErrors.RateLimited);
+		SetFailure(failingCall, code);
 
 		// Act
 		await CreateHandler().IsStillValidAsync(Admin(), TestContext.Current.CancellationToken);
@@ -151,7 +154,41 @@ public class AdminRevalidationHandlerTests
 		_logger.Entries.Should().ContainSingle();
 		(LogLevel level, string message) = _logger.Entries.Single();
 		level.Should().Be(LogLevel.Warning);
-		message.Should().Contain(ManagementApiErrors.RateLimited);
+		message.Should().Contain(code);
+		message.Should().NotContainAny(UserName, UserEmail, "Bearer", "token", "secret");
+	}
+
+	[Theory]
+	[InlineData("roles")]
+	[InlineData("members")]
+	public async Task IsStillValidAsync_ManagementApiForbidden_ReturnsFalse(string failingCall)
+	{
+		// Arrange
+		SetFailure(failingCall, ManagementApiErrors.Forbidden);
+
+		// Act
+		bool valid = await CreateHandler().IsStillValidAsync(Admin(), TestContext.Current.CancellationToken);
+
+		// Assert
+		valid.Should().BeFalse();
+	}
+
+	[Theory]
+	[InlineData("roles")]
+	[InlineData("members")]
+	public async Task IsStillValidAsync_ManagementApiForbidden_LogsErrorWithCodeAndNoSecrets(string failingCall)
+	{
+		// Arrange
+		SetFailure(failingCall, ManagementApiErrors.Forbidden);
+
+		// Act
+		await CreateHandler().IsStillValidAsync(Admin(), TestContext.Current.CancellationToken);
+
+		// Assert
+		_logger.Entries.Should().ContainSingle();
+		(LogLevel level, string message) = _logger.Entries.Single();
+		level.Should().Be(LogLevel.Error);
+		message.Should().Contain(ManagementApiErrors.Forbidden);
 		message.Should().NotContainAny(UserName, UserEmail, "Bearer", "token", "secret");
 	}
 
