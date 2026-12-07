@@ -15,8 +15,8 @@ using Domain.Constants;
 namespace UI.Components.Features.Users;
 
 /// <summary>
-///   Decides whether a circuit's signed-in User may keep the authentication state they have: an Admin keeps it only
-///   while they're still a member of the Tenant's Admin Role.
+///   Decides whether a signed-in User may keep the authentication state they have, for an open circuit's User and for
+///   a request's cookie session alike: an Admin keeps it only while they're still a member of the Tenant's Admin Role.
 /// </summary>
 /// <remarks>
 ///   It reads the Admin Role's members rather than the User's Roles, so it needs only the <c>read:roles</c> and
@@ -45,7 +45,9 @@ public sealed partial class AdminRevalidationHandler
 	/// <summary>
 	///   Checks whether the User's authentication state is still valid.
 	/// </summary>
-	/// <param name="user">The circuit's User.</param>
+	/// <param name="user">
+	///   The circuit's User, or a request's cookie principal once its Auth0 role claim is mapped onto Roles.
+	/// </param>
 	/// <param name="cancellationToken">Cancels the Management API calls; a cancellation propagates.</param>
 	/// <returns>
 	///   <see langword="true" /> for a Visitor, a User without the Admin Role, an Admin who's still a member of the
