@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-07 | [fix(workshop): Let the screenshot and UX reviews see Admin pages](2026-12-07-pr-193-fix-workshop-let-the-screenshot-and-ux-reviews-see-admin-pages.md) | release,automation |
 | 2026-12-07 | [fix(users): Load the Users page's data once per visit](2026-12-07-pr-179-fix-users-load-the-users-page-s-data-once-per-visit.md) | release,automation |
 | 2026-12-07 | [fix(auth): Revalidate Admin access in open interactive pages](2026-12-07-pr-180-fix-auth-revalidate-admin-access-in-open-interactive-pages.md) | release,automation |
 | 2026-12-07 | [docs(claude): Trim CLAUDE.md and move the script notes to factory/](2026-12-07-pr-177-docs-claude-trim-claude-md-and-move-the-script-notes-to-factory.md) | release,automation |
