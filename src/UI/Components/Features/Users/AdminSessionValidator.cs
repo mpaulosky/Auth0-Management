@@ -22,11 +22,11 @@ namespace UI.Components.Features.Users;
 ///   Checks, on each request from a cookie session that carries the Admin Role, that the User still holds the Admin
 ///   Role in the Tenant, and ends the cookie session when they don't. It asks <see cref="AdminRevalidationHandler" />
 ///   at most once per <see cref="AdminRevalidationOptions.Interval" /> for a session, and refuses at once a User whose
-///   removal <see cref="AdminRemovals" /> remembers. It never adds Roles: a newly granted Role still needs a fresh
-///   sign-in.
+///   removal <see cref="AdminRemovals" /> remembers. A removal its own check finds is remembered there too, so an older
+///   copy of the cookie is refused at once. It never adds Roles: a newly granted Role still needs a fresh sign-in.
 /// </summary>
 /// <param name="handler">Decides whether the session's User still holds the Admin Role.</param>
-/// <param name="removals">The removals open circuits have found.</param>
+/// <param name="removals">The removals open circuits and earlier requests have found.</param>
 /// <param name="claimsTransformation">
 ///   Maps the cookie principal's Auth0 role claim onto <see cref="ClaimTypes.Role" />, which the cookie principal
 ///   hasn't been through yet.
@@ -89,6 +89,13 @@ public sealed class AdminSessionValidator(
 			.ConfigureAwait(false);
 		if (!stillValid)
 		{
+			// Remembered so an older copy of the cookie, replayed or sent alongside this request, is refused at once
+			// rather than checked again, where a transient failure would keep access and renew the cookie.
+			if (!string.IsNullOrEmpty(userId))
+			{
+				removals.Remember(userId);
+			}
+
 			await EndSessionAsync(context).ConfigureAwait(false);
 
 			return;

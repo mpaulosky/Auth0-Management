@@ -16,8 +16,9 @@ namespace UI.Components.Features.Users;
 ///   Registers the Users feature: the Machine to Machine application's settings, the Management API boundary, the
 ///   handler behind the Users page and the Admin revalidation. An Admin's access ends when the Admin Role is removed
 ///   from them in the Tenant, or when revalidation fails with <c>ManagementApi.Forbidden</c>: an open circuit switches
-///   to unauthenticated, which the open Users page reacts to by hiding its Users, and the next request ends the cookie
-///   session.
+///   to unauthenticated, which the open Users page reacts to by hiding its Users, and the cookie session ends on the first
+///   request after the next check, within <c>AdminRevalidation:Interval</c>, or at once when a removal has already been
+///   found.
 /// </summary>
 public static class UsersFeature
 {
@@ -28,8 +29,9 @@ public static class UsersFeature
 	///   <see cref="AuthenticationStateProvider" /> for open circuits, the <see cref="AdminRemovals" /> singleton and the
 	///   scoped <see cref="AdminSessionValidator" />, run from the cookie scheme's events for each request. Access ends
 	///   when the Admin Role is removed from the Admin in the Tenant or when revalidation fails with
-	///   <c>ManagementApi.Forbidden</c>, both in an open circuit and on the next request, which ends the cookie
-	///   session.
+	///   <c>ManagementApi.Forbidden</c>: in an open circuit at its next check, and for requests on the first one after
+	///   the next check, within <c>AdminRevalidation:Interval</c>, or at once when a removal has already been found,
+	///   which ends the cookie session.
 	/// </summary>
 	/// <param name="services">The service collection to add to.</param>
 	/// <param name="configuration">The app's configuration.</param>

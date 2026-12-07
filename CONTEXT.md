@@ -37,8 +37,10 @@ _Avoid_: Administrator, superuser
 **Role**:
 An Auth0 role in the Tenant, assigned to Users to grant them permissions. `Admin` is one of them.
 An Admin can assign a Role to a User, remove it from them, and create a new Role. The app doesn't delete Roles.
-A removed Admin Role ends that User's access on their next request: they are signed out of the app and can sign in again
-with the Roles they have then. A newly granted Role takes effect at their next sign-in, when Auth0 issues a new ID token.
+A removed Admin Role ends that User's access on their first request after the app next checks, within
+`AdminRevalidation:Interval`, or at once if the app has already found the removal: they are signed out of the app and
+can sign in again with the Roles they have then. A newly granted Role takes effect at their next sign-in, when Auth0
+issues a new ID token.
 _Avoid_: Group, permission (a Role grants permissions; it isn't one)
 
 **Profile Fields**:
