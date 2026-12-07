@@ -47,7 +47,7 @@ factory/checks.sh                                       # every lint, build and 
 factory/checks.sh --merge                               # adds the slow tier (AppHost and E2E tests)
 git config core.hooksPath .github/hooks                 # once per clone: the pre-push hook runs checks.sh
 dotnet run factory/bin/job.cs -- list                   # the Workshop's jobs (new, move, show, list, queue, next, merge)
-dotnet run factory/bin/gate.cs -- <issue> [--push]      # gate the job's worktree at .worktrees/<issue>; push on a pass
+dotnet run factory/bin/gate.cs -- <issue> [--merge] [--push]  # gate .worktrees/<issue>; --merge adds the slow tier
 dotnet run factory/bin/gate.cs -- --baseline            # on a clean main: record its test count for later gates
 dotnet run factory/bin/route.cs -- <issue>              # reviewers and models from the job's intake.json
 dotnet run factory/bin/shoot.cs -- <issue>              # screenshot the job's changed pages for the UI reviewer
@@ -77,6 +77,7 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
   writes `gate.json` and `gate.log` to `factory/jobs/<issue>/`. Only `job.cs` moves a job. It also fails a branch whose
   first `src/` change comes before a `tests/` commit, that leaves a changed `src/` file under 80% line coverage, or that
   runs fewer tests than `main` did where the branch starts (`factory/jobs/main-tests.json`, from `gate.cs --baseline`).
+  It fails a committed `*.received.*` snapshot, and a changed `*.verified.*` baseline unless intake flagged `ui`.
   It reads the job's `kind` from `intake.json`: refactor and test-fix jobs skip test-first, a refactor may not touch
   `tests/` and a test-fix may not touch `src/`.
 - The Workshop's agents are `.claude/agents/workshop-*.md`. `AgentFilesTests` pins each one's model and tools: intake
