@@ -70,7 +70,9 @@ public sealed class CostCliTests : IDisposable
 
 		// Assert
 		exitCode.Should().Be(0);
-		ReadCost().Should().BeEquivalentTo(new { TotalUsd = 0m, Unpriced = new[] { "claude-mystery-9" } });
+		JobCost cost = ReadCost();
+		cost.TotalUsd.Should().Be(0m);
+		cost.Unpriced.Should().Equal("claude-mystery-9");
 		_output.ToString().Should().Contain("UNPRICED claude-mystery-9");
 	}
 
@@ -121,8 +123,7 @@ public sealed class CostCliTests : IDisposable
 
 	private JobCost ReadCost()
 	{
-		return JsonSerializer.Deserialize<JobCost>(
-			File.ReadAllText(CostPath), new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+		return JsonSerializer.Deserialize(File.ReadAllText(CostPath), WorkshopJson.Default.JobCost)!;
 	}
 
 	private void Run(string session, string agentId, string agentType, string description, string transcript)
@@ -131,7 +132,7 @@ public sealed class CostCliTests : IDisposable
 		Directory.CreateDirectory(folder);
 		File.WriteAllText(
 			Path.Combine(folder, $"agent-{agentId}.meta.json"),
-			JsonSerializer.Serialize(new { agentType, description }));
+			$$"""{"agentType":"{{agentType}}","description":"{{description}}","toolUseId":"toolu_1"}""");
 		File.WriteAllText(Path.Combine(folder, $"agent-{agentId}.jsonl"), transcript);
 	}
 
