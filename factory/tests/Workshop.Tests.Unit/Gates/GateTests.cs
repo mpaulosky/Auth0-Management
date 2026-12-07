@@ -48,7 +48,7 @@ public sealed class GateTests
 		await _checks.Received(1).RunAsync(
 			Arg.Is<IReadOnlyList<string>>(args => args.SequenceEqual(new[] { "--in", Worktree })),
 			Arg.Any<CancellationToken>());
-		outcome.Value!.Log.Should().Be("out\nerr\n");
+		outcome.Value!.Log.Should().Be("out\n\n==> standard error\nerr\n");
 	}
 
 	[Fact]
