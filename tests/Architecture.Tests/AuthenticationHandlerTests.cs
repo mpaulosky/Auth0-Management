@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Encodings.Web;
 
 using Microsoft.AspNetCore.Authentication;
@@ -34,7 +35,7 @@ public class AuthenticationHandlerTests
 
 		// Act
 		NetArchTest.Rules.TestResult result = ApplyAuthenticationHandlerRule(
-			fixtureTypes.That().HaveName(nameof(HeaderTrustingHandler)).ShouldNot());
+			fixtureTypes.That().MeetCustomRule(new FullNameRule(typeof(HeaderTrustingHandler))).ShouldNot());
 
 		// Assert
 		(result.FailingTypes ?? []).Select(type => type.FullName).Should().Equal(typeof(HeaderTrustingHandler).FullName);
@@ -49,7 +50,7 @@ public class AuthenticationHandlerTests
 	{
 		public bool MeetsRule(TypeDefinition type)
 		{
-			string name = $"{type.FullName.Replace('/', '+')}, {type.Module.Assembly.FullName}";
+			string name = $"{ToReflectionName(type.FullName)}, {type.Module.Assembly.FullName}";
 			Type resolved = Type.GetType(name)
 				?? throw new InvalidOperationException($"The type {name} couldn't be resolved, so the rule can't check it.");
 			return IsAuthenticationHandler(resolved);
@@ -72,6 +73,38 @@ public class AuthenticationHandlerTests
 
 			return false;
 		}
+
+		// Cecil writes a type's full name unescaped and separates nested types with '/', but Type.GetType reads an
+		// assembly-qualified name, where ',', '[', ']', '&', '*', '+' and '\' are special. Escaping each nested segment
+		// before joining them with '+' resolves even a type whose name holds one of those characters.
+		private static string ToReflectionName(string cecilFullName) =>
+			string.Join('+', cecilFullName.Split('/').Select(EscapeSegment));
+
+		private static string EscapeSegment(string segment)
+		{
+			StringBuilder escaped = new(segment.Length);
+			foreach (char character in segment)
+			{
+				if (character is ',' or '[' or ']' or '&' or '*' or '+' or '\\')
+				{
+					escaped.Append('\\');
+				}
+
+				escaped.Append(character);
+			}
+
+			return escaped.ToString();
+		}
+	}
+
+	// NetArchTest.Rules has no full-name predicate, and HaveName matches the simple name, which a same-named type
+	// elsewhere in the assembly would share. Cecil separates nested types with '/' where reflection uses '+'.
+	private sealed class FullNameRule(Type fixture) : ICustomRule
+	{
+		private readonly string _fullName = fixture.FullName
+			?? throw new ArgumentException("The type has no full name, so it can't be selected by one.", nameof(fixture));
+
+		public bool MeetsRule(TypeDefinition type) => type.FullName.Replace('/', '+') == _fullName;
 	}
 
 	private sealed class HeaderTrustingHandler(
