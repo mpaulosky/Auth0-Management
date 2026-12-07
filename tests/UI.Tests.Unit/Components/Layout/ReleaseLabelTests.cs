@@ -91,4 +91,41 @@ public class ReleaseLabelTests
 		// Assert
 		label.Link.Should().Be($"{RepositoryUrl}/releases/tag/v0.0.152");
 	}
+
+	// Refs #56: malformed non-empty describe output (no "-<count>-g<sha>" suffix, a non-numeric count, whitespace
+	// only, or nothing before the count) falls back to the "no release" label linking to the releases list.
+	[Theory]
+	[InlineData("v0.0.152")]
+	[InlineData("v0.0.152-g5cc1da2")]
+	[InlineData("v0.0.152-x-g5cc1da2")]
+	[InlineData("   ")]
+	[InlineData("-1-gabc1234")]
+	public void FromDescribe_MalformedDescribeOutput_ReturnsNoReleaseWithReleasesLink(string describeOutput)
+	{
+		// Arrange
+
+		// Act
+		ReleaseLabel label = ReleaseLabel.FromDescribe(describeOutput, RepositoryUrl);
+
+		// Assert
+		label.Text.Should().Be("no release");
+		label.Link.Should().Be("https://github.com/mpaulosky/Blazor-Server/releases");
+	}
+
+	// Refs #56: a null argument throws, naming the argument, while the other argument is valid.
+	[Theory]
+	[InlineData(null, RepositoryUrl, "describeOutput")]
+	[InlineData("v0.0.152-0-g5cc1da2", null, "repositoryUrl")]
+	public void FromDescribe_NullArgument_ThrowsArgumentNullException(string? describeOutput, string? repositoryUrl,
+		string expectedParamName)
+	{
+		// Arrange
+
+		// Act
+		// The null-forgiving operators pass null on purpose: the test checks the method's runtime null guard.
+		Action act = () => ReleaseLabel.FromDescribe(describeOutput!, repositoryUrl!);
+
+		// Assert
+		act.Should().Throw<ArgumentNullException>().WithParameterName(expectedParamName);
+	}
 }
