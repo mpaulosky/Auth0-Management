@@ -1,3 +1,5 @@
+using Aspire.Hosting;
+
 using Domain.Constants;
 
 IDistributedApplicationBuilder builder = DistributedApplication.CreateBuilder(args);
