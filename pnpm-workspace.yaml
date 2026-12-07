@@ -1,4 +1,10 @@
 ---
+packages:
+  - src/UI
+# @parcel/watcher (under @tailwindcss/cli) gets its prebuilt binary from an
+# optional dependency, so its install script has nothing to do.
+allowBuilds:
+  '@parcel/watcher': false
 # pnpm 12 otherwise writes a two-document lockfile (the pnpm version first),
 # and GitHub's dependency graph reads only that first document. The pnpm
 # version stays pinned by packageManager in package.json.
