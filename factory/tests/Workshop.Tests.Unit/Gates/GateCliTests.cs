@@ -19,6 +19,10 @@ public sealed class GateCliTests : IDisposable
 		_git.RunAsync(Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
 			.Returns(new CommandResult(0, string.Empty, string.Empty));
 		_git.RunAsync(Arg.Is<IReadOnlyList<string>>(args => args.Contains("rev-parse")), Arg.Any<CancellationToken>())
+			.Returns(new CommandResult(0, Head + "\n", string.Empty));
+		_git.RunAsync(
+				Arg.Is<IReadOnlyList<string>>(args => args.Contains("rev-parse") && args.Contains("origin/main")),
+				Arg.Any<CancellationToken>())
 			.Returns(new CommandResult(0, Head + "\n" + Head + "\n", string.Empty));
 		_git.RunAsync(Arg.Is<IReadOnlyList<string>>(args => args.Contains("merge-base")), Arg.Any<CancellationToken>())
 			.Returns(new CommandResult(0, Head + "\n", string.Empty));
