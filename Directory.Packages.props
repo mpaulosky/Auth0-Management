@@ -12,6 +12,9 @@
 		<PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
 		<PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.21.0" />
 	</ItemGroup>
+	<ItemGroup Label="Workshop">
+		<PackageVersion Include="Microsoft.Playwright" Version="1.65.2" />
+	</ItemGroup>
 	<ItemGroup Label="Testing">
 		<PackageVersion Include="Aspire.Hosting.Testing" Version="17.0.1" />
 		<PackageVersion Include="bunit" Version="2.15.2" />
