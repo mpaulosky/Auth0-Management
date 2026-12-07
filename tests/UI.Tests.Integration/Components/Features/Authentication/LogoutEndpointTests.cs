@@ -10,6 +10,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 using UI.Components.Features.Authentication;
@@ -46,6 +47,7 @@ public partial class LogoutEndpointTests : IClassFixture<UiWebApplicationFactory
 
 		// Assert
 		response.StatusCode.Should().Be(HttpStatusCode.MethodNotAllowed);
+		response.Content.Headers.Allow.Should().ContainSingle().Which.Should().Be(HttpMethods.Post);
 	}
 
 	[Fact]

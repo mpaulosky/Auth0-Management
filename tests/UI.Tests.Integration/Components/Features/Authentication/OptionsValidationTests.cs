@@ -7,9 +7,13 @@
 // Project Name :  UI.Tests.Integration
 // =============================================
 
+using Auth0.AspNetCore.Authentication;
+
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
 using UI.Components.Features.Authentication;
 using UI.Tests.Integration.Fixtures;
@@ -84,8 +88,26 @@ public class OptionsValidationTests
 		await act.Should().NotThrowAsync();
 	}
 
-	// The feature registered over the factory's placeholder Auth0 settings, with one of them replaced.
-	private static ServiceProvider ServicesWith(string key, string value)
+	[Theory]
+	[InlineData(null)]
+	[InlineData("")]
+	[InlineData("   ")]
+	public void AddAuthenticationFeature_MissingClientSecret_KeepsSdkDefaultResponseTypeRatherThanCode(string? clientSecret)
+	{
+		// Arrange
+		using ServiceProvider provider = ServicesWith("Auth0:ClientSecret", clientSecret);
+		IOptionsMonitor<OpenIdConnectOptions> monitor = provider.GetRequiredService<IOptionsMonitor<OpenIdConnectOptions>>();
+
+		// Act
+		OpenIdConnectOptions options = monitor.Get(Auth0Constants.AuthenticationScheme);
+
+		// Assert
+		options.ResponseType.Should().NotBe(OpenIdConnectResponseType.Code);
+	}
+
+	// The feature registered over the factory's placeholder Auth0 settings, with one of them replaced, or left unset
+	// when the value is null.
+	private static ServiceProvider ServicesWith(string key, string? value)
 	{
 		Dictionary<string, string?> settings = new()
 		{
@@ -94,6 +116,11 @@ public class OptionsValidationTests
 			["Auth0:ClientSecret"] = UiWebApplicationFactory.PlaceholderClientSecret,
 			[key] = value,
 		};
+		if (value is null)
+		{
+			settings.Remove(key);
+		}
+
 		IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
 		ServiceCollection services = new();
 		services.AddSingleton(configuration);
