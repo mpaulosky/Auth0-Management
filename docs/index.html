@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.10">v0.1.10</a></td>
+                <td>2026-12-07</td>
+                <td>test(auth): Merge the duplicate authentication handler rule helpers</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-130-test-auth-merge-the-duplicate-authentication-handler-rule-helpers.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.9">v0.1.9</a></td>
                 <td>2026-12-07</td>
                 <td>chore(workshop): Clean up merged branches and worktrees</td>
@@ -282,12 +288,6 @@
                 <td>docs(workshop): Record the Actions policy the release workflow needs</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-101-docs-workshop-record-the-actions-policy-the-release-workflow-needs.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.0">v0.1.0</a></td>
-                <td>2026-12-07</td>
-                <td>feat(workshop): Publish a Release and a blog post for each merged PR</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-98-feat-workshop-publish-a-release-and-a-blog-post-for-each-merged-pr.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-07">7 Dec 2026</time><span class="post-tag">v0.1.10</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-130-test-auth-merge-the-duplicate-authentication-handler-rule-helpers.md">test(auth): Merge the duplicate authentication handler rule helpers</a></h3>
+              <p class="post-excerpt">In tests/Architecture.Tests/AuthenticationHandlerTests.cs, the two identical ApplyAuthenticationHandlerRule overloads become one private helper that takes the result of ShouldNot().</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/130">PR #130</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-07">7 Dec 2026</time><span class="post-tag">v0.1.9</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-101-docs-workshop-record-the-actions-policy-the-release-workflow-needs.md">docs(workshop): Record the Actions policy the release workflow needs</a></h3>
               <p class="post-excerpt">Records the Actions policy that lets release.yml run on pull_request_target, which GitHub refuses on a public repository by default, and notes why Actions still can&#x27;t create PRs.</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/101">PR #101</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-07">7 Dec 2026</time><span class="post-tag">v0.1.0</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-98-feat-workshop-publish-a-release-and-a-blog-post-for-each-merged-pr.md">feat(workshop): Publish a Release and a blog post for each merged PR</a></h3>
-              <p class="post-excerpt">Every merged PR gets a GitHub Release and a blog post, listed at https://mpaulosky.github.io/Auth0-Management/. The plan is in docs/plans/releases.md.</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/98">PR #98</a></p>
             </article>
           </li>
         </ul>

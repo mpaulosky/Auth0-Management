@@ -14,6 +14,7 @@ that builds it.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.10](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.10) | 2026-12-07 | test(auth): Merge the duplicate authentication handler rule helpers | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-130-test-auth-merge-the-duplicate-authentication-handler-rule-helpers.md) |
 | [v0.1.9](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.9) | 2026-12-07 | chore(workshop): Clean up merged branches and worktrees | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-128-chore-workshop-clean-up-merged-branches-and-worktrees.md) |
 | [v0.1.8](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.8) | 2026-12-07 | fix(tests): Keep developer user secrets out of the tests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-125-fix-tests-keep-developer-user-secrets-out-of-the-tests.md) |
 | [v0.1.7](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.7) | 2026-12-07 | docs(users): Plan user management from the Articles app | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-122-docs-users-plan-user-management-from-the-articles-app.md) |
@@ -23,7 +24,6 @@ that builds it.
 | [v0.1.3](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.3) | 2026-12-07 | fix(auth): Correct the TestAuthHandler doc comments | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-106-fix-auth-correct-the-testauthhandler-doc-comments.md) |
 | [v0.1.2](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.2) | 2026-12-07 | feat(workshop): Work two jobs at a time | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-104-feat-workshop-work-two-jobs-at-a-time.md) |
 | [v0.1.1](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.1) | 2026-12-07 | docs(workshop): Record the Actions policy the release workflow needs | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-101-docs-workshop-record-the-actions-policy-the-release-workflow-needs.md) |
-| [v0.1.0](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.0) | 2026-12-07 | feat(workshop): Publish a Release and a blog post for each merged PR | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-98-feat-workshop-publish-a-release-and-a-blog-post-for-each-merged-pr.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->

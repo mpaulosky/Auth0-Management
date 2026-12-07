@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-07 | [test(auth): Merge the duplicate authentication handler rule helpers](2026-12-07-pr-130-test-auth-merge-the-duplicate-authentication-handler-rule-helpers.md) | release,automation |
 | 2026-12-07 | [chore(workshop): Clean up merged branches and worktrees](2026-12-07-pr-128-chore-workshop-clean-up-merged-branches-and-worktrees.md) | release,automation |
 | 2026-12-07 | [fix(tests): Keep developer user secrets out of the tests](2026-12-07-pr-125-fix-tests-keep-developer-user-secrets-out-of-the-tests.md) | release,automation |
 | 2026-12-07 | [docs(users): Plan user management from the Articles app](2026-12-07-pr-122-docs-users-plan-user-management-from-the-articles-app.md) | release,automation |
