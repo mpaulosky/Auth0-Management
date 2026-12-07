@@ -14,6 +14,8 @@ name: CI
 
 permissions:
   contents: read
+  # Lists a pull request's files.
+  pull-requests: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -99,8 +101,31 @@ jobs:
             echo "$name=$value" >> "$GITHUB_ENV"
           done <<< "$TEST_ENV"
 
+      # A release blog pull request changes only generated documents, so it gets the lints without the build and tests,
+      # under the same required check (docs/plans/releases.md). A listing that fails runs everything.
+      - name: Look for a release-documents-only pull request
+        id: scope
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if files=$(gh api --paginate "repos/${REPOSITORY}/pulls/${PR_NUMBER}/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)') &&
+            bash factory/release-docs-only.sh <<< "$files"; then
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Run checks
-        run: factory/checks.sh --merge
+        env:
+          DOCS_ONLY: ${{ steps.scope.outputs.docs_only }}
+        run: |
+          if [ "$DOCS_ONLY" = "true" ]; then
+            factory/checks.sh --docs
+          else
+            factory/checks.sh --merge
+          fi
 
       # The merged report's Markdown summary, shown on the run's page.
       - name: Coverage summary
