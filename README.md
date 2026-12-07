@@ -39,6 +39,7 @@ Its settings come from user secrets or environment variables, never from the sig
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.23](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.23) | 2026-12-07 | fix(users): Load the Users page's data once per visit | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-179-fix-users-load-the-users-page-s-data-once-per-visit.md) |
 | [v0.1.22](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.22) | 2026-12-07 | fix(auth): Revalidate Admin access in open interactive pages | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-180-fix-auth-revalidate-admin-access-in-open-interactive-pages.md) |
 | [v0.1.21](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.21) | 2026-12-07 | docs(claude): Trim CLAUDE.md and move the script notes to factory/ | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-177-docs-claude-trim-claude-md-and-move-the-script-notes-to-factory.md) |
 | [v0.1.20](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.20) | 2026-12-07 | feat(users): List Users with their Roles | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-165-feat-users-list-users-with-their-roles.md) |
@@ -48,7 +49,6 @@ Its settings come from user secrets or environment variables, never from the sig
 | [v0.1.16](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.16) | 2026-12-07 | fix(workshop): Run the dashboard's port tests alone | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-150-fix-workshop-run-the-dashboard-s-port-tests-alone.md) |
 | [v0.1.15](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.15) | 2026-12-07 | feat(users): Connect to the Management API | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-144-feat-users-connect-to-the-management-api.md) |
 | [v0.1.14](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.14) | 2026-12-07 | test(auth): Prove the type name escaping in the handler rule | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-146-test-auth-prove-the-type-name-escaping-in-the-handler-rule.md) |
-| [v0.1.13](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.13) | 2026-12-07 | test(auth): Guard other header-driven sign-in paths in the app | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-141-test-auth-guard-other-header-driven-sign-in-paths-in-the-app.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->

@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.23">v0.1.23</a></td>
+                <td>2026-12-07</td>
+                <td>fix(users): Load the Users page&#x27;s data once per visit</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-179-fix-users-load-the-users-page-s-data-once-per-visit.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.22">v0.1.22</a></td>
                 <td>2026-12-07</td>
                 <td>fix(auth): Revalidate Admin access in open interactive pages</td>
@@ -282,12 +288,6 @@
                 <td>test(auth): Prove the type name escaping in the handler rule</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-146-test-auth-prove-the-type-name-escaping-in-the-handler-rule.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.13">v0.1.13</a></td>
-                <td>2026-12-07</td>
-                <td>test(auth): Guard other header-driven sign-in paths in the app</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-141-test-auth-guard-other-header-driven-sign-in-paths-in-the-app.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-07">7 Dec 2026</time><span class="post-tag">v0.1.23</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-179-fix-users-load-the-users-page-s-data-once-per-visit.md">fix(users): Load the Users page&#x27;s data once per visit</a></h3>
+              <p class="post-excerpt">The Users page loaded its data twice per visit (once while prerendering, again when the live connection started), and the list calls asked for an extra, empty page. Together that is how an Admin hit…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/179">PR #179</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-07">7 Dec 2026</time><span class="post-tag">v0.1.22</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-146-test-auth-prove-the-type-name-escaping-in-the-handler-rule.md">test(auth): Prove the type name escaping in the handler rule</a></h3>
               <p class="post-excerpt">A test that proves AuthenticationHandlerRule&#x27;s type name escaping, which until now was only stated in a comment. Tests only.</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/146">PR #146</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-07">7 Dec 2026</time><span class="post-tag">v0.1.13</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-141-test-auth-guard-other-header-driven-sign-in-paths-in-the-app.md">test(auth): Guard other header-driven sign-in paths in the app</a></h3>
-              <p class="post-excerpt">A guard that the app&#x27;s own pipeline never signs a caller in from the X-Test-* request headers, whether through middleware, an IClaimsTransformation or anything else setting HttpContext.User. Tests…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/141">PR #141</a></p>
             </article>
           </li>
         </ul>
