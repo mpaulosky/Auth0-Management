@@ -115,6 +115,10 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
   on every machine; `checks.sh --merge` needs a running Docker. `Snapshot.MatchAsync` compares a screenshot with
   `Snapshots/<name>.verified.png` and writes `<name>.received.png` on a mismatch; a person accepts a change by renaming
   it over the baseline. Bump the image tag in `BrowserServer.cs` with the package.
+- Each merge to `main` publishes a Release and, through a pull request titled `[skip-release]` that merges itself, a
+  blog post (`docs/plans/releases.md`). `.github/scripts/` generates the posts and the tables in `README.md` and
+  `docs/index.html`, so don't edit those by hand. Label a pull request `semver:minor` or `semver:major` to bump more
+  than the patch number.
 - The Tailwind CLI writes `src/UI/wwwroot/css/app.css`, which git ignores; edit `src/UI/Styles/app.tailwind.css`.
 
 ## Git workflow (interim, until the Workshop defines it)
