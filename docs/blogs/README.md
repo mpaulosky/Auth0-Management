@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-07 | [docs(claude): Trim CLAUDE.md and move the script notes to factory/](2026-12-07-pr-177-docs-claude-trim-claude-md-and-move-the-script-notes-to-factory.md) | release,automation |
 | 2026-12-07 | [feat(users): List Users with their Roles](2026-12-07-pr-165-feat-users-list-users-with-their-roles.md) | release,automation |
 | 2026-12-07 | [fix(workshop): Open a dashboard tab only when none is open](2026-12-07-pr-156-fix-workshop-open-a-dashboard-tab-only-when-none-is-open.md) | release,automation |
 | 2026-12-07 | [test(auth): Add a static rule against header-driven sign-in](2026-12-07-pr-154-test-auth-add-a-static-rule-against-header-driven-sign-in.md) | release,automation |
