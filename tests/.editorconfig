@@ -5,3 +5,9 @@
 dotnet_diagnostic.CA1707.severity = none
 # ConfigureAwait(false) avoids deadlocking on a captured sync context; test runners have none.
 dotnet_diagnostic.CA2007.severity = none
+# Theory data for URL handling is the string a request or a component receives, so it stays a string.
+dotnet_diagnostic.CA1054.severity = none
+# Test doubles such as an AuthenticationHandler are created by DI, which the analyzer can't see.
+dotnet_diagnostic.CA1812.severity = none
+# Test namespaces mirror the code they cover, and UI.Components.Shared is suppressed there (src/UI/GlobalSuppressions.cs).
+dotnet_diagnostic.CA1716.severity = none

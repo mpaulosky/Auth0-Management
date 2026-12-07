@@ -4,6 +4,8 @@
 	     matching one up with `dnx aspire.cli` when `dnx` is on PATH. -->
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
+		<!-- The same as UI's, so the AppHost reads the Auth0:* user secrets UI uses. -->
+		<UserSecretsId>94491f6e-auth0-values-3ff40da38702</UserSecretsId>
 	</PropertyGroup>
 
 	<ItemGroup>

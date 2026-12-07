@@ -7,7 +7,7 @@ namespace UI.Tests.E2E;
 public sealed class HomeTests(AppFixture app) : IClassFixture<AppFixture>
 {
 	[Fact]
-	public async Task Home_Visitor_SeesTheAppName()
+	public async Task Home_Visitor_SeesTheHomeTitleAndTheAppName()
 	{
 		// Arrange
 		await using IBrowserContext context = await app.Browser.NewContextAsync();
@@ -17,7 +17,7 @@ public sealed class HomeTests(AppFixture app) : IClassFixture<AppFixture>
 		await page.GotoAsync(new Uri(app.BaseAddress, "/").ToString());
 
 		// Assert
-		(await page.TitleAsync()).Should().Be(ApplicationConstants.AppName);
+		(await page.TitleAsync()).Should().Be("Home");
 		(await page.GetByRole(AriaRole.Heading, new() { Level = 1 }).TextContentAsync()).Should()
 			.Be(ApplicationConstants.AppName);
 	}
@@ -37,6 +37,16 @@ public sealed class HomeTests(AppFixture app) : IClassFixture<AppFixture>
 
 		// Blazor's script focuses the heading once it runs, so wait for it to settle before the screenshot.
 		await page.GotoAsync(new Uri(app.BaseAddress, "/").ToString(), new() { WaitUntil = WaitUntilState.NetworkIdle });
+
+		// The footer shows the year, the Release and the commit the app was built from, which differ between machines
+		// and runs. Fixed text keeps the layout and makes the pixels the same everywhere.
+		await page.EvaluateAsync("""
+			() => {
+				const [, year, build] = document.querySelectorAll('footer > span');
+				year.textContent = '© 2026 · Built with .NET, Blazor and Tailwind CSS';
+				build.textContent = 'Release: v0.0.0 Last Commit: 0000000';
+			}
+			""");
 
 		// Act
 		byte[] png = await page.ScreenshotAsync(new() { FullPage = true });
