@@ -163,6 +163,48 @@ public class AdminSessionValidatorTests
 	}
 
 	[Fact]
+	public async Task ValidatePrincipalAsync_RequestTimeCheckFindsRemoval_RemembersRemoval()
+	{
+		// Arrange
+		SetRoles(new RoleSummary(AdminRoleId, ApplicationConstants.AdminRole));
+		SetMembers(AdminRoleId, new UserSummary("auth0|grace", "Grace Hopper", "grace@example.com"));
+		CookieValidatePrincipalContext context = ValidateContext(new AuthenticationTicket(CookieAdmin(),
+			CookieAuthenticationDefaults.AuthenticationScheme));
+
+		// Act
+		await CreateValidator().ValidatePrincipalAsync(context);
+
+		// Assert
+		context.Principal.Should().BeNull();
+		_removals.Contains(AdminUserId).Should().BeTrue();
+	}
+
+	[Fact]
+	public async Task ValidatePrincipalAsync_SameTicketAfterRequestTimeRemoval_RejectsWithoutCallingManagementApi()
+	{
+		// Arrange
+		SetRoles(new RoleSummary(AdminRoleId, ApplicationConstants.AdminRole));
+		SetMembers(AdminRoleId, new UserSummary("auth0|grace", "Grace Hopper", "grace@example.com"));
+		AuthenticationProperties properties = new();
+		properties.Items[AdminSessionValidator.LastCheckItemKey] =
+			(s_now - s_interval).ToString("O", CultureInfo.InvariantCulture);
+		AuthenticationTicket ticket = new(CookieAdmin(), properties, CookieAuthenticationDefaults.AuthenticationScheme);
+		AdminSessionValidator validator = CreateValidator();
+		await validator.ValidatePrincipalAsync(ValidateContext(ticket));
+		_managementApi.ClearReceivedCalls();
+		CookieValidatePrincipalContext replay = ValidateContext(ticket);
+
+		// Act
+		await validator.ValidatePrincipalAsync(replay);
+
+		// Assert
+		replay.Principal.Should().BeNull();
+		await _authenticationService.Received(1).SignOutAsync(replay.HttpContext,
+			CookieAuthenticationDefaults.AuthenticationScheme, Arg.Any<AuthenticationProperties?>());
+		_managementApi.ReceivedCalls().Should().BeEmpty();
+	}
+
+	[Fact]
 	public async Task ValidatePrincipalAsync_PrincipalNotAdmin_KeepsPrincipalWithoutCallingManagementApi()
 	{
 		// Arrange
