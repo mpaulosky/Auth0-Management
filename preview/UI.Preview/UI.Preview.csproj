@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- The app with a made-up Admin and made-up Users, for the Workshop's screenshot and UX reviews. It signs in whoever
+	     asks, so it listens only on loopback, calls no Tenant, and nothing publishes it. -->
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<IsPackable>false</IsPackable>
+		<IsPublishable>false</IsPublishable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- WebApplicationFactory hosts the app's own Program with services swapped, so the app needs no preview code. -->
+		<PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="../../src/UI/UI.csproj" />
+	</ItemGroup>
+
+	<!-- The preview never reads the developer's user secrets. -->
+	<ItemGroup>
+		<Compile Include="../../tests/Shared/UserSecretsIsolation.cs" LinkBase="Shared" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="UI.Tests.Integration" />
+	</ItemGroup>
+
+</Project>

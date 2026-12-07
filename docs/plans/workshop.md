@@ -216,8 +216,10 @@ declaration). Baselines aren't protected, since real UI changes need new ones, b
 - **UX reviewer:** [Playwright MCP](https://playwright.dev/dotnet/docs/getting-started-mcp) with `--isolated`, so jobs
   never share a browser, to click through flows.
 - **Ports:** the builder gets `5100 + 10n`, UX `5101 + 10n` and UI `5102 + 10n`, where `n` is the job number.
-- **Sign-in:** Admin pages need Auth0. Reviewers sign in as the E2E test users, read from user secrets locally and from the
-  `ci` environment's secrets in CI. No fake sign-in path is added to the app.
+- **Sign-in:** Admin pages need Auth0, so both reviewers look at the preview host (`preview/UI.Preview`): the app's own
+  `Program` on a loopback port, with a made-up Admin and a made-up Management API swapped in. No fake sign-in path is
+  added to the app. This replaces signing in as real test users (decided with #175): Auth0 refuses the per-job ports,
+  and real sign-in would put the Tenant's Users into the screenshots an agent reads.
 
 ## GitHub environments
 

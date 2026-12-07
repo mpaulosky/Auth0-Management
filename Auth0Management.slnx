@@ -3,6 +3,9 @@
 		<Project Path="factory/src/Workshop/Workshop.csproj" />
 		<Project Path="factory/tests/Workshop.Tests.Unit/Workshop.Tests.Unit.csproj" />
 	</Folder>
+	<Folder Name="/preview/">
+		<Project Path="preview/UI.Preview/UI.Preview.csproj" />
+	</Folder>
 	<Folder Name="/src/">
 		<Project Path="src/AppHost/AppHost.csproj" />
 		<Project Path="src/Domain/Domain.csproj" />
