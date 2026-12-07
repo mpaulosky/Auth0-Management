@@ -68,4 +68,21 @@ public class CommitLabelTests
 		label.Text.Should().Be(expectedText);
 		label.Link.Should().Be(expectedLink);
 	}
+
+	// Refs #56: a null argument throws, naming the argument, while the other argument is valid.
+	[Theory]
+	[InlineData(null, "https://github.com/mpaulosky/Blazor-Server", "commit")]
+	[InlineData(Commit, null, "repositoryUrl")]
+	public void FromCommit_NullArgument_ThrowsArgumentNullException(string? commit, string? repositoryUrl,
+		string expectedParamName)
+	{
+		// Arrange
+
+		// Act
+		// The null-forgiving operators pass null on purpose: the test checks the method's runtime null guard.
+		Action act = () => CommitLabel.FromCommit(commit!, repositoryUrl!);
+
+		// Assert
+		act.Should().Throw<ArgumentNullException>().WithParameterName(expectedParamName);
+	}
 }
