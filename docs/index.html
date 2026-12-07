@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.18">v0.1.18</a></td>
+                <td>2026-12-07</td>
+                <td>test(auth): Add a static rule against header-driven sign-in</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-154-test-auth-add-a-static-rule-against-header-driven-sign-in.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.17">v0.1.17</a></td>
                 <td>2026-12-07</td>
                 <td>fix(workshop): Let a job with a new package reach the approver</td>
@@ -282,12 +288,6 @@
                 <td>chore(workshop): Clean up merged branches and worktrees</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-128-chore-workshop-clean-up-merged-branches-and-worktrees.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.8">v0.1.8</a></td>
-                <td>2026-12-07</td>
-                <td>fix(tests): Keep developer user secrets out of the tests</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-125-fix-tests-keep-developer-user-secrets-out-of-the-tests.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-07">7 Dec 2026</time><span class="post-tag">v0.1.18</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-154-test-auth-add-a-static-rule-against-header-driven-sign-in.md">test(auth): Add a static rule against header-driven sign-in</a></h3>
+              <p class="post-excerpt">HeaderSignInGuardTests proves that a Visitor cannot sign in by sending headers, but only for /, /profile and /admin. This adds a static rule to tests/Architecture.Tests that scans the UI assembly&#x27;s…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/154">PR #154</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-07">7 Dec 2026</time><span class="post-tag">v0.1.17</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-128-chore-workshop-clean-up-merged-branches-and-worktrees.md">chore(workshop): Clean up merged branches and worktrees</a></h3>
               <p class="post-excerpt">factory/bin/clean.cs removes the branches and worktrees that merged pull requests leave behind. /workshop runs it at the start of a run, after each job merges and at the end.</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/128">PR #128</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-07">7 Dec 2026</time><span class="post-tag">v0.1.8</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-125-fix-tests-keep-developer-user-secrets-out-of-the-tests.md">fix(tests): Keep developer user secrets out of the tests</a></h3>
-              <p class="post-excerpt">The integration tests read the developer&#x27;s user secrets, so a local setting changed their results. With Auth0:RoleClaimType set, six failed and the Workshop couldn&#x27;t record a baseline.</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/125">PR #125</a></p>
             </article>
           </li>
         </ul>
