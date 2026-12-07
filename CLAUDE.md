@@ -50,6 +50,7 @@ dotnet run factory/bin/job.cs -- list                   # the Workshop's jobs (n
 dotnet run factory/bin/gate.cs -- <issue> [--push]      # gate the job's worktree at .worktrees/<issue>; push on a pass
 dotnet run factory/bin/gate.cs -- --baseline            # on a clean main: record its test count for later gates
 dotnet run factory/bin/route.cs -- <issue>              # reviewers and models from the job's intake.json
+dotnet run factory/bin/shoot.cs -- <issue>              # screenshot the job's changed pages for the UI reviewer
 dotnet build Auth0Management.slnx                       # build
 dotnet test --project tests/<Project>/<Project>.csproj  # one test project
 dotnet run --project src/UI                             # the app alone
@@ -85,6 +86,11 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
   spawns the agents, runs the scripts and saves the agents' answers, and never edits code or `job.json` itself.
 - The scripts in `factory/bin/` are C# file-based apps, which turn reflection-based JSON off: list every type the
   Workshop serializes in `factory/src/Workshop/WorkshopJson.cs`. `factory/` never references `src/`.
+- `shoot.cs` runs the job's app on its UI port (`browser` in `factory/config.json`: each job gets `portBase +
+  portStride * issue`, plus 0 for the builder, 1 for UX and 2 for UI) and shoots each changed page in Light and Dark and
+  each configured Palette to `factory/jobs/<issue>/shots/`. Playwright installs its own Chromium on first use; where it
+  can't download one, set `WORKSHOP_CHROMIUM` to a Chromium on the machine. Playwright for .NET needs reflection-based
+  JSON, so `shoot.cs` turns it back on; the Workshop library stays source-generated.
 - The Tailwind CLI writes `src/UI/wwwroot/css/app.css`, which git ignores; edit `src/UI/Styles/app.tailwind.css`.
 
 ## Git workflow (interim, until the Workshop defines it)

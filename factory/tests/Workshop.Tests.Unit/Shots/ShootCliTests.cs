@@ -16,7 +16,10 @@ public sealed class ShootCliTests : IDisposable
 	private readonly ICommandRunner _git = Substitute.For<ICommandRunner>();
 	private readonly IAppRunner _app = Substitute.For<IAppRunner>();
 	private readonly IPageCamera _camera = Substitute.For<IPageCamera>();
+	// A test double standing for the running app: the tests assert that ShootCli disposes it, so they don't.
+#pragma warning disable CA2213
 	private readonly IAsyncDisposable _running = Substitute.For<IAsyncDisposable>();
+#pragma warning restore CA2213
 	private readonly ShootCli _cli;
 
 	public ShootCliTests()
