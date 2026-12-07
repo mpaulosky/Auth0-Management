@@ -31,9 +31,9 @@ Part 2 below.
 | Its own authentication state provider | Not copied | `RoleClaimsTransformation` already does this |
 | `[Authorize(Roles = "Admin")]` | The Admin policy | Repository rule |
 
-## Decisions to approve
+## Decisions
 
-Each has a recommendation, which the jobs below assume.
+Approved 2026-12-07.
 
 1. **Cache in memory only.** The app runs as one instance, so Redis would add a service for no gain.
 2. **Look up members per Role, not Roles per User.** One call per Role instead of one per User. With a handful of Roles
