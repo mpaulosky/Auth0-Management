@@ -23,6 +23,10 @@ namespace UI.Tests.Integration.Components.Features.Themes;
 
 public partial class ThemeEndpointTests : IClassFixture<UiWebApplicationFactory>
 {
+	// AntiforgeryOptions' default HeaderName, which the app doesn't override: the only place a token can travel
+	// when the request has no form body.
+	private const string AntiforgeryHeaderName = "RequestVerificationToken";
+
 	private readonly UiWebApplicationFactory _factory;
 
 	public ThemeEndpointTests(UiWebApplicationFactory factory)
@@ -153,7 +157,7 @@ public partial class ThemeEndpointTests : IClassFixture<UiWebApplicationFactory>
 	[Theory]
 	[InlineData(null)]
 	[InlineData("application/json")]
-	public async Task PostTheme_NoFormContent_RedirectsToRootWithoutSettingCookie(string? mediaType)
+	public async Task PostTheme_MissingTokenAndNoFormContent_RedirectsToRootWithoutSettingCookie(string? mediaType)
 	{
 		// Arrange
 		using HttpClient client = CreateNonRedirectingClient();
@@ -166,6 +170,33 @@ public partial class ThemeEndpointTests : IClassFixture<UiWebApplicationFactory>
 		// Assert
 		response.StatusCode.Should().Be(HttpStatusCode.Found);
 		response.Headers.Location.Should().Be(new Uri("/", UriKind.Relative));
+		response.Headers.Contains("Set-Cookie").Should().BeFalse();
+	}
+
+	[Theory]
+	[InlineData(null)]
+	[InlineData("application/json")]
+	public async Task PostTheme_ValidTokenAndNoFormContent_ReturnsProblemDetailsWithThemeUnknownCodeAndSetsNoCookie(
+		string? mediaType)
+	{
+		// Arrange
+		using HttpClient client = CreateNonRedirectingClient();
+		string token = await ScrapeAntiforgeryTokenAsync(client);
+		using HttpRequestMessage request = new(HttpMethod.Post, new Uri(ThemeEndpoints.Path, UriKind.Relative))
+		{
+			Content = mediaType is null ? null : new StringContent("{}", null, mediaType),
+		};
+		request.Headers.Add(AntiforgeryHeaderName, token);
+
+		// Act
+		HttpResponseMessage response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+		string body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+
+		// Assert
+		response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+		(response.Content.Headers.ContentType?.MediaType).Should().Be("application/problem+json");
+		using JsonDocument document = JsonDocument.Parse(body);
+		document.RootElement.GetProperty("code").GetString().Should().Be("Theme.Unknown");
 		response.Headers.Contains("Set-Cookie").Should().BeFalse();
 	}
 
