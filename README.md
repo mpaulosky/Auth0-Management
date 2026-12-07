@@ -8,5 +8,8 @@ that builds it.
 
 ## Releases
 
+<!-- The release workflow writes this table from PR titles, which Markdown lint can reject. -->
+<!-- markdownlint-disable -->
 <!-- RELEASES_START -->
 <!-- RELEASES_END -->
+<!-- markdownlint-enable -->
