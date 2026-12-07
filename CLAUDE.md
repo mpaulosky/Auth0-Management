@@ -32,6 +32,9 @@ formatting and naming.
   as `"User.NotFound"` or `"Role.AlreadyExists"`.
 - Access, refresh and Management API tokens stay on the server: never in the browser, the logs or `localStorage`.
 - Credentials come from user secrets or environment variables (`Auth0__Domain` and so on). Never commit them.
+- Never print a secret's value in a terminal or a session. To see what's configured, list names only, with
+  `dotnet user-secrets list --project src/UI | sed -n 's/ = .*//p'` or `compgen -e` for environment variables. Don't
+  mask values by key name: the key you didn't think of gets printed.
 - Map the Auth0 role claim to `ClaimTypes.Role` once, at startup.
 - Every page and endpoint that reads or changes Users or Roles requires the Admin policy (`[Authorize]`).
   `<AuthorizeView>` only shows or hides UI; it isn't a security boundary.
