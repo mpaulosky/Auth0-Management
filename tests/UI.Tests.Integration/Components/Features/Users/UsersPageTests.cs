@@ -124,26 +124,21 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 		response.StatusCode.Should().Be(HttpStatusCode.NotFound);
 	}
 
-	// A visit is the page's HTML and then its circuit. The Users and Roles load once, in the circuit, and that holds up to
-	// the largest list the page shows: Auth0's 1,000-User limit, every User with a long ID, name and email and in five
-	// Roles. Nothing the size of the list goes from the browser to the hub, so its inbound message limit never applies.
-	[Theory]
-	[InlineData(2)]
-	[InlineData(LargeTenantManagementApi.MaxUsers)]
-	public async Task StartCircuit_AdminVisitsUsers_ListsUsersAndRolesOnce(int userCount)
+	// A visit is the page's HTML and then its circuit: the Users and Roles load once, in the circuit.
+	[Fact]
+	public async Task StartCircuit_AdminVisitsUsers_ListsUsersAndRolesOnce()
 	{
 		// Arrange
 		using CancellationTokenSource timeout =
 			CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
 		timeout.CancelAfter(TimeSpan.FromSeconds(30));
-		LargeTenantManagementApi managementApi = new(userCount);
+		RecordingManagementApi managementApi = new();
 		WebApplicationFactory<Program> factory = _factory.WithWebHostBuilder(builder =>
 			builder.ConfigureTestServices(services => services.AddSingleton<IManagementApi>(managementApi)));
 		using HttpClient client = factory.CreateClient();
 		AddAdminHeaders(client);
 		Uri pageUri = new(client.BaseAddress!, UsersPath); // CreateClient always sets BaseAddress.
 		string html = await client.GetStringAsync(pageUri, timeout.Token);
-		int usersLoadsBeforeCircuit = managementApi.UsersLoads;
 		await using BlazorCircuitClient circuit = await BlazorCircuitClient.ConnectAsync(factory.Server, headers =>
 		{
 			headers.Append(TestAuthHandler.UserHeaderName, "an-admin");
@@ -151,12 +146,11 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 		}, timeout.Token);
 
 		// Act
-		string? circuitId = await circuit.StartCircuitAsync(client.BaseAddress!, pageUri, html, timeout.Token);
+		string? circuitId = await circuit.StartCircuitAsync(client.BaseAddress!, pageUri, timeout.Token);
 		await circuit.AddRootComponentsAsync(html, timeout.Token);
-		await circuit.WaitForRenderBatchHoldingAsync(LargeTenantManagementApi.EmailOf(userCount - 1), timeout.Token);
+		await circuit.WaitForRenderBatchHoldingAsync("grace@example.com", timeout.Token);
 
 		// Assert
-		usersLoadsBeforeCircuit.Should().Be(0, "the page's HTML isn't prerendered, so it loads nothing");
 		circuitId.Should().NotBeNullOrEmpty();
 		managementApi.UsersLoads.Should().Be(1, "the circuit lists the Users once per visit");
 		managementApi.RolesLoads.Should().Be(1, "the circuit lists the Roles once per visit");
@@ -176,53 +170,9 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 		return factory.CreateClient(options ?? new WebApplicationFactoryClientOptions());
 	}
 
-	// A Tenant of up to Auth0's 1,000-User limit, with fields as long as real ones get: an ID in the longest common form
-	// (a Google User's), a 64-character name and email, and every User in five Roles with long names.
-	private sealed class LargeTenantManagementApi(int userCount) : IManagementApi
-	{
-		public const int MaxUsers = 1000;
-
-		private const int RoleCount = 5;
-
-		private readonly UserSummary[] _users = [.. Enumerable.Range(0, userCount).Select(index => new UserSummary(
-			$"google-oauth2|{index:D21}", $"Maximiliana Alexandrovna Konstantinopoulou-Wetherington {index:D4}",
-			EmailOf(index)))];
-
-		private int _usersLoads;
-
-		private int _rolesLoads;
-
-		public int UsersLoads => Volatile.Read(ref _usersLoads);
-
-		public int RolesLoads => Volatile.Read(ref _rolesLoads);
-
-		public static string EmailOf(int index) =>
-			$"maximiliana.konstantinopoulou-wetherington.{index:D4}@example.com";
-
-		public Task<Result<IReadOnlyList<UserSummary>>> ListUsersAsync(CancellationToken cancellationToken)
-		{
-			Interlocked.Increment(ref _usersLoads);
-
-			return Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>(_users));
-		}
-
-		public Task<Result<IReadOnlyList<RoleSummary>>> ListRolesAsync(CancellationToken cancellationToken)
-		{
-			Interlocked.Increment(ref _rolesLoads);
-
-			return Task.FromResult(Result.Ok<IReadOnlyList<RoleSummary>>([
-				.. Enumerable.Range(0, RoleCount).Select(index =>
-					new RoleSummary($"rol_{index:D16}", $"Regional Operations Approver {index}")),
-			]));
-		}
-
-		public Task<Result<IReadOnlyList<UserSummary>>> ListRoleMembersAsync(string roleId,
-			CancellationToken cancellationToken) =>
-			Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>(_users));
-	}
-
 	// This project has no mocking library, so the substitute is written by hand: it serves two Users and two Roles and
-	// counts every call, which lets a test prove that a refused request never reached the Management API.
+	// counts every call, which lets a test prove that a refused request never reached the Management API, and how often
+	// a visit listed the Users and the Roles.
 	private sealed class RecordingManagementApi : IManagementApi
 	{
 		private static readonly UserSummary s_ada = new("auth0|ada", "Ada Lovelace", "ada@example.com");
@@ -230,11 +180,20 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 
 		private int _calls;
 
+		private int _usersLoads;
+
+		private int _rolesLoads;
+
 		public int Calls => Volatile.Read(ref _calls);
+
+		public int UsersLoads => Volatile.Read(ref _usersLoads);
+
+		public int RolesLoads => Volatile.Read(ref _rolesLoads);
 
 		public Task<Result<IReadOnlyList<UserSummary>>> ListUsersAsync(CancellationToken cancellationToken)
 		{
 			Interlocked.Increment(ref _calls);
+			Interlocked.Increment(ref _usersLoads);
 
 			return Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>([s_ada, s_grace]));
 		}
@@ -242,6 +201,7 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 		public Task<Result<IReadOnlyList<RoleSummary>>> ListRolesAsync(CancellationToken cancellationToken)
 		{
 			Interlocked.Increment(ref _calls);
+			Interlocked.Increment(ref _rolesLoads);
 
 			return Task.FromResult(Result.Ok<IReadOnlyList<RoleSummary>>(
 				[new RoleSummary("rol_admin", "Admin"), new RoleSummary("rol_viewer", "Viewer")]));

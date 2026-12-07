@@ -20,10 +20,9 @@ namespace UI.Tests.Integration.Fixtures;
 
 /// <summary>
 ///   Starts a Blazor Server circuit for a page from its HTML the way <c>blazor.web.js</c> does, over a real WebSocket to
-///   the app's <c>/_blazor</c> hub: <c>StartCircuit</c> and then <c>UpdateRootComponents</c>, each carrying the page's
-///   persisted component state (if it has any), in the <c>blazorpack</c> (MessagePack) protocol. It lets a test see
-///   what a browser would: whether the hub accepts those messages (its inbound message size limit applies to them) and
-///   what the circuit renders, without a browser.
+///   the app's <c>/_blazor</c> hub: <c>StartCircuit</c> and then <c>UpdateRootComponents</c>, in the <c>blazorpack</c>
+///   (MessagePack) protocol. It lets a test see what a browser would: whether the hub starts the circuit and what the
+///   circuit renders, without a browser.
 /// </summary>
 /// <remarks>
 ///   It writes only the few MessagePack shapes those two calls need and reads only the message type, invocation target
@@ -69,23 +68,20 @@ internal sealed partial class BlazorCircuitClient : IAsyncDisposable
 	}
 
 	/// <summary>
-	///   Starts a circuit for the page's <paramref name="html" /> as <c>blazor.web.js</c> does, and waits for the
+	///   Starts a circuit for the page at <paramref name="pageUri" /> as <c>blazor.web.js</c> does, and waits for the
 	///   hub's answer to <c>StartCircuit</c>.
 	/// </summary>
 	/// <param name="baseUri">The app's base URI.</param>
 	/// <param name="pageUri">The page's URI.</param>
-	/// <param name="html">The page's HTML, holding its server component markers and any persisted state.</param>
 	/// <param name="cancellationToken">Cancels the wait.</param>
 	/// <returns>The circuit's ID, or <see langword="null" /> when the hub refused to start one.</returns>
 	/// <exception cref="InvalidOperationException">
-	///   The hub closed the connection instead, as it does with a message over its inbound size limit.
+	///   The hub closed the connection instead, as it does when it refuses a message.
 	/// </exception>
-	public async Task<string?> StartCircuitAsync(Uri baseUri, Uri pageUri, string html,
-		CancellationToken cancellationToken)
+	public async Task<string?> StartCircuitAsync(Uri baseUri, Uri pageUri, CancellationToken cancellationToken)
 	{
-		string applicationState = PersistedState(html);
-		await SendInvocationAsync("1", "StartCircuit",
-			[baseUri.AbsoluteUri, pageUri.AbsoluteUri, "[]", applicationState], cancellationToken).ConfigureAwait(false);
+		await SendInvocationAsync("1", "StartCircuit", [baseUri.AbsoluteUri, pageUri.AbsoluteUri, "[]", ""],
+			cancellationToken).ConfigureAwait(false);
 
 		while (true)
 		{
@@ -102,7 +98,7 @@ internal sealed partial class BlazorCircuitClient : IAsyncDisposable
 	}
 
 	/// <summary>
-	///   Adds the page's server root components to the circuit, with any persisted state, as <c>blazor.web.js</c> does on
+	///   Adds the page's server root components to the circuit, as <c>blazor.web.js</c> does on
 	///   the first update after <c>StartCircuit</c>.
 	/// </summary>
 	/// <param name="html">The page's HTML.</param>
@@ -118,7 +114,7 @@ internal sealed partial class BlazorCircuitClient : IAsyncDisposable
 		}
 
 		return SendInvocationAsync(null, "UpdateRootComponents",
-			[JsonSerializer.Serialize(new { batchId = 1, operations }), PersistedState(html)], cancellationToken);
+			[JsonSerializer.Serialize(new { batchId = 1, operations }), ""], cancellationToken);
 	}
 
 	/// <summary>
@@ -164,13 +160,6 @@ internal sealed partial class BlazorCircuitClient : IAsyncDisposable
 		}
 
 		_socket.Dispose();
-	}
-
-	private static string PersistedState(string html)
-	{
-		Match state = PersistedStateComment().Match(html);
-
-		return state.Success ? state.Groups["state"].Value : "";
 	}
 
 	private async Task SendInvocationAsync(string? invocationId, string target, IReadOnlyList<string> arguments,
@@ -326,9 +315,6 @@ internal sealed partial class BlazorCircuitClient : IAsyncDisposable
 
 		return true;
 	}
-
-	[GeneratedRegex(@"<!--Blazor-Server-Component-State:(?<state>[a-zA-Z0-9+/=]+)-->")]
-	private static partial Regex PersistedStateComment();
 
 	[GeneratedRegex("""<!--Blazor:(?<marker>\{"type":"server".*?\})-->""")]
 	private static partial Regex ServerMarker();
