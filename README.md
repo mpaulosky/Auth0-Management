@@ -14,6 +14,7 @@ that builds it.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.9](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.9) | 2026-12-07 | chore(workshop): Clean up merged branches and worktrees | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-128-chore-workshop-clean-up-merged-branches-and-worktrees.md) |
 | [v0.1.8](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.8) | 2026-12-07 | fix(tests): Keep developer user secrets out of the tests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-125-fix-tests-keep-developer-user-secrets-out-of-the-tests.md) |
 | [v0.1.7](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.7) | 2026-12-07 | docs(users): Plan user management from the Articles app | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-122-docs-users-plan-user-management-from-the-articles-app.md) |
 | [v0.1.6](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.6) | 2026-12-07 | feat(workshop): Label issues that are being worked | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-116-feat-workshop-label-issues-that-are-being-worked.md) |
