@@ -26,4 +26,9 @@
 		<ProjectReference Include="../../src/UI/UI.csproj" />
 	</ItemGroup>
 
+	<!-- Tests never read the developer's user secrets. -->
+	<ItemGroup>
+		<Compile Include="../Shared/*.cs" LinkBase="Shared" />
+	</ItemGroup>
+
 </Project>
