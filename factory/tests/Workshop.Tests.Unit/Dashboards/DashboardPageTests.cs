@@ -6,6 +6,10 @@ namespace Workshop.Tests.Unit.Dashboards;
 
 public sealed class DashboardPageTests
 {
+	private static readonly string[] s_pipelineOrder = ["intake.json", "spec.md", "gate.json", "review-code.json", "cost.json"];
+	private static readonly JobStage[] s_happyPath =
+		[JobStage.Spec, JobStage.Build, JobStage.Gate, JobStage.Review, JobStage.Approve, JobStage.Merged];
+
 	private static readonly DateTimeOffset s_start = new(2026, 12, 7, 1, 0, 0, TimeSpan.Zero);
 
 	[Fact]
@@ -22,18 +26,18 @@ public sealed class DashboardPageTests
 	}
 
 	[Theory]
-	[InlineData(new[] { JobStage.Spec }, "spec")]
-	[InlineData(new[] { JobStage.NeedsInfo }, "intake")]
-	[InlineData(new[] { JobStage.Spec, JobStage.Build, JobStage.Gate }, "build")]
-	[InlineData(new[] { JobStage.Spec, JobStage.Build, JobStage.Gate, JobStage.Review }, "review")]
-	[InlineData(new[] { JobStage.Spec, JobStage.Build, JobStage.Gate, JobStage.Review, JobStage.Approve }, "approve")]
-	[InlineData(new[] { JobStage.Spec, JobStage.Escalated }, "human")]
-	[InlineData(new[] { JobStage.Rejected }, "done")]
-	[InlineData(new[] { JobStage.Spec, JobStage.Build, JobStage.Gate, JobStage.Review, JobStage.Approve, JobStage.Merged }, "done")]
-	public void Render_Job_LandsInItsStagesColumn(JobStage[] moves, string column)
+	[InlineData("spec", JobStage.Spec)]
+	[InlineData("intake", JobStage.NeedsInfo)]
+	[InlineData("build", JobStage.Gate)]
+	[InlineData("review", JobStage.Review)]
+	[InlineData("approve", JobStage.Approve)]
+	[InlineData("human", JobStage.Escalated)]
+	[InlineData("done", JobStage.Rejected)]
+	[InlineData("done", JobStage.Merged)]
+	public void Render_Job_LandsInItsStagesColumn(string column, JobStage stage)
 	{
 		// Arrange
-		Job job = Moved(Job.Start(42, "Add User search"), moves);
+		Job job = Reached(Job.Start(42, "Add User search"), stage);
 
 		// Act
 		string html = DashboardPage.Render([Dashboard(job)], s_start, live: false);
@@ -43,13 +47,13 @@ public sealed class DashboardPageTests
 	}
 
 	[Theory]
-	[InlineData(new[] { JobStage.Spec, JobStage.Escalated }, "your call")]
-	[InlineData(new[] { JobStage.NeedsInfo }, "asked author")]
-	[InlineData(new[] { JobStage.Rejected }, "rejected")]
-	public void Render_JobWaitingOrRejected_CarriesItsFlag(JobStage[] moves, string flag)
+	[InlineData("your call", JobStage.Escalated)]
+	[InlineData("asked author", JobStage.NeedsInfo)]
+	[InlineData("rejected", JobStage.Rejected)]
+	public void Render_JobWaitingOrRejected_CarriesItsFlag(string flag, JobStage stage)
 	{
 		// Arrange
-		Job job = Moved(Job.Start(42, "Add User search"), moves);
+		Job job = Reached(Job.Start(42, "Add User search"), stage);
 
 		// Act
 		string html = DashboardPage.Render([Dashboard(job)], s_start, live: false);
@@ -132,8 +136,7 @@ public sealed class DashboardPageTests
 		// Assert
 		int[] positions =
 		[
-			.. new[] { "intake.json", "spec.md", "gate.json", "review-code.json", "cost.json" }
-				.Select(name => html.IndexOf($"""data-file="{name}" """, StringComparison.Ordinal)),
+			.. s_pipelineOrder.Select(name => html.IndexOf($"""data-file="{name}" """, StringComparison.Ordinal)),
 		];
 		positions.Should().AllSatisfy(position => position.Should().BePositive()).And.BeInAscendingOrder();
 		html.Should().Contain("# Spec &lt;b&gt;bold&lt;/b&gt;").And.Contain("""<section class="drawer" id="job-42" """);
@@ -268,6 +271,19 @@ public sealed class DashboardPageTests
 		start.Should().BePositive($"the page has a {column} column");
 		int end = html.IndexOf("data-column=", start + 1, StringComparison.Ordinal);
 		return end < 0 ? html[start..] : html[start..end];
+	}
+
+	// The job moved along the usual path to the stage.
+	private static Job Reached(Job job, JobStage stage)
+	{
+		JobStage[] path = stage switch
+		{
+			JobStage.NeedsInfo or JobStage.Rejected => [stage],
+			JobStage.Spec => [JobStage.Spec],
+			JobStage.Escalated => [JobStage.Spec, JobStage.Escalated],
+			_ => [.. s_happyPath.TakeWhile(step => step != stage), stage],
+		};
+		return Moved(job, path);
 	}
 
 	private static Job Moved(Job job, params JobStage[] stages)
