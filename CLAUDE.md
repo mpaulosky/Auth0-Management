@@ -72,6 +72,8 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
   writes `gate.json` and `gate.log` to `factory/jobs/<issue>/`. Only `job.cs` moves a job. It also fails a branch whose
   first `src/` change comes before a `tests/` commit, that leaves a changed `src/` file under 80% line coverage, or that
   runs fewer tests than `main` did where the branch starts (`factory/jobs/main-tests.json`, from `gate.cs --baseline`).
+- The Workshop's agents are `.claude/agents/workshop-*.md`. `AgentFilesTests` pins each one's model and tools: intake
+  reads untrusted issue text, so it has no shell and no Write, and the orchestrator saves its `intake.json`.
 - The scripts in `factory/bin/` are C# file-based apps, which turn reflection-based JSON off: list every type the
   Workshop serializes in `factory/src/Workshop/WorkshopJson.cs`. `factory/` never references `src/`.
 - The Tailwind CLI writes `src/UI/wwwroot/css/app.css`, which git ignores; edit `src/UI/Styles/app.tailwind.css`.
