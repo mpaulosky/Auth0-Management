@@ -14,6 +14,7 @@ that builds it.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.8](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.8) | 2026-12-07 | fix(tests): Keep developer user secrets out of the tests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-125-fix-tests-keep-developer-user-secrets-out-of-the-tests.md) |
 | [v0.1.7](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.7) | 2026-12-07 | docs(users): Plan user management from the Articles app | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-122-docs-users-plan-user-management-from-the-articles-app.md) |
 | [v0.1.6](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.6) | 2026-12-07 | feat(workshop): Label issues that are being worked | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-116-feat-workshop-label-issues-that-are-being-worked.md) |
 | [v0.1.5](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.5) | 2026-12-07 | feat(workshop): Lint HTML in checks.sh | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-114-feat-workshop-lint-html-in-checks-sh.md) |
