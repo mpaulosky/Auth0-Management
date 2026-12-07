@@ -23,6 +23,10 @@ namespace UI.Tests.Integration.Components.Features.Palettes;
 
 public partial class PaletteEndpointTests : IClassFixture<UiWebApplicationFactory>
 {
+	// AntiforgeryOptions' default HeaderName, which the app doesn't override: the only place a token can travel
+	// when the request has no form body.
+	private const string AntiforgeryHeaderName = "RequestVerificationToken";
+
 	private readonly UiWebApplicationFactory _factory;
 
 	public PaletteEndpointTests(UiWebApplicationFactory factory)
@@ -161,7 +165,7 @@ public partial class PaletteEndpointTests : IClassFixture<UiWebApplicationFactor
 	[Theory]
 	[InlineData(null)]
 	[InlineData("application/json")]
-	public async Task PostPalette_NoFormContent_RedirectsToRootWithoutSettingCookie(string? mediaType)
+	public async Task PostPalette_MissingTokenAndNoFormContent_RedirectsToRootWithoutSettingCookie(string? mediaType)
 	{
 		// Arrange
 		using HttpClient client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
@@ -175,6 +179,34 @@ public partial class PaletteEndpointTests : IClassFixture<UiWebApplicationFactor
 		// Assert
 		response.StatusCode.Should().Be(HttpStatusCode.Found);
 		response.Headers.Location.Should().Be(new Uri("/", UriKind.Relative));
+		response.Headers.Contains("Set-Cookie").Should().BeFalse();
+	}
+
+	[Theory]
+	[InlineData(null)]
+	[InlineData("application/json")]
+	public async Task PostPalette_ValidTokenAndNoFormContent_ReturnsProblemDetailsWithPaletteUnknownCodeAndSetsNoCookie(
+		string? mediaType)
+	{
+		// Arrange
+		using HttpClient client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+		client.DefaultRequestHeaders.Add(TestAuthHandler.UserHeaderName, "a-user");
+		string token = await ScrapeAntiforgeryTokenAsync(client);
+		using HttpRequestMessage request = new(HttpMethod.Post, new Uri(PaletteEndpoints.Path, UriKind.Relative))
+		{
+			Content = mediaType is null ? null : new StringContent("{}", null, mediaType),
+		};
+		request.Headers.Add(AntiforgeryHeaderName, token);
+
+		// Act
+		HttpResponseMessage response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+		string body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+
+		// Assert
+		response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+		response.Content.Headers.ContentType?.MediaType.Should().Be("application/problem+json");
+		using JsonDocument problem = JsonDocument.Parse(body);
+		problem.RootElement.GetProperty("code").GetString().Should().Be("Palette.Unknown");
 		response.Headers.Contains("Set-Cookie").Should().BeFalse();
 	}
 
