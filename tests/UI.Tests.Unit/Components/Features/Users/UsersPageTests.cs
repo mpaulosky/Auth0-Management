@@ -9,6 +9,8 @@
 
 using AngleSharp.Dom;
 
+using Bunit.TestDoubles;
+
 using Domain.Abstractions;
 
 using Microsoft.AspNetCore.Components;
@@ -24,10 +26,15 @@ public class UsersPageTests : BunitContext
 
 	private readonly IManagementApi _managementApi = Substitute.For<IManagementApi>();
 
+	private readonly BunitPersistentComponentState _persistentState;
+
 	public UsersPageTests()
 	{
 		Services.AddSingleton(_managementApi);
 		Services.AddScoped<GetUsersHandler>();
+
+		// The page keeps its prerendered outcome in PersistentComponentState, so every render needs it.
+		_persistentState = this.AddBunitPersistentComponentState();
 
 		// The page declares InteractiveServer, so bUnit needs to know which renderer it stands in for. It resolves the
 		// renderer, after which bUnit takes no more services, so it comes last.
@@ -163,6 +170,52 @@ public class UsersPageTests : BunitContext
 			.Contain("The Users couldn't be loaded. Try again later."));
 		cut.FindAll("table").Should().BeEmpty();
 		cut.Markup.Should().NotContain("auth0-own-error-text-7f3b");
+	}
+
+	[Theory]
+	[InlineData(null)]
+	[InlineData(ManagementApiErrors.RateLimited)]
+	public void Render_PrerenderedOutcomePersisted_ShowsItWithoutLoadingAgain(string? failureCode)
+	{
+		// Arrange
+		UserSummary ada = new("auth0|ada", "Ada Lovelace", "ada@example.com");
+		if (failureCode is null)
+		{
+			SetUsers(ada);
+			SetRoles(new RoleSummary("rol_admin", "Admin"));
+			SetMembers("rol_admin", ada);
+		}
+		else
+		{
+			_managementApi.ListUsersAsync(Arg.Any<CancellationToken>())
+				.Returns(Result.Fail<IReadOnlyList<UserSummary>>(failureCode, "auth0-own-error-text-2c9e"));
+		}
+
+		IRenderedComponent<UsersPage> prerendered = Render<UsersPage>();
+		prerendered.WaitForAssertion(() => prerendered.Markup.Should().NotContain("Loading Users…"));
+		string expected = failureCode is null
+			? prerendered.Find("tbody").OuterHtml
+			: prerendered.Find("[role='alert']").OuterHtml;
+		_persistentState.TriggerOnPersisting();
+
+		// Act
+		IRenderedComponent<UsersPage> interactive = Render<UsersPage>();
+
+		// Assert
+		string markup = interactive.Markup;
+		markup.Should().NotContain("Loading Users…");
+		if (failureCode is null)
+		{
+			interactive.FindAll("tbody tr").Should().ContainSingle();
+			interactive.Find("tbody").OuterHtml.Should().Be(expected);
+		}
+		else
+		{
+			interactive.Find("[role='alert']").OuterHtml.Should().Be(expected);
+			interactive.Find("[role='alert']").TextContent.Should().Contain(ManagementApiErrors.RateLimitedMessage);
+		}
+
+		_managementApi.Received(1).ListUsersAsync(Arg.Any<CancellationToken>());
 	}
 
 	private static void AssertRow(IElement row, string name, string email, params string[] roles)

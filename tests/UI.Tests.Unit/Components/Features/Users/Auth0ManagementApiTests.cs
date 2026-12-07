@@ -61,14 +61,16 @@ public class Auth0ManagementApiTests
 	public async Task ListUsersAsync_ManagementApiReturnsSeveralPages_ReturnsEveryUser()
 	{
 		// Arrange
-		using FakeManagementApiHandler handler = new()
-		{
-			UserPages =
-			[
-				[new FakeUser("auth0|1", "Ada", "ada@example.com"), new FakeUser("auth0|2", "Bea", null)],
-				[new FakeUser("auth0|3", null, "cy@example.com")],
-			],
-		};
+		// A full first page, so the second is asked for, and a short second page, which is the last.
+		List<FakeUser> firstPage = [.. Enumerable.Range(1, 100)
+			.Select(number => new FakeUser($"auth0|{number}", $"User {number}", $"user{number}@example.com"))];
+		List<FakeUser> secondPage =
+		[
+			new FakeUser("auth0|101", "Ada", "ada@example.com"),
+			new FakeUser("auth0|102", "Bea", null),
+			new FakeUser("auth0|103", null, "cy@example.com"),
+		];
+		using FakeManagementApiHandler handler = new() { UserPages = [firstPage, secondPage] };
 		using CapturingLoggerProvider logs = new();
 		using ServiceProvider provider = ServicesWith(handler, logs);
 		IManagementApi api = provider.GetRequiredService<IManagementApi>();
@@ -79,9 +81,33 @@ public class Auth0ManagementApiTests
 		// Assert
 		result.Success.Should().BeTrue();
 		result.Value.Should().Equal(
-			new UserSummary("auth0|1", "Ada", "ada@example.com"),
-			new UserSummary("auth0|2", "Bea", null),
-			new UserSummary("auth0|3", null, "cy@example.com"));
+			firstPage.Concat(secondPage).Select(user => new UserSummary(user.Id, user.Name, user.Email)));
+	}
+
+	[Theory]
+	[InlineData(0, 1)]
+	[InlineData(1, 1)]
+	[InlineData(150, 2)]
+	[InlineData(200, 3)]
+	[InlineData(1000, 10)]
+	public async Task ListUsersAsync_PageShorterThanPageSize_RequestsNoFurtherPage(int userCount, int expectedRequests)
+	{
+		// Arrange
+		List<FakeUser> users = [.. Enumerable.Range(1, userCount)
+			.Select(number => new FakeUser($"auth0|{number}", $"User {number}", null))];
+		using FakeManagementApiHandler handler = new() { UserPages = [.. users.Chunk(100)] };
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+
+		// Act
+		Result<IReadOnlyList<UserSummary>> result = await api.ListUsersAsync(TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().BeTrue();
+		result.Value.Should().Equal(users.Select(user => new UserSummary(user.Id, user.Name, user.Email)));
+		handler.ApiRequests.Count(request => request.RequestUri!.AbsolutePath == "/api/v2/users")
+			.Should().Be(expectedRequests);
 	}
 
 	[Theory]
@@ -110,14 +136,15 @@ public class Auth0ManagementApiTests
 	public async Task ListRolesAsync_ManagementApiReturnsSeveralPages_ReturnsEveryRole()
 	{
 		// Arrange
-		using FakeManagementApiHandler handler = new()
-		{
-			RolePages =
-			[
-				[new FakeRole("rol_1", "Admin"), new FakeRole("rol_2", "Editor")],
-				[new FakeRole("rol_3", "Viewer")],
-			],
-		};
+		// A full first page, so the second is asked for, and a short second page, which is the last.
+		List<FakeRole> firstPage = [.. Enumerable.Range(1, 100).Select(number => new FakeRole($"rol_{number}", $"Role {number}"))];
+		List<FakeRole> secondPage =
+		[
+			new FakeRole("rol_101", "Admin"),
+			new FakeRole("rol_102", "Editor"),
+			new FakeRole("rol_103", "Viewer"),
+		];
+		using FakeManagementApiHandler handler = new() { RolePages = [firstPage, secondPage] };
 		using CapturingLoggerProvider logs = new();
 		using ServiceProvider provider = ServicesWith(handler, logs);
 		IManagementApi api = provider.GetRequiredService<IManagementApi>();
@@ -127,10 +154,31 @@ public class Auth0ManagementApiTests
 
 		// Assert
 		result.Success.Should().BeTrue();
-		result.Value.Should().Equal(
-			new RoleSummary("rol_1", "Admin"),
-			new RoleSummary("rol_2", "Editor"),
-			new RoleSummary("rol_3", "Viewer"));
+		result.Value.Should().Equal(firstPage.Concat(secondPage).Select(role => new RoleSummary(role.Id, role.Name)));
+	}
+
+	[Theory]
+	[InlineData(0, 1)]
+	[InlineData(1, 1)]
+	[InlineData(150, 2)]
+	[InlineData(200, 3)]
+	public async Task ListRolesAsync_PageShorterThanPageSize_RequestsNoFurtherPage(int roleCount, int expectedRequests)
+	{
+		// Arrange
+		List<FakeRole> roles = [.. Enumerable.Range(1, roleCount).Select(number => new FakeRole($"rol_{number}", $"Role {number}"))];
+		using FakeManagementApiHandler handler = new() { RolePages = [.. roles.Chunk(100)] };
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+
+		// Act
+		Result<IReadOnlyList<RoleSummary>> result = await api.ListRolesAsync(TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().BeTrue();
+		result.Value.Should().Equal(roles.Select(role => new RoleSummary(role.Id, role.Name)));
+		handler.ApiRequests.Count(request => request.RequestUri!.AbsolutePath == "/api/v2/roles")
+			.Should().Be(expectedRequests);
 	}
 
 	[Fact]
