@@ -20,7 +20,11 @@ namespace UI.Components.Features.Users;
 /// </summary>
 /// <remarks>
 ///   It reads the Admin Role's members rather than the User's Roles, so it needs only the <c>read:roles</c> and
-///   <c>read:role_members</c> scopes the app already has.
+///   <c>read:role_members</c> scopes the app already has. A <c>ManagementApi.Forbidden</c> answer, which means the
+///   Machine to Machine application lost one of those scopes, removes the Admin's access and logs an Error, so losing
+///   a scope doesn't quietly turn the check off. Every other failed call, including a token request that fails (a
+///   refused or outdated client secret, say) and comes back as <c>ManagementApi.Unavailable</c>, keeps the access
+///   until the next check and logs only a Warning.
 /// </remarks>
 public sealed partial class AdminRevalidationHandler
 {
@@ -45,8 +49,10 @@ public sealed partial class AdminRevalidationHandler
 	/// <param name="cancellationToken">Cancels the Management API calls; a cancellation propagates.</param>
 	/// <returns>
 	///   <see langword="true" /> for a Visitor, a User without the Admin Role, an Admin who's still a member of the
-	///   Tenant's Admin Role, or when the Management API call failed, which keeps the state until the next check.
-	///   <see langword="false" /> for an Admin with no identifier, or one the Tenant's Admin Role no longer includes.
+	///   Tenant's Admin Role, or when a Management API call failed with any code but
+	///   <see cref="ManagementApiErrors.Forbidden" />, which keeps the state until the next check.
+	///   <see langword="false" /> for an Admin with no identifier, one the Tenant's Admin Role no longer includes, or
+	///   when a Management API call failed with <see cref="ManagementApiErrors.Forbidden" />.
 	/// </returns>
 	public async Task<bool> IsStillValidAsync(ClaimsPrincipal user, CancellationToken cancellationToken)
 	{
@@ -67,7 +73,7 @@ public sealed partial class AdminRevalidationHandler
 			await _managementApi.ListRolesAsync(cancellationToken).ConfigureAwait(false);
 		if (roles.Failure)
 		{
-			return KeepState(roles);
+			return HandleFailure(roles);
 		}
 
 		RoleSummary? adminRole = (roles.Value ?? []).FirstOrDefault(role =>
@@ -81,19 +87,32 @@ public sealed partial class AdminRevalidationHandler
 			await _managementApi.ListRoleMembersAsync(adminRole.Id, cancellationToken).ConfigureAwait(false);
 		if (members.Failure)
 		{
-			return KeepState(members);
+			return HandleFailure(members);
 		}
 
 		return (members.Value ?? []).Any(member => string.Equals(member.Id, userId, StringComparison.Ordinal));
 	}
 
-	private bool KeepState(Result failed)
+	private bool HandleFailure(Result failed)
 	{
 		// Only called for a failed Result, and a failed Result always has an Error.
-		LogRevalidationFailed(failed.Error!.Code);
+		string code = failed.Error!.Code;
+		if (string.Equals(code, ManagementApiErrors.Forbidden, StringComparison.Ordinal))
+		{
+			LogRevalidationForbidden(code);
+
+			return false;
+		}
+
+		LogRevalidationFailed(code);
 
 		return true;
 	}
+
+	[LoggerMessage(Level = LogLevel.Error,
+		Message = "Revalidating an Admin's access failed with {ErrorCode}; their access is removed because the Machine " +
+			"to Machine application isn't allowed the call")]
+	private partial void LogRevalidationForbidden(string errorCode);
 
 	[LoggerMessage(Level = LogLevel.Warning,
 		Message = "Revalidating an Admin's access failed with {ErrorCode}; their access stays until the next check")]
