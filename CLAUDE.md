@@ -46,6 +46,7 @@ factory/checks.sh                                       # every lint, build and 
 factory/checks.sh --merge                               # adds the slow tier (AppHost and E2E tests)
 git config core.hooksPath .github/hooks                 # once per clone: the pre-push hook runs checks.sh
 dotnet run factory/bin/job.cs -- list                   # the Workshop's jobs (new, move, show, list, queue, next)
+dotnet run factory/bin/gate.cs -- <issue>               # gate the job's worktree at .worktrees/<issue>
 dotnet build Auth0Management.slnx                       # build
 dotnet test --project tests/<Project>/<Project>.csproj  # one test project
 dotnet run --project src/UI                             # the app alone
@@ -65,6 +66,8 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
   ReportGenerator (a local tool in `dotnet-tools.json`) into `TestResults/coverage/`; CI uploads that folder.
 - `job.cs queue`, `next` and the moves to and from NeedsInfo and Escalated call GitHub through `gh api`, which fills
   `{owner}/{repo}` from the repository it runs in. Tests substitute `ICommandRunner` or `IIssueTracker`; none calls gh.
+- `gate.cs` runs the main checkout's `checks.sh --in .worktrees/<issue>`, so a job can't weaken its own checks, and
+  writes `gate.json` and `gate.log` to `factory/jobs/<issue>/`. Only `job.cs` moves a job.
 - The scripts in `factory/bin/` are C# file-based apps, which turn reflection-based JSON off: list every type the
   Workshop serializes in `factory/src/Workshop/WorkshopJson.cs`. `factory/` never references `src/`.
 - The Tailwind CLI writes `src/UI/wwwroot/css/app.css`, which git ignores; edit `src/UI/Styles/app.tailwind.css`.
