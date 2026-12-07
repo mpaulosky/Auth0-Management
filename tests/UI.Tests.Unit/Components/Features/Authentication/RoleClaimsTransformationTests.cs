@@ -204,6 +204,72 @@ public class RoleClaimsTransformationTests
 		result.FindAll(ClaimTypes.Role).Should().ContainSingle().Which.Value.Should().Be("Admin");
 	}
 
+	[Fact]
+	public async Task TransformAsync_RolesAdded_LeavesInputPrincipalUnchanged()
+	{
+		// Arrange
+		ClaimsPrincipal principal = new(
+		[
+			new ClaimsIdentity([new Claim(Auth0Options.DefaultRoleClaimType, "Admin")], "Test"),
+			new ClaimsIdentity([new Claim("second", "value")], "Second"),
+		]);
+		Claim[][] claimsBefore = [.. principal.Identities.Select(identity => identity.Claims.ToArray())];
+
+		// Act
+		ClaimsPrincipal result = await _sut.TransformAsync(principal);
+
+		// Assert
+		result.IsInRole(ApplicationConstants.AdminRole).Should().BeTrue();
+		principal.FindAll(ClaimTypes.Role).Should().BeEmpty();
+		principal.IsInRole(ApplicationConstants.AdminRole).Should().BeFalse();
+		principal.Identities.Select(identity => identity.Claims.ToArray())
+			.Should().BeEquivalentTo(claimsBefore, options => options.WithStrictOrdering().ComparingByMembers<Claim>());
+	}
+
+	[Fact]
+	public async Task TransformAsync_RolesAdded_ReturnsNewPrincipalWithClonedIdentitiesInOrder()
+	{
+		// Arrange
+		ClaimsIdentity first = new([new Claim(Auth0Options.DefaultRoleClaimType, "[\"User\",\"Admin\"]")], "Test");
+		ClaimsIdentity second = new([new Claim("second", "value")], "Second");
+		ClaimsIdentity third = new([new Claim("third", "value")], "Third");
+		ClaimsPrincipal principal = new([first, second, third]);
+
+		// Act
+		ClaimsPrincipal result = await _sut.TransformAsync(principal);
+
+		// Assert
+		result.Should().NotBeSameAs(principal);
+		ClaimsIdentity[] identities = [.. result.Identities];
+		identities.Should().HaveCount(3);
+		identities.Should().AllSatisfy(identity =>
+			principal.Identities.Should().NotContain(input => ReferenceEquals(input, identity)));
+		identities.Select(identity => identity.AuthenticationType).Should().Equal("Test", "Second", "Third");
+		identities[0].FindAll(ClaimTypes.Role).Select(claim => claim.Value).Should().Equal("User", "Admin");
+		identities[1].FindAll(ClaimTypes.Role).Should().BeEmpty();
+		identities[2].FindAll(ClaimTypes.Role).Should().BeEmpty();
+	}
+
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task TransformAsync_NoMissingRoles_ReturnsSameInstance(bool rolesAlreadyMapped)
+	{
+		// Arrange
+		ClaimsPrincipal principal = rolesAlreadyMapped
+			? CreateAuthenticatedPrincipal(
+				new Claim(Auth0Options.DefaultRoleClaimType, "[\"User\",\"Admin\"]"),
+				new Claim(ClaimTypes.Role, "User"),
+				new Claim(ClaimTypes.Role, "Admin"))
+			: CreateAuthenticatedPrincipal(new Claim("other", "value"));
+
+		// Act
+		ClaimsPrincipal result = await _sut.TransformAsync(principal);
+
+		// Assert
+		result.Should().BeSameAs(principal);
+	}
+
 	private static ClaimsPrincipal CreateAuthenticatedPrincipal(params Claim[] claims) =>
 		new(new ClaimsIdentity(claims, "Test"));
 }
