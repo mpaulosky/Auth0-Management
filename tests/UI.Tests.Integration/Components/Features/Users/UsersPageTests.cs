@@ -11,6 +11,7 @@ using System.Net;
 
 using Domain.Abstractions;
 
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.AspNetCore.WebUtilities;
@@ -120,6 +121,43 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 		response.StatusCode.Should().Be(HttpStatusCode.NotFound);
 	}
 
+	// The largest list the page shows: Auth0's 1,000-User limit, every User with a long ID, name and email and in five
+	// Roles. With nothing in the way, the circuit starts with the prerendered outcome and shows it without calling the
+	// Management API again, however many Users it holds.
+	[Theory]
+	[InlineData(2)]
+	[InlineData(LargeTenantManagementApi.MaxUsers)]
+	public async Task StartCircuit_AdminAfterPrerender_ShowsPersistedUsersWithoutLoadingAgain(int userCount)
+	{
+		// Arrange
+		using CancellationTokenSource timeout =
+			CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+		timeout.CancelAfter(TimeSpan.FromSeconds(30));
+		LargeTenantManagementApi managementApi = new(userCount);
+		WebApplicationFactory<Program> factory = _factory.WithWebHostBuilder(builder =>
+			builder.ConfigureTestServices(services => services.AddSingleton<IManagementApi>(managementApi)));
+		using HttpClient client = factory.CreateClient();
+		AddAdminHeaders(client);
+		Uri pageUri = new(client.BaseAddress!, UsersPath); // CreateClient always sets BaseAddress.
+		string html = await client.GetStringAsync(pageUri, timeout.Token);
+		int usersLoadsWhilePrerendering = managementApi.UsersLoads;
+		await using BlazorCircuitClient circuit = await BlazorCircuitClient.ConnectAsync(factory.Server, headers =>
+		{
+			headers.Append(TestAuthHandler.UserHeaderName, "an-admin");
+			headers.Append(TestAuthHandler.RoleClaimHeaderName, "Admin");
+		}, timeout.Token);
+
+		// Act
+		string? circuitId = await circuit.StartCircuitAsync(client.BaseAddress!, pageUri, html, timeout.Token);
+		await circuit.AddRootComponentsAsync(html, timeout.Token);
+		await circuit.WaitForRenderBatchHoldingAsync(LargeTenantManagementApi.EmailOf(userCount - 1), timeout.Token);
+
+		// Assert
+		usersLoadsWhilePrerendering.Should().Be(1);
+		circuitId.Should().NotBeNullOrEmpty();
+		managementApi.UsersLoads.Should().Be(1, "the circuit shows the prerendered Users instead of loading them again");
+	}
+
 	private static void AddAdminHeaders(HttpClient client)
 	{
 		client.DefaultRequestHeaders.Add(TestAuthHandler.UserHeaderName, "an-admin");
@@ -132,6 +170,43 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 			builder.ConfigureTestServices(services => services.AddSingleton(managementApi)));
 
 		return factory.CreateClient(options ?? new WebApplicationFactoryClientOptions());
+	}
+
+	// A Tenant of up to Auth0's 1,000-User limit, with fields as long as real ones get: an ID in the longest common form
+	// (a Google User's), a 64-character name and email, and every User in five Roles with long names.
+	private sealed class LargeTenantManagementApi(int userCount) : IManagementApi
+	{
+		public const int MaxUsers = 1000;
+
+		private const int RoleCount = 5;
+
+		private readonly UserSummary[] _users = [.. Enumerable.Range(0, userCount).Select(index => new UserSummary(
+			$"google-oauth2|{index:D21}", $"Maximiliana Alexandrovna Konstantinopoulou-Wetherington {index:D4}",
+			EmailOf(index)))];
+
+		private int _usersLoads;
+
+		public int UsersLoads => Volatile.Read(ref _usersLoads);
+
+		public static string EmailOf(int index) =>
+			$"maximiliana.konstantinopoulou-wetherington.{index:D4}@example.com";
+
+		public Task<Result<IReadOnlyList<UserSummary>>> ListUsersAsync(CancellationToken cancellationToken)
+		{
+			Interlocked.Increment(ref _usersLoads);
+
+			return Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>(_users));
+		}
+
+		public Task<Result<IReadOnlyList<RoleSummary>>> ListRolesAsync(CancellationToken cancellationToken) =>
+			Task.FromResult(Result.Ok<IReadOnlyList<RoleSummary>>([
+				.. Enumerable.Range(0, RoleCount).Select(index =>
+					new RoleSummary($"rol_{index:D16}", $"Regional Operations Approver {index}")),
+			]));
+
+		public Task<Result<IReadOnlyList<UserSummary>>> ListRoleMembersAsync(string roleId,
+			CancellationToken cancellationToken) =>
+			Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>(_users));
 	}
 
 	// This project has no mocking library, so the substitute is written by hand: it serves two Users and two Roles and
