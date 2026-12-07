@@ -39,6 +39,7 @@ Its settings come from user secrets or environment variables, never from the sig
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.19](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.19) | 2026-12-07 | fix(workshop): Open a dashboard tab only when none is open | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-156-fix-workshop-open-a-dashboard-tab-only-when-none-is-open.md) |
 | [v0.1.18](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.18) | 2026-12-07 | test(auth): Add a static rule against header-driven sign-in | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-154-test-auth-add-a-static-rule-against-header-driven-sign-in.md) |
 | [v0.1.17](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.17) | 2026-12-07 | fix(workshop): Let a job with a new package reach the approver | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-152-fix-workshop-let-a-job-with-a-new-package-reach-the-approver.md) |
 | [v0.1.16](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.16) | 2026-12-07 | fix(workshop): Run the dashboard's port tests alone | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-150-fix-workshop-run-the-dashboard-s-port-tests-alone.md) |
@@ -48,7 +49,6 @@ Its settings come from user secrets or environment variables, never from the sig
 | [v0.1.12](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.12) | 2026-12-07 | fix(workshop): Unblock the checks: dashboard shutdown and shellcheck 0.12 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-138-fix-workshop-unblock-the-checks-dashboard-shutdown-and-shellcheck-0-12.md) |
 | [v0.1.11](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.11) | 2026-12-07 | test(auth): Pick the handler fixture by its full name | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-134-test-auth-pick-the-handler-fixture-by-its-full-name.md) |
 | [v0.1.10](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.10) | 2026-12-07 | test(auth): Merge the duplicate authentication handler rule helpers | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-130-test-auth-merge-the-duplicate-authentication-handler-rule-helpers.md) |
-| [v0.1.9](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.9) | 2026-12-07 | chore(workshop): Clean up merged branches and worktrees | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-128-chore-workshop-clean-up-merged-branches-and-worktrees.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
