@@ -40,6 +40,12 @@ public class UiWebApplicationFactory : WebApplicationFactory<Program>
 	/// </summary>
 	public const string PlaceholderClientSecret = "placeholder-client-secret";
 
+	/// <summary>
+	///   Whether the app gets <see cref="TestAuthHandler" /> as its default authenticate scheme. A derived fixture
+	///   returns <see langword="false" /> to run the app with only its own authentication registrations.
+	/// </summary>
+	protected virtual bool UsesTestAuthHandler => true;
+
 	/// <inheritdoc />
 	protected override void ConfigureWebHost(IWebHostBuilder builder)
 	{
@@ -54,13 +60,16 @@ public class UiWebApplicationFactory : WebApplicationFactory<Program>
 
 		builder.ConfigureTestServices(services =>
 		{
-			services.AddAuthentication()
-				.AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, null);
+			if (UsesTestAuthHandler)
+			{
+				services.AddAuthentication()
+					.AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, null);
 
-			// A plain AddAuthentication(TestAuthHandler.SchemeName) loses to the Auth0 SDK's own
-			// scheme-specific defaults, so the default scheme is forced here instead.
-			services.Configure<AuthenticationOptions>(options =>
-				options.DefaultAuthenticateScheme = TestAuthHandler.SchemeName);
+				// A plain AddAuthentication(TestAuthHandler.SchemeName) loses to the Auth0 SDK's own
+				// scheme-specific defaults, so the default scheme is forced here instead.
+				services.Configure<AuthenticationOptions>(options =>
+					options.DefaultAuthenticateScheme = TestAuthHandler.SchemeName);
+			}
 
 			// Configure (not PostConfigure) runs before OpenIdConnect's own post-configure turns Configuration
 			// into a static configuration manager, so the handler never fetches the discovery document.
