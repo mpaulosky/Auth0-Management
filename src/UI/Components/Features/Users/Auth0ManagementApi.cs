@@ -35,6 +35,11 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 	private const int RolesPerPage = 100;
 	private const int MembersPerPage = 100;
 
+	// Auth0 serves only the first 1,000 Users of the list and answers 400 (invalid_paging) for a page that starts past
+	// them. The SDK's pager asks for the next page until one comes back empty, so the pager stops after the tenth itself.
+	private const int UsersListLimit = 1000;
+	private const int MaxUserPages = UsersListLimit / UsersPerPage;
+
 	private readonly IHttpClientFactory _httpClientFactory;
 	private readonly ILogger<Auth0ManagementApi> _logger;
 	private readonly string _domain;
@@ -73,9 +78,14 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 				new ListUsersRequestParameters { PerPage = UsersPerPage, IncludeTotals = true },
 				cancellationToken: cancellationToken).ConfigureAwait(false);
 			List<UserSummary> users = [];
-			await foreach (UserResponseSchema user in pager.WithCancellation(cancellationToken).ConfigureAwait(false))
+			int pages = 0;
+			await foreach (Page<UserResponseSchema> page in pager.AsPagesAsync(cancellationToken).ConfigureAwait(false))
 			{
-				users.Add(new UserSummary(user.UserId ?? string.Empty, user.Name, user.Email));
+				users.AddRange(page.Items.Select(user => new UserSummary(user.UserId ?? string.Empty, user.Name, user.Email)));
+				if (++pages == MaxUserPages)
+				{
+					break;
+				}
 			}
 
 			return users;

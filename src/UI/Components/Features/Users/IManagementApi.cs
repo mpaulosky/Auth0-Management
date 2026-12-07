@@ -19,10 +19,11 @@ namespace UI.Components.Features.Users;
 public interface IManagementApi
 {
 	/// <summary>
-	///   Lists every User of the Tenant.
+	///   Lists every User of the Tenant, up to Auth0's limit of 1,000: the Management API's Users list serves only its
+	///   first 1,000 records, so a Tenant with more gets its first 1,000 Users and no failure.
 	/// </summary>
 	/// <param name="cancellationToken">Cancels the call.</param>
-	/// <returns>Every User, or a failure.</returns>
+	/// <returns>Every User, at most 1,000, or a failure.</returns>
 	Task<Result<IReadOnlyList<UserSummary>>> ListUsersAsync(CancellationToken cancellationToken);
 
 	/// <summary>
