@@ -69,7 +69,97 @@ public class HeaderSignInTests
 	// types too, since the compiler moves the bodies of lambdas, closures and async methods into nested types.
 	private sealed class HeaderSignInRule : ICustomRule
 	{
-		public bool MeetsRule(TypeDefinition type) => false;
+		private const string HttpNamespace = "Microsoft.AspNetCore.Http";
+
+		public bool MeetsRule(TypeDefinition type)
+		{
+			List<TypeDefinition> declared = [.. SelfAndNested(type)];
+			if (declared.Exists(SetsUser))
+			{
+				return true;
+			}
+
+			return RunsBeforeAuthorization(type) && declared.Exists(ReadsHeaders);
+		}
+
+		private static IEnumerable<TypeDefinition> SelfAndNested(TypeDefinition type)
+		{
+			yield return type;
+			foreach (TypeDefinition nested in type.NestedTypes)
+			{
+				foreach (TypeDefinition descendant in SelfAndNested(nested))
+				{
+					yield return descendant;
+				}
+			}
+		}
+
+		private static IEnumerable<Instruction> Instructions(TypeDefinition type) =>
+			type.Methods.Where(method => method.HasBody).SelectMany(method => method.Body.Instructions);
+
+		private static bool SetsUser(TypeDefinition type) =>
+			Instructions(type).Any(instruction => instruction.Operand is MethodReference
+			{
+				Name: "set_User",
+				DeclaringType: { Namespace: HttpNamespace, Name: "HttpContext" or "DefaultHttpContext" },
+			});
+
+		// A claims transformation or middleware runs on every request before authorization, so a header it reads could
+		// decide who the caller is. Hoisted locals of an async method become fields, so field types count as well.
+		private static bool ReadsHeaders(TypeDefinition type) =>
+			type.Fields.Any(field => IsHeaderDictionary(field.FieldType))
+			|| type.Methods.Where(method => method.HasBody)
+				.SelectMany(method => method.Body.Variables)
+				.Any(variable => IsHeaderDictionary(variable.VariableType))
+			|| Instructions(type).Any(instruction => instruction.Operand is MethodReference method && ReadsHeaders(method));
+
+		private static bool ReadsHeaders(MethodReference method) =>
+			method is { Name: "get_Headers", DeclaringType: { Namespace: HttpNamespace, Name: "HttpRequest" } }
+			|| IsHeaderDictionary(method.DeclaringType)
+			|| IsHeaderDictionary(method.ReturnType)
+			|| method.Parameters.Any(parameter => IsHeaderDictionary(parameter.ParameterType));
+
+		private static bool IsHeaderDictionary(TypeReference type) =>
+			type is { Namespace: HttpNamespace, Name: "IHeaderDictionary" };
+
+		// NetArchTest's interface checks compare Cecil definitions and may miss an interface a base type implements, so
+		// the rule resolves the type with reflection, as AuthenticationHandlerTests does.
+		private static bool RunsBeforeAuthorization(TypeDefinition type)
+		{
+			string name = $"{ToReflectionName(type.FullName)}, {type.Module.Assembly.FullName}";
+			Type resolved = Type.GetType(name)
+				?? throw new InvalidOperationException($"The type {name} couldn't be resolved, so the rule can't check it.");
+			return typeof(IClaimsTransformation).IsAssignableFrom(resolved)
+				|| typeof(IMiddleware).IsAssignableFrom(resolved)
+				|| IsConventionMiddleware(resolved);
+		}
+
+		private static bool IsConventionMiddleware(Type type) =>
+			type.GetMethods(BindingFlags.Public | BindingFlags.Instance).Any(method =>
+				method.Name is "Invoke" or "InvokeAsync"
+				&& method.GetParameters() is [{ ParameterType: Type first }, ..]
+				&& first == typeof(HttpContext));
+
+		// Cecil writes a type's full name unescaped and separates nested types with '/', but Type.GetType reads an
+		// assembly-qualified name, where ',', '[', ']', '&', '*', '+' and '\' are special.
+		private static string ToReflectionName(string cecilFullName) =>
+			string.Join('+', cecilFullName.Split('/').Select(EscapeSegment));
+
+		private static string EscapeSegment(string segment)
+		{
+			StringBuilder escaped = new(segment.Length);
+			foreach (char character in segment)
+			{
+				if (character is ',' or '[' or ']' or '&' or '*' or '+' or '\\')
+				{
+					escaped.Append('\\');
+				}
+
+				escaped.Append(character);
+			}
+
+			return escaped.ToString();
+		}
 	}
 
 	// NetArchTest.Rules has no full-name predicate, and HaveName matches the simple name, which a same-named type
