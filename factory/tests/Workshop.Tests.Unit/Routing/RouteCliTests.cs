@@ -64,6 +64,8 @@ public sealed class RouteCliTests : IDisposable
 	[InlineData("""{ "risk": "low" }""")]
 	[InlineData("""{ "risk": "low", "surfaces": ["database"] }""")]
 	[InlineData("""{ "risk": 0, "surfaces": [] }""")]
+	[InlineData("""{ "risk": " 1", "surfaces": [] }""")]
+	[InlineData("""{ "risk": "low", "surfaces": [null] }""")]
 	public async Task RunAsync_UnreadableTriage_IsRefusedAndWritesNoRoute(string intake)
 	{
 		// Arrange

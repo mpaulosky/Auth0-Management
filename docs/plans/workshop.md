@@ -61,6 +61,10 @@ The scripts are C# file-based apps (`dotnet run factory/bin/job.cs -- <args>`), 
 
 Intake runs on Fable once per issue; spec-writer, builder and approver run on Opus.
 
+The table lives in `factory/config.json` under `routing`, as model aliases (`haiku`, `sonnet`, `opus`, `fable`).
+`route.cs <issue>` reads intake's `risk` and `surfaces` from `factory/jobs/<issue>/intake.json` and writes the reviewers
+to `route.json` beside it.
+
 Prices for the per-job cost figure (USD per million tokens, checked 2026-12-06 against
 [Anthropic's pricing page](https://platform.claude.com/docs/en/about-claude/pricing)):
 
