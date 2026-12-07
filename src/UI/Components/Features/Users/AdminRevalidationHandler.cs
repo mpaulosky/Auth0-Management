@@ -21,9 +21,10 @@ namespace UI.Components.Features.Users;
 /// <remarks>
 ///   It reads the Admin Role's members rather than the User's Roles, so it needs only the <c>read:roles</c> and
 ///   <c>read:role_members</c> scopes the app already has. A <c>ManagementApi.Forbidden</c> answer, which means the
-///   Machine to Machine application lost one of those scopes, removes the Admin's access and logs an Error, so the
-///   check never quietly stops working. Every other failed call keeps the access until the next check and logs a
-///   Warning.
+///   Machine to Machine application lost one of those scopes, removes the Admin's access and logs an Error, so losing
+///   a scope doesn't quietly turn the check off. Every other failed call, including a token request that fails (a
+///   refused or outdated client secret, say) and comes back as <c>ManagementApi.Unavailable</c>, keeps the access
+///   until the next check and logs only a Warning.
 /// </remarks>
 public sealed partial class AdminRevalidationHandler
 {
