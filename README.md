@@ -11,5 +11,10 @@ that builds it.
 <!-- The release workflow writes this table from PR titles, which Markdown lint can reject. -->
 <!-- markdownlint-disable -->
 <!-- RELEASES_START -->
+
+| Version | Date | Title | Blog post |
+| ------- | ---- | ----- | --------- |
+| [v0.1.0](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.0) | 2026-12-07 | feat(workshop): Publish a Release and a blog post for each merged PR | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-98-feat-workshop-publish-a-release-and-a-blog-post-for-each-merged-pr.md) |
+
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
