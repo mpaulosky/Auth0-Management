@@ -56,6 +56,7 @@ public class AuthenticationHandlerTests
 		string expected)
 	{
 		// Arrange
+		ArgumentNullException.ThrowIfNull(cecilFullName);
 
 		// Act
 		string reflectionName = AuthenticationHandlerRule.ToReflectionName(cecilFullName);
@@ -69,7 +70,7 @@ public class AuthenticationHandlerTests
 
 	// NetArchTest's Inherit and ImplementInterface compare Cecil definitions and may miss inherited interfaces or closed
 	// generic bases, so the rule resolves each type with reflection and walks its base types and interfaces there.
-	private sealed class AuthenticationHandlerRule : ICustomRule
+	internal sealed class AuthenticationHandlerRule : ICustomRule
 	{
 		public bool MeetsRule(TypeDefinition type)
 		{
@@ -100,7 +101,7 @@ public class AuthenticationHandlerTests
 		// Cecil writes a type's full name unescaped and separates nested types with '/', but Type.GetType reads an
 		// assembly-qualified name, where ',', '[', ']', '&', '*', '+' and '\' are special. Escaping each nested segment
 		// before joining them with '+' resolves even a type whose name holds one of those characters.
-		private static string ToReflectionName(string cecilFullName) =>
+		internal static string ToReflectionName(string cecilFullName) =>
 			string.Join('+', cecilFullName.Split('/').Select(EscapeSegment));
 
 		private static string EscapeSegment(string segment)
