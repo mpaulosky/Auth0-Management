@@ -83,8 +83,10 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 		managementApi.Calls.Should().Be(0);
 	}
 
+	// The page isn't prerendered, so the first HTML holds only the marker the circuit starts it from: the Users load
+	// once, in the circuit, instead of once while prerendering and again when the circuit starts.
 	[Fact]
-	public async Task GetUsers_Admin_ReturnsOkListingUsersInteractively()
+	public async Task GetUsers_Admin_ReturnsOkWithInteractivePageWithoutLoadingUsers()
 	{
 		// Arrange
 		RecordingManagementApi managementApi = new();
@@ -98,11 +100,9 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 
 		// Assert
 		response.StatusCode.Should().Be(HttpStatusCode.OK);
-		html.Should().Contain("Ada Lovelace").And.Contain("ada@example.com");
-		html.Should().Contain("Grace Hopper").And.Contain("grace@example.com");
-		html.Should().MatchRegex(">\\s*Admin\\s*</span>").And.MatchRegex(">\\s*Viewer\\s*</span>");
 		html.Should().MatchRegex("<!--Blazor:[^>]*\"type\":\"server\"");
-		managementApi.Calls.Should().BePositive();
+		html.Should().NotContain("Ada Lovelace").And.NotContain("Grace Hopper");
+		managementApi.Calls.Should().Be(0);
 	}
 
 	[Fact]
@@ -121,13 +121,13 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 		response.StatusCode.Should().Be(HttpStatusCode.NotFound);
 	}
 
-	// The largest list the page shows: Auth0's 1,000-User limit, every User with a long ID, name and email and in five
-	// Roles. With nothing in the way, the circuit starts with the prerendered outcome and shows it without calling the
-	// Management API again, however many Users it holds.
+	// A visit is the page's HTML and then its circuit. The Users and Roles load once, in the circuit, and that holds up to
+	// the largest list the page shows: Auth0's 1,000-User limit, every User with a long ID, name and email and in five
+	// Roles. Nothing the size of the list goes from the browser to the hub, so its inbound message limit never applies.
 	[Theory]
 	[InlineData(2)]
 	[InlineData(LargeTenantManagementApi.MaxUsers)]
-	public async Task StartCircuit_AdminAfterPrerender_ShowsPersistedUsersWithoutLoadingAgain(int userCount)
+	public async Task StartCircuit_AdminVisitsUsers_ListsUsersAndRolesOnce(int userCount)
 	{
 		// Arrange
 		using CancellationTokenSource timeout =
@@ -140,7 +140,7 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 		AddAdminHeaders(client);
 		Uri pageUri = new(client.BaseAddress!, UsersPath); // CreateClient always sets BaseAddress.
 		string html = await client.GetStringAsync(pageUri, timeout.Token);
-		int usersLoadsWhilePrerendering = managementApi.UsersLoads;
+		int usersLoadsBeforeCircuit = managementApi.UsersLoads;
 		await using BlazorCircuitClient circuit = await BlazorCircuitClient.ConnectAsync(factory.Server, headers =>
 		{
 			headers.Append(TestAuthHandler.UserHeaderName, "an-admin");
@@ -153,9 +153,10 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 		await circuit.WaitForRenderBatchHoldingAsync(LargeTenantManagementApi.EmailOf(userCount - 1), timeout.Token);
 
 		// Assert
-		usersLoadsWhilePrerendering.Should().Be(1);
+		usersLoadsBeforeCircuit.Should().Be(0, "the page's HTML isn't prerendered, so it loads nothing");
 		circuitId.Should().NotBeNullOrEmpty();
-		managementApi.UsersLoads.Should().Be(1, "the circuit shows the prerendered Users instead of loading them again");
+		managementApi.UsersLoads.Should().Be(1, "the circuit lists the Users once per visit");
+		managementApi.RolesLoads.Should().Be(1, "the circuit lists the Roles once per visit");
 	}
 
 	private static void AddAdminHeaders(HttpClient client)
@@ -186,7 +187,11 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 
 		private int _usersLoads;
 
+		private int _rolesLoads;
+
 		public int UsersLoads => Volatile.Read(ref _usersLoads);
+
+		public int RolesLoads => Volatile.Read(ref _rolesLoads);
 
 		public static string EmailOf(int index) =>
 			$"maximiliana.konstantinopoulou-wetherington.{index:D4}@example.com";
@@ -198,11 +203,15 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 			return Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>(_users));
 		}
 
-		public Task<Result<IReadOnlyList<RoleSummary>>> ListRolesAsync(CancellationToken cancellationToken) =>
-			Task.FromResult(Result.Ok<IReadOnlyList<RoleSummary>>([
+		public Task<Result<IReadOnlyList<RoleSummary>>> ListRolesAsync(CancellationToken cancellationToken)
+		{
+			Interlocked.Increment(ref _rolesLoads);
+
+			return Task.FromResult(Result.Ok<IReadOnlyList<RoleSummary>>([
 				.. Enumerable.Range(0, RoleCount).Select(index =>
 					new RoleSummary($"rol_{index:D16}", $"Regional Operations Approver {index}")),
 			]));
+		}
 
 		public Task<Result<IReadOnlyList<UserSummary>>> ListRoleMembersAsync(string roleId,
 			CancellationToken cancellationToken) =>
