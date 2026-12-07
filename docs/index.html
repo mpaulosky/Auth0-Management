@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.22">v0.1.22</a></td>
+                <td>2026-12-07</td>
+                <td>fix(auth): Revalidate Admin access in open interactive pages</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-180-fix-auth-revalidate-admin-access-in-open-interactive-pages.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.21">v0.1.21</a></td>
                 <td>2026-12-07</td>
                 <td>docs(claude): Trim CLAUDE.md and move the script notes to factory/</td>
@@ -282,12 +288,6 @@
                 <td>test(auth): Guard other header-driven sign-in paths in the app</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-141-test-auth-guard-other-header-driven-sign-in-paths-in-the-app.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.12">v0.1.12</a></td>
-                <td>2026-12-07</td>
-                <td>fix(workshop): Unblock the checks: dashboard shutdown and shellcheck 0.12</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-138-fix-workshop-unblock-the-checks-dashboard-shutdown-and-shellcheck-0-12.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-07">7 Dec 2026</time><span class="post-tag">v0.1.22</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-180-fix-auth-revalidate-admin-access-in-open-interactive-pages.md">fix(auth): Revalidate Admin access in open interactive pages</a></h3>
+              <p class="post-excerpt">An Admin who has the Admin Role removed in the Tenant keeps Admin access in any interactive page they already have open. The circuit&#x27;s authentication state comes from the cookie and nobody checks it…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/180">PR #180</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-07">7 Dec 2026</time><span class="post-tag">v0.1.21</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-141-test-auth-guard-other-header-driven-sign-in-paths-in-the-app.md">test(auth): Guard other header-driven sign-in paths in the app</a></h3>
               <p class="post-excerpt">A guard that the app&#x27;s own pipeline never signs a caller in from the X-Test-* request headers, whether through middleware, an IClaimsTransformation or anything else setting HttpContext.User. Tests…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/141">PR #141</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-07">7 Dec 2026</time><span class="post-tag">v0.1.12</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-138-fix-workshop-unblock-the-checks-dashboard-shutdown-and-shellcheck-0-12.md">fix(workshop): Unblock the checks: dashboard shutdown and shellcheck 0.12</a></h3>
-              <p class="post-excerpt">Two things stopped factory/checks.sh on the maintainer&#x27;s machine, so no Workshop job could pass its gate. One commit each.</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/138">PR #138</a></p>
             </article>
           </li>
         </ul>
