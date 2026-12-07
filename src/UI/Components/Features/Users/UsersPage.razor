@@ -1,8 +1,10 @@
 @page "/admin/users"
-@rendermode InteractiveServer
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
 @attribute [Authorize(Policy = ApplicationConstants.AdminPolicy)]
 @implements IDisposable
 @inject GetUsersHandler Handler
+
+@* Not prerendered: the circuit loads the Users once per visit, rather than the prerender and then the circuit. *@
 
 @using Domain.Constants
 @using Microsoft.AspNetCore.Authorization
