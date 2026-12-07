@@ -47,6 +47,9 @@ public class RoleClaimTypeForwardingTests
 		builder.Configuration["Auth0:Domain"] = "auth0.placeholder.invalid";
 		builder.Configuration["Auth0:ClientId"] = "placeholder-client-id";
 		builder.Configuration["Auth0:ClientSecret"] = "placeholder-client-secret";
+		builder.Configuration["Auth0:Management:Domain"] = "management.placeholder.invalid";
+		builder.Configuration["Auth0:Management:ClientId"] = "placeholder-management-client-id";
+		builder.Configuration["Auth0:Management:ClientSecret"] = "placeholder-management-client-secret";
 
 		// Building, without starting, gives the execution context the configuration builder resolves values with.
 		await using DistributedApplication application = await builder.BuildAsync(cancellationToken);

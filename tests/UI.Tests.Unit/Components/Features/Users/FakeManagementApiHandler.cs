@@ -1,0 +1,161 @@
+// ============================================
+// Copyright (c) 2026. All rights reserved.
+// File Name :     FakeManagementApiHandler.cs
+// Company :       mpaulosky
+// Author :        Teqslamer
+// Solution Name : Blazor-Server
+// Project Name :  UI.Tests.Unit
+// =============================================
+
+using System.Collections.Concurrent;
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using System.Web;
+
+namespace UI.Tests.Unit.Components.Features.Users;
+
+/// <summary>
+///   Stands in for Auth0: the token endpoint (<c>/oauth/token</c>) and the Management API's Users, Roles and Role
+///   members lists, served a page at a time, or a failure when one is set.
+/// </summary>
+internal sealed class FakeManagementApiHandler : HttpMessageHandler
+{
+	/// <summary>The distinctive access token the fake token endpoint hands out.</summary>
+	public const string AccessToken = "placeholder-access-token-5e1d7c";
+
+	private readonly ConcurrentQueue<string> _tokenRequestBodies = new();
+	private readonly ConcurrentQueue<HttpRequestMessage> _apiRequests = new();
+
+	/// <summary>The Users, one list per page; the page after the last is empty, as Auth0's is.</summary>
+	public IReadOnlyList<IReadOnlyList<FakeUser>> UserPages { get; init; } = [];
+
+	/// <summary>The Roles, one list per page.</summary>
+	public IReadOnlyList<IReadOnlyList<FakeRole>> RolePages { get; init; } = [];
+
+	/// <summary>The Role's members, one list per page, linked by a checkpoint cursor.</summary>
+	public IReadOnlyList<IReadOnlyList<FakeUser>> MemberPages { get; init; } = [];
+
+	/// <summary>When set, the token endpoint answers with this status and <see cref="FailureBody" />.</summary>
+	public HttpStatusCode? TokenFailure { get; set; }
+
+	/// <summary>When set, every Management API call answers with this status and <see cref="FailureBody" />.</summary>
+	public HttpStatusCode? ApiFailure { get; set; }
+
+	/// <summary>When set, every Management API call throws an <see cref="HttpRequestException" />.</summary>
+	public bool ThrowOnApiCall { get; set; }
+
+	/// <summary>The body of a failed response.</summary>
+	public string FailureBody { get; set; } = "{}";
+
+	/// <summary>The form bodies of the requests to the token endpoint.</summary>
+	public IReadOnlyCollection<string> TokenRequestBodies => _tokenRequestBodies;
+
+	/// <summary>The requests to the Management API.</summary>
+	public IReadOnlyCollection<HttpRequestMessage> ApiRequests => _apiRequests;
+
+	/// <summary>The audience each token request asked for.</summary>
+	public IEnumerable<string?> RequestedAudiences =>
+		_tokenRequestBodies.Select(body => HttpUtility.ParseQueryString(body)["audience"]);
+
+	protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+		CancellationToken cancellationToken)
+	{
+		string path = request.RequestUri?.AbsolutePath ?? string.Empty;
+		if (path == "/oauth/token")
+		{
+			string body = request.Content is null
+				? string.Empty
+				: await request.Content.ReadAsStringAsync(cancellationToken);
+			_tokenRequestBodies.Enqueue(body);
+
+			return TokenFailure is { } tokenFailure
+				? Json(tokenFailure, FailureBody)
+				: Json(HttpStatusCode.OK, JsonSerializer.Serialize(new Dictionary<string, object>
+				{
+					["access_token"] = AccessToken,
+					["token_type"] = "Bearer",
+					["expires_in"] = 86400,
+				}));
+		}
+
+		_apiRequests.Enqueue(request);
+		if (ThrowOnApiCall)
+		{
+			throw new HttpRequestException("The fake network is down.");
+		}
+
+		if (ApiFailure is { } apiFailure)
+		{
+			return Json(apiFailure, FailureBody);
+		}
+
+		System.Collections.Specialized.NameValueCollection query = HttpUtility.ParseQueryString(request.RequestUri?.Query ?? string.Empty);
+		if (path == "/api/v2/users")
+		{
+			IReadOnlyList<FakeUser> page = PageAt(UserPages, query["page"]);
+			return Json(HttpStatusCode.OK, JsonSerializer.Serialize(new Dictionary<string, object>
+			{
+				["start"] = 0,
+				["limit"] = 50,
+				["length"] = page.Count,
+				["total"] = UserPages.Sum(users => users.Count),
+				["users"] = page.Select(ToJson).ToList(),
+			}));
+		}
+
+		if (path == "/api/v2/roles")
+		{
+			IReadOnlyList<FakeRole> page = PageAt(RolePages, query["page"]);
+			return Json(HttpStatusCode.OK, JsonSerializer.Serialize(new Dictionary<string, object>
+			{
+				["start"] = 0,
+				["limit"] = 50,
+				["total"] = RolePages.Sum(roles => roles.Count),
+				["roles"] = page.Select(role => new Dictionary<string, string> { ["id"] = role.Id, ["name"] = role.Name })
+					.ToList(),
+			}));
+		}
+
+		if (path.StartsWith("/api/v2/roles/", StringComparison.Ordinal) && path.EndsWith("/users", StringComparison.Ordinal))
+		{
+			// The cursor is "page-<n>"; the first request has none.
+			string? from = query["from"];
+			int index = from is null ? 0 : int.Parse(from["page-".Length..], System.Globalization.CultureInfo.InvariantCulture);
+			IReadOnlyList<FakeUser> page = index < MemberPages.Count ? MemberPages[index] : [];
+			Dictionary<string, object> content = new() { ["users"] = page.Select(ToJson).ToList() };
+			if (index + 1 < MemberPages.Count)
+			{
+				content["next"] = $"page-{index + 1}";
+			}
+
+			return Json(HttpStatusCode.OK, JsonSerializer.Serialize(content));
+		}
+
+		return Json(HttpStatusCode.NotFound, """{"statusCode":404,"error":"Not Found","message":"No such route."}""");
+	}
+
+	private static IReadOnlyList<T> PageAt<T>(IReadOnlyList<IReadOnlyList<T>> pages, string? page)
+	{
+		int index = page is null ? 0 : int.Parse(page, System.Globalization.CultureInfo.InvariantCulture);
+		return index < pages.Count ? pages[index] : [];
+	}
+
+	private static Dictionary<string, string?> ToJson(FakeUser user) => new()
+	{
+		["user_id"] = user.Id,
+		["name"] = user.Name,
+		["email"] = user.Email,
+	};
+
+	private static HttpResponseMessage Json(HttpStatusCode status, string body) => new(status)
+	{
+		Content = new StringContent(body, Encoding.UTF8, "application/json"),
+	};
+}
+
+/// <summary>A User as the fake Management API serves it.</summary>
+internal sealed record FakeUser(string Id, string? Name, string? Email);
+
+/// <summary>A Role as the fake Management API serves it.</summary>
+internal sealed record FakeRole(string Id, string Name);
