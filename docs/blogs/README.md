@@ -4,6 +4,8 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-07 | [fix(workshop): Unblock the checks: dashboard shutdown and shellcheck 0.12](2026-12-07-pr-138-fix-workshop-unblock-the-checks-dashboard-shutdown-and-shellcheck-0-12.md) | release,automation |
+| 2026-12-07 | [test(auth): Pick the handler fixture by its full name](2026-12-07-pr-134-test-auth-pick-the-handler-fixture-by-its-full-name.md) | release,automation |
 | 2026-12-07 | [test(auth): Merge the duplicate authentication handler rule helpers](2026-12-07-pr-130-test-auth-merge-the-duplicate-authentication-handler-rule-helpers.md) | release,automation |
 | 2026-12-07 | [chore(workshop): Clean up merged branches and worktrees](2026-12-07-pr-128-chore-workshop-clean-up-merged-branches-and-worktrees.md) | release,automation |
 | 2026-12-07 | [fix(tests): Keep developer user secrets out of the tests](2026-12-07-pr-125-fix-tests-keep-developer-user-secrets-out-of-the-tests.md) | release,automation |
