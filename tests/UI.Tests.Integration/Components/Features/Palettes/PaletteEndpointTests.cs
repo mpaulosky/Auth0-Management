@@ -50,7 +50,7 @@ public partial class PaletteEndpointTests : IClassFixture<UiWebApplicationFactor
 
 		// Assert
 		response.StatusCode.Should().Be(HttpStatusCode.MethodNotAllowed);
-		response.Content.Headers.Allow.Should().Contain(HttpMethods.Post);
+		response.Content.Headers.Allow.Should().ContainSingle().Which.Should().Be(HttpMethods.Post);
 	}
 
 	[Fact]
@@ -147,6 +147,26 @@ public partial class PaletteEndpointTests : IClassFixture<UiWebApplicationFactor
 		using FormUrlEncodedContent content = new([
 			new KeyValuePair<string?, string?>("palette", "rose"),
 		]);
+
+		// Act
+		HttpResponseMessage response =
+			await client.PostAsync(new Uri(PaletteEndpoints.Path, UriKind.Relative), content, TestContext.Current.CancellationToken);
+
+		// Assert
+		response.StatusCode.Should().Be(HttpStatusCode.Found);
+		response.Headers.Location.Should().Be(new Uri("/", UriKind.Relative));
+		response.Headers.Contains("Set-Cookie").Should().BeFalse();
+	}
+
+	[Theory]
+	[InlineData(null)]
+	[InlineData("application/json")]
+	public async Task PostPalette_NoFormContent_RedirectsToRootWithoutSettingCookie(string? mediaType)
+	{
+		// Arrange
+		using HttpClient client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+		client.DefaultRequestHeaders.Add(TestAuthHandler.UserHeaderName, "a-user");
+		using HttpContent? content = mediaType is null ? null : new StringContent("{}", null, mediaType);
 
 		// Act
 		HttpResponseMessage response =
