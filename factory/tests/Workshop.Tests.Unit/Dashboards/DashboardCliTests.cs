@@ -270,6 +270,38 @@ public sealed class DashboardCliTests : IDisposable
 		_output.ToString().Should().Contain(opens ? $"OPENED {address}" : $"ALREADY OPEN {address}");
 	}
 
+	[Fact]
+	public async Task RunAsync_ServeOpenOnADashboardWithoutViewing_OpensATabAndExitsZero()
+	{
+		// Arrange
+		int port = FreePort();
+		Uri address = new($"http://127.0.0.1:{port}/");
+		using HttpListener older = new();
+		older.Prefixes.Add(address.AbsoluteUri);
+		older.Start();
+		// Answers as a dashboard from before /viewing does: 404.
+		async Task<string?> AnswerNotFoundAsync()
+		{
+			HttpListenerContext context = await older.GetContextAsync();
+			context.Response.StatusCode = (int)HttpStatusCode.NotFound;
+			context.Response.Close();
+			return context.Request.Url?.AbsolutePath;
+		}
+
+		Task<string?> answered = AnswerNotFoundAsync();
+		_browser.Open(address).Returns(true);
+		DashboardCli cli = new(_root.Path, new FixedTime(FixedTime.Noon), _output, _error, _browser);
+
+		// Act
+		int exitCode = await cli.RunAsync(
+			["--serve", port.ToString(System.Globalization.CultureInfo.InvariantCulture), "--open"], TestContext.Current.CancellationToken);
+
+		// Assert
+		exitCode.Should().Be(0);
+		(await answered.WaitAsync(TestContext.Current.CancellationToken)).Should().Be("/viewing");
+		_browser.Received(1).Open(address);
+	}
+
 	private static bool TryStart(TcpListener listener)
 	{
 		try
