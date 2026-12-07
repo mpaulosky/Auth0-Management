@@ -83,8 +83,9 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 		managementApi.Calls.Should().Be(0);
 	}
 
-	// The page isn't prerendered, so the first HTML holds only the marker the circuit starts it from: the Users load
-	// once, in the circuit, instead of once while prerendering and again when the circuit starts.
+	// The page's title and heading are server-rendered, but its Users list isn't prerendered: the first HTML holds only
+	// the marker the circuit starts the list from, so the Users load once, in the circuit, instead of once while
+	// prerendering and again when the circuit starts.
 	[Fact]
 	public async Task GetUsers_Admin_ReturnsOkWithInteractivePageWithoutLoadingUsers()
 	{
@@ -100,6 +101,8 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 
 		// Assert
 		response.StatusCode.Should().Be(HttpStatusCode.OK);
+		html.Should().Contain("<title>Manage Roles</title>");
+		html.Should().MatchRegex(@"<h1[^>]*>\s*Manage Roles\s*</h1>");
 		html.Should().MatchRegex("<!--Blazor:[^>]*\"type\":\"server\"");
 		html.Should().NotContain("Ada Lovelace").And.NotContain("Grace Hopper");
 		managementApi.Calls.Should().Be(0);
