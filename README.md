@@ -39,6 +39,7 @@ Its settings come from user secrets or environment variables, never from the sig
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.25](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.25) | 2026-12-07 | fix(auth): Remove Admin access when revalidation is Forbidden | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-195-fix-auth-remove-admin-access-when-revalidation-is-forbidden.md) |
 | [v0.1.24](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.24) | 2026-12-07 | fix(workshop): Let the screenshot and UX reviews see Admin pages | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-193-fix-workshop-let-the-screenshot-and-ux-reviews-see-admin-pages.md) |
 | [v0.1.23](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.23) | 2026-12-07 | fix(users): Load the Users page's data once per visit | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-179-fix-users-load-the-users-page-s-data-once-per-visit.md) |
 | [v0.1.22](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.22) | 2026-12-07 | fix(auth): Revalidate Admin access in open interactive pages | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-180-fix-auth-revalidate-admin-access-in-open-interactive-pages.md) |
@@ -48,7 +49,6 @@ Its settings come from user secrets or environment variables, never from the sig
 | [v0.1.18](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.18) | 2026-12-07 | test(auth): Add a static rule against header-driven sign-in | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-154-test-auth-add-a-static-rule-against-header-driven-sign-in.md) |
 | [v0.1.17](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.17) | 2026-12-07 | fix(workshop): Let a job with a new package reach the approver | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-152-fix-workshop-let-a-job-with-a-new-package-reach-the-approver.md) |
 | [v0.1.16](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.16) | 2026-12-07 | fix(workshop): Run the dashboard's port tests alone | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-150-fix-workshop-run-the-dashboard-s-port-tests-alone.md) |
-| [v0.1.15](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.15) | 2026-12-07 | feat(users): Connect to the Management API | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-144-feat-users-connect-to-the-management-api.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
