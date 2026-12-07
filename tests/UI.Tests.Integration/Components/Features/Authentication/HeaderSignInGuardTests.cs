@@ -41,7 +41,7 @@ public class HeaderSignInGuardTests : IClassFixture<NoTestAuthWebApplicationFact
 		get
 		{
 			TheoryData<string, string?, string?> data = [];
-			foreach (string path in new[] { "/profile", "/admin" })
+			foreach (string path in new[] { "/profile", "/admin/users" })
 			{
 				data.Add(path, null, null);
 				data.Add(path, "Admin", null);
