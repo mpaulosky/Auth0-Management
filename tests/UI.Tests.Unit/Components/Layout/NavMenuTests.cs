@@ -69,13 +69,13 @@ public class NavMenuTests : BunitContext
 		IElement menu = cut.Find(menuSelector);
 		AssertLink(menu, "Home", "");
 		AssertLinkAbsent(menu, "Profile");
-		AssertLinkAbsent(menu, "Admin");
+		AssertLinkAbsent(menu, "Manage Roles");
 	}
 
 	[Theory]
 	[InlineData("nav")]
 	[InlineData(MobileMenuSelector)]
-	public void Render_User_MenuAddsProfileBaseRelativeButNotAdmin(string menuSelector)
+	public void Render_User_MenuAddsProfileBaseRelativeButNotManageRoles(string menuSelector)
 	{
 		// Arrange
 		AddAuthorization().SetAuthorized("test-user");
@@ -87,13 +87,13 @@ public class NavMenuTests : BunitContext
 		IElement menu = cut.Find(menuSelector);
 		AssertLink(menu, "Home", "");
 		AssertLink(menu, "Profile", "profile");
-		AssertLinkAbsent(menu, "Admin");
+		AssertLinkAbsent(menu, "Manage Roles");
 	}
 
 	[Theory]
 	[InlineData("nav")]
 	[InlineData(MobileMenuSelector)]
-	public void Render_Admin_MenuAddsAdminBaseRelative(string menuSelector)
+	public void Render_Admin_MenuAddsManageRolesBaseRelative(string menuSelector)
 	{
 		// Arrange
 		AddAuthorization().SetAuthorized("test-user").SetPolicies(ApplicationConstants.AdminPolicy);
@@ -105,7 +105,8 @@ public class NavMenuTests : BunitContext
 		IElement menu = cut.Find(menuSelector);
 		AssertLink(menu, "Home", "");
 		AssertLink(menu, "Profile", "profile");
-		AssertLink(menu, "Admin", "admin");
+		AssertLink(menu, "Manage Roles", "admin/users");
+		AssertLinkAbsent(menu, "Admin");
 	}
 
 	[Fact]

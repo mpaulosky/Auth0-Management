@@ -1,6 +1,6 @@
 // ============================================
 // Copyright (c) 2026. All rights reserved.
-// File Name :     AdminNavLinkTests.cs
+// File Name :     ManageRolesNavLinkTests.cs
 // Company :       mpaulosky
 // Author :        Teqslamer
 // Solution Name : Blazor-Server
@@ -11,13 +11,13 @@ using System.Net;
 
 using UI.Tests.Integration.Fixtures;
 
-namespace UI.Tests.Integration.Components.Features.Admin;
+namespace UI.Tests.Integration.Components.Features.Users;
 
-public class AdminNavLinkTests : IClassFixture<UiWebApplicationFactory>
+public class ManageRolesNavLinkTests : IClassFixture<UiWebApplicationFactory>
 {
 	private readonly UiWebApplicationFactory _factory;
 
-	public AdminNavLinkTests(UiWebApplicationFactory factory)
+	public ManageRolesNavLinkTests(UiWebApplicationFactory factory)
 	{
 		ArgumentNullException.ThrowIfNull(factory);
 
@@ -25,7 +25,7 @@ public class AdminNavLinkTests : IClassFixture<UiWebApplicationFactory>
 	}
 
 	[Fact]
-	public async Task GetHome_Admin_ShowsAdminLink()
+	public async Task GetHome_Admin_ShowsManageRolesLink()
 	{
 		// Arrange
 		using HttpClient client = _factory.CreateClient();
@@ -39,11 +39,11 @@ public class AdminNavLinkTests : IClassFixture<UiWebApplicationFactory>
 
 		// Assert
 		response.StatusCode.Should().Be(HttpStatusCode.OK);
-		html.Should().MatchRegex("<a[^>]*href=\"admin\"[^>]*>\\s*Admin\\s*</a>");
+		html.Should().MatchRegex("<a[^>]*href=\"admin/users\"[^>]*>\\s*Manage Roles\\s*</a>");
 	}
 
 	[Fact]
-	public async Task GetHome_AdminWithAuth0ManagementAppRolesClaim_ShowsAdminLink()
+	public async Task GetHome_AdminWithAuth0ManagementAppRolesClaim_ShowsManageRolesLink()
 	{
 		// Arrange
 		using HttpClient client = _factory.CreateClient();
@@ -58,11 +58,11 @@ public class AdminNavLinkTests : IClassFixture<UiWebApplicationFactory>
 
 		// Assert
 		response.StatusCode.Should().Be(HttpStatusCode.OK);
-		html.Should().MatchRegex("<a[^>]*href=\"admin\"[^>]*>\\s*Admin\\s*</a>");
+		html.Should().MatchRegex("<a[^>]*href=\"admin/users\"[^>]*>\\s*Manage Roles\\s*</a>");
 	}
 
 	[Fact]
-	public async Task GetHome_User_HidesAdminLink()
+	public async Task GetHome_User_HidesManageRolesLink()
 	{
 		// Arrange
 		using HttpClient client = _factory.CreateClient();
@@ -75,11 +75,11 @@ public class AdminNavLinkTests : IClassFixture<UiWebApplicationFactory>
 
 		// Assert
 		response.StatusCode.Should().Be(HttpStatusCode.OK);
-		html.Should().NotContain("href=\"admin\"");
+		html.Should().NotContain("href=\"admin/users\"");
 	}
 
 	[Fact]
-	public async Task GetHome_Visitor_HidesAdminLink()
+	public async Task GetHome_Visitor_HidesManageRolesLink()
 	{
 		// Arrange
 		using HttpClient client = _factory.CreateClient();
@@ -91,6 +91,6 @@ public class AdminNavLinkTests : IClassFixture<UiWebApplicationFactory>
 
 		// Assert
 		response.StatusCode.Should().Be(HttpStatusCode.OK);
-		html.Should().NotContain("href=\"admin\"");
+		html.Should().NotContain("href=\"admin/users\"");
 	}
 }
