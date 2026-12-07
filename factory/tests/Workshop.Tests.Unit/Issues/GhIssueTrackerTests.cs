@@ -4,6 +4,22 @@ namespace Workshop.Tests.Unit.Issues;
 
 public sealed class GhIssueTrackerTests
 {
+	private static readonly string[] ListArgs =
+	[
+		"api", "-X", "GET", "repos/{owner}/{repo}/issues", "-f", "labels=workshop", "-f", "state=open",
+		"-f", "sort=created", "-f", "direction=asc", "-f", "per_page=100",
+	];
+
+	private static readonly string[] AddArgs =
+	[
+		"api", "-X", "POST", "repos/{owner}/{repo}/issues/42/labels", "-f", "labels[]=workshop:needs-info",
+	];
+
+	private static readonly string[] RemoveArgs =
+	[
+		"api", "-X", "DELETE", "repos/{owner}/{repo}/issues/42/labels/workshop%3Aneeds-info",
+	];
+
 	private readonly ICommandRunner _gh = Substitute.For<ICommandRunner>();
 	private readonly GhIssueTracker _sut;
 
@@ -23,11 +39,7 @@ public sealed class GhIssueTrackerTests
 
 		// Assert
 		await _gh.Received(1).RunAsync(
-			Arg.Is<IReadOnlyList<string>>(args => args.SequenceEqual(new[]
-			{
-				"api", "-X", "GET", "repos/{owner}/{repo}/issues", "-f", "labels=workshop", "-f", "state=open",
-				"-f", "sort=created", "-f", "direction=asc", "-f", "per_page=100",
-			})),
+			Arg.Is<IReadOnlyList<string>>(args => args.SequenceEqual(ListArgs)),
 			Arg.Any<CancellationToken>());
 	}
 
@@ -109,10 +121,7 @@ public sealed class GhIssueTrackerTests
 		// Assert
 		outcome.ErrorCode.Should().BeNull();
 		await _gh.Received(1).RunAsync(
-			Arg.Is<IReadOnlyList<string>>(args => args.SequenceEqual(new[]
-			{
-				"api", "-X", "POST", "repos/{owner}/{repo}/issues/42/labels", "-f", "labels[]=workshop:needs-info",
-			})),
+			Arg.Is<IReadOnlyList<string>>(args => args.SequenceEqual(AddArgs)),
 			Arg.Any<CancellationToken>());
 	}
 
@@ -129,10 +138,7 @@ public sealed class GhIssueTrackerTests
 		// Assert
 		outcome.ErrorCode.Should().BeNull();
 		await _gh.Received(1).RunAsync(
-			Arg.Is<IReadOnlyList<string>>(args => args.SequenceEqual(new[]
-			{
-				"api", "-X", "DELETE", "repos/{owner}/{repo}/issues/42/labels/workshop%3Aneeds-info",
-			})),
+			Arg.Is<IReadOnlyList<string>>(args => args.SequenceEqual(RemoveArgs)),
 			Arg.Any<CancellationToken>());
 	}
 

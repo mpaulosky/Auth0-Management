@@ -263,7 +263,7 @@ public sealed class JobCliTests : IDisposable
 		// Assert
 		exitCode.Should().Be(0);
 		await _issues.Received(1).AddLabelAsync(42, label, Arg.Any<CancellationToken>());
-		await _issues.DidNotReceiveWithAnyArgs().RemoveLabelAsync(default, default!, default);
+		await _issues.DidNotReceiveWithAnyArgs().RemoveLabelAsync(default, default!, TestContext.Current.CancellationToken);
 	}
 
 	[Theory]
@@ -281,7 +281,7 @@ public sealed class JobCliTests : IDisposable
 		// Assert
 		exitCode.Should().Be(0);
 		await _issues.Received(1).RemoveLabelAsync(42, label, Arg.Any<CancellationToken>());
-		await _issues.DidNotReceiveWithAnyArgs().AddLabelAsync(default, default!, default);
+		await _issues.DidNotReceiveWithAnyArgs().AddLabelAsync(default, default!, TestContext.Current.CancellationToken);
 	}
 
 	[Fact]
