@@ -33,6 +33,8 @@ public class HeaderSignInTests
 	[InlineData(typeof(HeaderReadingMiddleware))]
 	[InlineData(typeof(HeaderSignInConventionMiddleware))]
 	[InlineData(typeof(LambdaUserAssigner))]
+	[InlineData(typeof(HeaderSignInEndpoint))]
+	[InlineData(typeof(HeaderSignInService))]
 	public void HeaderSignInRule_HeaderSignInFixture_FlagsIt(Type fixture)
 	{
 		// Arrange
@@ -209,6 +211,25 @@ public class HeaderSignInTests
 			context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Role, role)], "Header"));
 			return Task.CompletedTask;
 		};
+	}
+
+	private sealed class HeaderSignInEndpoint
+	{
+		public static async Task SignInFromHeaderAsync(HttpContext context)
+		{
+			string role = context.Request.Headers["X-Role"].ToString();
+			await context.SignInAsync(new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Role, role)], "Header")));
+		}
+	}
+
+	private sealed class HeaderSignInService(IAuthenticationService authentication)
+	{
+		public Task SignInFromHeaderAsync(HttpContext context)
+		{
+			string role = context.Request.Headers["X-Role"].ToString();
+			ClaimsPrincipal principal = new(new ClaimsIdentity([new Claim(ClaimTypes.Role, role)], "Header"));
+			return authentication.SignInAsync(context, "Cookies", principal, properties: null);
+		}
 	}
 
 	private sealed class ClaimAddingTransformation : IClaimsTransformation
