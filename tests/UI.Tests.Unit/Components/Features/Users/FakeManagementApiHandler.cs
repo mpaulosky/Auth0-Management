@@ -27,7 +27,16 @@ internal sealed class FakeManagementApiHandler : HttpMessageHandler
 	private readonly ConcurrentQueue<string> _tokenRequestBodies = new();
 	private readonly ConcurrentQueue<HttpRequestMessage> _apiRequests = new();
 
-	/// <summary>The Users, one list per page; the page after the last is empty, as Auth0's is.</summary>
+	/// <summary>
+	///   Auth0 serves only the first 1,000 Users of the list: a page that starts at record 1,000 or later answers 400
+	///   (<c>invalid_paging</c>).
+	/// </summary>
+	public const int UsersListLimit = 1000;
+
+	/// <summary>
+	///   The Users, one list per page; the page after the last is empty, as Auth0's is, unless it starts past
+	///   <see cref="UsersListLimit" />.
+	/// </summary>
 	public IReadOnlyList<IReadOnlyList<FakeUser>> UserPages { get; init; } = [];
 
 	/// <summary>The Roles, one list per page.</summary>
@@ -44,6 +53,12 @@ internal sealed class FakeManagementApiHandler : HttpMessageHandler
 
 	/// <summary>When set, every Management API call throws an <see cref="HttpRequestException" />.</summary>
 	public bool ThrowOnApiCall { get; set; }
+
+	/// <summary>
+	///   When set, every Management API call throws a <see cref="TaskCanceledException" />, as an HTTP timeout does,
+	///   while the caller's token isn't cancelled.
+	/// </summary>
+	public bool TimeOutOnApiCall { get; set; }
 
 	/// <summary>The body of a failed response.</summary>
 	public string FailureBody { get; set; } = "{}";
@@ -85,6 +100,11 @@ internal sealed class FakeManagementApiHandler : HttpMessageHandler
 			throw new HttpRequestException("The fake network is down.");
 		}
 
+		if (TimeOutOnApiCall)
+		{
+			throw new TaskCanceledException("The fake request timed out.");
+		}
+
 		if (ApiFailure is { } apiFailure)
 		{
 			return Json(apiFailure, FailureBody);
@@ -93,6 +113,14 @@ internal sealed class FakeManagementApiHandler : HttpMessageHandler
 		System.Collections.Specialized.NameValueCollection query = HttpUtility.ParseQueryString(request.RequestUri?.Query ?? string.Empty);
 		if (path == "/api/v2/users")
 		{
+			int pageIndex = query["page"] is { } pageText ? int.Parse(pageText, System.Globalization.CultureInfo.InvariantCulture) : 0;
+			int perPage = query["per_page"] is { } perPageText ? int.Parse(perPageText, System.Globalization.CultureInfo.InvariantCulture) : 50;
+			if (pageIndex * perPage >= UsersListLimit)
+			{
+				return Json(HttpStatusCode.BadRequest,
+					"""{"statusCode":400,"error":"Bad Request","message":"You can only page through the first 1000 records.","errorCode":"invalid_paging"}""");
+			}
+
 			IReadOnlyList<FakeUser> page = PageAt(UserPages, query["page"]);
 			return Json(HttpStatusCode.OK, JsonSerializer.Serialize(new Dictionary<string, object>
 			{

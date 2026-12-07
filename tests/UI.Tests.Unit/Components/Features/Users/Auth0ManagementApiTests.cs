@@ -52,6 +52,9 @@ public class Auth0ManagementApiTests
 		{ "users", "network", "ManagementApi.Unavailable" },
 		{ "roles", "network", "ManagementApi.Unavailable" },
 		{ "members", "network", "ManagementApi.Unavailable" },
+		{ "users", "timeout", "ManagementApi.Unavailable" },
+		{ "roles", "timeout", "ManagementApi.Unavailable" },
+		{ "members", "timeout", "ManagementApi.Unavailable" },
 	};
 
 	[Fact]
@@ -79,6 +82,28 @@ public class Auth0ManagementApiTests
 			new UserSummary("auth0|1", "Ada", "ada@example.com"),
 			new UserSummary("auth0|2", "Bea", null),
 			new UserSummary("auth0|3", null, "cy@example.com"));
+	}
+
+	[Theory]
+	[InlineData(901)]
+	[InlineData(950)]
+	[InlineData(1000)]
+	public async Task ListUsersAsync_MoreThan900Users_ReturnsThemWithoutPagingPastAuth0sLimit(int userCount)
+	{
+		// Arrange
+		List<FakeUser> users = [.. Enumerable.Range(1, userCount)
+			.Select(number => new FakeUser($"auth0|{number}", $"User {number}", null))];
+		using FakeManagementApiHandler handler = new() { UserPages = [.. users.Chunk(100)] };
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+
+		// Act
+		Result<IReadOnlyList<UserSummary>> result = await api.ListUsersAsync(TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().BeTrue();
+		result.Value.Should().Equal(users.Select(user => new UserSummary(user.Id, user.Name, user.Email)));
 	}
 
 	[Fact]
@@ -299,6 +324,9 @@ public class Auth0ManagementApiTests
 				break;
 			case "network":
 				handler.ThrowOnApiCall = true;
+				break;
+			case "timeout":
+				handler.TimeOutOnApiCall = true;
 				break;
 			default:
 				int status = int.Parse(failure, System.Globalization.CultureInfo.InvariantCulture);
