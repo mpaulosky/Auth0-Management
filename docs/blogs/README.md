@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-07 | [test(auth): Prove the type name escaping in the handler rule](2026-12-07-pr-146-test-auth-prove-the-type-name-escaping-in-the-handler-rule.md) | release,automation |
 | 2026-12-07 | [test(auth): Guard other header-driven sign-in paths in the app](2026-12-07-pr-141-test-auth-guard-other-header-driven-sign-in-paths-in-the-app.md) | release,automation |
 | 2026-12-07 | [fix(workshop): Unblock the checks: dashboard shutdown and shellcheck 0.12](2026-12-07-pr-138-fix-workshop-unblock-the-checks-dashboard-shutdown-and-shellcheck-0-12.md) | release,automation |
 | 2026-12-07 | [test(auth): Pick the handler fixture by its full name](2026-12-07-pr-134-test-auth-pick-the-handler-fixture-by-its-full-name.md) | release,automation |
