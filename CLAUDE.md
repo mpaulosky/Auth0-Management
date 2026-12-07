@@ -74,7 +74,8 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
   profile, which needs a developer certificate.
 - `checks.sh` writes each test project's coverage to `TestResults/<Project>.cobertura.xml` and merges them with
   ReportGenerator (a local tool in `dotnet-tools.json`) into `TestResults/coverage/`; CI uploads that folder.
-- `job.cs queue`, `next`, `merge` and the moves to and from NeedsInfo and Escalated call GitHub through `gh api`, which
+- `job.cs queue`, `next`, `merge` and the moves that change an issue's label (to or from NeedsInfo and Escalated, and to
+  Rejected or Merged) call GitHub through `gh api`, which
   fills `{owner}/{repo}` from the repository it runs in. Tests substitute `ICommandRunner`, `IIssueTracker` or
   `IPullRequests`; none calls gh.
 - `job.cs merge <issue>` merges only an approved job's one open PR (branch `feature/<issue>-*` or `fix/<issue>-*`), only
