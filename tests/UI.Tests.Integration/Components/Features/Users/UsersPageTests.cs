@@ -11,6 +11,7 @@ using System.Net;
 
 using Domain.Abstractions;
 
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.AspNetCore.WebUtilities;
@@ -82,8 +83,11 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 		managementApi.Calls.Should().Be(0);
 	}
 
+	// The page's title and heading are server-rendered, but its Users list isn't prerendered: the first HTML holds only
+	// the marker the circuit starts the list from, so the Users load once, in the circuit, instead of once while
+	// prerendering and again when the circuit starts.
 	[Fact]
-	public async Task GetUsers_Admin_ReturnsOkListingUsersInteractively()
+	public async Task GetUsers_Admin_ReturnsOkWithInteractivePageWithoutLoadingUsers()
 	{
 		// Arrange
 		RecordingManagementApi managementApi = new();
@@ -97,11 +101,11 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 
 		// Assert
 		response.StatusCode.Should().Be(HttpStatusCode.OK);
-		html.Should().Contain("Ada Lovelace").And.Contain("ada@example.com");
-		html.Should().Contain("Grace Hopper").And.Contain("grace@example.com");
-		html.Should().MatchRegex(">\\s*Admin\\s*</span>").And.MatchRegex(">\\s*Viewer\\s*</span>");
+		html.Should().Contain("<title>Manage Roles</title>");
+		html.Should().MatchRegex(@"<h1[^>]*>\s*Manage Roles\s*</h1>");
 		html.Should().MatchRegex("<!--Blazor:[^>]*\"type\":\"server\"");
-		managementApi.Calls.Should().BePositive();
+		html.Should().NotContain("Ada Lovelace").And.NotContain("Grace Hopper");
+		managementApi.Calls.Should().Be(0);
 	}
 
 	[Fact]
@@ -120,6 +124,38 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 		response.StatusCode.Should().Be(HttpStatusCode.NotFound);
 	}
 
+	// A visit is the page's HTML and then its circuit: the Users and Roles load once, in the circuit.
+	[Fact]
+	public async Task StartCircuit_AdminVisitsUsers_ListsUsersAndRolesOnce()
+	{
+		// Arrange
+		using CancellationTokenSource timeout =
+			CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+		timeout.CancelAfter(TimeSpan.FromSeconds(30));
+		RecordingManagementApi managementApi = new();
+		WebApplicationFactory<Program> factory = _factory.WithWebHostBuilder(builder =>
+			builder.ConfigureTestServices(services => services.AddSingleton<IManagementApi>(managementApi)));
+		using HttpClient client = factory.CreateClient();
+		AddAdminHeaders(client);
+		Uri pageUri = new(client.BaseAddress!, UsersPath); // CreateClient always sets BaseAddress.
+		string html = await client.GetStringAsync(pageUri, timeout.Token);
+		await using BlazorCircuitClient circuit = await BlazorCircuitClient.ConnectAsync(factory.Server, headers =>
+		{
+			headers.Append(TestAuthHandler.UserHeaderName, "an-admin");
+			headers.Append(TestAuthHandler.RoleClaimHeaderName, "Admin");
+		}, timeout.Token);
+
+		// Act
+		string? circuitId = await circuit.StartCircuitAsync(client.BaseAddress!, pageUri, timeout.Token);
+		await circuit.AddRootComponentsAsync(html, timeout.Token);
+		await circuit.WaitForRenderBatchHoldingAsync("grace@example.com", timeout.Token);
+
+		// Assert
+		circuitId.Should().NotBeNullOrEmpty();
+		managementApi.UsersLoads.Should().Be(1, "the circuit lists the Users once per visit");
+		managementApi.RolesLoads.Should().Be(1, "the circuit lists the Roles once per visit");
+	}
+
 	private static void AddAdminHeaders(HttpClient client)
 	{
 		client.DefaultRequestHeaders.Add(TestAuthHandler.UserHeaderName, "an-admin");
@@ -135,7 +171,8 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 	}
 
 	// This project has no mocking library, so the substitute is written by hand: it serves two Users and two Roles and
-	// counts every call, which lets a test prove that a refused request never reached the Management API.
+	// counts every call, which lets a test prove that a refused request never reached the Management API, and how often
+	// a visit listed the Users and the Roles.
 	private sealed class RecordingManagementApi : IManagementApi
 	{
 		private static readonly UserSummary s_ada = new("auth0|ada", "Ada Lovelace", "ada@example.com");
@@ -143,11 +180,20 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 
 		private int _calls;
 
+		private int _usersLoads;
+
+		private int _rolesLoads;
+
 		public int Calls => Volatile.Read(ref _calls);
+
+		public int UsersLoads => Volatile.Read(ref _usersLoads);
+
+		public int RolesLoads => Volatile.Read(ref _rolesLoads);
 
 		public Task<Result<IReadOnlyList<UserSummary>>> ListUsersAsync(CancellationToken cancellationToken)
 		{
 			Interlocked.Increment(ref _calls);
+			Interlocked.Increment(ref _usersLoads);
 
 			return Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>([s_ada, s_grace]));
 		}
@@ -155,6 +201,7 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 		public Task<Result<IReadOnlyList<RoleSummary>>> ListRolesAsync(CancellationToken cancellationToken)
 		{
 			Interlocked.Increment(ref _calls);
+			Interlocked.Increment(ref _rolesLoads);
 
 			return Task.FromResult(Result.Ok<IReadOnlyList<RoleSummary>>(
 				[new RoleSummary("rol_admin", "Admin"), new RoleSummary("rol_viewer", "Viewer")]));
