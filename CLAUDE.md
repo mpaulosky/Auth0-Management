@@ -68,6 +68,8 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
 
 - Run test projects one at a time. `dotnet test --solution` under Microsoft.Testing.Platform can report zero tests
   while the project runs pass.
+- Tests never read your user secrets (`tests/Shared/` hides them), so they run as in CI. A test supplies its own settings;
+  environment variables still apply. A new test project that starts the app includes `tests/Shared/*.cs`.
 - Building the AppHost needs the Aspire CLI: `aspire` on `PATH`, or `dnx` (in the .NET SDK folder) so the build can run
   `dnx aspire.cli`. Without either it fails with ASPIRE009.
 - Tests that start the AppHost pass `--DOTNET_LAUNCH_PROFILE=http`; otherwise the testing builder picks the `https`
