@@ -82,7 +82,7 @@ public sealed class RoleClaimsTransformation : IClaimsTransformation
 		}
 
 		return value is ['[', ..] && TryParseJsonArray(value, out string[]? roles)
-			? roles.Where(role => !string.IsNullOrEmpty(role))
+			? roles.Where(role => !string.IsNullOrWhiteSpace(role))
 			: [value];
 	}
 
