@@ -36,7 +36,8 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 	private const int MembersPerPage = 100;
 
 	// Auth0 serves only the first 1,000 Users of the list and answers 400 (invalid_paging) for a page that starts past
-	// them. The SDK's pager asks for the next page until one comes back empty, so the pager stops after the tenth itself.
+	// them. The lists stop at a page shorter than the page size, which is the last; ten full pages of Users reach the
+	// limit, so the Users list also stops after the tenth rather than ask for one Auth0 would refuse.
 	private const int UsersListLimit = 1000;
 	private const int MaxUserPages = UsersListLimit / UsersPerPage;
 
@@ -82,7 +83,7 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 			await foreach (Page<UserResponseSchema> page in pager.AsPagesAsync(cancellationToken).ConfigureAwait(false))
 			{
 				users.AddRange(page.Items.Select(user => new UserSummary(user.UserId ?? string.Empty, user.Name, user.Email)));
-				if (++pages == MaxUserPages)
+				if (++pages == MaxUserPages || page.Items.Count < UsersPerPage)
 				{
 					break;
 				}
@@ -101,9 +102,13 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 				new ListRolesRequestParameters { PerPage = RolesPerPage, IncludeTotals = true },
 				cancellationToken: cancellationToken).ConfigureAwait(false);
 			List<RoleSummary> roles = [];
-			await foreach (Role role in pager.WithCancellation(cancellationToken).ConfigureAwait(false))
+			await foreach (Page<Role> page in pager.AsPagesAsync(cancellationToken).ConfigureAwait(false))
 			{
-				roles.Add(new RoleSummary(role.Id ?? string.Empty, role.Name ?? string.Empty));
+				roles.AddRange(page.Items.Select(role => new RoleSummary(role.Id ?? string.Empty, role.Name ?? string.Empty)));
+				if (page.Items.Count < RolesPerPage)
+				{
+					break;
+				}
 			}
 
 			return roles;

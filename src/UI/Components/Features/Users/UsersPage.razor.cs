@@ -9,6 +9,8 @@
 
 using Domain.Abstractions;
 
+using Microsoft.AspNetCore.Components;
+
 namespace UI.Components.Features.Users;
 
 /// <summary>
@@ -20,15 +22,25 @@ public sealed partial class UsersPage
 
 	private const string NotSet = "Not set";
 
+	private const string OutcomeKey = "UsersPage.Outcome";
+
 	private readonly CancellationTokenSource _loading = new();
+
+	private PersistingComponentStateSubscription? _persisting;
+
+	private Outcome? _outcome;
 
 	private IReadOnlyList<UserWithRoles>? _users;
 
 	private string? _errorMessage;
 
+	[Inject]
+	private PersistentComponentState ApplicationState { get; set; } = default!;
+
 	/// <inheritdoc />
 	public void Dispose()
 	{
+		_persisting?.Dispose();
 		_loading.Cancel();
 		_loading.Dispose();
 	}
@@ -36,6 +48,16 @@ public sealed partial class UsersPage
 	/// <inheritdoc />
 	protected override async Task OnInitializedAsync()
 	{
+		_persisting = ApplicationState.RegisterOnPersisting(PersistOutcome);
+
+		// The prerender already loaded the Users and left its outcome, so the interactive render shows it as it is.
+		if (ApplicationState.TryTakeFromJson(OutcomeKey, out Outcome? persisted) && persisted is not null)
+		{
+			Show(persisted);
+
+			return;
+		}
+
 		Result<IReadOnlyList<UserWithRoles>> result;
 		try
 		{
@@ -48,14 +70,31 @@ public sealed partial class UsersPage
 			return;
 		}
 
-		if (result.Failure)
+		Show(result.Failure ? new Outcome(null, result.Error?.Code) : new Outcome(result.Value ?? [], null));
+	}
+
+	private void Show(Outcome outcome)
+	{
+		_outcome = outcome;
+		if (outcome.Users is null)
 		{
-			_errorMessage = MessageFor(result.Error?.Code);
+			_errorMessage = MessageFor(outcome.ErrorCode);
 
 			return;
 		}
 
-		_users = result.Value ?? [];
+		_users = outcome.Users;
+	}
+
+	private Task PersistOutcome()
+	{
+		// Only a finished load is worth keeping; a page left mid-load has nothing to hand on.
+		if (_outcome is not null)
+		{
+			ApplicationState.PersistAsJson(OutcomeKey, _outcome);
+		}
+
+		return Task.CompletedTask;
 	}
 
 	// Auth0's own error text went to the log already; the page shows only a fixed message chosen by the code.
@@ -70,4 +109,7 @@ public sealed partial class UsersPage
 
 	private static string CellTextClass(string? value) =>
 		value is null ? "italic text-slate-600 dark:text-slate-300" : "";
+
+	// What a load came to: the Users, or (when Users is null) the failure's code, which picks the message shown.
+	private sealed record Outcome(IReadOnlyList<UserWithRoles>? Users, string? ErrorCode);
 }
