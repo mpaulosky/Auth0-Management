@@ -13,8 +13,8 @@ namespace UI.Components.Features.Users;
 
 /// <summary>
 ///   Registers the Users feature: the Machine to Machine application's settings, the Management API boundary, the
-///   handler behind the Users page and the revalidation that ends Admin access in open pages once the Admin Role is
-///   removed in the Tenant.
+///   handler behind the Users page and the revalidation that switches an open circuit to unauthenticated once the
+///   Admin Role is removed in the Tenant, which the open Users page reacts to by hiding its Users.
 /// </summary>
 public static class UsersFeature
 {

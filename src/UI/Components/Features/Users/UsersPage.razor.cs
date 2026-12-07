@@ -8,6 +8,10 @@
 // =============================================
 
 using Domain.Abstractions;
+using Domain.Constants;
+
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Authorization;
 
 namespace UI.Components.Features.Users;
 
@@ -20,11 +24,23 @@ public sealed partial class UsersPage
 
 	private const string NotSet = "Not set";
 
+	private const string AdminAccessLostMessage =
+		"You no longer have Admin access, so the Users are hidden. Reload the page or sign in again.";
+
 	private readonly CancellationTokenSource _loading = new();
 
 	private IReadOnlyList<UserWithRoles>? _users;
 
 	private string? _errorMessage;
+
+	private bool _adminAccessLost;
+
+	/// <summary>
+	///   The circuit's authentication state. It changes when Admin revalidation fails, and the page then drops the Users
+	///   it loaded: the router checked the Admin policy only when the page opened.
+	/// </summary>
+	[CascadingParameter]
+	public Task<AuthenticationState>? AuthenticationState { get; set; }
 
 	/// <inheritdoc />
 	public void Dispose()
@@ -36,6 +52,11 @@ public sealed partial class UsersPage
 	/// <inheritdoc />
 	protected override async Task OnInitializedAsync()
 	{
+		if (await HasLostAdminAccessAsync().ConfigureAwait(true))
+		{
+			return;
+		}
+
 		Result<IReadOnlyList<UserWithRoles>> result;
 		try
 		{
@@ -48,6 +69,12 @@ public sealed partial class UsersPage
 			return;
 		}
 
+		if (_adminAccessLost)
+		{
+			// Access ended while the Users loaded; the Management API didn't honor the cancellation in time.
+			return;
+		}
+
 		if (result.Failure)
 		{
 			_errorMessage = MessageFor(result.Error?.Code);
@@ -56,6 +83,39 @@ public sealed partial class UsersPage
 		}
 
 		_users = result.Value ?? [];
+	}
+
+	/// <inheritdoc />
+	protected override async Task OnParametersSetAsync() =>
+		await HasLostAdminAccessAsync().ConfigureAwait(true);
+
+	// No cascading state means no AddCascadingAuthenticationState, which Program.cs always calls: there's nothing to
+	// react to, and the router already enforced the Admin policy when the page opened.
+	private async Task<bool> HasLostAdminAccessAsync()
+	{
+		if (_adminAccessLost)
+		{
+			return true;
+		}
+
+		if (AuthenticationState is null)
+		{
+			return false;
+		}
+
+		AuthenticationState state = await AuthenticationState.ConfigureAwait(true);
+		bool isAdmin = state.User.Identity?.IsAuthenticated == true && state.User.IsInRole(ApplicationConstants.AdminRole);
+		if (isAdmin)
+		{
+			return false;
+		}
+
+		_adminAccessLost = true;
+		await _loading.CancelAsync().ConfigureAwait(true);
+		_users = null;
+		_errorMessage = AdminAccessLostMessage;
+
+		return true;
 	}
 
 	// Auth0's own error text went to the log already; the page shows only a fixed message chosen by the code.

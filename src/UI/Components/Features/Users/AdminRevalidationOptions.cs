@@ -24,7 +24,8 @@ public sealed class AdminRevalidationOptions
 
 	/// <summary>
 	///   The time between two checks of one circuit, from 1 to 30 minutes; 10 minutes when it's unset. Shorter ends a
-	///   removed Admin's access sooner but costs two Management API calls per open circuit each time.
+	///   removed Admin's access sooner, but each check of an open Admin circuit lists the Tenant's Roles and the Admin
+	///   Role's members: at least two Management API requests, more when either list spans several pages.
 	/// </summary>
 	[Range(typeof(TimeSpan), "00:01:00", "00:30:00",
 		ErrorMessage = "AdminRevalidation:Interval must be from 00:01:00 to 00:30:00 (1 to 30 minutes).")]
