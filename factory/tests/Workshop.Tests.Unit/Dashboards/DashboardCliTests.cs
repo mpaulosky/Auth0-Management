@@ -233,6 +233,43 @@ public sealed class DashboardCliTests : IDisposable
 		_error.ToString().Should().Contain($"can't serve http://127.0.0.1:{port}/");
 	}
 
+	[Theory]
+	[InlineData(true, 0, false)]
+	[InlineData(true, 90, false)]
+	[InlineData(true, 91, true)]
+	[InlineData(false, 0, true)]
+	public async Task RunAsync_ServeOpenOnARunningDashboard_OpensATabOnlyWhenNoneLoadedThePageLately(
+		bool loaded, int secondsLater, bool opens)
+	{
+		// Arrange
+		int port = FreePort();
+		string portArgument = port.ToString(System.Globalization.CultureInfo.InvariantCulture);
+		Uri address = new($"http://127.0.0.1:{port}/");
+		MovableTime time = new();
+		DashboardCli first = new(_root.Path, time, TextWriter.Null, _error, Substitute.For<IBrowserLauncher>());
+		using CancellationTokenSource stop = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+		Task<int> serving = first.RunAsync(["--serve", portArgument], stop.Token);
+		using HttpClient tab = new() { BaseAddress = address };
+		if (loaded)
+		{
+			await tab.GetStringAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken);
+		}
+
+		time.Now = time.Now.AddSeconds(secondsLater);
+		_browser.Open(address).Returns(true);
+		DashboardCli second = new(_root.Path, time, _output, _error, _browser);
+
+		// Act
+		int exitCode = await second.RunAsync(["--serve", portArgument, "--open"], TestContext.Current.CancellationToken);
+		await stop.CancelAsync();
+		await serving;
+
+		// Assert
+		exitCode.Should().Be(0);
+		_browser.Received(opens ? 1 : 0).Open(address);
+		_output.ToString().Should().Contain(opens ? $"OPENED {address}" : $"ALREADY OPEN {address}");
+	}
+
 	private static bool TryStart(TcpListener listener)
 	{
 		try
@@ -251,5 +288,12 @@ public sealed class DashboardCliTests : IDisposable
 		using TcpListener listener = new(IPAddress.Loopback, 0);
 		listener.Start();
 		return ((IPEndPoint)listener.LocalEndpoint).Port;
+	}
+
+	private sealed class MovableTime : TimeProvider
+	{
+		public DateTimeOffset Now { get; set; } = FixedTime.Noon;
+
+		public override DateTimeOffset GetUtcNow() => Now;
 	}
 }
