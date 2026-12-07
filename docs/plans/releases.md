@@ -36,7 +36,28 @@ The release workflows read their secrets from a `release` environment restricted
    required `Checks` job. `factory/release-docs-only.sh` decides, tested in `Workshop.Tests.Unit`.
 4. **Workshop.** After a merge, `/workshop` waits for the blog pull request to merge before going on.
 5. **GitHub settings.** Labels `semver:minor`, `semver:major` and `docs-only`; the `release` environment; Pages from
-   `main:/docs`.
+   `main:/docs`; the Actions policy below.
+
+## Actions policy
+
+GitHub refuses `pull_request_target` on a public repository unless an Actions policy allows it. Without one, a merge
+leaves a Release run marked `startup_failure`, with no jobs. The repository's policy
+([Settings, Actions, Policies](https://github.com/mpaulosky/Auth0-Management/settings/actions/rules/25718)) is:
+
+| Field | Value |
+| ----- | ----- |
+| Name | Release workflow may use pull_request_target |
+| Enforcement | Active |
+| Workflow path | `.github/workflows/release.yml` only |
+| Allowed events | `pull_request_target`, `workflow_dispatch` |
+
+The allowed events are the only ones that workflow can then start from, so a new trigger in `release.yml` needs adding
+here too. Keep the workflow path: without it the list would apply to CI as well. Other workflows stay under GitHub's
+default block.
+
+"Allow GitHub Actions to create and approve pull requests" stays off. The blog pull request is opened with
+`RELEASE_PR_PAT`, so when that token expires, renew it and run the Release workflow by hand with the number of each pull
+request that was missed.
 
 ## What the owner does
 
@@ -46,5 +67,6 @@ without it no blog pull request is created.
 
 ## Proof
 
-Merging this work publishes `v0.1.0`, opens a blog pull request that merges itself, and the Pages site lists both. If no
-Release run starts for that merge, run the Release workflow by hand with the pull request's number.
+A merge publishes the next Release, opens a blog pull request that merges itself, and the Pages site lists both. If no
+Release run starts for a merge, run the Release workflow by hand with the pull request's number. `v0.1.0` was published
+that way, because the policy didn't exist yet.
