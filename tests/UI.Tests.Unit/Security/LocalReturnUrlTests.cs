@@ -39,7 +39,25 @@ public class LocalReturnUrlTests
 	[InlineData("evil.com")]
 	[InlineData("javascript:alert(1)")]
 	[InlineData("/.//evil.example")]
+	[InlineData("foo")]
+	[InlineData("~/")]
 	public void OrRoot_NonLocalPath_ReturnsRoot(string? returnUrl)
+	{
+		// Arrange
+
+		// Act
+		string result = LocalReturnUrl.OrRoot(returnUrl);
+
+		// Assert
+		result.Should().Be("/");
+	}
+
+	[Theory]
+	[InlineData("/a\rb")]
+	[InlineData("/a\nb")]
+	[InlineData("/a\tb")]
+	[InlineData("/a\r\nLocation: //evil.example")]
+	public void OrRoot_LocalPathWithControlCharacter_ReturnsRoot(string returnUrl)
 	{
 		// Arrange
 
