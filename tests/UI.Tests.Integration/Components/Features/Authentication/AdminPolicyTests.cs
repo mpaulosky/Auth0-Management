@@ -53,6 +53,20 @@ public class AdminPolicyTests : IClassFixture<UiWebApplicationFactory>
 	}
 
 	[Fact]
+	public async Task AuthorizeAsync_RoleClaimTypeUnsetAndAuth0ManagementAppRolesClaimHoldsAdmin_Succeeds()
+	{
+		// Arrange
+		await using AsyncServiceScope scope = _factory.Services.CreateAsyncScope();
+
+		// Act
+		AuthorizationResult result = await AuthorizeAgainstAdminPolicyAsync(scope.ServiceProvider,
+			"https://auth0-management-app/roles", "Admin");
+
+		// Assert
+		result.Succeeded.Should().BeTrue();
+	}
+
+	[Fact]
 	public async Task AuthorizeAsync_CustomRoleClaimType_MatchesAdminPolicy()
 	{
 		// Arrange
