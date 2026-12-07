@@ -105,6 +105,22 @@ public class OptionsValidationTests
 		options.ResponseType.Should().Be(OpenIdConnectResponseType.IdToken);
 	}
 
+	[Theory]
+	[InlineData(null, "https://auth0-management-app/roles")]
+	[InlineData("https://custom/roles", "https://custom/roles")]
+	public void AddAuthenticationFeature_RoleClaimTypeSetting_BindsConfiguredValueOrAuth0ManagementAppDefault(
+		string? roleClaimType, string expected)
+	{
+		// Arrange
+		using ServiceProvider provider = ServicesWith("Auth0:RoleClaimType", roleClaimType);
+
+		// Act
+		Auth0Options options = provider.GetRequiredService<IOptions<Auth0Options>>().Value;
+
+		// Assert
+		options.RoleClaimType.Should().Be(expected);
+	}
+
 	// The feature registered over the factory's placeholder Auth0 settings, with one of them replaced, or left unset
 	// when the value is null.
 	private static ServiceProvider ServicesWith(string key, string? value)

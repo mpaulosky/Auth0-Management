@@ -20,8 +20,8 @@ using UI.Components.Features.Authentication;
 namespace UI.Tests.Integration.Fixtures;
 
 /// <summary>
-///   Authenticates test requests from the <see cref="UserHeaderName" /> and <see cref="RoleClaimHeaderName" />
-///   headers, standing in for an Auth0 cookie session so integration tests can drive every caller shape without a
+///   Authenticates test requests from the <see cref="UserHeaderName" />, <see cref="RoleClaimHeaderName" /> and
+///   optional <see cref="RoleClaimTypeHeaderName" /> headers, standing in for an Auth0 cookie session so integration tests can drive every caller shape without a
 ///   real tenant. Never adds <see cref="ClaimTypes.Role" /> itself: that mapping is the app's own
 ///   <see cref="RoleClaimsTransformation" />'s job.
 /// </summary>
@@ -42,6 +42,12 @@ internal sealed class TestAuthHandler : AuthenticationHandler<AuthenticationSche
 	///   verbatim (a single role, or a JSON array of roles as one value).
 	/// </summary>
 	public const string RoleClaimHeaderName = "X-Test-Role-Claim";
+
+	/// <summary>
+	///   An optional header naming the claim type for the <see cref="RoleClaimHeaderName" /> values. When it's absent,
+	///   they come under <see cref="Auth0Options.DefaultRoleClaimType" />.
+	/// </summary>
+	public const string RoleClaimTypeHeaderName = "X-Test-Role-Claim-Type";
 
 	/// <summary>
 	///   Initializes a new instance of <see cref="TestAuthHandler" />.
@@ -69,11 +75,16 @@ internal sealed class TestAuthHandler : AuthenticationHandler<AuthenticationSche
 			new Claim("name", userName.ToString()),
 		];
 
+		string roleClaimType = Request.Headers.TryGetValue(RoleClaimTypeHeaderName, out StringValues claimType) &&
+			!string.IsNullOrEmpty(claimType)
+				? claimType.ToString()
+				: Auth0Options.DefaultRoleClaimType;
+
 		foreach (string? roleClaimValue in Request.Headers[RoleClaimHeaderName])
 		{
 			if (!string.IsNullOrEmpty(roleClaimValue))
 			{
-				claims.Add(new Claim(Auth0Options.DefaultRoleClaimType, roleClaimValue));
+				claims.Add(new Claim(roleClaimType, roleClaimValue));
 			}
 		}
 
