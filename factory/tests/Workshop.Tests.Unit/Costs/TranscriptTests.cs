@@ -78,6 +78,9 @@ public sealed class TranscriptTests
 
 	private static string Assistant(string id, string model, int input, int output)
 	{
-		return $$"""{"type":"assistant","isSidechain":true,"message":{"id":"{{id}}","model":"{{model}}","usage":{"input_tokens":{{input}},"output_tokens":{{output}},"cache_creation_input_tokens":0,"cache_read_input_tokens":0}}}""";
+		string usage =
+			$$"""{"input_tokens":{{input}},"output_tokens":{{output}},"cache_creation_input_tokens":0,"cache_read_input_tokens":0}""";
+		string message = $$"""{"id":"{{id}}","model":"{{model}}","usage":{{usage}}""";
+		return $$"""{"type":"assistant","isSidechain":true,"message":{{message}}}""" + "}";
 	}
 }

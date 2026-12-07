@@ -1,3 +1,5 @@
+using System.Globalization;
+
 using Workshop.Costs;
 
 namespace Workshop.Tests.Unit.Costs;
@@ -44,9 +46,9 @@ public sealed class PriceListTests : IDisposable
 	}
 
 	[Theory]
-	[InlineData(60_000, 40_000, 0.10 * 0.06 + 0.01 * 0.04)]
-	[InlineData(60_001, 40_000, 0.50 * 0.060001 + 0.05 * 0.04)]
-	public void CostOf_Haiku_PricesAPromptOver100KTokensAtTheLongTier(long input, long cacheRead, double expected)
+	[InlineData(60_000, 40_000, "0.0064")] // 0.10 * 0.06 + 0.01 * 0.04
+	[InlineData(60_001, 40_000, "0.0320005")] // 0.50 * 0.060001 + 0.05 * 0.04
+	public void CostOf_Haiku_PricesAPromptOver100KTokensAtTheLongTier(long input, long cacheRead, string expected)
 	{
 		// Arrange
 		PriceList prices = Load(Prices);
@@ -56,7 +58,7 @@ public sealed class PriceListTests : IDisposable
 		decimal? cost = prices.CostOf(usage);
 
 		// Assert
-		cost.Should().Be((decimal)expected);
+		cost.Should().Be(decimal.Parse(expected, CultureInfo.InvariantCulture));
 	}
 
 	[Theory]
