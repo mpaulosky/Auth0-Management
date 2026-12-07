@@ -21,9 +21,9 @@ namespace UI.Tests.Integration.Fixtures;
 
 /// <summary>
 ///   Authenticates test requests from the <see cref="UserHeaderName" />, <see cref="RoleClaimHeaderName" /> and
-///   optional <see cref="RoleClaimTypeHeaderName" /> headers, standing in for an Auth0 cookie session so integration tests can drive every caller shape without a
-///   real tenant. Never adds <see cref="ClaimTypes.Role" /> itself: that mapping is the app's own
-///   <see cref="RoleClaimsTransformation" />'s job.
+///   optional <see cref="RoleClaimTypeHeaderName" /> headers, standing in for an Auth0 cookie session so integration
+///   tests can drive every caller shape without a real tenant. Never adds <see cref="ClaimTypes.Role" /> itself: that
+///   mapping is the app's own <see cref="RoleClaimsTransformation" />'s job.
 /// </summary>
 internal sealed class TestAuthHandler : AuthenticationHandler<AuthenticationSchemeOptions>
 {
@@ -38,8 +38,9 @@ internal sealed class TestAuthHandler : AuthenticationHandler<AuthenticationSche
 	public const string UserHeaderName = "X-Test-User";
 
 	/// <summary>
-	///   A repeatable header whose each value becomes one role claim of the app's configured role claim type,
-	///   verbatim (a single role, or a JSON array of roles as one value).
+	///   A repeatable header whose each value becomes one role claim, verbatim (a single role, or a JSON array of roles
+	///   as one value). The claim's type comes from the <see cref="RoleClaimTypeHeaderName" /> header, or
+	///   <see cref="Auth0Options.DefaultRoleClaimType" /> when that header is absent.
 	/// </summary>
 	public const string RoleClaimHeaderName = "X-Test-Role-Claim";
 
