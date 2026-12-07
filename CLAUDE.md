@@ -52,6 +52,7 @@ dotnet run factory/bin/gate.cs -- --baseline            # on a clean main: recor
 dotnet run factory/bin/route.cs -- <issue>              # reviewers and models from the job's intake.json
 dotnet run factory/bin/shoot.cs -- <issue>              # screenshot the job's changed pages for the UI reviewer
 dotnet run factory/bin/cost.cs -- <issue>               # what the job's agent runs cost, into cost.json
+dotnet run factory/bin/dashboard.cs                     # every job's stage and cost, into factory/jobs/dashboard.html
 dotnet build Auth0Management.slnx                       # build
 dotnet test --project tests/<Project>/<Project>.csproj  # one test project
 dotnet run --project src/UI                             # the app alone
@@ -98,6 +99,8 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
 - `cost.cs` prices the transcripts of the agent runs `/workshop` named `#<issue> <role>`, found under Claude Code's
   `projects/<repo path with every non-alphanumeric as ->/*/subagents/` (in `CLAUDE_CONFIG_DIR`, or `~/.claude`), with
   `prices` in `factory/config.json`. A model with no price counts as $0 and is listed as `UNPRICED`; add it there.
+- `dashboard.cs` writes `factory/jobs/dashboard.html` from every `job.json` and `cost.json`: totals, a table of jobs and
+  the cost by agent role. It's one static page with no scripts; run `cost.cs` first for a job's cost to show.
 - `UI.Tests.E2E` starts the app through the AppHost and drives Chromium in Playwright's Docker image
   (`mcr.microsoft.com/playwright:v<version>-noble`, matching `Microsoft.Playwright`), so screenshots are the same bytes
   on every machine; `checks.sh --merge` needs a running Docker. `Snapshot.MatchAsync` compares a screenshot with
