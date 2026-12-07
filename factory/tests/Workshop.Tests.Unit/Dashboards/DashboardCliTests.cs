@@ -26,11 +26,12 @@ public sealed class DashboardCliTests : IDisposable
 	{
 		// Arrange
 		new JobStore(Jobs).Save(Job.Start(42, "Add User search"));
-		File.WriteAllText(
+		await File.WriteAllTextAsync(
 			Path.Combine(Jobs, "42", "cost.json"),
 			JsonSerializer.Serialize(
 				new JobCost(42, 1.25m, [new AgentRunCost("workshop-builder", "#42 builder", 1, 1, 1.25m)], []),
-				WorkshopJson.Default.JobCost));
+				WorkshopJson.Default.JobCost),
+			TestContext.Current.CancellationToken);
 		DashboardCli cli = new(_root.Path, new FixedTime(FixedTime.Noon), _output, _error);
 
 		// Act
@@ -39,7 +40,7 @@ public sealed class DashboardCliTests : IDisposable
 		// Assert
 		exitCode.Should().Be(0);
 		string page = Path.Combine(Jobs, "dashboard.html");
-		File.ReadAllText(page).Should().Contain("Add User search").And.Contain("""<td data-cost="42">$1.25</td>""");
+		(await File.ReadAllTextAsync(page, TestContext.Current.CancellationToken)).Should().Contain("Add User search").And.Contain("""<td data-cost="42">$1.25</td>""");
 		_output.ToString().Should().Contain($"DASHBOARD {page}");
 	}
 
