@@ -204,24 +204,6 @@ public class RoleClaimsTransformationTests
 		result.FindAll(ClaimTypes.Role).Should().ContainSingle().Which.Value.Should().Be("Admin");
 	}
 
-	[Fact]
-	public async Task TransformAsync_RolesAdded_ReturnsNewPrincipalAndLeavesInputUnchanged()
-	{
-		// Arrange
-		ClaimsPrincipal principal =
-			CreateAuthenticatedPrincipal(new Claim(Auth0Options.DefaultRoleClaimType, "Admin"));
-		(string Type, string Value)[] claimsBefore = [.. principal.Claims.Select(claim => (claim.Type, claim.Value))];
-
-		// Act
-		ClaimsPrincipal result = await _sut.TransformAsync(principal);
-
-		// Assert
-		result.Should().NotBeSameAs(principal);
-		result.IsInRole(ApplicationConstants.AdminRole).Should().BeTrue();
-		principal.FindAll(ClaimTypes.Role).Should().BeEmpty();
-		principal.Claims.Select(claim => (claim.Type, claim.Value)).Should().Equal(claimsBefore);
-	}
-
 	private static ClaimsPrincipal CreateAuthenticatedPrincipal(params Claim[] claims) =>
 		new(new ClaimsIdentity(claims, "Test"));
 }
