@@ -112,8 +112,8 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
   Markdown and JSON files, the totals and the cost by agent role. It's one page with no scripts (a card opens its panel
   through `#job-<issue>`). `dashboard.cs -- --serve [port]` serves it on `http://127.0.0.1:5090/`, read afresh on each
   request and reloading every 5 seconds; `--open` also opens it in the default browser, and `/workshop run` starts it
-  that way. With `--open`, a port another dashboard already serves is opened, not an error. Run `cost.cs` first for a
-  job's cost to show.
+  that way. With `--open`, a port another dashboard already serves isn't an error, and its page is opened only if no tab
+  has loaded it in the last 90 seconds. Run `cost.cs` first for a job's cost to show.
 - `UI.Tests.E2E` starts the app through the AppHost and drives Chromium in Playwright's Docker image
   (`mcr.microsoft.com/playwright:v<version>-noble`, matching `Microsoft.Playwright`), so screenshots are the same bytes
   on every machine; `checks.sh --merge` needs a running Docker. `Snapshot.MatchAsync` compares a screenshot with
