@@ -45,7 +45,7 @@ The repo uses pnpm for Node tooling; npm is refused.
 factory/checks.sh                                       # every lint, build and fast test; what "ready to push" means
 factory/checks.sh --merge                               # adds the slow tier (AppHost and E2E tests)
 git config core.hooksPath .github/hooks                 # once per clone: the pre-push hook runs checks.sh
-dotnet run factory/bin/job.cs -- list                   # the Workshop's jobs (new, move, show, list, queue, next)
+dotnet run factory/bin/job.cs -- list                   # the Workshop's jobs (new, move, show, list, queue, next, merge)
 dotnet run factory/bin/gate.cs -- <issue> [--push]      # gate the job's worktree at .worktrees/<issue>; push on a pass
 dotnet run factory/bin/gate.cs -- --baseline            # on a clean main: record its test count for later gates
 dotnet run factory/bin/route.cs -- <issue>              # reviewers and models from the job's intake.json
@@ -66,8 +66,11 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
   profile, which needs a developer certificate.
 - `checks.sh` writes each test project's coverage to `TestResults/<Project>.cobertura.xml` and merges them with
   ReportGenerator (a local tool in `dotnet-tools.json`) into `TestResults/coverage/`; CI uploads that folder.
-- `job.cs queue`, `next` and the moves to and from NeedsInfo and Escalated call GitHub through `gh api`, which fills
-  `{owner}/{repo}` from the repository it runs in. Tests substitute `ICommandRunner` or `IIssueTracker`; none calls gh.
+- `job.cs queue`, `next`, `merge` and the moves to and from NeedsInfo and Escalated call GitHub through `gh api`, which
+  fills `{owner}/{repo}` from the repository it runs in. Tests substitute `ICommandRunner`, `IIssueTracker` or
+  `IPullRequests`; none calls gh.
+- `job.cs merge <issue>` merges only an approved job's one open PR (branch `feature/<issue>-*` or `fix/<issue>-*`), only
+  once every check run on its head finished green, marks a draft ready first, and squash-merges pinned to that head.
 - `gate.cs` runs the main checkout's `checks.sh --in .worktrees/<issue>`, so a job can't weaken its own checks, and
   writes `gate.json` and `gate.log` to `factory/jobs/<issue>/`. Only `job.cs` moves a job. It also fails a branch whose
   first `src/` change comes before a `tests/` commit, that leaves a changed `src/` file under 80% line coverage, or that
