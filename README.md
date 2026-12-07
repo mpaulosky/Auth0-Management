@@ -14,6 +14,7 @@ that builds it.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.14](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.14) | 2026-12-07 | test(auth): Prove the type name escaping in the handler rule | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-146-test-auth-prove-the-type-name-escaping-in-the-handler-rule.md) |
 | [v0.1.13](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.13) | 2026-12-07 | test(auth): Guard other header-driven sign-in paths in the app | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-141-test-auth-guard-other-header-driven-sign-in-paths-in-the-app.md) |
 | [v0.1.12](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.12) | 2026-12-07 | fix(workshop): Unblock the checks: dashboard shutdown and shellcheck 0.12 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-138-fix-workshop-unblock-the-checks-dashboard-shutdown-and-shellcheck-0-12.md) |
 | [v0.1.11](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.11) | 2026-12-07 | test(auth): Pick the handler fixture by its full name | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-134-test-auth-pick-the-handler-fixture-by-its-full-name.md) |
@@ -23,7 +24,6 @@ that builds it.
 | [v0.1.7](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.7) | 2026-12-07 | docs(users): Plan user management from the Articles app | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-122-docs-users-plan-user-management-from-the-articles-app.md) |
 | [v0.1.6](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.6) | 2026-12-07 | feat(workshop): Label issues that are being worked | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-116-feat-workshop-label-issues-that-are-being-worked.md) |
 | [v0.1.5](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.5) | 2026-12-07 | feat(workshop): Lint HTML in checks.sh | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-114-feat-workshop-lint-html-in-checks-sh.md) |
-| [v0.1.4](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.4) | 2026-12-07 | test(auth): Keep authentication handlers out of the UI assembly | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-107-test-auth-keep-authentication-handlers-out-of-the-ui-assembly.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
