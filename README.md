@@ -14,6 +14,7 @@ that builds it.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.2](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.2) | 2026-12-07 | feat(workshop): Work two jobs at a time | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-104-feat-workshop-work-two-jobs-at-a-time.md) |
 | [v0.1.1](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.1) | 2026-12-07 | docs(workshop): Record the Actions policy the release workflow needs | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-101-docs-workshop-record-the-actions-policy-the-release-workflow-needs.md) |
 | [v0.1.0](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.0) | 2026-12-07 | feat(workshop): Publish a Release and a blog post for each merged PR | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-98-feat-workshop-publish-a-release-and-a-blog-post-for-each-merged-pr.md) |
 
