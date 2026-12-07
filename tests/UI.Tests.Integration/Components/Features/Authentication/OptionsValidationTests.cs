@@ -102,7 +102,7 @@ public class OptionsValidationTests
 		OpenIdConnectOptions options = monitor.Get(Auth0Constants.AuthenticationScheme);
 
 		// Assert
-		options.ResponseType.Should().NotBe(OpenIdConnectResponseType.Code);
+		options.ResponseType.Should().Be(OpenIdConnectResponseType.IdToken);
 	}
 
 	// The feature registered over the factory's placeholder Auth0 settings, with one of them replaced, or left unset
