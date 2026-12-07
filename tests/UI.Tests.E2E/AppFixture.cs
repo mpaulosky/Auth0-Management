@@ -41,6 +41,12 @@ public sealed class AppFixture : IAsyncLifetime
 		IDistributedApplicationTestingBuilder builder = await DistributedApplicationTestingBuilder
 			.CreateAsync<global::Projects.AppHost>(["--DOTNET_LAUNCH_PROFILE=http"], startupTimeout.Token)
 			.ConfigureAwait(false);
+
+		// The app needs Auth0 settings to start. The .invalid domain never resolves, so a run without a real tenant
+		// can't reach one; a user secret or environment variable with a real value wins.
+		builder.Configuration["Auth0:Domain"] ??= "auth0.placeholder.invalid";
+		builder.Configuration["Auth0:ClientId"] ??= "placeholder-client-id";
+		builder.Configuration["Auth0:ClientSecret"] ??= "placeholder-client-secret";
 		_application = await builder.BuildAsync(startupTimeout.Token).ConfigureAwait(false);
 		await _application.StartAsync(startupTimeout.Token).ConfigureAwait(false);
 		await _application.ResourceNotifications.WaitForResourceHealthyAsync(

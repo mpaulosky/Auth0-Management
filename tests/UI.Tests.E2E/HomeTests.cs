@@ -7,7 +7,7 @@ namespace UI.Tests.E2E;
 public sealed class HomeTests(AppFixture app) : IClassFixture<AppFixture>
 {
 	[Fact]
-	public async Task Home_Visitor_SeesTheAppName()
+	public async Task Home_Visitor_SeesTheHomeTitleAndTheAppName()
 	{
 		// Arrange
 		await using IBrowserContext context = await app.Browser.NewContextAsync();
@@ -17,7 +17,7 @@ public sealed class HomeTests(AppFixture app) : IClassFixture<AppFixture>
 		await page.GotoAsync(new Uri(app.BaseAddress, "/").ToString());
 
 		// Assert
-		(await page.TitleAsync()).Should().Be(ApplicationConstants.AppName);
+		(await page.TitleAsync()).Should().Be("Home");
 		(await page.GetByRole(AriaRole.Heading, new() { Level = 1 }).TextContentAsync()).Should()
 			.Be(ApplicationConstants.AppName);
 	}
