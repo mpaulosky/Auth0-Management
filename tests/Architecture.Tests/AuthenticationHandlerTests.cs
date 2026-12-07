@@ -41,6 +41,29 @@ public class AuthenticationHandlerTests
 		(result.FailingTypes ?? []).Select(type => type.FullName).Should().Equal(typeof(HeaderTrustingHandler).FullName);
 	}
 
+	[Theory]
+	[InlineData("Fixtures.Ou,ter/Inner", @"Fixtures.Ou\,ter+Inner")]
+	[InlineData("Fixtures.Outer/In,ner", @"Fixtures.Outer+In\,ner")]
+	[InlineData("Fixtures.Outer/In[ner", @"Fixtures.Outer+In\[ner")]
+	[InlineData("Fixtures.Outer/In]ner", @"Fixtures.Outer+In\]ner")]
+	[InlineData("Fixtures.Outer/In&ner", @"Fixtures.Outer+In\&ner")]
+	[InlineData("Fixtures.Outer/In*ner", @"Fixtures.Outer+In\*ner")]
+	[InlineData("Fixtures.Outer/In+ner", @"Fixtures.Outer+In\+ner")]
+	[InlineData(@"Fixtures.Outer/In\ner", @"Fixtures.Outer+In\\ner")]
+	[InlineData("Fixtures.Outer/Inner", "Fixtures.Outer+Inner")]
+	public void ToReflectionName_CecilNameWithSpecialCharacter_EscapesItAndJoinsNestedTypesWithPlus(
+		string cecilFullName,
+		string expected)
+	{
+		// Arrange
+
+		// Act
+		string reflectionName = AuthenticationHandlerRule.ToReflectionName(cecilFullName);
+
+		// Assert
+		reflectionName.Should().Be(expected);
+	}
+
 	private static NetArchTest.Rules.TestResult ApplyAuthenticationHandlerRule(Conditions conditions) =>
 		conditions.MeetCustomRule(new AuthenticationHandlerRule()).GetResult();
 
