@@ -51,6 +51,7 @@ dotnet run factory/bin/gate.cs -- <issue> [--merge] [--push]  # gate .worktrees/
 dotnet run factory/bin/gate.cs -- --baseline            # on a clean main: record its test count for later gates
 dotnet run factory/bin/route.cs -- <issue>              # reviewers and models from the job's intake.json
 dotnet run factory/bin/shoot.cs -- <issue>              # screenshot the job's changed pages for the UI reviewer
+dotnet run factory/bin/cost.cs -- <issue>               # what the job's agent runs cost, into cost.json
 dotnet build Auth0Management.slnx                       # build
 dotnet test --project tests/<Project>/<Project>.csproj  # one test project
 dotnet run --project src/UI                             # the app alone
@@ -94,6 +95,9 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
   each configured Palette to `factory/jobs/<issue>/shots/`. Playwright installs its own Chromium on first use; where it
   can't download one, set `WORKSHOP_CHROMIUM` to a Chromium on the machine. Playwright for .NET needs reflection-based
   JSON, so `shoot.cs` turns it back on; the Workshop library stays source-generated.
+- `cost.cs` prices the transcripts of the agent runs `/workshop` named `#<issue> <role>`, found under Claude Code's
+  `projects/<repo path with every non-alphanumeric as ->/*/subagents/` (in `CLAUDE_CONFIG_DIR`, or `~/.claude`), with
+  `prices` in `factory/config.json`. A model with no price counts as $0 and is listed as `UNPRICED`; add it there.
 - `UI.Tests.E2E` starts the app through the AppHost and drives Chromium in Playwright's Docker image
   (`mcr.microsoft.com/playwright:v<version>-noble`, matching `Microsoft.Playwright`), so screenshots are the same bytes
   on every machine; `checks.sh --merge` needs a running Docker. `Snapshot.MatchAsync` compares a screenshot with
