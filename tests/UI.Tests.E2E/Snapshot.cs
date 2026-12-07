@@ -1,9 +1,7 @@
-using System.Runtime.CompilerServices;
-
 namespace UI.Tests.E2E;
 
 /// <summary>
-///   Compares a screenshot with its baseline, <c>Snapshots/&lt;name&gt;.verified.png</c> beside the test's source. The
+///   Compares a screenshot with its baseline, <c>Snapshots/&lt;name&gt;.verified.png</c> in this project's folder. The
 ///   browser runs in Playwright's pinned Docker image, so the same page gives the same bytes on every machine.
 /// </summary>
 internal static class Snapshot
@@ -16,11 +14,9 @@ internal static class Snapshot
 	/// <param name="png">The screenshot.</param>
 	/// <param name="name">The snapshot's name, unique in the test's folder.</param>
 	/// <param name="cancellationToken">Stops the file access.</param>
-	/// <param name="sourcePath">The calling test's source file, filled in by the compiler.</param>
-	public static async Task MatchAsync(
-		byte[] png, string name, CancellationToken cancellationToken, [CallerFilePath] string sourcePath = "")
+	public static async Task MatchAsync(byte[] png, string name, CancellationToken cancellationToken)
 	{
-		string folder = Path.Combine(Path.GetDirectoryName(sourcePath)!, "Snapshots");
+		string folder = Path.Combine(ProjectFolder(), "Snapshots");
 		string verified = Path.Combine(folder, $"{name}.verified.png");
 		string received = Path.Combine(folder, $"{name}.received.png");
 		byte[]? baseline = File.Exists(verified) ? await File.ReadAllBytesAsync(verified, cancellationToken) : null;
@@ -36,5 +32,20 @@ internal static class Snapshot
 		throw new Xunit.Sdk.XunitException(
 			$"Snapshot {name} {reason}. Compare {received} with {verified}, and rename it over the baseline only if the "
 			+ "change is intended.");
+	}
+
+	// The project folder holds the .csproj above the test's bin folder. A CI build maps source paths to /_/ for
+	// deterministic output, so [CallerFilePath] can't find it there.
+	private static string ProjectFolder()
+	{
+		for (DirectoryInfo? folder = new(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
+		{
+			if (File.Exists(Path.Combine(folder.FullName, "UI.Tests.E2E.csproj")))
+			{
+				return folder.FullName;
+			}
+		}
+
+		throw new InvalidOperationException($"No UI.Tests.E2E.csproj above {AppContext.BaseDirectory}.");
 	}
 }
