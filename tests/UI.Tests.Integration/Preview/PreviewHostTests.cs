@@ -1,0 +1,80 @@
+using System.Net;
+
+using Microsoft.Extensions.DependencyInjection;
+
+using UI.Components.Features.Users;
+using UI.Preview;
+
+namespace UI.Tests.Integration.Preview;
+
+/// <summary>
+///   The preview host is what the Workshop's screenshot and UX reviews look at, so it has to show Admin pages without an
+///   Auth0 Tenant.
+/// </summary>
+public class PreviewHostTests
+{
+	[Fact]
+	public async Task GetUsers_Browser_IsSignedInAsAdminAndGetsThePage()
+	{
+		// Arrange
+		await using PreviewHost host = PreviewHost.Start(0);
+		using HttpClientHandler handler = new() { CookieContainer = new CookieContainer(), CheckCertificateRevocationList = true };
+		using HttpClient browser = new(handler) { BaseAddress = host.Address };
+
+		// Act
+		using HttpResponseMessage response = await browser.GetAsync(new Uri("/admin/users", UriKind.Relative),
+			TestContext.Current.CancellationToken);
+
+		// Assert
+		response.StatusCode.Should().Be(HttpStatusCode.OK);
+		response.RequestMessage!.RequestUri!.AbsolutePath.Should().Be("/admin/users");
+		(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))
+			.Should().Contain("<title>Manage Roles</title>");
+	}
+
+	[Fact]
+	public async Task GetHome_Browser_StaysAVisitor()
+	{
+		// Arrange
+		await using PreviewHost host = PreviewHost.Start(0);
+		using HttpClient browser = new() { BaseAddress = host.Address };
+
+		// Act
+		string html = await browser.GetStringAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken);
+
+		// Assert
+		html.Should().Contain("authentication/login?returnUrl=").And.NotContain("authentication/logout");
+	}
+
+	[Fact]
+	public async Task Start_AnyPort_ListensOnlyOnLoopbackWithMadeUpUsers()
+	{
+		// Arrange
+		await using PreviewHost host = PreviewHost.Start(0);
+		IManagementApi managementApi = host.Services.GetRequiredService<IManagementApi>();
+
+		// Act
+		var users = await managementApi.ListUsersAsync(TestContext.Current.CancellationToken);
+
+		// Assert
+		host.Address.Host.Should().Be("127.0.0.1");
+		users.Value.Should().NotBeEmpty().And.OnlyContain(user => user.Email == null || user.Email.EndsWith(".example"));
+	}
+
+	[Theory]
+	[InlineData("http://127.0.0.1:5102", true, 5102)]
+	[InlineData("http://localhost:5102", true, 5102)]
+	[InlineData("http://0.0.0.0:5102", false, 0)]
+	[InlineData("http://192.168.1.10:5102", false, 0)]
+	[InlineData("http://*:5102", false, 0)]
+	[InlineData(null, false, 0)]
+	public void TryGetLoopbackPort_Urls_AcceptsOnlyLoopback(string? urls, bool accepted, int port)
+	{
+		// Act
+		bool result = PreviewAddress.TryGetLoopbackPort(urls, out int actual);
+
+		// Assert
+		result.Should().Be(accepted);
+		actual.Should().Be(port);
+	}
+}
