@@ -17,7 +17,7 @@ public class AuthenticationHandlerTests
 		Types uiTypes = Types.InAssembly(typeof(Program).Assembly);
 
 		// Act
-		NetArchTest.Rules.TestResult result = ApplyAuthenticationHandlerRule(uiTypes);
+		NetArchTest.Rules.TestResult result = ApplyAuthenticationHandlerRule(uiTypes.ShouldNot());
 
 		// Assert
 		result.FailingTypeNames.Should().BeNullOrEmpty(
@@ -34,17 +34,14 @@ public class AuthenticationHandlerTests
 
 		// Act
 		NetArchTest.Rules.TestResult result = ApplyAuthenticationHandlerRule(
-			fixtureTypes.That().HaveName(nameof(HeaderTrustingHandler)));
+			fixtureTypes.That().HaveName(nameof(HeaderTrustingHandler)).ShouldNot());
 
 		// Assert
 		(result.FailingTypes ?? []).Select(type => type.FullName).Should().Equal(typeof(HeaderTrustingHandler).FullName);
 	}
 
-	private static NetArchTest.Rules.TestResult ApplyAuthenticationHandlerRule(Types types) =>
-		types.ShouldNot().MeetCustomRule(new AuthenticationHandlerRule()).GetResult();
-
-	private static NetArchTest.Rules.TestResult ApplyAuthenticationHandlerRule(PredicateList types) =>
-		types.ShouldNot().MeetCustomRule(new AuthenticationHandlerRule()).GetResult();
+	private static NetArchTest.Rules.TestResult ApplyAuthenticationHandlerRule(Conditions conditions) =>
+		conditions.MeetCustomRule(new AuthenticationHandlerRule()).GetResult();
 
 	// NetArchTest's Inherit and ImplementInterface compare Cecil definitions and may miss inherited interfaces or closed
 	// generic bases, so the rule resolves each type with reflection and walks its base types and interfaces there.
