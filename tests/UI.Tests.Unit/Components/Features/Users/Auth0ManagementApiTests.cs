@@ -1,0 +1,400 @@
+// ============================================
+// Copyright (c) 2026. All rights reserved.
+// File Name :     Auth0ManagementApiTests.cs
+// Company :       mpaulosky
+// Author :        Teqslamer
+// Solution Name : Blazor-Server
+// Project Name :  UI.Tests.Unit
+// =============================================
+
+using System.Collections.Concurrent;
+using System.Net;
+
+using Domain.Abstractions;
+
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+using UI.Components.Features.Users;
+
+using TestContext = Xunit.TestContext;
+
+namespace UI.Tests.Unit.Components.Features.Users;
+
+// These drive the real Auth0ManagementApi, registered by AddUsersFeature, with a fake HttpMessageHandler behind both
+// the token request and the Management API calls, so no test reaches Auth0.
+public class Auth0ManagementApiTests
+{
+	private const string Domain = "management.placeholder.invalid";
+	private const string ClientSecret = "placeholder-management-secret-9b2f4a";
+	private const string RoleId = "rol_admins";
+	private const string Auth0ErrorText = "auth0-says-distinctive-error-text-3c8e";
+
+	public static TheoryData<string, string, string> Failures => new()
+	{
+		{ "members", "404", "Role.NotFound" },
+		{ "users", "429", "ManagementApi.RateLimited" },
+		{ "roles", "429", "ManagementApi.RateLimited" },
+		{ "members", "429", "ManagementApi.RateLimited" },
+		{ "users", "403", "ManagementApi.Forbidden" },
+		{ "roles", "403", "ManagementApi.Forbidden" },
+		{ "members", "403", "ManagementApi.Forbidden" },
+		{ "users", "500", "ManagementApi.Unavailable" },
+		{ "roles", "500", "ManagementApi.Unavailable" },
+		{ "members", "500", "ManagementApi.Unavailable" },
+		{ "users", "503", "ManagementApi.Unavailable" },
+		{ "roles", "503", "ManagementApi.Unavailable" },
+		{ "members", "503", "ManagementApi.Unavailable" },
+		{ "users", "token-401", "ManagementApi.Unavailable" },
+		{ "roles", "token-401", "ManagementApi.Unavailable" },
+		{ "members", "token-401", "ManagementApi.Unavailable" },
+		{ "users", "network", "ManagementApi.Unavailable" },
+		{ "roles", "network", "ManagementApi.Unavailable" },
+		{ "members", "network", "ManagementApi.Unavailable" },
+		{ "users", "timeout", "ManagementApi.Unavailable" },
+		{ "roles", "timeout", "ManagementApi.Unavailable" },
+		{ "members", "timeout", "ManagementApi.Unavailable" },
+	};
+
+	[Fact]
+	public async Task ListUsersAsync_ManagementApiReturnsSeveralPages_ReturnsEveryUser()
+	{
+		// Arrange
+		using FakeManagementApiHandler handler = new()
+		{
+			UserPages =
+			[
+				[new FakeUser("auth0|1", "Ada", "ada@example.com"), new FakeUser("auth0|2", "Bea", null)],
+				[new FakeUser("auth0|3", null, "cy@example.com")],
+			],
+		};
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+
+		// Act
+		Result<IReadOnlyList<UserSummary>> result = await api.ListUsersAsync(TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().BeTrue();
+		result.Value.Should().Equal(
+			new UserSummary("auth0|1", "Ada", "ada@example.com"),
+			new UserSummary("auth0|2", "Bea", null),
+			new UserSummary("auth0|3", null, "cy@example.com"));
+	}
+
+	[Theory]
+	[InlineData(901)]
+	[InlineData(950)]
+	[InlineData(1000)]
+	public async Task ListUsersAsync_MoreThan900Users_ReturnsThemWithoutPagingPastAuth0sLimit(int userCount)
+	{
+		// Arrange
+		List<FakeUser> users = [.. Enumerable.Range(1, userCount)
+			.Select(number => new FakeUser($"auth0|{number}", $"User {number}", null))];
+		using FakeManagementApiHandler handler = new() { UserPages = [.. users.Chunk(100)] };
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+
+		// Act
+		Result<IReadOnlyList<UserSummary>> result = await api.ListUsersAsync(TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().BeTrue();
+		result.Value.Should().Equal(users.Select(user => new UserSummary(user.Id, user.Name, user.Email)));
+	}
+
+	[Fact]
+	public async Task ListRolesAsync_ManagementApiReturnsSeveralPages_ReturnsEveryRole()
+	{
+		// Arrange
+		using FakeManagementApiHandler handler = new()
+		{
+			RolePages =
+			[
+				[new FakeRole("rol_1", "Admin"), new FakeRole("rol_2", "Editor")],
+				[new FakeRole("rol_3", "Viewer")],
+			],
+		};
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+
+		// Act
+		Result<IReadOnlyList<RoleSummary>> result = await api.ListRolesAsync(TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().BeTrue();
+		result.Value.Should().Equal(
+			new RoleSummary("rol_1", "Admin"),
+			new RoleSummary("rol_2", "Editor"),
+			new RoleSummary("rol_3", "Viewer"));
+	}
+
+	[Fact]
+	public async Task ListRoleMembersAsync_ManagementApiReturnsSeveralPages_ReturnsEveryMember()
+	{
+		// Arrange
+		using FakeManagementApiHandler handler = new()
+		{
+			MemberPages =
+			[
+				[new FakeUser("auth0|1", "Ada", "ada@example.com")],
+				[new FakeUser("auth0|2", "Bea", "bea@example.com")],
+				[new FakeUser("auth0|3", "Cy", null)],
+			],
+		};
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+
+		// Act
+		Result<IReadOnlyList<UserSummary>> result =
+			await api.ListRoleMembersAsync(RoleId, TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().BeTrue();
+		result.Value.Should().Equal(
+			new UserSummary("auth0|1", "Ada", "ada@example.com"),
+			new UserSummary("auth0|2", "Bea", "bea@example.com"),
+			new UserSummary("auth0|3", "Cy", null));
+		handler.ApiRequests.Should().HaveCount(3)
+			.And.OnlyContain(request => request.RequestUri!.AbsolutePath == $"/api/v2/roles/{RoleId}/users");
+	}
+
+	[Fact]
+	public async Task Lists_SeveralCallsWithinTokenLifetime_RequestTokenOnce()
+	{
+		// Arrange
+		using FakeManagementApiHandler handler = new()
+		{
+			UserPages = [[new FakeUser("auth0|1", "Ada", null)]],
+			RolePages = [[new FakeRole("rol_1", "Admin")]],
+			MemberPages = [[new FakeUser("auth0|1", "Ada", null)]],
+		};
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+		CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+		// Act
+		await api.ListUsersAsync(cancellationToken);
+		await api.ListRolesAsync(cancellationToken);
+		await api.ListRoleMembersAsync(RoleId, cancellationToken);
+		await api.ListUsersAsync(cancellationToken);
+
+		// Assert
+		handler.TokenRequestBodies.Should().ContainSingle();
+		handler.ApiRequests.Should().NotBeEmpty()
+			.And.OnlyContain(request =>
+				request.Headers.Authorization != null &&
+				request.Headers.Authorization.Scheme == "Bearer" &&
+				request.Headers.Authorization.Parameter == FakeManagementApiHandler.AccessToken);
+	}
+
+	[Theory]
+	[InlineData(null, "https://management.placeholder.invalid/api/v2/")]
+	[InlineData("https://custom-audience.example/", "https://custom-audience.example/")]
+	public async Task ListUsersAsync_AudienceSetting_RequestsTokenForConfiguredOrDefaultAudience(string? audience,
+		string expected)
+	{
+		// Arrange
+		using FakeManagementApiHandler handler = new();
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs, audience);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+
+		// Act
+		await api.ListUsersAsync(TestContext.Current.CancellationToken);
+
+		// Assert
+		handler.RequestedAudiences.Should().Equal(expected);
+	}
+
+	[Theory]
+	[MemberData(nameof(Failures))]
+	public async Task Lists_ManagementApiFails_ReturnFailedResultWithStableCode(string list, string failure,
+		string expectedCode)
+	{
+		// Arrange
+		using FakeManagementApiHandler handler = new();
+		Fail(handler, failure);
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+
+		// Act
+		Result result = await ListAsync(api, list, TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Failure.Should().BeTrue();
+		result.Error!.Code.Should().Be(expectedCode);
+		result.Error.Message.Should().NotBeNullOrWhiteSpace();
+	}
+
+	[Theory]
+	[InlineData("users", "403")]
+	[InlineData("users", "429")]
+	[InlineData("users", "500")]
+	[InlineData("users", "503")]
+	[InlineData("members", "404")]
+	public async Task Lists_ManagementApiFails_LogAuth0ErrorTextButKeepItOutOfTheMessage(string list, string failure)
+	{
+		// Arrange
+		using FakeManagementApiHandler handler = new();
+		Fail(handler, failure);
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+
+		// Act
+		Result result = await ListAsync(api, list, TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Failure.Should().BeTrue();
+		result.Error!.Message.Should().NotContain(Auth0ErrorText);
+		logs.Messages.Should().Contain(message => message.Contains(Auth0ErrorText, StringComparison.Ordinal));
+	}
+
+	[Fact]
+	public async Task Lists_SuccessAndFailure_NeverExposeClientSecretOrToken()
+	{
+		// Arrange
+		using FakeManagementApiHandler handler = new()
+		{
+			UserPages = [[new FakeUser("auth0|1", "Ada", null)]],
+			RolePages = [[new FakeRole("rol_1", "Admin")]],
+			MemberPages = [[new FakeUser("auth0|1", "Ada", null)]],
+		};
+		using FakeManagementApiHandler tokenFailureHandler = new();
+		Fail(tokenFailureHandler, "token-401");
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		using ServiceProvider tokenFailureProvider = ServicesWith(tokenFailureHandler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+		IManagementApi tokenFailureApi = tokenFailureProvider.GetRequiredService<IManagementApi>();
+		CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+		List<Result> results = [];
+
+		// Act
+		results.Add(await api.ListUsersAsync(cancellationToken));
+		results.Add(await api.ListRolesAsync(cancellationToken));
+		results.Add(await api.ListRoleMembersAsync(RoleId, cancellationToken));
+		Fail(handler, "500");
+		results.Add(await api.ListUsersAsync(cancellationToken));
+		results.Add(await tokenFailureApi.ListUsersAsync(cancellationToken));
+
+		// Assert
+		results.Should().HaveCount(5);
+		results.Where(result => result.Failure).Should().HaveCount(2);
+		logs.Messages.Should().NotBeEmpty();
+		List<string> exposedText = [.. logs.Messages, .. results.Select(result => result.Error?.Message ?? string.Empty)];
+		exposedText.Should().NotContain(text => text.Contains(ClientSecret, StringComparison.Ordinal));
+		exposedText.Should().NotContain(text => text.Contains(FakeManagementApiHandler.AccessToken, StringComparison.Ordinal));
+	}
+
+	[Fact]
+	public async Task ListUsersAsync_CallerCancels_ThrowsOperationCanceledException()
+	{
+		// Arrange
+		using FakeManagementApiHandler handler = new() { UserPages = [[new FakeUser("auth0|1", "Ada", null)]] };
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+		using CancellationTokenSource cancellation = new();
+		await cancellation.CancelAsync();
+
+		// Act
+		Func<Task> act = () => api.ListUsersAsync(cancellation.Token);
+
+		// Assert
+		await act.Should().ThrowAsync<OperationCanceledException>();
+	}
+
+	private static void Fail(FakeManagementApiHandler handler, string failure)
+	{
+		switch (failure)
+		{
+			case "token-401":
+				handler.TokenFailure = HttpStatusCode.Unauthorized;
+				handler.FailureBody =
+					$$"""{"error":"access_denied","error_description":"{{Auth0ErrorText}}","message":"{{Auth0ErrorText}}"}""";
+				break;
+			case "network":
+				handler.ThrowOnApiCall = true;
+				break;
+			case "timeout":
+				handler.TimeOutOnApiCall = true;
+				break;
+			default:
+				int status = int.Parse(failure, System.Globalization.CultureInfo.InvariantCulture);
+				handler.ApiFailure = (HttpStatusCode)status;
+				handler.FailureBody =
+					$$"""{"statusCode":{{status}},"error":"Failure","message":"{{Auth0ErrorText}}","errorCode":"failure"}""";
+				break;
+		}
+	}
+
+	private static async Task<Result> ListAsync(IManagementApi api, string list, CancellationToken cancellationToken)
+	{
+		return list switch
+		{
+			"users" => await api.ListUsersAsync(cancellationToken),
+			"roles" => await api.ListRolesAsync(cancellationToken),
+			_ => await api.ListRoleMembersAsync(RoleId, cancellationToken),
+		};
+	}
+
+	// The Users feature as the app registers it, over in-memory Management settings, with the fake handler as the
+	// primary handler of its HTTP client and every log, down to Trace, captured.
+	private static ServiceProvider ServicesWith(FakeManagementApiHandler handler, CapturingLoggerProvider logs,
+		string? audience = null)
+	{
+		Dictionary<string, string?> settings = new()
+		{
+			["Auth0:Management:Domain"] = Domain,
+			["Auth0:Management:ClientId"] = "placeholder-management-client-id",
+			["Auth0:Management:ClientSecret"] = ClientSecret,
+		};
+		if (audience is not null)
+		{
+			settings["Auth0:Management:Audience"] = audience;
+		}
+
+		IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
+		ServiceCollection services = new();
+		services.AddSingleton(configuration);
+		services.AddLogging(logging => logging.SetMinimumLevel(LogLevel.Trace).AddProvider(logs));
+		services.AddUsersFeature(configuration);
+		services.AddHttpClient(Auth0ManagementApi.HttpClientName)
+			.ConfigurePrimaryHttpMessageHandler(() => handler);
+
+		return services.BuildServiceProvider();
+	}
+
+	internal sealed class CapturingLoggerProvider : ILoggerProvider
+	{
+		public ConcurrentQueue<string> Messages { get; } = new();
+
+		public ILogger CreateLogger(string categoryName) => new CapturingLogger(Messages);
+
+		public void Dispose()
+		{
+		}
+
+		private sealed class CapturingLogger(ConcurrentQueue<string> messages) : ILogger
+		{
+			public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+			public bool IsEnabled(LogLevel logLevel) => true;
+
+			public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+				Func<TState, Exception?, string> formatter)
+			{
+				messages.Enqueue($"{formatter(state, exception)} {exception}");
+			}
+		}
+	}
+}

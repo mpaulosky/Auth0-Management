@@ -6,6 +6,31 @@ that builds it.
 - [Releases and release blog posts](https://mpaulosky.github.io/Auth0-Management/)
 - [Contributing](docs/CONTRIBUTING.md)
 
+## Management API
+
+The app calls Auth0's Management API from the server with its own Machine to Machine application, separate from the
+Regular Web Application that signs Admins in. Authorize that application for the Management API with only these
+scopes:
+
+| Scope | What the app uses it for |
+| --- | --- |
+| `read:users` | List the Tenant's Users and read their Profile Fields |
+| `update:users` | Change a User's Profile Fields |
+| `read:roles` | List the Tenant's Roles |
+| `create:roles` | Create a Role |
+| `read:role_members` | List the Users a Role is assigned to |
+| `create:role_members` | Assign a Role to a User |
+| `delete:role_members` | Remove a Role from a User |
+
+Its settings come from user secrets or environment variables, never from the sign-in application's `Auth0:*` settings:
+
+| Setting | Environment variable | Required |
+| --- | --- | --- |
+| `Auth0:Management:Domain` | `Auth0__Management__Domain` | Yes: the Tenant's host only, such as `my-tenant.us.auth0.com` |
+| `Auth0:Management:ClientId` | `Auth0__Management__ClientId` | Yes |
+| `Auth0:Management:ClientSecret` | `Auth0__Management__ClientSecret` | Yes |
+| `Auth0:Management:Audience` | `Auth0__Management__Audience` | No: defaults to `https://{Domain}/api/v2/` |
+
 ## Releases
 
 <!-- The release workflow writes this table from PR titles, which Markdown lint can reject. -->

@@ -1,0 +1,216 @@
+// ============================================
+// Copyright (c) 2026. All rights reserved.
+// File Name :     Auth0ManagementApi.cs
+// Company :       mpaulosky
+// Author :        Teqslamer
+// Solution Name : Blazor-Server
+// Project Name :  UI
+// =============================================
+
+using Auth0.ManagementApi;
+using Auth0.ManagementApi.Core;
+using Auth0.ManagementApi.Roles;
+
+using Domain.Abstractions;
+
+using Microsoft.Extensions.Options;
+
+using AuthenticationApiException = Auth0.Core.Exceptions.ApiException;
+
+namespace UI.Components.Features.Users;
+
+/// <summary>
+///   The <see cref="IManagementApi" /> over Auth0's <c>Auth0.ManagementApi</c> SDK, called with the Machine to Machine
+///   application's client-credentials token.
+/// </summary>
+public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
+{
+	/// <summary>
+	///   The name of the <see cref="HttpClient" /> both the token request and the Management API calls use.
+	/// </summary>
+	public const string HttpClientName = "Auth0ManagementApi";
+
+	// The largest pages Auth0 serves for each list, so a long list takes as few calls as it can.
+	private const int UsersPerPage = 100;
+	private const int RolesPerPage = 100;
+	private const int MembersPerPage = 100;
+
+	// Auth0 serves only the first 1,000 Users of the list and answers 400 (invalid_paging) for a page that starts past
+	// them. The SDK's pager asks for the next page until one comes back empty, so the pager stops after the tenth itself.
+	private const int UsersListLimit = 1000;
+	private const int MaxUserPages = UsersListLimit / UsersPerPage;
+
+	private readonly IHttpClientFactory _httpClientFactory;
+	private readonly ILogger<Auth0ManagementApi> _logger;
+	private readonly string _domain;
+	private readonly ClientCredentialsTokenProvider _tokenProvider;
+
+	/// <summary>
+	///   Initializes a new instance of the <see cref="Auth0ManagementApi" /> class.
+	/// </summary>
+	/// <param name="httpClientFactory">Creates the HTTP clients for the token request and the Management API.</param>
+	/// <param name="options">The Machine to Machine application's settings.</param>
+	/// <param name="logger">Logs failures, with Auth0's own error text.</param>
+	public Auth0ManagementApi(IHttpClientFactory httpClientFactory, IOptions<ManagementApiOptions> options,
+		ILogger<Auth0ManagementApi> logger)
+	{
+		ArgumentNullException.ThrowIfNull(httpClientFactory);
+		ArgumentNullException.ThrowIfNull(options);
+
+		ManagementApiOptions settings = options.Value;
+		_httpClientFactory = httpClientFactory;
+		_logger = logger;
+		_domain = settings.Domain;
+
+		// Created once: it holds the token and fetches a new one only when this one nears expiry. The HttpClient it's
+		// given isn't disposed by it; HttpClients from the factory don't need disposing.
+		_tokenProvider = new ClientCredentialsTokenProvider(settings.Domain, settings.ClientId, settings.ClientSecret,
+			string.IsNullOrWhiteSpace(settings.Audience) ? null : settings.Audience,
+			httpClientFactory.CreateClient(HttpClientName));
+	}
+
+	/// <inheritdoc />
+	public Task<Result<IReadOnlyList<UserSummary>>> ListUsersAsync(CancellationToken cancellationToken)
+	{
+		return CallAsync(nameof(ListUsersAsync), notFoundCode: null, async client =>
+		{
+			Pager<UserResponseSchema> pager = await client.Users.ListAsync(
+				new ListUsersRequestParameters { PerPage = UsersPerPage, IncludeTotals = true },
+				cancellationToken: cancellationToken).ConfigureAwait(false);
+			List<UserSummary> users = [];
+			int pages = 0;
+			await foreach (Page<UserResponseSchema> page in pager.AsPagesAsync(cancellationToken).ConfigureAwait(false))
+			{
+				users.AddRange(page.Items.Select(user => new UserSummary(user.UserId ?? string.Empty, user.Name, user.Email)));
+				if (++pages == MaxUserPages)
+				{
+					break;
+				}
+			}
+
+			return users;
+		}, cancellationToken);
+	}
+
+	/// <inheritdoc />
+	public Task<Result<IReadOnlyList<RoleSummary>>> ListRolesAsync(CancellationToken cancellationToken)
+	{
+		return CallAsync(nameof(ListRolesAsync), notFoundCode: null, async client =>
+		{
+			Pager<Role> pager = await client.Roles.ListAsync(
+				new ListRolesRequestParameters { PerPage = RolesPerPage, IncludeTotals = true },
+				cancellationToken: cancellationToken).ConfigureAwait(false);
+			List<RoleSummary> roles = [];
+			await foreach (Role role in pager.WithCancellation(cancellationToken).ConfigureAwait(false))
+			{
+				roles.Add(new RoleSummary(role.Id ?? string.Empty, role.Name ?? string.Empty));
+			}
+
+			return roles;
+		}, cancellationToken);
+	}
+
+	/// <inheritdoc />
+	public Task<Result<IReadOnlyList<UserSummary>>> ListRoleMembersAsync(string roleId,
+		CancellationToken cancellationToken)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(roleId);
+
+		return CallAsync(nameof(ListRoleMembersAsync), ManagementApiErrors.RoleNotFound, async client =>
+		{
+			// With take and no from, Auth0 pages the members by checkpoint, which has no limit on how far it reads.
+			Pager<RoleUser> pager = await client.Roles.Users.ListAsync(roleId,
+				new ListRoleUsersRequestParameters { Take = MembersPerPage },
+				cancellationToken: cancellationToken).ConfigureAwait(false);
+			List<UserSummary> members = [];
+			await foreach (RoleUser member in pager.WithCancellation(cancellationToken).ConfigureAwait(false))
+			{
+				members.Add(new UserSummary(member.UserId ?? string.Empty, member.Name, member.Email));
+			}
+
+			return members;
+		}, cancellationToken);
+	}
+
+	/// <inheritdoc />
+	public void Dispose()
+	{
+		_tokenProvider.Dispose();
+	}
+
+	// Runs one call and turns the failures the Management API is expected to have into a failed Result. Anything else is
+	// a bug, and so is left to reach the global error handler.
+	private async Task<Result<IReadOnlyList<T>>> CallAsync<T>(string operation, string? notFoundCode,
+		Func<ManagementClient, Task<List<T>>> call, CancellationToken cancellationToken)
+	{
+		// A client per call, on a fresh HttpClient from the factory, so the handlers rotate as the factory intends; the
+		// token provider, which is what's worth keeping, is shared. The SDK's own retries are off: a retry on 429 or a
+		// 5xx would hold the caller for seconds, and the caller can decide to try again.
+		using ManagementClient client = new(new ManagementClientOptions
+		{
+			Domain = _domain,
+			TokenProvider = _tokenProvider,
+			HttpClient = _httpClientFactory.CreateClient(HttpClientName),
+			MaxRetries = 0,
+		});
+
+		try
+		{
+			return Result.Ok<IReadOnlyList<T>>(await call(client).ConfigureAwait(false));
+		}
+		catch (ManagementApiException exception)
+		{
+			// Auth0's message, when the SDK parsed one from the body; otherwise the body itself, which for a status the
+			// SDK has no type for is still Auth0's JSON.
+			LogManagementApiFailure(exception, operation, exception.StatusCode,
+				exception.Description ?? exception.Body?.ToString() ?? exception.Message);
+			return exception.StatusCode switch
+			{
+				404 when notFoundCode == ManagementApiErrors.RoleNotFound => Fail<T>(
+					ManagementApiErrors.RoleNotFound, ManagementApiErrors.RoleNotFoundMessage),
+				429 => Fail<T>(ManagementApiErrors.RateLimited, ManagementApiErrors.RateLimitedMessage),
+				403 => Fail<T>(ManagementApiErrors.Forbidden, ManagementApiErrors.ForbiddenMessage),
+				_ => Unavailable<T>(),
+			};
+		}
+		catch (AuthenticationApiException exception)
+		{
+			LogTokenFailure(exception, operation, exception.Message);
+			return Unavailable<T>();
+		}
+		catch (HttpRequestException exception)
+		{
+			LogUnreachable(exception, operation);
+			return Unavailable<T>();
+		}
+		catch (TaskCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+		{
+			// The caller didn't cancel, so the SDK's timeout did. A cancellation the caller asked for propagates.
+			LogUnreachable(exception, operation);
+			return Unavailable<T>();
+		}
+	}
+
+	private static Result<IReadOnlyList<T>> Unavailable<T>()
+	{
+		return Fail<T>(ManagementApiErrors.Unavailable, ManagementApiErrors.UnavailableMessage);
+	}
+
+	private static Result<IReadOnlyList<T>> Fail<T>(string code, string message)
+	{
+		return Result.Fail<IReadOnlyList<T>>(code, message);
+	}
+
+	[LoggerMessage(Level = LogLevel.Warning,
+		Message = "The Management API call {Operation} failed with status {StatusCode}: {Auth0Error}")]
+	private partial void LogManagementApiFailure(Exception exception, string operation, int statusCode,
+		string auth0Error);
+
+	[LoggerMessage(Level = LogLevel.Warning,
+		Message = "The Management API token request for {Operation} failed: {Auth0Error}")]
+	private partial void LogTokenFailure(Exception exception, string operation, string auth0Error);
+
+	[LoggerMessage(Level = LogLevel.Warning,
+		Message = "The Management API couldn't be reached for {Operation}")]
+	private partial void LogUnreachable(Exception exception, string operation);
+}

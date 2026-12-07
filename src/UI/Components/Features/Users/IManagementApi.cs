@@ -1,0 +1,44 @@
+// ============================================
+// Copyright (c) 2026. All rights reserved.
+// File Name :     IManagementApi.cs
+// Company :       mpaulosky
+// Author :        Teqslamer
+// Solution Name : Blazor-Server
+// Project Name :  UI
+// =============================================
+
+using Domain.Abstractions;
+
+namespace UI.Components.Features.Users;
+
+/// <summary>
+///   The boundary over Auth0's Management API, in the app's own types, so handlers can be tested against a substitute.
+///   Each list reads every page the Management API returns. A failure comes back as a failed <see cref="Result" /> with
+///   a code from <see cref="ManagementApiErrors" />.
+/// </summary>
+public interface IManagementApi
+{
+	/// <summary>
+	///   Lists every User of the Tenant, up to Auth0's limit of 1,000: the Management API's Users list serves only its
+	///   first 1,000 records, so a Tenant with more gets its first 1,000 Users and no failure.
+	/// </summary>
+	/// <param name="cancellationToken">Cancels the call.</param>
+	/// <returns>Every User, at most 1,000, or a failure.</returns>
+	Task<Result<IReadOnlyList<UserSummary>>> ListUsersAsync(CancellationToken cancellationToken);
+
+	/// <summary>
+	///   Lists every Role of the Tenant.
+	/// </summary>
+	/// <param name="cancellationToken">Cancels the call.</param>
+	/// <returns>Every Role, or a failure.</returns>
+	Task<Result<IReadOnlyList<RoleSummary>>> ListRolesAsync(CancellationToken cancellationToken);
+
+	/// <summary>
+	///   Lists every User a Role is assigned to.
+	/// </summary>
+	/// <param name="roleId">The Role's identifier.</param>
+	/// <param name="cancellationToken">Cancels the call.</param>
+	/// <returns>Every member of the Role, or a failure, <see cref="ManagementApiErrors.RoleNotFound" /> when the Role
+	///   doesn't exist.</returns>
+	Task<Result<IReadOnlyList<UserSummary>>> ListRoleMembersAsync(string roleId, CancellationToken cancellationToken);
+}

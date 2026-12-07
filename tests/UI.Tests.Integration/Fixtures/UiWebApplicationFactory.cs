@@ -41,6 +41,23 @@ public class UiWebApplicationFactory : WebApplicationFactory<Program>
 	public const string PlaceholderClientSecret = "placeholder-client-secret";
 
 	/// <summary>
+	///   The placeholder Management API domain, for the Machine to Machine application. Like
+	///   <see cref="PlaceholderDomain" /> it never resolves, and it differs from it so a test can tell the two
+	///   applications apart.
+	/// </summary>
+	public const string PlaceholderManagementDomain = "management.placeholder.invalid";
+
+	/// <summary>
+	///   The placeholder Machine to Machine application's client ID.
+	/// </summary>
+	public const string PlaceholderManagementClientId = "placeholder-management-client-id";
+
+	/// <summary>
+	///   The placeholder Machine to Machine application's client secret.
+	/// </summary>
+	public const string PlaceholderManagementClientSecret = "placeholder-management-client-secret";
+
+	/// <summary>
 	///   Whether the app gets <see cref="TestAuthHandler" /> as its default authenticate scheme. A derived fixture
 	///   returns <see langword="false" /> to run the app with only its own authentication registrations.
 	/// </summary>
@@ -57,6 +74,9 @@ public class UiWebApplicationFactory : WebApplicationFactory<Program>
 		builder.UseSetting("Auth0:Domain", PlaceholderDomain);
 		builder.UseSetting("Auth0:ClientId", PlaceholderClientId);
 		builder.UseSetting("Auth0:ClientSecret", PlaceholderClientSecret);
+		builder.UseSetting("Auth0:Management:Domain", PlaceholderManagementDomain);
+		builder.UseSetting("Auth0:Management:ClientId", PlaceholderManagementClientId);
+		builder.UseSetting("Auth0:Management:ClientSecret", PlaceholderManagementClientSecret);
 
 		builder.ConfigureTestServices(services =>
 		{
