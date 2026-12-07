@@ -140,6 +140,88 @@ public class RoleClaimsTransformationTests
 		result.FindAll(ClaimTypes.Role).Should().BeEmpty();
 	}
 
+	[Fact]
+	public async Task TransformAsync_UnauthenticatedPrincipal_ReturnsSameInstance()
+	{
+		// Arrange
+		ClaimsPrincipal principal =
+			new(new ClaimsIdentity([new Claim(Auth0Options.DefaultRoleClaimType, "Admin")]));
+
+		// Act
+		ClaimsPrincipal result = await _sut.TransformAsync(principal);
+
+		// Assert
+		result.Should().BeSameAs(principal);
+	}
+
+	[Theory]
+	[InlineData("[\"Admin\",\"Admin\"]")]
+	[InlineData("Admin", "Admin")]
+	[InlineData("[\"Admin\"]", "Admin")]
+	public async Task TransformAsync_DuplicateRoles_AddsEachRoleOnce(params string[] roleClaimValues)
+	{
+		// Arrange
+		ClaimsPrincipal principal = CreateAuthenticatedPrincipal(
+			[.. roleClaimValues.Select(value => new Claim(Auth0Options.DefaultRoleClaimType, value))]);
+
+		// Act
+		ClaimsPrincipal result = await _sut.TransformAsync(principal);
+
+		// Assert
+		result.FindAll(ClaimTypes.Role).Should().ContainSingle().Which.Value.Should().Be("Admin");
+	}
+
+	[Theory]
+	[InlineData("", "Admin")]
+	[InlineData("   ", "Admin")]
+	[InlineData("[\"\",\"Admin\"]")]
+	[InlineData("[null,\"Admin\"]")]
+	public async Task TransformAsync_EmptyRoleValues_DropsThem(params string[] roleClaimValues)
+	{
+		// Arrange
+		ClaimsPrincipal principal = CreateAuthenticatedPrincipal(
+			[.. roleClaimValues.Select(value => new Claim(Auth0Options.DefaultRoleClaimType, value))]);
+
+		// Act
+		ClaimsPrincipal result = await _sut.TransformAsync(principal);
+
+		// Assert
+		result.FindAll(ClaimTypes.Role).Select(claim => claim.Value).Should().Equal("Admin");
+	}
+
+	[Fact]
+	public async Task TransformAsync_RoleAlreadyPresent_DoesNotAddItAgain()
+	{
+		// Arrange
+		ClaimsPrincipal principal = CreateAuthenticatedPrincipal(
+			new Claim(ClaimTypes.Role, "Admin"),
+			new Claim(Auth0Options.DefaultRoleClaimType, "Admin"));
+
+		// Act
+		ClaimsPrincipal result = await _sut.TransformAsync(principal);
+
+		// Assert
+		result.FindAll(ClaimTypes.Role).Should().ContainSingle().Which.Value.Should().Be("Admin");
+	}
+
+	[Fact]
+	public async Task TransformAsync_RolesAdded_ReturnsNewPrincipalAndLeavesInputUnchanged()
+	{
+		// Arrange
+		ClaimsPrincipal principal =
+			CreateAuthenticatedPrincipal(new Claim(Auth0Options.DefaultRoleClaimType, "Admin"));
+		(string Type, string Value)[] claimsBefore = [.. principal.Claims.Select(claim => (claim.Type, claim.Value))];
+
+		// Act
+		ClaimsPrincipal result = await _sut.TransformAsync(principal);
+
+		// Assert
+		result.Should().NotBeSameAs(principal);
+		result.IsInRole(ApplicationConstants.AdminRole).Should().BeTrue();
+		principal.FindAll(ClaimTypes.Role).Should().BeEmpty();
+		principal.Claims.Select(claim => (claim.Type, claim.Value)).Should().Equal(claimsBefore);
+	}
+
 	private static ClaimsPrincipal CreateAuthenticatedPrincipal(params Claim[] claims) =>
 		new(new ClaimsIdentity(claims, "Test"));
 }
