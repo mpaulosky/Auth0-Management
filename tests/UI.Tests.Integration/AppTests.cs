@@ -213,6 +213,22 @@ public partial class AppTests : IClassFixture<UiWebApplicationFactory>
 	}
 
 	[Fact]
+	public async Task HeadUnknownRoute_ReturnsNotFoundThroughNotFoundPage()
+	{
+		// Arrange
+		using HttpRequestMessage request = new(HttpMethod.Head, new Uri("/this-page-does-not-exist", UriKind.Relative));
+
+		// Act
+		HttpResponseMessage response = await _client.SendAsync(request, TestContext.Current.CancellationToken);
+
+		// Assert
+		// A HEAD response has no body to read, but only the re-executed NotFound page sets an HTML content type.
+		string? mediaType = response.Content.Headers.ContentType?.MediaType;
+		response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+		mediaType.Should().Be("text/html");
+	}
+
+	[Fact]
 	public async Task PostUnknownRoute_KeepsStatusWithoutRenderingNotFoundPage()
 	{
 		// Arrange
