@@ -17,7 +17,7 @@ namespace UI.Components.Features.Users;
 ///   The circuit's authentication state provider. On an interval it asks <see cref="AdminRevalidationHandler" />
 ///   whether the signed-in User's state is still valid, and when it isn't, Blazor switches the circuit's
 ///   authentication state to unauthenticated. That only changes the state: each open interactive page has to react to
-///   it, as <see cref="UsersPage" /> does by dropping the Users it loaded. A reload still re-admits the User until their
+///   it, as <see cref="UsersList" /> does by dropping the Users it loaded. A reload still re-admits the User until their
 ///   next sign-in, because the cookie carries the Admin claim.
 /// </summary>
 /// <param name="loggerFactory">The base class's logger factory.</param>

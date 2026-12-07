@@ -1,6 +1,6 @@
 // ============================================
 // Copyright (c) 2026. All rights reserved.
-// File Name :     UsersPage.razor.cs
+// File Name :     UsersList.razor.cs
 // Company :       mpaulosky
 // Author :        Teqslamer
 // Solution Name : Blazor-Server
@@ -16,9 +16,10 @@ using Microsoft.AspNetCore.Components.Authorization;
 namespace UI.Components.Features.Users;
 
 /// <summary>
-///   The Users page: every User of the Tenant with their Roles, for an Admin.
+///   The Users page's live list: every User of the Tenant with their Roles, loaded once in the circuit, and hidden
+///   again if the circuit's User stops being an Admin.
 /// </summary>
-public sealed partial class UsersPage
+public sealed partial class UsersList
 {
 	private const string GenericFailureMessage = "The Users couldn't be loaded. Try again later.";
 
@@ -36,7 +37,7 @@ public sealed partial class UsersPage
 	private bool _adminAccessLost;
 
 	/// <summary>
-	///   The circuit's authentication state. It changes when Admin revalidation fails, and the page then drops the Users
+	///   The circuit's authentication state. It changes when Admin revalidation fails, and the list then drops the Users
 	///   it loaded: the router checked the Admin policy only when the page opened.
 	/// </summary>
 	[CascadingParameter]
