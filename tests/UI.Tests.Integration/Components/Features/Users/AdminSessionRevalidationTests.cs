@@ -1,0 +1,125 @@
+// ============================================
+// Copyright (c) 2026. All rights reserved.
+// File Name :     AdminSessionRevalidationTests.cs
+// Company :       mpaulosky
+// Author :        Teqslamer
+// Solution Name : Blazor-Server
+// Project Name :  UI.Tests.Integration
+// =============================================
+
+using System.Security.Claims;
+
+using Domain.Abstractions;
+using Domain.Constants;
+
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+
+using UI.Components.Features.Authentication;
+using UI.Components.Features.Users;
+using UI.Tests.Integration.Fixtures;
+
+namespace UI.Tests.Integration.Components.Features.Users;
+
+public class AdminSessionRevalidationTests : IClassFixture<UiWebApplicationFactory>
+{
+	private readonly UiWebApplicationFactory _factory;
+
+	public AdminSessionRevalidationTests(UiWebApplicationFactory factory)
+	{
+		ArgumentNullException.ThrowIfNull(factory);
+
+		_factory = factory;
+	}
+
+	[Fact]
+	public async Task CookieValidatePrincipal_AdminRemovedInTenant_RejectsPrincipal()
+	{
+		// Arrange
+		await using WebApplicationFactory<Program> factory = _factory.WithWebHostBuilder(builder =>
+			builder.ConfigureTestServices(services =>
+				services.AddSingleton<IManagementApi>(new AdminRoleWithoutMembersManagementApi())));
+		await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
+		CookieAuthenticationOptions options = factory.Services
+			.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
+			.Get(CookieAuthenticationDefaults.AuthenticationScheme);
+		DefaultHttpContext httpContext = new() { RequestServices = scope.ServiceProvider };
+		CookieValidatePrincipalContext context = new(httpContext, await CookieSchemeAsync(factory), options,
+			new AuthenticationTicket(CookieAdmin("auth0|removed"), CookieAuthenticationDefaults.AuthenticationScheme));
+
+		// Act
+		await options.Events.ValidatePrincipal(context);
+
+		// Assert
+		context.Principal.Should().BeNull();
+	}
+
+	[Fact]
+	public async Task CookieSigningIn_RemovalRemembered_ForgetsRemoval()
+	{
+		// Arrange
+		const string userId = "auth0|signing-in";
+		await using AsyncServiceScope scope = _factory.Services.CreateAsyncScope();
+		AdminRemovals removals = _factory.Services.GetRequiredService<AdminRemovals>();
+		removals.Remember(userId);
+		CookieAuthenticationOptions options = _factory.Services
+			.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
+			.Get(CookieAuthenticationDefaults.AuthenticationScheme);
+		DefaultHttpContext httpContext = new() { RequestServices = scope.ServiceProvider };
+		CookieSigningInContext context = new(httpContext, await CookieSchemeAsync(_factory), options,
+			CookieAdmin(userId), new AuthenticationProperties(), new CookieOptions());
+
+		// Act
+		await options.Events.SigningIn(context);
+
+		// Assert
+		removals.Contains(userId).Should().BeFalse();
+	}
+
+	private static async Task<AuthenticationScheme> CookieSchemeAsync(WebApplicationFactory<Program> factory)
+	{
+		AuthenticationScheme? scheme = await factory.Services.GetRequiredService<IAuthenticationSchemeProvider>()
+			.GetSchemeAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+		scheme.Should().NotBeNull();
+
+		return scheme!; // Asserted above.
+	}
+
+	// As a real cookie stores it: the Roles sit under the default Auth0 role claim type, not ClaimTypes.Role.
+	private static ClaimsPrincipal CookieAdmin(string userId)
+	{
+		return new ClaimsPrincipal(new ClaimsIdentity(
+			[
+				new Claim(ClaimTypes.NameIdentifier, userId),
+				new Claim(Auth0Options.DefaultRoleClaimType, ApplicationConstants.AdminRole),
+			],
+			CookieAuthenticationDefaults.AuthenticationScheme));
+	}
+
+	// This project has no mocking library, so the substitute is written by hand: the Tenant's Admin Role exists but
+	// has no members, as after the signed-in Admin was removed from it.
+	private sealed class AdminRoleWithoutMembersManagementApi : IManagementApi
+	{
+		public Task<Result<IReadOnlyList<UserSummary>>> ListUsersAsync(CancellationToken cancellationToken)
+		{
+			return Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>([]));
+		}
+
+		public Task<Result<IReadOnlyList<RoleSummary>>> ListRolesAsync(CancellationToken cancellationToken)
+		{
+			return Task.FromResult(Result.Ok<IReadOnlyList<RoleSummary>>(
+				[new RoleSummary("rol_admin", ApplicationConstants.AdminRole)]));
+		}
+
+		public Task<Result<IReadOnlyList<UserSummary>>> ListRoleMembersAsync(string roleId,
+			CancellationToken cancellationToken)
+		{
+			return Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>([]));
+		}
+	}
+}
