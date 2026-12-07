@@ -14,6 +14,7 @@ that builds it.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.5](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.5) | 2026-12-07 | feat(workshop): Lint HTML in checks.sh | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-114-feat-workshop-lint-html-in-checks-sh.md) |
 | [v0.1.4](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.4) | 2026-12-07 | test(auth): Keep authentication handlers out of the UI assembly | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-107-test-auth-keep-authentication-handlers-out-of-the-ui-assembly.md) |
 | [v0.1.3](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.3) | 2026-12-07 | fix(auth): Correct the TestAuthHandler doc comments | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-106-fix-auth-correct-the-testauthhandler-doc-comments.md) |
 | [v0.1.2](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.2) | 2026-12-07 | feat(workshop): Work two jobs at a time | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-104-feat-workshop-work-two-jobs-at-a-time.md) |
