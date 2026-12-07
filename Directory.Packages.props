@@ -11,6 +11,8 @@
 		<PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
 		<PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
 		<PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.21.0" />
+		<PackageVersion Include="Auth0.AspNetCore.Authentication" Version="1.12.0" />
+    <PackageVersion Include="FluentValidation" Version="11.6.0" />
 	</ItemGroup>
 	<ItemGroup Label="Workshop">
 		<PackageVersion Include="Microsoft.Playwright" Version="1.65.2" />
