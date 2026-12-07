@@ -2,6 +2,7 @@
 	"name": "auth0-management",
 	"private": true,
 	"devDependencies": {
+		"html-validate": "^11.26.0",
 		"markdownlint-cli2": "^0.24.2"
 	},
 	"engines": {
