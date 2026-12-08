@@ -214,7 +214,8 @@ public sealed partial class UsersList
 			"dark:aria-disabled:bg-accent-700 dark:aria-disabled:text-white dark:aria-disabled:hover:bg-accent-600 " +
 			"dark:aria-disabled:opacity-50"
 			: "border border-accent-300 text-slate-800 hover:bg-accent-200 dark:border-accent-700 dark:text-slate-100 " +
-			"dark:hover:bg-accent-800 aria-disabled:opacity-50");
+			"dark:hover:bg-accent-800 aria-disabled:opacity-50 aria-disabled:hover:bg-transparent " +
+			"dark:aria-disabled:hover:bg-transparent");
 
 	// No cascading state means no AddCascadingAuthenticationState, which Program.cs always calls: there's nothing to
 	// react to, and the router already enforced the Admin policy when the page opened.
