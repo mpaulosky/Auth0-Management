@@ -12,6 +12,8 @@ using System.Security.Claims;
 using Domain.Abstractions;
 using Domain.Constants;
 
+using Microsoft.Extensions.Logging.Abstractions;
+
 using UI.Components.Features.Users;
 
 using TestContext = Xunit.TestContext;
@@ -355,11 +357,12 @@ public class RemoveRoleHandlerTests
 			.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
 	}
 
-	// A failed call may still have been applied in the Tenant, so the cache is cleared either way.
+	// A failed or interrupted call may still have been applied in the Tenant, so the cache is cleared either way.
 	[Theory]
-	[InlineData(null)]
-	[InlineData(ManagementApiErrors.Unavailable)]
-	public async Task HandleAsync_RemoveCallMade_ClearsUsersCache(string? failureCode)
+	[InlineData("success")]
+	[InlineData("failed Result")]
+	[InlineData("thrown cancellation")]
+	public async Task HandleAsync_RemoveCallMade_ClearsUsersCache(string outcome)
 	{
 		// Arrange
 		UserSummary ada = new("auth0|ada", "Ada Lovelace", "ada@example.com");
@@ -368,18 +371,43 @@ public class RemoveRoleHandlerTests
 		_managementApi.ListRoleMembersAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
 			.Returns(Result.Ok<IReadOnlyList<UserSummary>>([ada]));
 		_managementApi.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
-			.Returns(failureCode is null ? Result.Ok() : Result.Fail(failureCode, BoundaryMessage));
-		UsersAndRolesCache usersCache = new(new SettableTimeProvider(DateTimeOffset.UnixEpoch));
+			.Returns(outcome switch
+			{
+				"success" => Task.FromResult(Result.Ok()),
+				"failed Result" => Task.FromResult(Result.Fail(ManagementApiErrors.Unavailable, BoundaryMessage)),
+				_ => Task.FromException<Result>(new OperationCanceledException()),
+			});
+		UsersAndRolesCache usersCache = new(new SettableTimeProvider(DateTimeOffset.UnixEpoch),
+			NullLogger<UsersAndRolesCache>.Instance);
 		GetUsersHandler getUsers = new(_managementApi, usersCache);
 		await getUsers.HandleAsync(new GetUsersQuery(), TestContext.Current.CancellationToken);
 
 		// Act
-		Result result = await CreateHandler(usersCache).HandleAsync(new RemoveRoleCommand("auth0|ada", ViewerRoleId),
-			Callers.Admin(AdminId), TestContext.Current.CancellationToken);
+		Result? result = null;
+		OperationCanceledException? cancelled = null;
+		try
+		{
+			result = await CreateHandler(usersCache).HandleAsync(new RemoveRoleCommand("auth0|ada", ViewerRoleId),
+				Callers.Admin(AdminId), TestContext.Current.CancellationToken);
+		}
+		catch (OperationCanceledException exception)
+		{
+			cancelled = exception;
+		}
+
 		await getUsers.HandleAsync(new GetUsersQuery(), TestContext.Current.CancellationToken);
 
 		// Assert
-		result.Success.Should().Be(failureCode is null);
+		if (outcome == "thrown cancellation")
+		{
+			cancelled.Should().NotBeNull();
+		}
+		else
+		{
+			cancelled.Should().BeNull();
+			result!.Success.Should().Be(outcome == "success");
+		}
+
 		await _managementApi.Received(1).RemoveRoleAsync("auth0|ada", ViewerRoleId, Arg.Any<CancellationToken>());
 		await _managementApi.Received(2).ListUsersAsync(Arg.Any<CancellationToken>());
 	}

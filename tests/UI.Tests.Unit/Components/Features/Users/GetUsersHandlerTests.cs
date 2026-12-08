@@ -9,6 +9,8 @@
 
 using Domain.Abstractions;
 
+using Microsoft.Extensions.Logging.Abstractions;
+
 using UI.Components.Features.Users;
 
 using TestContext = Xunit.TestContext;
@@ -216,10 +218,10 @@ public class GetUsersHandlerTests
 		SetMembers("rol_admin", ada);
 		DateTimeOffset now = new(2026, 12, 7, 9, 0, 0, TimeSpan.Zero);
 		SettableTimeProvider timeProvider = new(now);
-		GetUsersHandler handler = CreateHandler(new UsersAndRolesCache(timeProvider));
+		GetUsersHandler handler = CreateHandler(new UsersAndRolesCache(timeProvider, NullLogger<UsersAndRolesCache>.Instance));
 		Result<UsersAndRoles> first =
 			await handler.HandleAsync(new GetUsersQuery(), TestContext.Current.CancellationToken);
-		timeProvider.Now = now + UsersAndRolesCache.Duration - TimeSpan.FromMilliseconds(1);
+		timeProvider.Advance(UsersAndRolesCache.Duration - TimeSpan.FromMilliseconds(1));
 
 		// Act
 		Result<UsersAndRoles> second =

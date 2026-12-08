@@ -7,7 +7,12 @@
 // Project Name :  UI.Tests.Unit
 // =============================================
 
+using System.Collections.Concurrent;
+
 using Domain.Abstractions;
+
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 using UI.Components.Features.Users;
 
@@ -30,10 +35,10 @@ public class UsersAndRolesCacheTests
 		double elapsedSeconds, int expectedLoads)
 	{
 		// Arrange
-		UsersAndRolesCache cache = new(_timeProvider);
+		UsersAndRolesCache cache = new(_timeProvider, NullLogger<UsersAndRolesCache>.Instance);
 		CountingLoad load = new(_ => Task.FromResult(Ok("auth0|ada")));
 		await cache.GetOrLoadAsync(load.RunAsync, TestContext.Current.CancellationToken);
-		_timeProvider.Now = s_now + TimeSpan.FromSeconds(elapsedSeconds);
+		_timeProvider.Advance(TimeSpan.FromSeconds(elapsedSeconds));
 
 		// Act
 		Result<UsersAndRoles> result = await cache.GetOrLoadAsync(load.RunAsync, TestContext.Current.CancellationToken);
@@ -51,7 +56,7 @@ public class UsersAndRolesCacheTests
 	public async Task GetOrLoadAsync_LoadFails_NextCallLoadsAgain(string failure)
 	{
 		// Arrange
-		UsersAndRolesCache cache = new(_timeProvider);
+		UsersAndRolesCache cache = new(_timeProvider, NullLogger<UsersAndRolesCache>.Instance);
 		InvalidOperationException thrown = new("the load failed");
 		CountingLoad load = new(_ => Task.FromResult(Ok("auth0|ada")));
 		CountingLoad failingLoad = new(_ => failure == "exception"
@@ -79,11 +84,52 @@ public class UsersAndRolesCacheTests
 		load.Count.Should().Be(1);
 	}
 
+	// The age comes from elapsed time, so moving the wall clock neither keeps the list too long nor drops it early.
+	[Theory]
+	[InlineData(-3600, 30, 2)]
+	[InlineData(3600, 0, 1)]
+	public async Task GetOrLoadAsync_WallClockMoved_LoadsAgainOnlyOnceCacheTimeElapsed(double wallClockShiftSeconds,
+		double elapsedSeconds, int expectedLoads)
+	{
+		// Arrange
+		UsersAndRolesCache cache = new(_timeProvider, NullLogger<UsersAndRolesCache>.Instance);
+		CountingLoad load = new(_ => Task.FromResult(Ok("auth0|ada")));
+		await cache.GetOrLoadAsync(load.RunAsync, TestContext.Current.CancellationToken);
+		_timeProvider.Advance(TimeSpan.FromSeconds(elapsedSeconds));
+		_timeProvider.Now += TimeSpan.FromSeconds(wallClockShiftSeconds);
+
+		// Act
+		Result<UsersAndRoles> result = await cache.GetOrLoadAsync(load.RunAsync, TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().BeTrue();
+		load.Count.Should().Be(expectedLoads);
+	}
+
+	[Fact]
+	public async Task GetOrLoadAsync_LoadThrows_LogsExceptionAndRethrowsToWaitingCaller()
+	{
+		// Arrange
+		CapturingLogger logger = new();
+		UsersAndRolesCache cache = new(_timeProvider, logger);
+		InvalidOperationException thrown = new("the load failed");
+		CountingLoad load = new(_ => Task.FromException<Result<UsersAndRoles>>(thrown));
+
+		// Act
+		Func<Task<Result<UsersAndRoles>>> call = () =>
+			cache.GetOrLoadAsync(load.RunAsync, TestContext.Current.CancellationToken);
+
+		// Assert
+		(await call.Should().ThrowAsync<InvalidOperationException>()).Which.Should().BeSameAs(thrown);
+		logger.Entries.Should().ContainSingle()
+			.Which.Should().Be((LogLevel.Error, (Exception?)thrown));
+	}
+
 	[Fact]
 	public async Task GetOrLoadAsync_ConcurrentMisses_LoadsOnce()
 	{
 		// Arrange
-		UsersAndRolesCache cache = new(_timeProvider);
+		UsersAndRolesCache cache = new(_timeProvider, NullLogger<UsersAndRolesCache>.Instance);
 		TaskCompletionSource<Result<UsersAndRoles>> gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
 		CountingLoad load = new(_ => gate.Task);
 		Result<UsersAndRoles> loaded = Ok("auth0|ada");
@@ -107,7 +153,7 @@ public class UsersAndRolesCacheTests
 	public async Task GetOrLoadAsync_OneWaitingCallerCancels_OtherCallerStillGetsResult()
 	{
 		// Arrange
-		UsersAndRolesCache cache = new(_timeProvider);
+		UsersAndRolesCache cache = new(_timeProvider, NullLogger<UsersAndRolesCache>.Instance);
 		TaskCompletionSource<Result<UsersAndRoles>> gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
 		CountingLoad load = new(_ => gate.Task);
 		Result<UsersAndRoles> loaded = Ok("auth0|ada");
@@ -133,7 +179,7 @@ public class UsersAndRolesCacheTests
 	public async Task Clear_AfterResultCached_NextCallLoadsAgain()
 	{
 		// Arrange
-		UsersAndRolesCache cache = new(_timeProvider);
+		UsersAndRolesCache cache = new(_timeProvider, NullLogger<UsersAndRolesCache>.Instance);
 		CountingLoad load = new(_ => Task.FromResult(Ok("auth0|ada")));
 		await cache.GetOrLoadAsync(load.RunAsync, TestContext.Current.CancellationToken);
 
@@ -150,7 +196,7 @@ public class UsersAndRolesCacheTests
 	public async Task Clear_WhileLoadRuns_NextCallLoadsAgain()
 	{
 		// Arrange
-		UsersAndRolesCache cache = new(_timeProvider);
+		UsersAndRolesCache cache = new(_timeProvider, NullLogger<UsersAndRolesCache>.Instance);
 		TaskCompletionSource<Result<UsersAndRoles>> gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
 		Result<UsersAndRoles> before = Ok("auth0|before");
 		Result<UsersAndRoles> after = Ok("auth0|after");
@@ -188,12 +234,43 @@ public class UsersAndRolesCacheTests
 			return load(Interlocked.Increment(ref _count));
 		}
 	}
+
+	// Keeps each entry's level and exception, so a test can check what was logged.
+	private sealed class CapturingLogger : ILogger<UsersAndRolesCache>
+	{
+		public ConcurrentQueue<(LogLevel Level, Exception? Exception)> Entries { get; } = new();
+
+		public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+		public bool IsEnabled(LogLevel logLevel) => true;
+
+		public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+			Func<TState, Exception?, string> formatter)
+		{
+			Entries.Enqueue((logLevel, exception));
+		}
+	}
 }
 
-/// <summary>A clock a test sets by hand.</summary>
+/// <summary>
+///   A clock a test sets by hand: <see cref="Advance" /> moves both the wall clock and the timestamp, and setting
+///   <see cref="Now" /> moves only the wall clock.
+/// </summary>
 internal sealed class SettableTimeProvider(DateTimeOffset now) : TimeProvider
 {
+	private long _timestamp;
+
 	public DateTimeOffset Now { get; set; } = now;
 
+	public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
 	public override DateTimeOffset GetUtcNow() => Now;
+
+	public override long GetTimestamp() => Interlocked.Read(ref _timestamp);
+
+	public void Advance(TimeSpan elapsed)
+	{
+		Now += elapsed;
+		Interlocked.Add(ref _timestamp, elapsed.Ticks);
+	}
 }
