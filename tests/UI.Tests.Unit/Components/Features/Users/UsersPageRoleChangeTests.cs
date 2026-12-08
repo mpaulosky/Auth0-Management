@@ -436,6 +436,41 @@ public class UsersPageRoleChangeTests : BunitContext
 		UserRows(cut).Should().HaveCount(4);
 	}
 
+	[Theory]
+	[MemberData(nameof(AlertOutcomes))]
+	public async Task ClickRoleButton_ChangeOrReloadFails_KeepsAlertStickyWithinScrollRegionWidth(string outcome)
+	{
+		// Arrange
+		if (outcome == "change fails")
+		{
+			_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.Returns(Result.Fail(ManagementApiErrors.Unavailable, BoundaryText));
+		}
+		else
+		{
+			SetUsersThen(UsersLoaded(), UsersFailed());
+		}
+
+		IRenderedComponent<UsersPage> cut = RenderLoaded();
+
+		// Act
+		await cut.Find("button[aria-label='Assign Editor to noname@example.com']").ClickAsync(new MouseEventArgs());
+
+		// Assert
+		cut.WaitForAssertion(() => cut.FindAll("[role='alert']").Should().ContainSingle());
+		IElement alert = cut.Find("[role='alert']");
+		// bUnit wraps the elements it finds, so reference checks fail; the page has one region, and the alert is in it.
+		cut.FindAll("[role='region']").Should().ContainSingle();
+		IElement? region = alert.Closest("[role='region']");
+		region.Should().NotBeNull();
+		Classes(region!).Should().Contain("@container");
+		Classes(alert).Should().Contain([
+			"sticky", "left-4", "max-w-[calc(100cqw-2rem)]", "rounded-2xl", "border", "border-amber-200",
+			"bg-amber-50", "text-amber-800", "dark:border-amber-500/30", "dark:bg-amber-500/10",
+			"dark:text-amber-200",
+		]);
+	}
+
 	[Fact]
 	public async Task Dispose_WhileChangeRunsThenChangeSucceeds_StopsWithoutReloadingOrThrowing()
 	{
