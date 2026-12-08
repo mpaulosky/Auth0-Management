@@ -157,6 +157,27 @@ public class PreviewHostTests
 		reload.Error!.Code.Should().Be(ManagementApiErrors.Unavailable);
 	}
 
+	[Fact]
+	public async Task GetUsersHandler_AfterRemovingUnheldRoleFromReloadFailsUser_FailsAsUnavailable()
+	{
+		// Arrange
+		await using PreviewHost host = PreviewHost.Start(0);
+		await using AsyncServiceScope scope = host.Services.CreateAsyncScope();
+		GetUsersHandler getUsers = scope.ServiceProvider.GetRequiredService<GetUsersHandler>();
+		CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+		(await getUsers.HandleAsync(new GetUsersQuery(), cancellationToken)).Success.Should().BeTrue();
+		Result removed = await ChangeRoleAsync(scope.ServiceProvider, "remove", PreviewManagementApi.ReloadFailsUserId,
+			"rol_editor", cancellationToken);
+		removed.Success.Should().BeTrue();
+
+		// Act
+		Result<UsersAndRoles> reload = await getUsers.HandleAsync(new GetUsersQuery(), cancellationToken);
+
+		// Assert
+		reload.Failure.Should().BeTrue();
+		reload.Error!.Code.Should().Be(ManagementApiErrors.Unavailable);
+	}
+
 	[Theory]
 	[InlineData("assign")]
 	[InlineData("remove")]
