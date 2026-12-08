@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.35](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.35) | 2026-12-08 | docs(users): Correct two comments in the Users slice | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-229-docs-users-correct-two-comments-in-the-users-slice.md) |
 | [v0.1.34](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.34) | 2026-12-08 | fix(auth): Tidy the comments, tests and blank-identifier guard of the Admin check | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-225-fix-auth-tidy-the-comments-tests-and-blank-identifier-guard-of-the-admin-check.md) |
 | [v0.1.33](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.33) | 2026-12-08 | test(users): Tighten the Users list tests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-226-test-users-tighten-the-users-list-tests.md) |
 | [v0.1.32](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.32) | 2026-12-08 | fix(workshop): Mark a job merged when a person merges its pull request | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-222-fix-workshop-mark-a-job-merged-when-a-person-merges-its-pull-request.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.28](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.28) | 2026-12-08 | docs(users): Document the AdminRevalidation:Interval setting | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-205-docs-users-document-the-adminrevalidation-interval-setting.md) |
 | [v0.1.27](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.27) | 2026-12-08 | feat(users): Revalidate an Admin with one Management API call | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-202-feat-users-revalidate-an-admin-with-one-management-api-call.md) |
 | [v0.1.26](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.26) | 2026-12-08 | fix(users): End the cookie session when an Admin loses the Admin Role | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-197-fix-users-end-the-cookie-session-when-an-admin-loses-the-admin-role.md) |
-| [v0.1.25](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.25) | 2026-12-07 | fix(auth): Remove Admin access when revalidation is Forbidden | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-195-fix-auth-remove-admin-access-when-revalidation-is-forbidden.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
