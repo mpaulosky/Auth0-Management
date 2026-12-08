@@ -18,10 +18,15 @@ namespace UI.Components.Features.Users;
 /// <remarks>
 ///   A deliberate app-wide singleton: the list is the same for every Admin, so one copy serves them all, and it's
 ///   thread-safe. Only a successful result is kept. Visits that miss at the same time share one load. It holds the
-///   list only: every check of whether someone is still an Admin reads the Tenant, never this cache.
+///   list only: every check of whether someone is still an Admin reads the Tenant, never this cache. The kept result's
+///   age is elapsed time, so moving the wall clock neither keeps it longer nor drops it sooner.
 /// </remarks>
 /// <param name="timeProvider">The clock the age of the kept result comes from.</param>
-public sealed class UsersAndRolesCache(TimeProvider timeProvider)
+/// <param name="logger">
+///   Logs an exception the load throws, which no one else may see, since the load runs on after every caller stops
+///   waiting.
+/// </param>
+public sealed partial class UsersAndRolesCache(TimeProvider timeProvider, ILogger<UsersAndRolesCache> logger)
 {
 	private readonly Lock _lock = new();
 
@@ -64,7 +69,7 @@ public sealed class UsersAndRolesCache(TimeProvider timeProvider)
 		long generation;
 		lock (_lock)
 		{
-			if (_kept is { } kept && timeProvider.GetUtcNow() - kept.LoadedAt < Duration)
+			if (_kept is { } kept && timeProvider.GetElapsedTime(kept.LoadedAt) < Duration)
 			{
 				return kept.Result;
 			}
@@ -116,6 +121,7 @@ public sealed class UsersAndRolesCache(TimeProvider timeProvider)
 		catch (Exception exception)
 #pragma warning restore CA1031
 		{
+			LogLoadFailed(exception);
 			Finish(generation, null);
 			started.SetException(exception);
 
@@ -138,10 +144,14 @@ public sealed class UsersAndRolesCache(TimeProvider timeProvider)
 			_loading = null;
 			if (result is { Success: true })
 			{
-				_kept = new Kept(result, timeProvider.GetUtcNow());
+				_kept = new Kept(result, timeProvider.GetTimestamp());
 			}
 		}
 	}
 
-	private sealed record Kept(Result<UsersAndRoles> Result, DateTimeOffset LoadedAt);
+	[LoggerMessage(Level = LogLevel.Error, Message = "Loading the Users and Roles for the Users page failed")]
+	private partial void LogLoadFailed(Exception exception);
+
+	// LoadedAt is a TimeProvider timestamp, not a wall-clock time.
+	private sealed record Kept(Result<UsersAndRoles> Result, long LoadedAt);
 }
