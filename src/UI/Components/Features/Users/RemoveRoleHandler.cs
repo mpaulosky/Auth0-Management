@@ -20,7 +20,8 @@ namespace UI.Components.Features.Users;
 /// <summary>
 ///   Removes a Role from a User for a signed-in Admin. Two guards keep the Tenant an Admin: an Admin can't remove their
 ///   own Admin Role, and no one can remove the Admin Role from a User when no other member holds it. The second guard
-///   reads the Role's members just before the removal, so two removals at exactly the same moment can still both pass.
+///   reads the Role's members just before the removal, so two removals can both pass it whenever one's member check
+///   runs before the other's removal lands in the Tenant.
 /// </summary>
 /// <param name="managementApi">The Management API boundary.</param>
 /// <param name="validator">Validates the <see cref="RemoveRoleCommand" />.</param>
@@ -119,8 +120,9 @@ public sealed class RemoveRoleHandler(IManagementApi managementApi, IValidator<R
 			return Result.Fail(RoleChangeErrors.OwnAdminRemoval, RoleChangeErrors.OwnAdminRemovalMessage);
 		}
 
-		// The caller's own check can be stale, or another Admin can be removing theirs at the same moment, so the
-		// Role's members in the Tenant decide whether anyone would keep it.
+		// The caller's own check can be stale, or another removal can be in flight, so the Role's members in the Tenant
+		// decide whether anyone would keep it. That narrows the window without closing it: a removal whose member check
+		// ran before this one's removal lands can still pass too.
 		Result<IReadOnlyList<UserSummary>> members =
 			await managementApi.ListRoleMembersAsync(command.RoleId, cancellationToken).ConfigureAwait(false);
 		if (members.Failure)
