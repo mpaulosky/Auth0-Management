@@ -71,6 +71,26 @@ public class AdminRevalidationHandlerTests
 		}
 	}
 
+	[Theory]
+	[InlineData("")]
+	[InlineData(" ")]
+	[InlineData("\t")]
+	public async Task IsStillValidAsync_AdminWithBlankIdentifier_ReturnsFalseWithoutCallingManagementApi(
+		string userId)
+	{
+		// Arrange
+		ClaimsPrincipal user = SignedIn(
+			new Claim(ClaimTypes.Role, ApplicationConstants.AdminRole),
+			new Claim(ClaimTypes.NameIdentifier, userId));
+
+		// Act
+		bool valid = await CreateHandler().IsStillValidAsync(user, TestContext.Current.CancellationToken);
+
+		// Assert
+		valid.Should().BeFalse();
+		_managementApi.ReceivedCalls().Should().BeEmpty();
+	}
+
 	[Fact]
 	public async Task IsStillValidAsync_AdminStillMemberOfAdminRole_ReturnsTrue()
 	{

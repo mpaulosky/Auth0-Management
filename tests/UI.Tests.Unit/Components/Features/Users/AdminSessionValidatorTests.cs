@@ -297,22 +297,6 @@ public class AdminSessionValidatorTests
 	}
 
 	[Fact]
-	public async Task ValidatePrincipalAsync_RequestTimeCheckFindsRemoval_RemembersRemoval()
-	{
-		// Arrange
-		SetUserRoles(new RoleSummary("rol_viewer", "Viewer"));
-		CookieValidatePrincipalContext context = ValidateContext(new AuthenticationTicket(CookieAdmin(),
-			CookieAuthenticationDefaults.AuthenticationScheme));
-
-		// Act
-		await CreateValidator().ValidatePrincipalAsync(context);
-
-		// Assert
-		context.Principal.Should().BeNull();
-		_removals.Contains(AdminUserId).Should().BeTrue();
-	}
-
-	[Fact]
 	public async Task ValidatePrincipalAsync_SameTicketAfterRequestTimeRemoval_RejectsWithoutCallingManagementApi()
 	{
 		// Arrange
@@ -334,6 +318,32 @@ public class AdminSessionValidatorTests
 		await _authenticationService.Received(1).SignOutAsync(replay.HttpContext,
 			CookieAuthenticationDefaults.AuthenticationScheme, Arg.Any<AuthenticationProperties?>());
 		_managementApi.ReceivedCalls().Should().BeEmpty();
+	}
+
+	[Theory]
+	[InlineData(" ")]
+	[InlineData("\t")]
+	public async Task ValidatePrincipalAsync_AdminWithBlankIdentifier_RejectsWithoutRememberingRemoval(string userId)
+	{
+		// Arrange
+		ClaimsPrincipal principal = new(new ClaimsIdentity(
+			[
+				new Claim(ClaimTypes.NameIdentifier, userId),
+				new Claim(Auth0Options.DefaultRoleClaimType, ApplicationConstants.AdminRole),
+			],
+			CookieAuthenticationDefaults.AuthenticationScheme));
+		CookieValidatePrincipalContext context = ValidateContext(new AuthenticationTicket(principal,
+			CookieAuthenticationDefaults.AuthenticationScheme));
+
+		// Act
+		await CreateValidator().ValidatePrincipalAsync(context);
+
+		// Assert
+		context.Principal.Should().BeNull();
+		await _authenticationService.Received(1).SignOutAsync(context.HttpContext,
+			CookieAuthenticationDefaults.AuthenticationScheme, Arg.Any<AuthenticationProperties?>());
+		_managementApi.ReceivedCalls().Should().BeEmpty();
+		_removals.Contains(userId).Should().BeFalse();
 	}
 
 	[Fact]
