@@ -85,6 +85,16 @@ public class RemoveRoleHandlerTests
 
 	public static TheoryData<string> LastAdminMemberLists => ["only the target", "empty"];
 
+	// A blank member id with the target User in the list, or alone.
+	public static TheoryData<string, bool> BlankIdMemberLists => new()
+	{
+		{ null!, true },
+		{ "", true },
+		{ " ", true },
+		{ "\t", true },
+		{ " ", false },
+	};
+
 	public static TheoryData<string> NonAdminRemovalTargets => ["auth0|ada", AdminId];
 
 	public static TheoryData<string, string> AdminGuardLookupFailures
@@ -202,6 +212,54 @@ public class RemoveRoleHandlerTests
 		});
 		await _managementApi.Received(1)
 			.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+	}
+
+	[Theory]
+	[MemberData(nameof(BlankIdMemberLists))]
+	public async Task HandleAsync_OtherAdminRoleMembersHaveBlankIds_FailsWithLastAdminRemovalWithoutRemoving(
+		string blankId, bool withTarget)
+	{
+		// Arrange
+		UserSummary blank = new(blankId, "No Id", "no-id@example.com");
+		IReadOnlyList<UserSummary> memberList = withTarget
+			? [new UserSummary("auth0|ada", "Ada Lovelace", "ada@example.com"), blank]
+			: [blank];
+		_managementApi.ListRoleMembersAsync(AdminRoleId, Arg.Any<CancellationToken>())
+			.Returns(Result.Ok(memberList));
+
+		// Act
+		Result result = await CreateHandler().HandleAsync(new RemoveRoleCommand("auth0|ada", AdminRoleId),
+			Callers.Admin(AdminId), TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Failure.Should().BeTrue();
+		result.Error.Should().Be(
+			new ResultError(RoleChangeErrors.LastAdminRemoval, RoleChangeErrors.LastAdminRemovalMessage));
+		await _managementApi.DidNotReceive()
+			.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+	}
+
+	[Fact]
+	public async Task HandleAsync_BlankIdMemberAndAnotherAdminRoleMember_Removes()
+	{
+		// Arrange
+		_managementApi.ListRoleMembersAsync(AdminRoleId, Arg.Any<CancellationToken>())
+			.Returns(Result.Ok<IReadOnlyList<UserSummary>>(
+			[
+				new UserSummary("auth0|ada", "Ada Lovelace", "ada@example.com"),
+				new UserSummary(" ", "No Id", "no-id@example.com"),
+				new UserSummary(AdminId, "Ada Admin", "admin@example.com"),
+			]));
+
+		// Act
+		Result result = await CreateHandler().HandleAsync(new RemoveRoleCommand("auth0|ada", AdminRoleId),
+			Callers.Admin(AdminId), TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().BeTrue();
+		await _managementApi.Received(1)
+			.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+		await _managementApi.Received(1).RemoveRoleAsync("auth0|ada", AdminRoleId, Arg.Any<CancellationToken>());
 	}
 
 	[Theory]
