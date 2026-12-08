@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-08 | [feat(users): Refuse to remove the Admin Role from its last member](2026-12-08-pr-264-feat-users-refuse-to-remove-the-admin-role-from-its-last-member.md) | release,automation |
 | 2026-12-08 | [test(auth): Tighten the header sign-in guard](2026-12-08-pr-257-test-auth-tighten-the-header-sign-in-guard.md) | release,automation |
 | 2026-12-08 | [fix(workshop): Shoot the pages that use a changed component](2026-12-08-pr-254-fix-workshop-shoot-the-pages-that-use-a-changed-component.md) | release,automation |
 | 2026-12-08 | [feat(users): Cache Users and Roles](2026-12-08-pr-251-feat-users-cache-users-and-roles.md) | release,automation |
