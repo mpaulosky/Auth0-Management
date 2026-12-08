@@ -24,10 +24,12 @@ namespace UI.Tests.Integration.Fixtures;
 /// </summary>
 /// <remarks>
 ///   They're apart from <see cref="TestOnlyEndpointsStartupFilter" /> because enumerating an app that maps them fails.
-///   Unlike those endpoints, they're mapped in a branch ahead of the app's own pipeline: in Development the app's
-///   routing matches a POST to any unknown path against MapStaticAssets' <c>{**path:file}</c> GET fallback and answers
-///   405 itself, so a POST endpoint mapped after it is never reached. Only paths under <c>/test-only</c> take the
-///   branch. <c>UseEndpoints</c> still adds their data source to the app's <c>CompositeEndpointDataSource</c>.
+///   The constraint endpoints (minlength, bool and policy object) and the catch-all endpoint are only enumerated; only
+///   the unnamed POST endpoint receives a request. That POST is why they're mapped in a branch ahead of the app's own
+///   pipeline: in Development the app's routing matches a POST to any unknown path against MapStaticAssets'
+///   <c>{**path:file}</c> GET fallback and answers 405 itself, so a POST endpoint mapped after it is never reached.
+///   Only paths under <c>/test-only</c> take the branch. <c>UseEndpoints</c> still adds their data source to the app's
+///   <c>CompositeEndpointDataSource</c>, which is where the enumerated endpoints are found.
 /// </remarks>
 public sealed class GuardFailureEndpointsStartupFilter : IStartupFilter
 {
