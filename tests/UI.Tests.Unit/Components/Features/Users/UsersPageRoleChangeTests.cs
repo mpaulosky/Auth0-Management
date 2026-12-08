@@ -47,6 +47,8 @@ public class UsersPageRoleChangeTests : BunitContext
 	private static readonly RoleSummary s_editor = new("rol_editor", "Editor");
 	private static readonly RoleSummary s_viewer = new("rol_viewer", "Viewer");
 
+	private static readonly string[] StripeClassNames = ["bg-accent-50", "dark:bg-accent-950/30"];
+
 	private readonly IManagementApi _managementApi = Substitute.For<IManagementApi>();
 
 	public UsersPageRoleChangeTests()
@@ -90,6 +92,16 @@ public class UsersPageRoleChangeTests : BunitContext
 
 	// A Role change that fails, or one that works but whose reload fails.
 	public static TheoryData<string> AlertOutcomes => ["change fails", "reload fails"];
+
+	// No alert, or the alert under the third User's row, above the last User's row.
+	public static TheoryData<string> StripeCases => ["no alert", "change fails", "reload fails"];
+
+	// A User at a striped position in the list, and one at an unstriped position.
+	public static TheoryData<string, bool> AlertRowUsers => new()
+	{
+		{ "Grace Hopper", true },
+		{ "noname@example.com", false },
+	};
 
 	public static TheoryData<string> ChangeFailures =>
 	[
@@ -437,6 +449,63 @@ public class UsersPageRoleChangeTests : BunitContext
 	}
 
 	[Theory]
+	[MemberData(nameof(StripeCases))]
+	public async Task Render_AlertShownOrNot_StripesUserRowsByTheirPositionInTheList(string alertCase)
+	{
+		// Arrange
+		if (alertCase == "change fails")
+		{
+			_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.Returns(Result.Fail(ManagementApiErrors.Unavailable, BoundaryText));
+		}
+		else if (alertCase == "reload fails")
+		{
+			SetUsersThen(UsersLoaded(), UsersFailed());
+		}
+
+		IRenderedComponent<UsersPage> cut = RenderLoaded();
+
+		// Act
+		if (alertCase != "no alert")
+		{
+			await cut.Find("button[aria-label='Assign Editor to noname@example.com']").ClickAsync(new MouseEventArgs());
+			cut.WaitForAssertion(() => cut.FindAll("[role='alert']").Should().ContainSingle());
+		}
+
+		// Assert
+		IElement[] rows = UserRows(cut);
+		rows.Should().HaveCount(4);
+		for (int index = 0; index < rows.Length; index++)
+		{
+			string[] expected = index % 2 == 1 ? StripeClassNames : [];
+			StripeClasses(rows[index]).Should().BeEquivalentTo(expected, $"the User row at index {index}");
+			Classes(rows[index]).Should().NotContain(cssClass =>
+				cssClass.StartsWith("even:", StringComparison.Ordinal) ||
+				cssClass.StartsWith("dark:even:", StringComparison.Ordinal));
+		}
+	}
+
+	[Theory]
+	[MemberData(nameof(AlertRowUsers))]
+	public async Task ClickRoleButton_ChangeFails_AlertRowMatchesItsUserRowsStripe(string who, bool striped)
+	{
+		// Arrange
+		_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+			.Returns(Result.Fail(ManagementApiErrors.Unavailable, BoundaryText));
+		IRenderedComponent<UsersPage> cut = RenderLoaded();
+
+		// Act
+		await cut.Find($"button[aria-label='Assign Editor to {who}']").ClickAsync(new MouseEventArgs());
+
+		// Assert
+		cut.WaitForAssertion(() => cut.FindAll("[role='alert']").Should().ContainSingle());
+		IElement alertRow = cut.Find("[role='alert']").Closest("tr")!; // The alert sits in a row of the table.
+		IElement userRow = alertRow.PreviousElementSibling!; // The alert row always follows its User's row.
+		StripeClasses(alertRow).Should().BeEquivalentTo(striped ? StripeClassNames : []);
+		StripeClasses(alertRow).Should().BeEquivalentTo(StripeClasses(userRow));
+	}
+
+	[Theory]
 	[MemberData(nameof(AlertOutcomes))]
 	public async Task ClickRoleButton_ChangeOrReloadFails_KeepsAlertStickyWithinScrollRegionWidth(string outcome)
 	{
@@ -519,6 +588,12 @@ public class UsersPageRoleChangeTests : BunitContext
 	private static string[] Classes(IElement button)
 	{
 		return [.. button.ClassList];
+	}
+
+	// A row's stripe, in Light and Dark.
+	private static string[] StripeClasses(IElement row)
+	{
+		return [.. row.ClassList.Where(cssClass => StripeClassNames.Contains(cssClass, StringComparer.Ordinal))];
 	}
 
 	private static string[] Badges(IRenderedComponent<UsersPage> cut, int row)

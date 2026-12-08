@@ -41,9 +41,9 @@ else if (_users is not null)
 				</tr>
 			</thead>
 			<tbody class="divide-y divide-accent-200 dark:divide-accent-800">
-				@foreach (UserWithRoles user in _users)
+				@foreach ((int index, UserWithRoles user) in _users.Index())
 				{
-					<tr @key="user.Id" class="even:bg-accent-50 dark:even:bg-accent-950/30">
+					<tr @key="user.Id" class="@RowStripeClass(index)">
 						<td class="px-4 py-2.5 @CellTextClass(user.Name)">@(user.Name ?? NotSet)</td>
 						<td class="px-4 py-2.5 wrap-anywhere @CellTextClass(user.Email)">@(user.Email ?? NotSet)</td>
 						@if (user.Roles.Count == 0)
@@ -81,7 +81,7 @@ else if (_users is not null)
 					@if (string.Equals(user.Id, _changedUserId, StringComparison.Ordinal) &&
 						(_changeError is not null || _reloadFailed))
 					{
-						<tr @key="@($"{user.Id}-alert")">
+						<tr @key="@($"{user.Id}-alert")" class="@RowStripeClass(index)">
 							<td colspan="4" class="px-4 py-2.5">
 								<p
 									role="alert"
