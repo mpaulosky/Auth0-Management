@@ -17,6 +17,7 @@ using Domain.Constants;
 using FluentValidation;
 
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 
 using UI.Components.Features.Users;
@@ -129,7 +130,7 @@ public class UsersPageRoleChangeTests : BunitContext
 		string label = change == "assign" ? "Assign Editor to Grace Hopper" : "Remove Viewer from Grace Hopper";
 
 		// Act
-		cut.Find($"button[aria-label='{label}']").Click();
+		await cut.Find($"button[aria-label='{label}']").ClickAsync(new MouseEventArgs());
 
 		// Assert
 		string[] expectedBadges = change == "assign" ? ["Admin", "Editor", "Viewer"] : ["Admin"];
