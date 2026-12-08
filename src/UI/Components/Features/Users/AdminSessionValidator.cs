@@ -26,10 +26,11 @@ namespace UI.Components.Features.Users;
 ///   at most once per <see cref="AdminRevalidationOptions.Interval" /> for a session, though requests already in
 ///   flight when a check falls due may each ask, and refuses at once a session that signed in at or before the User's
 ///   latest removal <see cref="AdminRemovals" /> remembers. A session's sign-in time is when Auth0 issued its ID token,
-///   not when the sign-in completed here, so a sign-in Auth0 issued before a removal stays refused however late it
-///   completes. A removal its own check finds is remembered there too, so
-///   an older copy of the cookie is refused at once, even after the User signs in again. The sign-out request skips
-///   the check, so it can still end the User's sessions. It never adds Roles: a newly granted Role still needs a fresh
+///   not when the sign-in completed here, so a sign-in Auth0 issued before a removal is refused however late it
+///   completes. That compares Auth0's clock, in whole seconds, with the server's, so it's only as exact as the two
+///   clocks agree; the interval check covers the rest. A removal its own check finds is remembered there too, so an
+///   older copy of the cookie is refused at once, even after the User signs in again. The sign-out request skips the
+///   check, so it can still end the User's sessions. It never adds Roles: a newly granted Role still needs a fresh
 ///   sign-in.
 /// </summary>
 /// <param name="handler">Decides whether the session's User still holds the Admin Role.</param>
@@ -168,7 +169,8 @@ public sealed class AdminSessionValidator(
 	///   Runs from the cookie scheme's <c>OnSigningIn</c> event: Auth0 issued the User's Roles with the ID token, so the
 	///   time it issued that token, never later than the clock's current time, is recorded as both the session's
 	///   sign-in and its last check. A sign-in Auth0 issued at or before a removal remembered for the User is then
-	///   refused at once, however late it completes. Without a readable issue time it records neither, so the session
+	///   refused at once, however late it completes, as far as Auth0's clock, in whole seconds, agrees with the
+	///   server's; the interval check covers the rest. Without a readable issue time it records neither, so the session
 	///   counts as signed in before any removal and its first request runs the check. Any removal remembered for the
 	///   User is kept, so an older copy of their cookie stays refused.
 	/// </summary>
