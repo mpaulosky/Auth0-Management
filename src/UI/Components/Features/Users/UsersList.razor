@@ -29,7 +29,7 @@ else if (_users is not null)
 		tabindex="0"
 		role="region"
 		aria-labelledby="@CaptionId"
-		class="overflow-x-auto rounded-2xl border border-accent-200 focus-visible:outline-2 focus-visible:outline-accent-500 dark:border-accent-800 dark:focus-visible:outline-accent-300">
+		class="@@container overflow-x-auto rounded-2xl border border-accent-200 focus-visible:outline-2 focus-visible:outline-accent-500 dark:border-accent-800 dark:focus-visible:outline-accent-300">
 		<table class="min-w-full text-left text-sm">
 			<caption id="@CaptionId" class="sr-only">Users of the Tenant and their Roles</caption>
 			<thead class="bg-accent-200 text-xs uppercase tracking-wider text-accent-800 dark:bg-accent-800 dark:text-accent-200">
@@ -85,7 +85,7 @@ else if (_users is not null)
 							<td colspan="4" class="px-4 py-2.5">
 								<p
 									role="alert"
-									class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+									class="sticky left-4 max-w-[calc(100cqw-2rem)] rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
 									@if (_changeError is not null)
 									{
 										<text>@_changeError.Message <span class="font-mono text-xs">(@_changeError.Code)</span></text>
