@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.54](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.54) | 2026-12-08 | test(users): Assert the cache's load failure message template | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-302-test-users-assert-the-cache-s-load-failure-message-template.md) |
 | [v0.1.53](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.53) | 2026-12-08 | refactor(users): Say that overlapping removals can still pass the last-Admin guard | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-300-refactor-users-say-that-overlapping-removals-can-still-pass-the-last-admin-guard.md) |
 | [v0.1.52](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.52) | 2026-12-08 | test(users): Tighten two Users tests left by #221 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-297-test-users-tighten-two-users-tests-left-by-221.md) |
 | [v0.1.51](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.51) | 2026-12-08 | fix(users): Reword the last-Admin removal message without 'member' | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-291-fix-users-reword-the-last-admin-removal-message-without-member.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.47](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.47) | 2026-12-08 | test(auth): Tighten the header sign-in guard's endpoint checks | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-279-test-auth-tighten-the-header-sign-in-guard-s-endpoint-checks.md) |
 | [v0.1.46](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.46) | 2026-12-08 | fix(users): Age the Users and Roles cache by elapsed time and log a failed load | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-275-fix-users-age-the-users-and-roles-cache-by-elapsed-time-and-log-a-failed-load.md) |
 | [v0.1.45](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.45) | 2026-12-08 | fix(users): End access when a Role change finds the caller's Admin Role gone | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-265-fix-users-end-access-when-a-role-change-finds-the-caller-s-admin-role-gone.md) |
-| [v0.1.44](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.44) | 2026-12-08 | feat(users): Refuse to remove the Admin Role from its last member | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-264-feat-users-refuse-to-remove-the-admin-role-from-its-last-member.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
