@@ -21,9 +21,10 @@ namespace UI.Components.Features.Users;
 /// <summary>
 ///   Checks, on each request from a cookie session that carries the Admin Role, that the User still holds the Admin
 ///   Role in the Tenant, and ends the cookie session when they don't. It asks <see cref="AdminRevalidationHandler" />
-///   at most once per <see cref="AdminRevalidationOptions.Interval" /> for a session, and refuses at once a User whose
-///   removal <see cref="AdminRemovals" /> remembers. A removal its own check finds is remembered there too, so an older
-///   copy of the cookie is refused at once. It never adds Roles: a newly granted Role still needs a fresh sign-in.
+///   at most once per <see cref="AdminRevalidationOptions.Interval" /> for a session, and refuses at once a session
+///   that signed in at or before the User's latest removal <see cref="AdminRemovals" /> remembers. A removal its own
+///   check finds is remembered there too, so an older copy of the cookie is refused at once, even after the User signs
+///   in again. It never adds Roles: a newly granted Role still needs a fresh sign-in.
 /// </summary>
 /// <param name="handler">Decides whether the session's User still holds the Admin Role.</param>
 /// <param name="removals">The removals open circuits and earlier requests have found.</param>
@@ -45,6 +46,13 @@ public sealed class AdminSessionValidator(
 	///   (<c>O</c>) format.
 	/// </summary>
 	public const string LastCheckItemKey = ".AdminRevalidation.LastCheck";
+
+	/// <summary>
+	///   The authentication ticket's property item that holds the time the session signed in, in the round-trip
+	///   (<c>O</c>) format. Only sign-in writes it, and a renewal copies it unchanged, so a renewed session keeps the
+	///   time it first signed in.
+	/// </summary>
+	public const string SignedInItemKey = ".AdminRevalidation.SignedIn";
 
 	/// <summary>
 	///   Runs from the cookie scheme's <c>OnValidatePrincipal</c> event: rejects the principal and signs the User out
@@ -71,7 +79,9 @@ public sealed class AdminSessionValidator(
 		}
 
 		string? userId = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-		if (!string.IsNullOrEmpty(userId) && removals.Contains(userId))
+		// The sign-in time, not the ticket's IssuedUtc: a renewal stamps a new IssuedUtc, so a session renewed after a
+		// removal would look newer than it.
+		if (!string.IsNullOrEmpty(userId) && removals.IsRemovedSince(userId, ReadTime(context.Properties, SignedInItemKey)))
 		{
 			await EndSessionAsync(context).ConfigureAwait(false);
 
@@ -79,7 +89,7 @@ public sealed class AdminSessionValidator(
 		}
 
 		DateTimeOffset now = timeProvider.GetUtcNow();
-		DateTimeOffset? lastCheck = ReadLastCheck(context.Properties);
+		DateTimeOffset? lastCheck = ReadTime(context.Properties, LastCheckItemKey);
 		if (lastCheck is { } last && now - last < options.Value.Interval)
 		{
 			return;
@@ -90,7 +100,8 @@ public sealed class AdminSessionValidator(
 		if (!stillValid)
 		{
 			// Remembered so an older copy of the cookie, replayed or sent alongside this request, is refused at once
-			// rather than checked again, where a transient failure would keep access and renew the cookie.
+			// rather than checked again, where a transient failure would keep access and renew the cookie. It stays
+			// refused after the User signs in again, since it signed in before this removal.
 			if (!string.IsNullOrEmpty(userId))
 			{
 				removals.Remember(userId);
@@ -107,7 +118,8 @@ public sealed class AdminSessionValidator(
 
 	/// <summary>
 	///   Runs from the cookie scheme's <c>OnSigningIn</c> event: Auth0 has just issued the User's Roles, so the sign-in
-	///   counts as the session's last check, and any removal remembered for the User is forgotten.
+	///   counts as the session's last check, and its time is recorded as the session's sign-in. Any removal remembered
+	///   for the User is kept, so an older copy of their cookie stays refused.
 	/// </summary>
 	/// <param name="context">The cookie scheme's context for the sign-in.</param>
 	/// <returns>A completed task.</returns>
@@ -115,13 +127,9 @@ public sealed class AdminSessionValidator(
 	{
 		ArgumentNullException.ThrowIfNull(context);
 
-		string? userId = context.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-		if (!string.IsNullOrEmpty(userId))
-		{
-			removals.Forget(userId);
-		}
-
-		WriteLastCheck(context.Properties, timeProvider.GetUtcNow());
+		DateTimeOffset now = timeProvider.GetUtcNow();
+		WriteTime(context.Properties, SignedInItemKey, now);
+		WriteLastCheck(context.Properties, now);
 
 		return Task.CompletedTask;
 	}
@@ -134,18 +142,24 @@ public sealed class AdminSessionValidator(
 		await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme).ConfigureAwait(false);
 	}
 
-	// A ticket issued before the check existed has no recorded time, so its check is due at once.
-	private static DateTimeOffset? ReadLastCheck(AuthenticationProperties properties)
+	// A ticket issued before the item existed has no recorded time: its check is due at once, and it counts as signed
+	// in before any removal.
+	private static DateTimeOffset? ReadTime(AuthenticationProperties properties, string key)
 	{
-		return properties.Items.TryGetValue(LastCheckItemKey, out string? value) &&
+		return properties.Items.TryGetValue(key, out string? value) &&
 			DateTimeOffset.TryParseExact(value, "O", CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind,
-				out DateTimeOffset lastCheck)
-				? lastCheck
+				out DateTimeOffset time)
+				? time
 				: null;
 	}
 
 	private static void WriteLastCheck(AuthenticationProperties properties, DateTimeOffset time)
 	{
-		properties.Items[LastCheckItemKey] = time.ToString("O", CultureInfo.InvariantCulture);
+		WriteTime(properties, LastCheckItemKey, time);
+	}
+
+	private static void WriteTime(AuthenticationProperties properties, string key, DateTimeOffset time)
+	{
+		properties.Items[key] = time.ToString("O", CultureInfo.InvariantCulture);
 	}
 }
