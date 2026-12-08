@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.61](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.61) | 2026-12-08 | test(users): Use a typed outcome in UsersAndRolesCacheTests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-316-test-users-use-a-typed-outcome-in-usersandrolescachetests.md) |
 | [v0.1.60](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.60) | 2026-12-08 | refactor(users): Wrap the long caller-check lines in the Role handlers | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-315-refactor-users-wrap-the-long-caller-check-lines-in-the-role-handlers.md) |
 | [v0.1.59](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.59) | 2026-12-08 | test(users): Use a typed case in the lost-Admin revalidation theory | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-313-test-users-use-a-typed-case-in-the-lost-admin-revalidation-theory.md) |
 | [v0.1.58](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.58) | 2026-12-08 | test(auth): Say which guard failure endpoints receive a request | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-311-test-auth-say-which-guard-failure-endpoints-receive-a-request.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.54](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.54) | 2026-12-08 | test(users): Assert the cache's load failure message template | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-302-test-users-assert-the-cache-s-load-failure-message-template.md) |
 | [v0.1.53](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.53) | 2026-12-08 | refactor(users): Say that overlapping removals can still pass the last-Admin guard | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-300-refactor-users-say-that-overlapping-removals-can-still-pass-the-last-admin-guard.md) |
 | [v0.1.52](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.52) | 2026-12-08 | test(users): Tighten two Users tests left by #221 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-297-test-users-tighten-two-users-tests-left-by-221.md) |
-| [v0.1.51](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.51) | 2026-12-08 | fix(users): Reword the last-Admin removal message without 'member' | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-291-fix-users-reword-the-last-admin-removal-message-without-member.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
