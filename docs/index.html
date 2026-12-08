@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.69">v0.1.69</a></td>
+                <td>2026-12-08</td>
+                <td>fix(users): Keep the Role-change alert visible on a narrow screen</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-344-fix-users-keep-the-role-change-alert-visible-on-a-narrow-screen.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.68">v0.1.68</a></td>
                 <td>2026-12-08</td>
                 <td>feat(workshop): Skip issues that another open issue blocks</td>
@@ -282,12 +288,6 @@
                 <td>refactor(users): Wrap the long caller-check lines in the Role handlers</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-315-refactor-users-wrap-the-long-caller-check-lines-in-the-role-handlers.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.59">v0.1.59</a></td>
-                <td>2026-12-08</td>
-                <td>test(users): Use a typed case in the lost-Admin revalidation theory</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-313-test-users-use-a-typed-case-in-the-lost-admin-revalidation-theory.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.69</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-344-fix-users-keep-the-role-change-alert-visible-on-a-narrow-screen.md">fix(users): Keep the Role-change alert visible on a narrow screen</a></h3>
+              <p class="post-excerpt">On the Users page, when an Admin&#x27;s Role change fails, or the Role changes but the list can&#x27;t be refreshed, the Users list shows a Role-change alert in a row under that User (&lt;td colspan=&quot;4&quot;&gt; holding…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/344">PR #344</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.68</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-315-refactor-users-wrap-the-long-caller-check-lines-in-the-role-handlers.md">refactor(users): Wrap the long caller-check lines in the Role handlers</a></h3>
               <p class="post-excerpt">Wraps the over-long AdminCaller.ConfirmAsync call in both Role handlers. Whitespace only.</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/315">PR #315</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.59</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-313-test-users-use-a-typed-case-in-the-lost-admin-revalidation-theory.md">test(users): Use a typed case in the lost-Admin revalidation theory</a></h3>
-              <p class="post-excerpt">The lost-Admin theory takes an enum instead of a string, so an unknown value can&#x27;t silently run the wrong case. The enum is public with a CA1515 suppression, because the public theory&#x27;s parameter…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/313">PR #313</a></p>
             </article>
           </li>
         </ul>
