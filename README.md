@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.65](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.65) | 2026-12-08 | test(auth): Put the call under Act in the constrained route parameter test | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-329-test-auth-put-the-call-under-act-in-the-constrained-route-parameter-test.md) |
 | [v0.1.64](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.64) | 2026-12-08 | fix(users): Record an Admin removal when the caller lookup is Forbidden | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-321-fix-users-record-an-admin-removal-when-the-caller-lookup-is-forbidden.md) |
 | [v0.1.63](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.63) | 2026-12-08 | fix(users): Keep the Role button focusable and put the change alert near its row | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-322-fix-users-keep-the-role-button-focusable-and-put-the-change-alert-near-its-row.md) |
 | [v0.1.62](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.62) | 2026-12-08 | fix(users): Make the disabled Remove button clearer in the Light Theme | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-318-fix-users-make-the-disabled-remove-button-clearer-in-the-light-theme.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.58](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.58) | 2026-12-08 | test(auth): Say which guard failure endpoints receive a request | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-311-test-auth-say-which-guard-failure-endpoints-receive-a-request.md) |
 | [v0.1.57](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.57) | 2026-12-08 | test(users): Correct the comment on when the Role lookup runs | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-309-test-users-correct-the-comment-on-when-the-role-lookup-runs.md) |
 | [v0.1.56](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.56) | 2026-12-08 | refactor(users): Say User rather than member in the Users slice's comments | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-307-refactor-users-say-user-rather-than-member-in-the-users-slice-s-comments.md) |
-| [v0.1.55](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.55) | 2026-12-08 | test(users): Use a typed outcome in the Role handlers' cache tests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-303-test-users-use-a-typed-outcome-in-the-role-handlers-cache-tests.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
