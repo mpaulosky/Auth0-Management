@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.74">v0.1.74</a></td>
+                <td>2026-12-08</td>
+                <td>fix(users): Drop the hover fill from an unusable Assign button</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-357-fix-users-drop-the-hover-fill-from-an-unusable-assign-button.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.73">v0.1.73</a></td>
                 <td>2026-12-08</td>
                 <td>fix(users): Map a 404 without inexistent_user on a Role change to Role.NotFound</td>
@@ -282,12 +288,6 @@
                 <td>test(auth): Put the call under Act in the constrained route parameter test</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-329-test-auth-put-the-call-under-act-in-the-constrained-route-parameter-test.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.64">v0.1.64</a></td>
-                <td>2026-12-08</td>
-                <td>fix(users): Record an Admin removal when the caller lookup is Forbidden</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-321-fix-users-record-an-admin-removal-when-the-caller-lookup-is-forbidden.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.74</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-357-fix-users-drop-the-hover-fill-from-an-unusable-assign-button.md">fix(users): Drop the hover fill from an unusable Assign button</a></h3>
+              <p class="post-excerpt">On the Users page, an aria-disabled Assign button still filled with the Palette&#x27;s accent on hover, in both Themes. It now keeps its unfilled background. The usable Assign button, the Remove button…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/357">PR #357</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.73</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-329-test-auth-put-the-call-under-act-in-the-constrained-route-parameter-test.md">test(auth): Put the call under Act in the constrained route parameter test</a></h3>
               <p class="post-excerpt">Moves the ShouldBeChallengedLikeAVisitorAsync call under // Act. Test-only.</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/329">PR #329</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.64</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-321-fix-users-record-an-admin-removal-when-the-caller-lookup-is-forbidden.md">fix(users): Record an Admin removal when the caller lookup is Forbidden</a></h3>
-              <p class="post-excerpt">A ManagementApi.Forbidden lookup of the caller&#x27;s Roles now records the Admin removal, as the periodic Admin check does, so the Admin is signed out on their next request. The Role change still fails…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/321">PR #321</a></p>
             </article>
           </li>
         </ul>
