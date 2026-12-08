@@ -165,6 +165,98 @@ public class UsersPageTests : BunitContext
 		cut.Markup.Should().NotContain("auth0-own-error-text-7f3b");
 	}
 
+	[Fact]
+	public void Render_UserWithoutRoles_ShowsNoneInRolesCell()
+	{
+		// Arrange
+		SetUsers(new UserSummary("auth0|ada", "Ada Lovelace", "ada@example.com"));
+		SetRoles();
+
+		// Act
+		IRenderedComponent<UsersPage> cut = Render<UsersPage>();
+
+		// Assert
+		cut.WaitForAssertion(() => cut.FindAll("tbody tr").Should().ContainSingle());
+		IElement rolesCell = cut.Find("tbody tr").QuerySelectorAll("td")[2];
+		rolesCell.TextContent.Trim().Should().Be("None");
+		rolesCell.QuerySelectorAll("span").Should().BeEmpty();
+		rolesCell.ClassList.Should().Contain(["italic", "text-slate-600", "dark:text-slate-300"]);
+	}
+
+	[Fact]
+	public void Render_UsersLoaded_TableHasVisuallyHiddenCaption()
+	{
+		// Arrange
+		SetUsers(new UserSummary("auth0|ada", "Ada Lovelace", "ada@example.com"));
+		SetRoles();
+
+		// Act
+		IRenderedComponent<UsersPage> cut = Render<UsersPage>();
+
+		// Assert
+		cut.WaitForAssertion(() => cut.FindAll("table").Should().ContainSingle());
+		IElement caption = cut.Find("table > caption");
+		caption.TextContent.Trim().Should().Be("Users of the Tenant and their Roles");
+		caption.ClassList.Should().Contain("sr-only");
+	}
+
+	[Fact]
+	public void Render_UsersLoaded_TableWrapperIsFocusableRegionNamedByCaption()
+	{
+		// Arrange
+		SetUsers(new UserSummary("auth0|ada", "Ada Lovelace", "ada@example.com"));
+		SetRoles();
+
+		// Act
+		IRenderedComponent<UsersPage> cut = Render<UsersPage>();
+
+		// Assert
+		cut.WaitForAssertion(() => cut.FindAll("table").Should().ContainSingle());
+		IElement wrapper = cut.Find("table").ParentElement!;
+		string? captionId = cut.Find("table > caption").Id;
+		captionId.Should().NotBeNullOrEmpty();
+		wrapper.GetAttribute("tabindex").Should().Be("0");
+		wrapper.GetAttribute("role").Should().Be("region");
+		wrapper.GetAttribute("aria-labelledby").Should().Be(captionId);
+		wrapper.ClassList.Should().Contain(
+			["focus-visible:outline-2", "focus-visible:outline-accent-500", "dark:focus-visible:outline-accent-300"]);
+	}
+
+	[Fact]
+	public void Render_Always_LeadNamesTheTenantsUsersAndTheirLimit()
+	{
+		// Arrange
+		TaskCompletionSource<Result<IReadOnlyList<UserSummary>>> pending = new();
+		_managementApi.ListUsersAsync(Arg.Any<CancellationToken>()).Returns(pending.Task);
+
+		// Act
+		IRenderedComponent<UsersPage> cut = Render<UsersPage>();
+
+		// Assert
+		string lead = cut.Find("header > p").TextContent.Trim();
+		lead.Should().Be("The Tenant's Users and the Roles assigned to them. The list shows at most 1,000 Users.");
+		lead.Should().NotContain("Every User").And.NotContain("member");
+	}
+
+	[Fact]
+	public void Render_UsersLoaded_PageLoadingMessageIsSiblingHiddenUnlessOnlyChild()
+	{
+		// Arrange
+		SetUsers(new UserSummary("auth0|ada", "Ada Lovelace", "ada@example.com"));
+		SetRoles();
+
+		// Act
+		IRenderedComponent<UsersPage> cut = Render<UsersPage>();
+
+		// Assert
+		cut.WaitForAssertion(() => cut.FindAll("table").Should().ContainSingle());
+		IElement message = cut.FindAll("p").Should()
+			.ContainSingle(paragraph => paragraph.TextContent.Trim() == "Loading the Users list…").Subject;
+		IElement wrapper = cut.Find("table").ParentElement!;
+		message.ParentElement.Should().BeSameAs(wrapper.ParentElement);
+		message.ClassList.Should().Contain(["hidden", "only:block"]);
+	}
+
 	private static void AssertRow(IElement row, string name, string email, params string[] roles)
 	{
 		IElement[] cells = [.. row.QuerySelectorAll("td")];
