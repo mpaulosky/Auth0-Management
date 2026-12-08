@@ -15,8 +15,8 @@ namespace UI.Components.Features.Users;
 ///   Lists every User of the Tenant with the names of their Roles, for the Users page.
 /// </summary>
 /// <remarks>
-///   It looks up the members of each Role rather than the Roles of each User, so a page load costs two calls plus one
-///   per Role, however many Users the Tenant has, and stays well inside the Management API's rate limit.
+///   It looks up the members of each Role rather than the Roles of each User, so a load takes two Management API calls
+///   plus one per Role, however many Users the Tenant has. Each call may take several paged requests.
 /// </remarks>
 /// <param name="managementApi">The Management API boundary.</param>
 public sealed class GetUsersHandler(IManagementApi managementApi)
