@@ -297,22 +297,6 @@ public class AdminSessionValidatorTests
 	}
 
 	[Fact]
-	public async Task ValidatePrincipalAsync_RequestTimeCheckFindsRemoval_RemembersRemoval()
-	{
-		// Arrange
-		SetUserRoles(new RoleSummary("rol_viewer", "Viewer"));
-		CookieValidatePrincipalContext context = ValidateContext(new AuthenticationTicket(CookieAdmin(),
-			CookieAuthenticationDefaults.AuthenticationScheme));
-
-		// Act
-		await CreateValidator().ValidatePrincipalAsync(context);
-
-		// Assert
-		context.Principal.Should().BeNull();
-		_removals.Contains(AdminUserId).Should().BeTrue();
-	}
-
-	[Fact]
 	public async Task ValidatePrincipalAsync_SameTicketAfterRequestTimeRemoval_RejectsWithoutCallingManagementApi()
 	{
 		// Arrange

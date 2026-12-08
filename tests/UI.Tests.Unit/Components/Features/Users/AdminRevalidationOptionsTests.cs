@@ -27,14 +27,17 @@ public class AdminRevalidationOptionsTests
 		string[] lines = readme.Split('\n');
 		string? row = lines.FirstOrDefault(line => line.StartsWith(rowStart, StringComparison.Ordinal));
 		int rowIndex = readme.IndexOf(rowStart, StringComparison.Ordinal);
+		string[] cells = row?.Split('|').Select(cell => cell.Trim()).ToArray() ?? [];
 
 		// Assert
 		row.Should().NotBeNull("README.md should document {0} in a settings table row", rowStart);
 		releasesStart.Should().BeGreaterThan(-1);
 		rowIndex.Should().BeLessThan(releasesStart, "the setting belongs outside the generated Releases table");
-		row.Should().Contain(environmentVariable)
-			.And.Contain("No")
-			.And.Contain(defaultInterval)
+		// A row "| Setting | Environment variable | Required |" splits into an empty cell first, then the columns.
+		cells.Should().HaveCountGreaterThan(3);
+		cells[2].Should().Be(environmentVariable);
+		cells[3].Should().StartWith("No");
+		cells[3].Should().Contain(defaultInterval)
 			.And.Contain("00:01:00")
 			.And.Contain("00:30:00");
 	}
