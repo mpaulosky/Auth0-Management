@@ -21,8 +21,14 @@ else if (_users is { Count: 0 })
 }
 else if (_users is not null)
 {
-	<div class="overflow-x-auto rounded-2xl border border-accent-200 dark:border-accent-800">
+	@* Focusable, so a keyboard user can scroll a table wider than the screen. *@
+	<div
+		tabindex="0"
+		role="region"
+		aria-labelledby="@CaptionId"
+		class="overflow-x-auto rounded-2xl border border-accent-200 focus-visible:outline-2 focus-visible:outline-accent-500 dark:border-accent-800 dark:focus-visible:outline-accent-300">
 		<table class="min-w-full text-left text-sm">
+			<caption id="@CaptionId" class="sr-only">Users of the Tenant and their Roles</caption>
 			<thead class="bg-accent-200 text-xs uppercase tracking-wider text-accent-800 dark:bg-accent-800 dark:text-accent-200">
 				<tr>
 					<th scope="col" class="px-4 py-3 font-medium">Name</th>
@@ -36,14 +42,21 @@ else if (_users is not null)
 					<tr @key="user.Id" class="even:bg-accent-50 dark:even:bg-accent-950/30">
 						<td class="px-4 py-2.5 @CellTextClass(user.Name)">@(user.Name ?? NotSet)</td>
 						<td class="px-4 py-2.5 wrap-anywhere @CellTextClass(user.Email)">@(user.Email ?? NotSet)</td>
-						<td class="px-4 py-2.5">
-							<div class="flex flex-wrap gap-2">
-								@foreach (string role in user.Roles)
-								{
-									<Badge Tone="BadgeTone.Accent">@role</Badge>
-								}
-							</div>
-						</td>
+						@if (user.Roles.Count == 0)
+						{
+							<td class="px-4 py-2.5 @CellTextClass(null)">@None</td>
+						}
+						else
+						{
+							<td class="px-4 py-2.5">
+								<div class="flex flex-wrap gap-2">
+									@foreach (string role in user.Roles)
+									{
+										<Badge Tone="BadgeTone.Accent">@role</Badge>
+									}
+								</div>
+							</td>
+						}
 					</tr>
 				}
 			</tbody>

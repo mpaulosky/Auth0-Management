@@ -25,6 +25,10 @@ public sealed partial class UsersList
 
 	private const string NotSet = "Not set";
 
+	private const string None = "None";
+
+	private const string CaptionId = "users-table-caption";
+
 	private const string AdminAccessLostMessage =
 		"You no longer have Admin access, so the Users are hidden. Reload the page or sign in again.";
 
