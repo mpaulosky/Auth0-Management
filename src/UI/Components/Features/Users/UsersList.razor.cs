@@ -70,7 +70,7 @@ public sealed partial class UsersList
 		}
 		catch (OperationCanceledException) when (_loading.IsCancellationRequested)
 		{
-			// The page was left before the Users loaded, so there's nothing to show.
+			// The load was cancelled because the page was left or Admin access ended, so there's nothing to show.
 			return;
 		}
 
