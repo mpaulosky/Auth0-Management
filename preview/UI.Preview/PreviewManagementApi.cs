@@ -17,6 +17,8 @@ internal sealed class PreviewManagementApi : IManagementApi
 	public const string AdminName = "Preview Admin";
 
 	// A Role change to this User succeeds, and the Users load after it fails once with ManagementApi.Unavailable.
+	// Removing a Role they don't hold counts too: as in Auth0, it isn't an error, so it succeeds and arms the failed
+	// reload like any other change.
 	public const string ReloadFailsUserId = "auth0|reload-fails";
 
 	private static readonly UserSummary[] Users =
