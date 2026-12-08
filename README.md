@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.30](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.30) | 2026-12-08 | fix(auth): Still sign out of Auth0 when Sign out is the request that finds a removal | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-209-fix-auth-still-sign-out-of-auth0-when-sign-out-is-the-request-that-finds-a-removal.md) |
 | [v0.1.29](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.29) | 2026-12-08 | fix(users): Refuse an old Admin cookie replayed after a new sign-in | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-208-fix-users-refuse-an-old-admin-cookie-replayed-after-a-new-sign-in.md) |
 | [v0.1.28](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.28) | 2026-12-08 | docs(users): Document the AdminRevalidation:Interval setting | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-205-docs-users-document-the-adminrevalidation-interval-setting.md) |
 | [v0.1.27](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.27) | 2026-12-08 | feat(users): Revalidate an Admin with one Management API call | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-202-feat-users-revalidate-an-admin-with-one-management-api-call.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.23](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.23) | 2026-12-07 | fix(users): Load the Users page's data once per visit | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-179-fix-users-load-the-users-page-s-data-once-per-visit.md) |
 | [v0.1.22](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.22) | 2026-12-07 | fix(auth): Revalidate Admin access in open interactive pages | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-180-fix-auth-revalidate-admin-access-in-open-interactive-pages.md) |
 | [v0.1.21](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.21) | 2026-12-07 | docs(claude): Trim CLAUDE.md and move the script notes to factory/ | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-177-docs-claude-trim-claude-md-and-move-the-script-notes-to-factory.md) |
-| [v0.1.20](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.20) | 2026-12-07 | feat(users): List Users with their Roles | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-165-feat-users-list-users-with-their-roles.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
