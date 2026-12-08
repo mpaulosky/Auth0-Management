@@ -43,7 +43,7 @@ public static class RoleChangeErrors
 
 	/// <summary>The message for <see cref="LastAdminRemoval" />.</summary>
 	public const string LastAdminRemovalMessage =
-		"You can't remove the Admin Role from its last member, so the Tenant keeps an Admin.";
+		"You can't remove the Admin Role from the last User who holds it, so the Tenant keeps an Admin.";
 
 	/// <summary>The message for <see cref="AdminRequired" />.</summary>
 	public const string AdminRequiredMessage = "Only an Admin can change Roles.";
