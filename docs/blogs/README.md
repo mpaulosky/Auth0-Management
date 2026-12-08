@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-08 | [test(users): Compare the reload-failure alert's whole text](2026-12-08-pr-374-test-users-compare-the-reload-failure-alert-s-whole-text.md) | release,automation |
 | 2026-12-08 | [test(auth): Put the helper calls under Act in HeaderSignInGuardTests](2026-12-08-pr-371-test-auth-put-the-helper-calls-under-act-in-headersigninguardtests.md) | release,automation |
 | 2026-12-08 | [feat(workshop): Screenshot the Users page after a failed reload](2026-12-08-pr-369-feat-workshop-screenshot-the-users-page-after-a-failed-reload.md) | release,automation |
 | 2026-12-08 | [refactor(users): List the Forbidden caller lookup among the ways Admin access ends](2026-12-08-pr-368-refactor-users-list-the-forbidden-caller-lookup-among-the-ways-admin-access-ends.md) | release,automation |
