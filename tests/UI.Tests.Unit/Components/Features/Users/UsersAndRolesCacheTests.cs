@@ -7,7 +7,6 @@
 // Project Name :  UI.Tests.Unit
 // =============================================
 
-using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 
 using Domain.Abstractions;
@@ -124,7 +123,7 @@ public class UsersAndRolesCacheTests
 	public async Task GetOrLoadAsync_LoadThrows_LogsExceptionAndRethrowsToWaitingCaller()
 	{
 		// Arrange
-		CapturingLogger logger = new();
+		CapturingLogger<UsersAndRolesCache> logger = new();
 		UsersAndRolesCache cache = new(_timeProvider, logger);
 		InvalidOperationException thrown = new("the load failed");
 		CountingLoad load = new(_ => Task.FromException<Result<UsersAndRoles>>(thrown));
@@ -135,9 +134,10 @@ public class UsersAndRolesCacheTests
 
 		// Assert
 		(await call.Should().ThrowAsync<InvalidOperationException>()).Which.Should().BeSameAs(thrown);
-		logger.Entries.Should().ContainSingle()
-			.Which.Should().Be((LogLevel.Error, (Exception?)thrown,
-				(string?)"Loading the Users and Roles for the Users page failed"));
+		LogEntry entry = logger.Entries.Should().ContainSingle().Subject;
+		entry.Level.Should().Be(LogLevel.Error);
+		entry.Exception.Should().BeSameAs(thrown);
+		entry.Template.Should().Be("Loading the Users and Roles for the Users page failed");
 	}
 
 	[Fact]
@@ -247,26 +247,6 @@ public class UsersAndRolesCacheTests
 		public Task<Result<UsersAndRoles>> RunAsync(CancellationToken cancellationToken)
 		{
 			return load(Interlocked.Increment(ref _count));
-		}
-	}
-
-	// Keeps each entry's level, exception and message template (the state's {OriginalFormat} value, null when the state
-	// carries none), so a test can check what was logged and that it was logged through a template.
-	private sealed class CapturingLogger : ILogger<UsersAndRolesCache>
-	{
-		public ConcurrentQueue<(LogLevel Level, Exception? Exception, string? Template)> Entries { get; } = new();
-
-		public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
-
-		public bool IsEnabled(LogLevel logLevel) => true;
-
-		public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
-			Func<TState, Exception?, string> formatter)
-		{
-			string? template = state is IReadOnlyList<KeyValuePair<string, object?>> values
-				? values.FirstOrDefault(value => value.Key == "{OriginalFormat}").Value as string
-				: null;
-			Entries.Enqueue((logLevel, exception, template));
 		}
 	}
 }

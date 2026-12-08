@@ -7,7 +7,6 @@
 // Project Name :  UI.Tests.Unit
 // =============================================
 
-using System.Collections.Concurrent;
 using System.Security.Claims;
 
 using Domain.Abstractions;
@@ -29,7 +28,7 @@ public class AdminRevalidationHandlerTests
 	private const string Auth0Message = "a failure message from the boundary";
 
 	private readonly IManagementApi _managementApi = Substitute.For<IManagementApi>();
-	private readonly CapturingLogger _logger = new();
+	private readonly CapturingLogger<AdminRevalidationHandler> _logger = new();
 
 	public static TheoryData<string> BoundaryFailures => new()
 	{
@@ -184,10 +183,10 @@ public class AdminRevalidationHandlerTests
 
 		// Assert
 		_logger.Entries.Should().ContainSingle();
-		(LogLevel level, string message) = _logger.Entries.Single();
-		level.Should().Be(LogLevel.Warning);
-		message.Should().Contain(code);
-		message.Should().NotContainAny(UserName, UserEmail, "Bearer", "token", "secret");
+		LogEntry entry = _logger.Entries.Single();
+		entry.Level.Should().Be(LogLevel.Warning);
+		entry.Message.Should().Contain(code);
+		entry.Message.Should().NotContainAny(UserName, UserEmail, "Bearer", "token", "secret");
 	}
 
 	[Fact]
@@ -214,10 +213,10 @@ public class AdminRevalidationHandlerTests
 
 		// Assert
 		_logger.Entries.Should().ContainSingle();
-		(LogLevel level, string message) = _logger.Entries.Single();
-		level.Should().Be(LogLevel.Error);
-		message.Should().Contain(ManagementApiErrors.Forbidden);
-		message.Should().NotContainAny(UserName, UserEmail, "Bearer", "token", "secret");
+		LogEntry entry = _logger.Entries.Single();
+		entry.Level.Should().Be(LogLevel.Error);
+		entry.Message.Should().Contain(ManagementApiErrors.Forbidden);
+		entry.Message.Should().NotContainAny(UserName, UserEmail, "Bearer", "token", "secret");
 	}
 
 	// A cancellation the caller asked for propagates rather than being swallowed as a failed call that keeps the state.
@@ -275,20 +274,5 @@ public class AdminRevalidationHandlerTests
 	{
 		_managementApi.ListUserRolesAsync(AdminUserId, Arg.Any<CancellationToken>())
 			.Returns(Result.Fail<IReadOnlyList<RoleSummary>>(code, Auth0Message));
-	}
-
-	private sealed class CapturingLogger : ILogger<AdminRevalidationHandler>
-	{
-		public ConcurrentQueue<(LogLevel Level, string Message)> Entries { get; } = new();
-
-		public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
-
-		public bool IsEnabled(LogLevel logLevel) => true;
-
-		public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
-			Func<TState, Exception?, string> formatter)
-		{
-			Entries.Enqueue((logLevel, $"{formatter(state, exception)} {exception}"));
-		}
 	}
 }
