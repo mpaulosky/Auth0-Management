@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.74](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.74) | 2026-12-08 | fix(users): Drop the hover fill from an unusable Assign button | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-357-fix-users-drop-the-hover-fill-from-an-unusable-assign-button.md) |
 | [v0.1.73](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.73) | 2026-12-08 | fix(users): Map a 404 without inexistent_user on a Role change to Role.NotFound | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-353-fix-users-map-a-404-without-inexistent-user-on-a-role-change-to-role-notfound.md) |
 | [v0.1.72](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.72) | 2026-12-08 | feat(users): Record no ID token issue time when the Auth0 SDK rejects the token | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-347-feat-users-record-no-id-token-issue-time-when-the-auth0-sdk-rejects-the-token.md) |
 | [v0.1.71](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.71) | 2026-12-08 | feat(preview): Fail the Users reload once after a Role change to a made-up User | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-349-feat-preview-fail-the-users-reload-once-after-a-role-change-to-a-made-up-user.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.67](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.67) | 2026-12-08 | refactor(users): Reword the last-Admin line of RemoveRoleHandler's XML doc | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-337-refactor-users-reword-the-last-admin-line-of-removerolehandler-s-xml-doc.md) |
 | [v0.1.66](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.66) | 2026-12-08 | fix(users): Make the reload-failure message say to reload the page | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-334-fix-users-make-the-reload-failure-message-say-to-reload-the-page.md) |
 | [v0.1.65](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.65) | 2026-12-08 | test(auth): Put the call under Act in the constrained route parameter test | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-329-test-auth-put-the-call-under-act-in-the-constrained-route-parameter-test.md) |
-| [v0.1.64](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.64) | 2026-12-08 | fix(users): Record an Admin removal when the caller lookup is Forbidden | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-321-fix-users-record-an-admin-removal-when-the-caller-lookup-is-forbidden.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
