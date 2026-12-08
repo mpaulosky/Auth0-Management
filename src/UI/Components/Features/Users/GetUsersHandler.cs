@@ -15,7 +15,7 @@ namespace UI.Components.Features.Users;
 ///   Lists every User of the Tenant with the names of their Roles, and every Role of the Tenant, for the Users page.
 /// </summary>
 /// <remarks>
-///   It looks up the members of each Role rather than the Roles of each User, so a load takes two Management API calls
+///   It looks up each Role's Users rather than each User's Roles, so a load takes two Management API calls
 ///   plus one per Role, however many Users the Tenant has. Each call may take several paged requests.
 /// </remarks>
 /// <param name="managementApi">The Management API boundary.</param>
@@ -35,7 +35,7 @@ public sealed class GetUsersHandler(IManagementApi managementApi, UsersAndRolesC
 	/// </param>
 	/// <returns>
 	///   Every User with their Roles and every Role, including one no one holds, or the first failed Management API call's failure, with its code and message.
-	///   A Role member missing from the Users list, such as one past Auth0's 1,000-User limit, is left out.
+	///   A User holding a Role but missing from the Users list, such as one past Auth0's 1,000-User limit, is left out.
 	///   With the cache, a successful result up to <see cref="UsersAndRolesCache.Duration" /> old.
 	/// </returns>
 	public Task<Result<UsersAndRoles>> HandleAsync(GetUsersQuery query, CancellationToken cancellationToken)

@@ -21,7 +21,7 @@ namespace UI.Components.Features.Users;
 /// <remarks>
 ///   <para>
 ///     Each check reads the User's own Roles in one Management API call (more only when they hold 100 or more Roles),
-///     rather than listing the Tenant's Roles to find the Admin Role and then its members, so every open circuit and
+///     rather than listing the Tenant's Roles to find the Admin Role and then its Users, so every open circuit and
 ///     every cookie session spends as few calls as it can. The call needs the <c>read:users</c>, <c>read:roles</c> and
 ///     <c>read:role_members</c> scopes, which the app already has. It caches nothing, so a renamed or recreated Admin
 ///     Role is seen at the next check. A User deleted from the Tenant, which the call answers with

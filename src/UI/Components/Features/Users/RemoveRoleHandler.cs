@@ -19,9 +19,9 @@ namespace UI.Components.Features.Users;
 
 /// <summary>
 ///   Removes a Role from a User for a signed-in Admin. Two guards keep the Tenant an Admin: an Admin can't remove their
-///   own Admin Role, and no one can remove the Admin Role from a User when no other member holds it. The second guard
-///   reads the Role's members just before the removal, so two removals can both pass it whenever one's member check
-///   runs before the other's removal lands in the Tenant.
+///   own Admin Role, and no one can remove the Admin Role from a User when no other User holds it. The second guard
+///   reads the Users who hold the Role just before the removal, so two removals can both pass it whenever one's
+///   check of those Users runs before the other's removal lands in the Tenant.
 /// </summary>
 /// <param name="managementApi">The Management API boundary.</param>
 /// <param name="validator">Validates the <see cref="RemoveRoleCommand" />.</param>
@@ -37,7 +37,7 @@ public sealed class RemoveRoleHandler(IManagementApi managementApi, IValidator<R
 	/// <summary>
 	///   Validates <paramref name="command" />, checks <paramref name="admin" /> is a signed-in Admin whom the Tenant
 	///   still assigns the Admin Role, looks the Role up in the Tenant, refuses the removal of the Admin's own Admin Role
-	///   or of the Admin Role from its last member, and removes the Role through the Management API.
+	///   or of the Admin Role from the last User who holds it, and removes the Role through the Management API.
 	/// </summary>
 	/// <param name="command">The User and the Role.</param>
 	/// <param name="admin">The signed-in caller, from the circuit's authentication state.</param>
@@ -48,10 +48,10 @@ public sealed class RemoveRoleHandler(IManagementApi managementApi, IValidator<R
 	///   claims, or whom the Tenant no longer assigns the Admin Role or no longer has (these two Tenant cases are
 	///   recorded in <see cref="AdminRemovals" />),
 	///   <see cref="RoleChangeErrors.OwnAdminRemoval" /> when the caller would remove their own Admin Role,
-	///   <see cref="RoleChangeErrors.LastAdminRemoval" /> when no member other than the User, with a non-blank id, holds
+	///   <see cref="RoleChangeErrors.LastAdminRemoval" /> when no User other than this one, with a non-blank id, holds
 	///   the Admin Role, or the
-	///   failed Management API call's failure (the caller, Role or member lookup, or the removal), with its code and
-	///   message.
+	///   failed Management API call's failure (the caller, Role or Role's Users lookup, or the removal), with its code
+	///   and message.
 	/// </returns>
 	public async Task<Result> HandleAsync(RemoveRoleCommand command, ClaimsPrincipal admin,
 		CancellationToken cancellationToken)
@@ -109,7 +109,8 @@ public sealed class RemoveRoleHandler(IManagementApi managementApi, IValidator<R
 		}
 	}
 
-	// Refuses an Admin's removal of their own Admin Role, and the removal of the Admin Role from its last member.
+	// Refuses an Admin's removal of their own Admin Role, and the removal of the Admin Role from the last User who
+	// holds it.
 	private async Task<Result> GuardAdminRoleRemovalAsync(RemoveRoleCommand command, ClaimsPrincipal admin,
 		CancellationToken cancellationToken)
 	{
@@ -120,9 +121,9 @@ public sealed class RemoveRoleHandler(IManagementApi managementApi, IValidator<R
 			return Result.Fail(RoleChangeErrors.OwnAdminRemoval, RoleChangeErrors.OwnAdminRemovalMessage);
 		}
 
-		// The caller's own check can be stale, or another removal can be in flight, so the Role's members in the Tenant
-		// decide whether anyone would keep it. That narrows the window without closing it: a removal whose member check
-		// ran before this one's removal lands can still pass too.
+		// The caller's own check can be stale, or another removal can be in flight, so the Users who hold the Role
+		// in the Tenant decide whether anyone would keep it. That narrows the window without closing it: a removal whose
+		// check of those Users ran before this one's removal lands can still pass too.
 		Result<IReadOnlyList<UserSummary>> members =
 			await managementApi.ListRoleMembersAsync(command.RoleId, cancellationToken).ConfigureAwait(false);
 		if (members.Failure)
@@ -133,7 +134,7 @@ public sealed class RemoveRoleHandler(IManagementApi managementApi, IValidator<R
 			return Result.Fail(error.Code, error.Message);
 		}
 
-		// A member without an id can't be shown to hold the Role, so it doesn't count: the guard fails closed.
+		// A User without an id can't be shown to hold the Role, so it doesn't count: the guard fails closed.
 		bool anotherMember = (members.Value ?? []).Any(member =>
 			!string.IsNullOrWhiteSpace(member.Id) &&
 			!string.Equals(member.Id, command.UserId, StringComparison.Ordinal));
