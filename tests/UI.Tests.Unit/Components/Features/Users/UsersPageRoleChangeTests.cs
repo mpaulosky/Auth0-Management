@@ -87,7 +87,7 @@ public class UsersPageRoleChangeTests : BunitContext
 
 	public static TheoryData<string> Changes => ["assign", "remove"];
 
-	// Whether a Role change runs, which disables every Role button.
+	// Whether a Role change runs, which makes every Role button aria-disabled.
 	public static TheoryData<bool> AssignButtonStates => [false, true];
 
 	// A Role change that fails, or one that works but whose reload fails.
