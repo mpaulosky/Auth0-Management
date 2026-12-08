@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.70](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.70) | 2026-12-08 | fix(users): Keep the User row stripes steady when the Role-change alert shows | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-343-fix-users-keep-the-user-row-stripes-steady-when-the-role-change-alert-shows.md) |
 | [v0.1.69](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.69) | 2026-12-08 | fix(users): Keep the Role-change alert visible on a narrow screen | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-344-fix-users-keep-the-role-change-alert-visible-on-a-narrow-screen.md) |
 | [v0.1.68](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.68) | 2026-12-08 | feat(workshop): Skip issues that another open issue blocks | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-341-feat-workshop-skip-issues-that-another-open-issue-blocks.md) |
 | [v0.1.67](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.67) | 2026-12-08 | refactor(users): Reword the last-Admin line of RemoveRoleHandler's XML doc | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-337-refactor-users-reword-the-last-admin-line-of-removerolehandler-s-xml-doc.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.63](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.63) | 2026-12-08 | fix(users): Keep the Role button focusable and put the change alert near its row | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-322-fix-users-keep-the-role-button-focusable-and-put-the-change-alert-near-its-row.md) |
 | [v0.1.62](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.62) | 2026-12-08 | fix(users): Make the disabled Remove button clearer in the Light Theme | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-318-fix-users-make-the-disabled-remove-button-clearer-in-the-light-theme.md) |
 | [v0.1.61](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.61) | 2026-12-08 | test(users): Use a typed outcome in UsersAndRolesCacheTests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-316-test-users-use-a-typed-outcome-in-usersandrolescachetests.md) |
-| [v0.1.60](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.60) | 2026-12-08 | refactor(users): Wrap the long caller-check lines in the Role handlers | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-315-refactor-users-wrap-the-long-caller-check-lines-in-the-role-handlers.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
