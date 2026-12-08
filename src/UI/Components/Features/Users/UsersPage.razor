@@ -9,13 +9,16 @@
 
 <PageTitle>Manage Roles</PageTitle>
 
-<PageHeader Title="Manage Roles" Lead="Every User of the Tenant, with the Roles they're a member of.">
+<PageHeader Title="Manage Roles" Lead="The Tenant's Users and the Roles assigned to them. The list shows at most 1,000 Users.">
 	<Eyebrow>Admin</Eyebrow>
 </PageHeader>
 
 <Card>
 	<Title>Users</Title>
 	<ChildContent>
+		@* The list isn't prerendered, so this shows until it renders. It hides once it has a sibling element; the list's
+		   marker is a comment, so it stays if the circuit never starts. *@
+		<p class="hidden text-sm text-slate-600 only:block dark:text-slate-300">Loading the Users list…</p>
 		<UsersList @rendermode="new InteractiveServerRenderMode(prerender: false)"/>
 	</ChildContent>
 </Card>

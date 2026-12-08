@@ -8,6 +8,7 @@
 // =============================================
 
 using System.Net;
+using System.Text.RegularExpressions;
 
 using Domain.Abstractions;
 
@@ -105,6 +106,34 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 		html.Should().MatchRegex(@"<h1[^>]*>\s*Manage Roles\s*</h1>");
 		html.Should().MatchRegex("<!--Blazor:[^>]*\"type\":\"server\"");
 		html.Should().NotContain("Ada Lovelace").And.NotContain("Grace Hopper");
+		managementApi.Calls.Should().Be(0);
+	}
+
+	// The list isn't prerendered, so without the page's own message the Users card would hold only its title until the
+	// circuit renders the list, and for good if the circuit never starts.
+	[Fact]
+	public async Task GetUsers_Admin_FirstHtmlShowsLoadingMessageInUsersCard()
+	{
+		// Arrange
+		RecordingManagementApi managementApi = new();
+		using HttpClient client = CreateClient(managementApi);
+		AddAdminHeaders(client);
+
+		// Act
+		HttpResponseMessage response =
+			await client.GetAsync(new Uri(UsersPath, UriKind.Relative), TestContext.Current.CancellationToken);
+		string html = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+
+		// Assert
+		response.StatusCode.Should().Be(HttpStatusCode.OK);
+		Match card = Regex.Match(html,
+			@"<section[^>]*>(?:(?!</section>).)*?<h2[^>]*>\s*Users\s*</h2>(?:(?!</section>).)*</section>",
+			RegexOptions.Singleline);
+		card.Success.Should().BeTrue("the page has a Users card");
+		string cardHtml = WebUtility.HtmlDecode(card.Value);
+		cardHtml.Should().MatchRegex(@"<p[^>]*>\s*Loading the Users list…\s*</p>");
+		cardHtml.Should().MatchRegex("<!--Blazor:[^>]*\"type\":\"server\"");
+		cardHtml.Should().NotContain("Loading Users…");
 		managementApi.Calls.Should().Be(0);
 	}
 
