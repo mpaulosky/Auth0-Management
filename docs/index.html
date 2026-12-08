@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.82">v0.1.82</a></td>
+                <td>2026-12-08</td>
+                <td>test(users): Compare the reload-failure alert&#x27;s whole text</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-374-test-users-compare-the-reload-failure-alert-s-whole-text.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.81">v0.1.81</a></td>
                 <td>2026-12-08</td>
                 <td>test(auth): Put the helper calls under Act in HeaderSignInGuardTests</td>
@@ -282,12 +288,6 @@
                 <td>fix(users): Map a 404 without inexistent_user on a Role change to Role.NotFound</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-353-fix-users-map-a-404-without-inexistent-user-on-a-role-change-to-role-notfound.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.72">v0.1.72</a></td>
-                <td>2026-12-08</td>
-                <td>feat(users): Record no ID token issue time when the Auth0 SDK rejects the token</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-347-feat-users-record-no-id-token-issue-time-when-the-auth0-sdk-rejects-the-token.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.82</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-374-test-users-compare-the-reload-failure-alert-s-whole-text.md">test(users): Compare the reload-failure alert&#x27;s whole text</a></h3>
+              <p class="post-excerpt">ClickRoleButton_ChangeSucceedsButReloadFails_KeepsListAndShowsRoleChangedMessage now compares the alert&#x27;s whole trimmed text with the message, so extra words fail it.</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/374">PR #374</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.81</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-353-fix-users-map-a-404-without-inexistent-user-on-a-role-change-to-role-notfound.md">fix(users): Map a 404 without inexistent_user on a Role change to Role.NotFound</a></h3>
               <p class="post-excerpt">Against the real Tenant, a missing Role on a Role assign or remove is a 404 with no errorCode, and a missing User is a 404 with inexistent_user. The app expected inexistent_role, so a missing Role…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/353">PR #353</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.72</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-347-feat-users-record-no-id-token-issue-time-when-the-auth0-sdk-rejects-the-token.md">feat(users): Record no ID token issue time when the Auth0 SDK rejects the token</a></h3>
-              <p class="post-excerpt">The Users feature&#x27;s OnTokenValidated wrapper now skips AdminSessionValidator.TokenValidatedAsync when the Auth0 SDK&#x27;s handler has already failed the context. A token the SDK rejects records no issue…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/347">PR #347</a></p>
             </article>
           </li>
         </ul>
