@@ -60,7 +60,7 @@ public class AdminSessionRevalidationTests : IClassFixture<UiWebApplicationFacto
 	}
 
 	[Fact]
-	public async Task CookieSigningIn_RemovalRemembered_ForgetsRemoval()
+	public async Task CookieSigningIn_RemovalRemembered_KeepsRemovalAndRecordsSignIn()
 	{
 		// Arrange
 		const string userId = "auth0|signing-in";
@@ -78,7 +78,8 @@ public class AdminSessionRevalidationTests : IClassFixture<UiWebApplicationFacto
 		await options.Events.SigningIn(context);
 
 		// Assert
-		removals.Contains(userId).Should().BeFalse();
+		removals.Contains(userId).Should().BeTrue();
+		context.Properties.Items.Should().ContainKey(AdminSessionValidator.SignedInItemKey);
 	}
 
 	private static async Task<AuthenticationScheme> CookieSchemeAsync(WebApplicationFactory<Program> factory)

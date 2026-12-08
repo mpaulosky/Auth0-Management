@@ -56,7 +56,7 @@ public class AdminRevalidatingAuthenticationStateProviderTests
 		await using ServiceProvider serviceProvider = services.BuildServiceProvider();
 		using AdminRevalidatingAuthenticationStateProvider provider = new(NullLoggerFactory.Instance,
 			serviceProvider.GetRequiredService<IServiceScopeFactory>(),
-			Options.Create(new AdminRevalidationOptions { Interval = TimeSpan.FromMilliseconds(1) }), new AdminRemovals());
+			Options.Create(new AdminRevalidationOptions { Interval = TimeSpan.FromMilliseconds(1) }), new AdminRemovals(TimeProvider.System));
 
 		// SetAuthenticationState raises the event for the Admin too, so only a change to unauthenticated counts.
 		TaskCompletionSource signedOut = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -108,7 +108,7 @@ public class AdminRevalidatingAuthenticationStateProviderTests
 		services.AddSingleton(managementApi);
 		services.AddScoped<AdminRevalidationHandler>();
 		await using ServiceProvider serviceProvider = services.BuildServiceProvider();
-		AdminRemovals removals = new();
+		AdminRemovals removals = new(TimeProvider.System);
 		using AdminRevalidatingAuthenticationStateProvider provider = new(NullLoggerFactory.Instance,
 			serviceProvider.GetRequiredService<IServiceScopeFactory>(),
 			Options.Create(new AdminRevalidationOptions { Interval = TimeSpan.FromMilliseconds(1) }), removals);
