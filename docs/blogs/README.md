@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-08 | [fix(users): Keep the Role button focusable and put the change alert near its row](2026-12-08-pr-322-fix-users-keep-the-role-button-focusable-and-put-the-change-alert-near-its-row.md) | release,automation |
 | 2026-12-08 | [fix(users): Make the disabled Remove button clearer in the Light Theme](2026-12-08-pr-318-fix-users-make-the-disabled-remove-button-clearer-in-the-light-theme.md) | release,automation |
 | 2026-12-08 | [test(users): Use a typed outcome in UsersAndRolesCacheTests](2026-12-08-pr-316-test-users-use-a-typed-outcome-in-usersandrolescachetests.md) | release,automation |
 | 2026-12-08 | [refactor(users): Wrap the long caller-check lines in the Role handlers](2026-12-08-pr-315-refactor-users-wrap-the-long-caller-check-lines-in-the-role-handlers.md) | release,automation |
