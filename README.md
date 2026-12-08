@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.44](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.44) | 2026-12-08 | feat(users): Refuse to remove the Admin Role from its last member | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-264-feat-users-refuse-to-remove-the-admin-role-from-its-last-member.md) |
 | [v0.1.43](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.43) | 2026-12-08 | test(auth): Tighten the header sign-in guard | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-257-test-auth-tighten-the-header-sign-in-guard.md) |
 | [v0.1.42](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.42) | 2026-12-08 | fix(workshop): Shoot the pages that use a changed component | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-254-fix-workshop-shoot-the-pages-that-use-a-changed-component.md) |
 | [v0.1.41](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.41) | 2026-12-08 | feat(users): Cache Users and Roles | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-251-feat-users-cache-users-and-roles.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.37](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.37) | 2026-12-08 | fix(workshop): Wait for the pushed head before merging, and keep an unfenced review | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-237-fix-workshop-wait-for-the-pushed-head-before-merging-and-keep-an-unfenced-review.md) |
 | [v0.1.36](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.36) | 2026-12-08 | fix(users): Refuse a sign-in issued before the Admin Role was removed | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-235-fix-users-refuse-a-sign-in-issued-before-the-admin-role-was-removed.md) |
 | [v0.1.35](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.35) | 2026-12-08 | docs(users): Correct two comments in the Users slice | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-229-docs-users-correct-two-comments-in-the-users-slice.md) |
-| [v0.1.34](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.34) | 2026-12-08 | fix(auth): Tidy the comments, tests and blank-identifier guard of the Admin check | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-225-fix-auth-tidy-the-comments-tests-and-blank-identifier-guard-of-the-admin-check.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->

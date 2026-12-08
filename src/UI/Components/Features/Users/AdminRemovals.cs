@@ -21,8 +21,8 @@ namespace UI.Components.Features.Users;
 ///   A deliberate app-wide singleton: an open circuit's revalidation, the request-time check and a Role change's
 ///   caller check write to it, and every request reads it, so it's thread-safe. A removal is kept until the app
 ///   restarts, even after the User signs in again, so an older copy of their cookie stays refused while a session that
-///   signed in after the removal is checked as usual. It lives only in memory; after an app restart the request-time check's Interval catches a
-///   removal.
+///   signed in after the removal is checked as usual. It lives only in memory; after an app restart the request-time
+///   check's Interval catches a removal.
 /// </remarks>
 /// <param name="timeProvider">The clock the time of a removal comes from.</param>
 public sealed class AdminRemovals(TimeProvider timeProvider)

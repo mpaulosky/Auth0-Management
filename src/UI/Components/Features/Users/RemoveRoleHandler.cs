@@ -18,8 +18,9 @@ using FluentValidation.Results;
 namespace UI.Components.Features.Users;
 
 /// <summary>
-///   Removes a Role from a User for a signed-in Admin, but never the Admin's own Admin Role. Only that self-removal is
-///   refused: one Admin can still remove another's Admin Role.
+///   Removes a Role from a User for a signed-in Admin. Two guards keep the Tenant an Admin: an Admin can't remove their
+///   own Admin Role, and no one can remove the Admin Role from a User when no other member holds it. The second guard
+///   reads the Role's members just before the removal, so two removals at exactly the same moment can still both pass.
 /// </summary>
 /// <param name="managementApi">The Management API boundary.</param>
 /// <param name="validator">Validates the <see cref="RemoveRoleCommand" />.</param>
@@ -34,8 +35,8 @@ public sealed class RemoveRoleHandler(IManagementApi managementApi, IValidator<R
 {
 	/// <summary>
 	///   Validates <paramref name="command" />, checks <paramref name="admin" /> is a signed-in Admin whom the Tenant
-	///   still assigns the Admin Role, refuses the removal of their own Admin Role, and removes the Role through the
-	///   Management API.
+	///   still assigns the Admin Role, looks the Role up in the Tenant, refuses the removal of the Admin's own Admin Role
+	///   or of the Admin Role from its last member, and removes the Role through the Management API.
 	/// </summary>
 	/// <param name="command">The User and the Role.</param>
 	/// <param name="admin">The signed-in caller, from the circuit's authentication state.</param>
@@ -43,10 +44,12 @@ public sealed class RemoveRoleHandler(IManagementApi managementApi, IValidator<R
 	/// <returns>
 	///   Success; or a failure with <c>User.IdRequired</c> or <c>Role.IdRequired</c> for an invalid command,
 	///   <see cref="RoleChangeErrors.AdminRequired" /> for a caller who isn't an Admin with a User identifier, by their
-	///   claims or in the Tenant, or whom the Tenant no longer has, which the Tenant check records in
-	///   <see cref="AdminRemovals" />,
-	///   <see cref="RoleChangeErrors.OwnAdminRemoval" /> when the caller would remove their own Admin Role, or the failed
-	///   Management API call's failure, with its code and message.
+	///   claims, or whom the Tenant no longer assigns the Admin Role or no longer has (these two Tenant cases are
+	///   recorded in <see cref="AdminRemovals" />),
+	///   <see cref="RoleChangeErrors.OwnAdminRemoval" /> when the caller would remove their own Admin Role,
+	///   <see cref="RoleChangeErrors.LastAdminRemoval" /> when no member other than the User holds the Admin Role, or the
+	///   failed Management API call's failure (the caller, Role or member lookup, or the removal), with its code and
+	///   message.
 	/// </returns>
 	public async Task<Result> HandleAsync(RemoveRoleCommand command, ClaimsPrincipal admin,
 		CancellationToken cancellationToken)
@@ -69,27 +72,26 @@ public sealed class RemoveRoleHandler(IManagementApi managementApi, IValidator<R
 			return caller;
 		}
 
-		// The id must be exactly as Auth0 returns it, as the Users list gives it, for this check to find a self-removal.
-		string? adminId = admin.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-		if (string.Equals(command.UserId, adminId, StringComparison.Ordinal))
+		// The command carries only the Role's id, so its name comes from the Tenant.
+		Result<IReadOnlyList<RoleSummary>> roles =
+			await managementApi.ListRolesAsync(cancellationToken).ConfigureAwait(false);
+		if (roles.Failure)
 		{
-			// The command carries only the Role's id, so its name comes from the Tenant.
-			Result<IReadOnlyList<RoleSummary>> roles =
-				await managementApi.ListRolesAsync(cancellationToken).ConfigureAwait(false);
-			if (roles.Failure)
-			{
-				// A failed Result always has an Error.
-				ResultError error = roles.Error!;
+			// A failed Result always has an Error.
+			ResultError error = roles.Error!;
 
-				return Result.Fail(error.Code, error.Message);
-			}
+			return Result.Fail(error.Code, error.Message);
+		}
 
-			bool isAdminRole = (roles.Value ?? []).Any(role =>
-				string.Equals(role.Id, command.RoleId, StringComparison.Ordinal) &&
-				string.Equals(role.Name, ApplicationConstants.AdminRole, StringComparison.Ordinal));
-			if (isAdminRole)
+		bool isAdminRole = (roles.Value ?? []).Any(role =>
+			string.Equals(role.Id, command.RoleId, StringComparison.Ordinal) &&
+			string.Equals(role.Name, ApplicationConstants.AdminRole, StringComparison.Ordinal));
+		if (isAdminRole)
+		{
+			Result guard = await GuardAdminRoleRemovalAsync(command, admin, cancellationToken).ConfigureAwait(false);
+			if (guard.Failure)
 			{
-				return Result.Fail(RoleChangeErrors.OwnAdminRemoval, RoleChangeErrors.OwnAdminRemovalMessage);
+				return guard;
 			}
 		}
 
@@ -103,5 +105,36 @@ public sealed class RemoveRoleHandler(IManagementApi managementApi, IValidator<R
 			// Even a failed or interrupted call may have changed the Tenant, so the list is read again either way.
 			usersCache?.Clear();
 		}
+	}
+
+	// Refuses an Admin's removal of their own Admin Role, and the removal of the Admin Role from its last member.
+	private async Task<Result> GuardAdminRoleRemovalAsync(RemoveRoleCommand command, ClaimsPrincipal admin,
+		CancellationToken cancellationToken)
+	{
+		// The id must be exactly as Auth0 returns it, as the Users list gives it, for this check to find a self-removal.
+		string? adminId = admin.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+		if (string.Equals(command.UserId, adminId, StringComparison.Ordinal))
+		{
+			return Result.Fail(RoleChangeErrors.OwnAdminRemoval, RoleChangeErrors.OwnAdminRemovalMessage);
+		}
+
+		// The caller's own check can be stale, or another Admin can be removing theirs at the same moment, so the
+		// Role's members in the Tenant decide whether anyone would keep it.
+		Result<IReadOnlyList<UserSummary>> members =
+			await managementApi.ListRoleMembersAsync(command.RoleId, cancellationToken).ConfigureAwait(false);
+		if (members.Failure)
+		{
+			// A failed Result always has an Error.
+			ResultError error = members.Error!;
+
+			return Result.Fail(error.Code, error.Message);
+		}
+
+		bool anotherMember = (members.Value ?? []).Any(member =>
+			!string.Equals(member.Id, command.UserId, StringComparison.Ordinal));
+
+		return anotherMember
+			? Result.Ok()
+			: Result.Fail(RoleChangeErrors.LastAdminRemoval, RoleChangeErrors.LastAdminRemovalMessage);
 	}
 }

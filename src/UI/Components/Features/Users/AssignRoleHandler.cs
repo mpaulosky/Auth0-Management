@@ -40,8 +40,9 @@ public sealed class AssignRoleHandler(IManagementApi managementApi, IValidator<A
 	/// <returns>
 	///   Success; or a failure with <c>User.IdRequired</c> or <c>Role.IdRequired</c> for an invalid command,
 	///   <see cref="RoleChangeErrors.AdminRequired" /> for a caller who isn't an Admin with a User identifier, by their
-	///   claims or in the Tenant, or whom the Tenant no longer has, which the Tenant check records in
-	///   <see cref="AdminRemovals" />, or the failed Management API call's failure, with its code and message.
+	///   claims, or whom the Tenant no longer assigns the Admin Role or no longer has (these two Tenant cases are
+	///   recorded in <see cref="AdminRemovals" />), or the failed Management API call's failure, with its code and
+	///   message.
 	/// </returns>
 	public async Task<Result> HandleAsync(AssignRoleCommand command, ClaimsPrincipal admin,
 		CancellationToken cancellationToken)
