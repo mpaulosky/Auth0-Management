@@ -102,7 +102,7 @@ public class AdminSessionRevalidationTests : IClassFixture<UiWebApplicationFacto
 	}
 
 	// This project has no mocking library, so the substitute is written by hand: the Tenant's Admin Role exists but
-	// has no members, as after the signed-in Admin was removed from it.
+	// has no members, and the signed-in Admin holds no Roles, as after they were removed from it.
 	private sealed class AdminRoleWithoutMembersManagementApi : IManagementApi
 	{
 		public Task<Result<IReadOnlyList<UserSummary>>> ListUsersAsync(CancellationToken cancellationToken)
@@ -120,6 +120,12 @@ public class AdminSessionRevalidationTests : IClassFixture<UiWebApplicationFacto
 			CancellationToken cancellationToken)
 		{
 			return Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>([]));
+		}
+
+		public Task<Result<IReadOnlyList<RoleSummary>>> ListUserRolesAsync(string userId,
+			CancellationToken cancellationToken)
+		{
+			return Task.FromResult(Result.Ok<IReadOnlyList<RoleSummary>>([]));
 		}
 	}
 }

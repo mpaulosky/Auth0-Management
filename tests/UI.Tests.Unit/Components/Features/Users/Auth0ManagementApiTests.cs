@@ -29,6 +29,7 @@ public class Auth0ManagementApiTests
 	private const string Domain = "management.placeholder.invalid";
 	private const string ClientSecret = "placeholder-management-secret-9b2f4a";
 	private const string RoleId = "rol_admins";
+	private const string UserId = "auth0|ada";
 	private const string Auth0ErrorText = "auth0-says-distinctive-error-text-3c8e";
 
 	public static TheoryData<string, string, string> Failures => new()
@@ -55,6 +56,14 @@ public class Auth0ManagementApiTests
 		{ "users", "timeout", "ManagementApi.Unavailable" },
 		{ "roles", "timeout", "ManagementApi.Unavailable" },
 		{ "members", "timeout", "ManagementApi.Unavailable" },
+		{ "user-roles", "404", "User.NotFound" },
+		{ "user-roles", "403", "ManagementApi.Forbidden" },
+		{ "user-roles", "429", "ManagementApi.RateLimited" },
+		{ "user-roles", "500", "ManagementApi.Unavailable" },
+		{ "user-roles", "503", "ManagementApi.Unavailable" },
+		{ "user-roles", "token-401", "ManagementApi.Unavailable" },
+		{ "user-roles", "network", "ManagementApi.Unavailable" },
+		{ "user-roles", "timeout", "ManagementApi.Unavailable" },
 	};
 
 	[Fact]
@@ -212,6 +221,33 @@ public class Auth0ManagementApiTests
 			.And.OnlyContain(request => request.RequestUri!.AbsolutePath == $"/api/v2/roles/{RoleId}/users");
 	}
 
+	[Theory]
+	[InlineData(0, 1)]
+	[InlineData(1, 1)]
+	[InlineData(150, 2)]
+	[InlineData(200, 3)]
+	public async Task ListUserRolesAsync_RolesOverSeveralPages_ReturnsEveryRoleAndStopsAtShortPage(int roleCount,
+		int expectedRequests)
+	{
+		// Arrange
+		List<FakeRole> roles = [.. Enumerable.Range(1, roleCount).Select(number => new FakeRole($"rol_{number}", $"Role {number}"))];
+		using FakeManagementApiHandler handler = new() { UserRolePages = [.. roles.Chunk(100)] };
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+
+		// Act
+		Result<IReadOnlyList<RoleSummary>> result =
+			await api.ListUserRolesAsync(UserId, TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().BeTrue();
+		result.Value.Should().Equal(roles.Select(role => new RoleSummary(role.Id, role.Name)));
+		handler.ApiRequests.Should().HaveCount(expectedRequests)
+			.And.OnlyContain(request =>
+				request.RequestUri!.AbsolutePath == $"/api/v2/users/{Uri.EscapeDataString(UserId)}/roles");
+	}
+
 	[Fact]
 	public async Task Lists_SeveralCallsWithinTokenLifetime_RequestTokenOnce()
 	{
@@ -288,6 +324,7 @@ public class Auth0ManagementApiTests
 	[InlineData("users", "500")]
 	[InlineData("users", "503")]
 	[InlineData("members", "404")]
+	[InlineData("user-roles", "404")]
 	public async Task Lists_ManagementApiFails_LogAuth0ErrorTextButKeepItOutOfTheMessage(string list, string failure)
 	{
 		// Arrange
@@ -391,6 +428,7 @@ public class Auth0ManagementApiTests
 		{
 			"users" => await api.ListUsersAsync(cancellationToken),
 			"roles" => await api.ListRolesAsync(cancellationToken),
+			"user-roles" => await api.ListUserRolesAsync(UserId, cancellationToken),
 			_ => await api.ListRoleMembersAsync(RoleId, cancellationToken),
 		};
 	}
