@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.63">v0.1.63</a></td>
+                <td>2026-12-08</td>
+                <td>fix(users): Keep the Role button focusable and put the change alert near its row</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-322-fix-users-keep-the-role-button-focusable-and-put-the-change-alert-near-its-row.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.62">v0.1.62</a></td>
                 <td>2026-12-08</td>
                 <td>fix(users): Make the disabled Remove button clearer in the Light Theme</td>
@@ -282,12 +288,6 @@
                 <td>test(users): Assert the cache&#x27;s load failure message template</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-302-test-users-assert-the-cache-s-load-failure-message-template.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.53">v0.1.53</a></td>
-                <td>2026-12-08</td>
-                <td>refactor(users): Say that overlapping removals can still pass the last-Admin guard</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-300-refactor-users-say-that-overlapping-removals-can-still-pass-the-last-admin-guard.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.63</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-322-fix-users-keep-the-role-button-focusable-and-put-the-change-alert-near-its-row.md">fix(users): Keep the Role button focusable and put the change alert near its row</a></h3>
+              <p class="post-excerpt">Role buttons use aria-disabled rather than disabled, so the clicked button keeps focus, and the Role-change alert appears in a table row directly under the clicked User.</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/322">PR #322</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.62</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-302-test-users-assert-the-cache-s-load-failure-message-template.md">test(users): Assert the cache&#x27;s load failure message template</a></h3>
               <p class="post-excerpt">The cache&#x27;s load-failure test now checks the logged message template, so an interpolated message would fail it. Test-only: nothing under src/ changes.</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/302">PR #302</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.53</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-300-refactor-users-say-that-overlapping-removals-can-still-pass-the-last-admin-guard.md">refactor(users): Say that overlapping removals can still pass the last-Admin guard</a></h3>
-              <p class="post-excerpt">The comments in RemoveRoleHandler said the last-Admin guard misses only removals at exactly the same moment. The window is wider. Comments only.</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/300">PR #300</a></p>
             </article>
           </li>
         </ul>
