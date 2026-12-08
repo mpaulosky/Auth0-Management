@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.83](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.83) | 2026-12-08 | docs(preview): Say that removing an unheld Role still arms the failed reload | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-376-docs-preview-say-that-removing-an-unheld-role-still-arms-the-failed-reload.md) |
 | [v0.1.82](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.82) | 2026-12-08 | test(users): Compare the reload-failure alert's whole text | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-374-test-users-compare-the-reload-failure-alert-s-whole-text.md) |
 | [v0.1.81](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.81) | 2026-12-08 | test(auth): Put the helper calls under Act in HeaderSignInGuardTests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-371-test-auth-put-the-helper-calls-under-act-in-headersigninguardtests.md) |
 | [v0.1.80](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.80) | 2026-12-08 | feat(workshop): Screenshot the Users page after a failed reload | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-369-feat-workshop-screenshot-the-users-page-after-a-failed-reload.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.76](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.76) | 2026-12-08 | fix(workshop): Let the UI reviewer find the shot report and see the changed feature's pages | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-359-fix-workshop-let-the-ui-reviewer-find-the-shot-report-and-see-the-changed-feature-s-pages.md) |
 | [v0.1.75](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.75) | 2026-12-08 | test(users): Say aria-disabled in the AssignButtonStates comment | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-360-test-users-say-aria-disabled-in-the-assignbuttonstates-comment.md) |
 | [v0.1.74](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.74) | 2026-12-08 | fix(users): Drop the hover fill from an unusable Assign button | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-357-fix-users-drop-the-hover-fill-from-an-unusable-assign-button.md) |
-| [v0.1.73](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.73) | 2026-12-08 | fix(users): Map a 404 without inexistent_user on a Role change to Role.NotFound | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-353-fix-users-map-a-404-without-inexistent-user-on-a-role-change-to-role-notfound.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
