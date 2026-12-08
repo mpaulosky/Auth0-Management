@@ -7,7 +7,10 @@
 // Project Name :  UI
 // =============================================
 
+using Auth0.AspNetCore.Authentication;
+
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Components.Authorization;
 
 using UI.Security;
@@ -20,8 +23,10 @@ namespace UI.Components.Features.Users;
 ///   from them in the Tenant, when they're deleted from the Tenant, or when revalidation fails with
 ///   <c>ManagementApi.Forbidden</c>: an open circuit switches to unauthenticated, which the open Users page reacts to
 ///   by hiding its Users, and the cookie session ends on the request that runs the due check, within
-///   <c>AdminRevalidation:Interval</c>, or at once when a removal has already been found. The sign-out request skips
-///   the check, so it can still end the Admin's sessions.
+///   <c>AdminRevalidation:Interval</c>, or at once when a removal has already been found. A cookie session counts as
+///   signed in when Auth0 issued its ID token, so a sign-in issued before a found removal is refused at once, as far as
+///   Auth0's clock agrees with the server's. The sign-out request skips the check, so it can still end the Admin's
+///   sessions.
 /// </summary>
 public static class UsersFeature
 {
@@ -31,11 +36,13 @@ public static class UsersFeature
 	///   <see cref="AdminRevalidationHandler" />, <see cref="AdminRevalidatingAuthenticationStateProvider" /> as the
 	///   <see cref="AuthenticationStateProvider" /> for open circuits, the <see cref="AdminRemovals" /> singleton and the
 	///   scoped <see cref="AdminSessionValidator" />, run from the cookie scheme's events for each request but the
-	///   sign-out request, which skips the check. Access ends when the Admin Role is removed from the Admin in the
-	///   Tenant, when the Admin is deleted from the Tenant, or when revalidation fails with
-	///   <c>ManagementApi.Forbidden</c>: in an open circuit at its next check, and for a cookie session on the request
-	///   that runs the due check, within <c>AdminRevalidation:Interval</c>, or at once when a removal has already been
-	///   found, which ends the cookie session.
+	///   sign-out request, which skips the check, and from the Auth0 OpenID Connect scheme's <c>OnTokenValidated</c>
+	///   event, which records when Auth0 issued the ID token, for the cookie scheme's sign-in event to record as the
+	///   session's sign-in time. Access ends when the Admin Role is removed from the Admin in the Tenant, when the Admin
+	///   is deleted from the Tenant, or when revalidation fails with <c>ManagementApi.Forbidden</c>: in an open circuit
+	///   at its next check, and for a cookie session on the request that runs the due check, within
+	///   <c>AdminRevalidation:Interval</c>, or at once when a removal has already been found, which ends the cookie
+	///   session.
 	/// </summary>
 	/// <param name="services">The service collection to add to.</param>
 	/// <param name="configuration">The app's configuration.</param>
@@ -103,6 +110,20 @@ public static class UsersFeature
 				AdminSessionValidator validator =
 					context.HttpContext.RequestServices.GetRequiredService<AdminSessionValidator>();
 				await validator.SigningInAsync(context).ConfigureAwait(false);
+			};
+		});
+
+		// The Auth0 SDK sets its OpenID Connect events in its own Configure, registered by the Authentication feature
+		// before this one, so this wraps the SDK's handler, which validates the ID token first.
+		services.Configure<OpenIdConnectOptions>(Auth0Constants.AuthenticationScheme, options =>
+		{
+			Func<TokenValidatedContext, Task> tokenValidated = options.Events.OnTokenValidated;
+			options.Events.OnTokenValidated = async context =>
+			{
+				await tokenValidated(context).ConfigureAwait(false);
+				AdminSessionValidator validator =
+					context.HttpContext.RequestServices.GetRequiredService<AdminSessionValidator>();
+				await validator.TokenValidatedAsync(context).ConfigureAwait(false);
 			};
 		});
 
