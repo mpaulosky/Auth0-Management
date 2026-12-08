@@ -514,6 +514,8 @@ public class AdminSessionValidatorTests
 	[InlineData("token with iat")]
 	[InlineData("token without iat")]
 	[InlineData("no security token")]
+	[InlineData("iat that is not a number")]
+	[InlineData("iat out of range")]
 	public async Task TokenValidatedAsync_IdToken_RecordsOnlyItsIssueTime(string scenario)
 	{
 		// Arrange
@@ -523,6 +525,11 @@ public class AdminSessionValidatorTests
 		{
 			"token with iat" => IdToken(issuedAt),
 			"token without iat" => IdToken(null),
+			"iat that is not a number" => IdToken("soon", ClaimValueTypes.String),
+			// One second past the latest time DateTimeOffset can hold.
+			"iat out of range" => IdToken(
+				(DateTimeOffset.MaxValue.ToUnixTimeSeconds() + 1).ToString(CultureInfo.InvariantCulture),
+				ClaimValueTypes.Integer64),
 			_ => null,
 		};
 		TokenValidatedContext context = TokenValidatedContext(properties, token);
@@ -581,6 +588,16 @@ public class AdminSessionValidatorTests
 		}
 
 		return new JwtSecurityToken(new JwtHeader(), new JwtPayload(claims));
+	}
+
+	// An iat exactly as the token carries it, readable or not.
+	private static JwtSecurityToken IdToken(string issuedAt, string valueType)
+	{
+		return new JwtSecurityToken(new JwtHeader(), new JwtPayload(
+		[
+			new Claim(JwtRegisteredClaimNames.Sub, AdminUserId),
+			new Claim(JwtRegisteredClaimNames.Iat, issuedAt, valueType),
+		]));
 	}
 
 	private TokenValidatedContext TokenValidatedContext(AuthenticationProperties properties, JwtSecurityToken? token)

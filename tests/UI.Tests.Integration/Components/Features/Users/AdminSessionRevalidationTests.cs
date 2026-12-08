@@ -90,8 +90,14 @@ public class AdminSessionRevalidationTests : IClassFixture<UiWebApplicationFacto
 		context.Properties.Items.Should().ContainKey(AdminSessionValidator.SignedInItemKey);
 	}
 
-	[Fact]
-	public async Task Auth0TokenValidated_IdTokenWithIssueTime_RecordsIssueTime()
+	// The rejected case shows the handler already set on OnTokenValidated, the Auth0 SDK's, still runs: only the SDK's
+	// own ID token checks fail a token without a subject. The OIDC handler, not this event, checks the signature,
+	// issuer, audience and expiry.
+	[Theory]
+	[InlineData("token the SDK accepts", "auth0|token-validated", false)]
+	[InlineData("token the SDK rejects, without a subject", null, true)]
+	public async Task Auth0TokenValidated_IdTokenWithIssueTime_RecordsIssueTime(string scenario, string? subject,
+		bool rejectedBySdk)
 	{
 		// Arrange
 		DateTimeOffset now = _factory.Services.GetRequiredService<TimeProvider>().GetUtcNow();
@@ -105,18 +111,24 @@ public class AdminSessionRevalidationTests : IClassFixture<UiWebApplicationFacto
 		scheme.Should().NotBeNull();
 		DefaultHttpContext httpContext = new() { RequestServices = scope.ServiceProvider };
 		AuthenticationProperties properties = new();
+		List<Claim> claims =
+		[
+			new Claim(JwtRegisteredClaimNames.Iat, issuedAt.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture),
+				ClaimValueTypes.Integer64),
+		];
+		if (subject is not null)
+		{
+			claims.Add(new Claim(JwtRegisteredClaimNames.Sub, subject));
+		}
+
 		TokenValidatedContext context = new(httpContext, scheme!, options, // Asserted above.
 			CookieAdmin("auth0|token-validated"), properties)
 		{
-			// Built from the factory's Auth0 settings, so the SDK's own checks of the ID token pass.
+			// Built from the factory's Auth0 settings, so only the subject decides whether the SDK's checks pass.
 			SecurityToken = new JwtSecurityToken(
 				$"https://{UiWebApplicationFactory.PlaceholderDomain}/",
 				UiWebApplicationFactory.PlaceholderClientId,
-				[
-					new Claim(JwtRegisteredClaimNames.Sub, "auth0|token-validated"),
-					new Claim(JwtRegisteredClaimNames.Iat,
-						issuedAt.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture), ClaimValueTypes.Integer64),
-				],
+				claims,
 				expires: now.UtcDateTime.AddHours(1)),
 		};
 
@@ -124,9 +136,9 @@ public class AdminSessionRevalidationTests : IClassFixture<UiWebApplicationFacto
 		await options.Events.TokenValidated(context);
 
 		// Assert
-		context.Result.Should().BeNull();
+		(context.Result?.Failure is not null).Should().Be(rejectedBySdk, scenario);
 		properties.Items.Should().Contain(AdminSessionValidator.IdTokenIssuedItemKey,
-			issuedAt.ToString("O", CultureInfo.InvariantCulture));
+			issuedAt.ToString("O", CultureInfo.InvariantCulture), scenario);
 	}
 
 	private static async Task<AuthenticationScheme> CookieSchemeAsync(WebApplicationFactory<Program> factory)
