@@ -186,6 +186,40 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 		managementApi.RolesLoads.Should().Be(1, "the circuit lists the Roles once per visit");
 	}
 
+	// Each circuit has its own DI scope, so only a cache shared across circuits saves the second visit's calls.
+	[Fact]
+	public async Task StartCircuit_AdminVisitsUsersTwiceWithinCacheTime_ListsUsersAndRolesOnce()
+	{
+		// Arrange
+		using CancellationTokenSource timeout =
+			CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+		timeout.CancelAfter(TimeSpan.FromSeconds(30));
+		RecordingManagementApi managementApi = new();
+		WebApplicationFactory<Program> factory = _factory.WithWebHostBuilder(builder =>
+			builder.ConfigureTestServices(services => services.AddSingleton<IManagementApi>(managementApi)));
+		using HttpClient client = factory.CreateClient();
+		AddAdminHeaders(client);
+		Uri pageUri = new(client.BaseAddress!, UsersPath); // CreateClient always sets BaseAddress.
+
+		// Act
+		for (int visit = 0; visit < 2; visit++)
+		{
+			string html = await client.GetStringAsync(pageUri, timeout.Token);
+			await using BlazorCircuitClient circuit = await BlazorCircuitClient.ConnectAsync(factory.Server, headers =>
+			{
+				headers.Append(TestAuthHandler.UserHeaderName, "an-admin");
+				headers.Append(TestAuthHandler.RoleClaimHeaderName, "Admin");
+			}, timeout.Token);
+			await circuit.StartCircuitAsync(client.BaseAddress!, pageUri, timeout.Token);
+			await circuit.AddRootComponentsAsync(html, timeout.Token);
+			await circuit.WaitForRenderBatchHoldingAsync("grace@example.com", timeout.Token);
+		}
+
+		// Assert
+		managementApi.UsersLoads.Should().Be(1, "the second visit reads the Users from the cache");
+		managementApi.RolesLoads.Should().Be(1, "the second visit reads the Roles from the cache");
+	}
+
 	private static void AddAdminHeaders(HttpClient client)
 	{
 		client.DefaultRequestHeaders.Add(TestAuthHandler.UserHeaderName, "an-admin");
