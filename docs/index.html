@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.28">v0.1.28</a></td>
+                <td>2026-12-08</td>
+                <td>docs(users): Document the AdminRevalidation:Interval setting</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-205-docs-users-document-the-adminrevalidation-interval-setting.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.27">v0.1.27</a></td>
                 <td>2026-12-08</td>
                 <td>feat(users): Revalidate an Admin with one Management API call</td>
@@ -282,12 +288,6 @@
                 <td>fix(workshop): Open a dashboard tab only when none is open</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-156-fix-workshop-open-a-dashboard-tab-only-when-none-is-open.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.18">v0.1.18</a></td>
-                <td>2026-12-07</td>
-                <td>test(auth): Add a static rule against header-driven sign-in</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-154-test-auth-add-a-static-rule-against-header-driven-sign-in.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.28</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-205-docs-users-document-the-adminrevalidation-interval-setting.md">docs(users): Document the AdminRevalidation:Interval setting</a></h3>
+              <p class="post-excerpt">The app checks again that a signed-in Admin still holds the Admin Role in the Tenant. It does this on an open Admin page (the circuit) and on the requests of each cookie session, at most once per…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/205">PR #205</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.27</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-156-fix-workshop-open-a-dashboard-tab-only-when-none-is-open.md">fix(workshop): Open a dashboard tab only when none is open</a></h3>
               <p class="post-excerpt">dashboard.cs -- --serve --open opened a new browser tab on every /workshop run, even when a tab was already showing the board.</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/156">PR #156</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-07">7 Dec 2026</time><span class="post-tag">v0.1.18</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-154-test-auth-add-a-static-rule-against-header-driven-sign-in.md">test(auth): Add a static rule against header-driven sign-in</a></h3>
-              <p class="post-excerpt">HeaderSignInGuardTests proves that a Visitor cannot sign in by sending headers, but only for /, /profile and /admin. This adds a static rule to tests/Architecture.Tests that scans the UI assembly&#x27;s…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/154">PR #154</a></p>
             </article>
           </li>
         </ul>
