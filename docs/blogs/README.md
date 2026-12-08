@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-08 | [test(users): Share one capturing logger in UI.Tests.Unit](2026-12-08-pr-380-test-users-share-one-capturing-logger-in-ui-tests-unit.md) | release,automation |
 | 2026-12-08 | [refactor(users): Name the subject of the SDK-handler sentence in AddUsersFeature's docs](2026-12-08-pr-378-refactor-users-name-the-subject-of-the-sdk-handler-sentence-in-addusersfeature-s-docs.md) | release,automation |
 | 2026-12-08 | [docs(preview): Say that removing an unheld Role still arms the failed reload](2026-12-08-pr-376-docs-preview-say-that-removing-an-unheld-role-still-arms-the-failed-reload.md) | release,automation |
 | 2026-12-08 | [test(users): Compare the reload-failure alert's whole text](2026-12-08-pr-374-test-users-compare-the-reload-failure-alert-s-whole-text.md) | release,automation |

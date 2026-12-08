@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.85](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.85) | 2026-12-08 | test(users): Share one capturing logger in UI.Tests.Unit | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-380-test-users-share-one-capturing-logger-in-ui-tests-unit.md) |
 | [v0.1.84](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.84) | 2026-12-08 | refactor(users): Name the subject of the SDK-handler sentence in AddUsersFeature's docs | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-378-refactor-users-name-the-subject-of-the-sdk-handler-sentence-in-addusersfeature-s-docs.md) |
 | [v0.1.83](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.83) | 2026-12-08 | docs(preview): Say that removing an unheld Role still arms the failed reload | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-376-docs-preview-say-that-removing-an-unheld-role-still-arms-the-failed-reload.md) |
 | [v0.1.82](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.82) | 2026-12-08 | test(users): Compare the reload-failure alert's whole text | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-374-test-users-compare-the-reload-failure-alert-s-whole-text.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.78](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.78) | 2026-12-08 | docs(workshop): Split protected-path work into its own manual-run issue | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-364-docs-workshop-split-protected-path-work-into-its-own-manual-run-issue.md) |
 | [v0.1.77](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.77) | 2026-12-08 | fix(users): Log an Error when a Forbidden caller lookup ends an Admin's access | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-363-fix-users-log-an-error-when-a-forbidden-caller-lookup-ends-an-admin-s-access.md) |
 | [v0.1.76](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.76) | 2026-12-08 | fix(workshop): Let the UI reviewer find the shot report and see the changed feature's pages | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-359-fix-workshop-let-the-ui-reviewer-find-the-shot-report-and-see-the-changed-feature-s-pages.md) |
-| [v0.1.75](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.75) | 2026-12-08 | test(users): Say aria-disabled in the AssignButtonStates comment | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-360-test-users-say-aria-disabled-in-the-assignbuttonstates-comment.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
