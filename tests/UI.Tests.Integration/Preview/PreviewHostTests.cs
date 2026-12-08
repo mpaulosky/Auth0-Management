@@ -135,6 +135,115 @@ public class PreviewHostTests
 	}
 
 	[Theory]
+	[InlineData("assign")]
+	[InlineData("remove")]
+	public async Task GetUsersHandler_AfterRoleChangeToReloadFailsUser_FailsAsUnavailable(string change)
+	{
+		// Arrange
+		await using PreviewHost host = PreviewHost.Start(0);
+		await using AsyncServiceScope scope = host.Services.CreateAsyncScope();
+		GetUsersHandler getUsers = scope.ServiceProvider.GetRequiredService<GetUsersHandler>();
+		CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+		(await getUsers.HandleAsync(new GetUsersQuery(), cancellationToken)).Success.Should().BeTrue();
+		Result changed = await ChangeRoleAsync(scope.ServiceProvider, change, PreviewManagementApi.ReloadFailsUserId,
+			ReloadFailsRoleId(change), cancellationToken);
+		changed.Success.Should().BeTrue();
+
+		// Act
+		Result<UsersAndRoles> reload = await getUsers.HandleAsync(new GetUsersQuery(), cancellationToken);
+
+		// Assert
+		reload.Failure.Should().BeTrue();
+		reload.Error!.Code.Should().Be(ManagementApiErrors.Unavailable);
+	}
+
+	[Theory]
+	[InlineData("assign")]
+	[InlineData("remove")]
+	public async Task GetUsersHandler_LoadAfterTheFailedReload_ShowsTheRoleChange(string change)
+	{
+		// Arrange
+		await using PreviewHost host = PreviewHost.Start(0);
+		await using AsyncServiceScope scope = host.Services.CreateAsyncScope();
+		GetUsersHandler getUsers = scope.ServiceProvider.GetRequiredService<GetUsersHandler>();
+		CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+		(await ChangeRoleAsync(scope.ServiceProvider, change, PreviewManagementApi.ReloadFailsUserId,
+			ReloadFailsRoleId(change), cancellationToken)).Success.Should().BeTrue();
+		(await getUsers.HandleAsync(new GetUsersQuery(), cancellationToken)).Failure.Should().BeTrue();
+
+		// Act
+		Result<UsersAndRoles> load = await getUsers.HandleAsync(new GetUsersQuery(), cancellationToken);
+
+		// Assert
+		load.Success.Should().BeTrue();
+		UserWithRoles user = load.Value!.Users.Single(candidate => candidate.Id == PreviewManagementApi.ReloadFailsUserId);
+		if (change == "assign")
+		{
+			user.Roles.Should().Contain("Editor");
+		}
+		else
+		{
+			user.Roles.Should().NotContain("Viewer");
+		}
+	}
+
+	[Theory]
+	[InlineData("auth0|noroles", "assign", "rol_editor", "Editor")]
+	[InlineData("auth0|ada", "remove", "rol_viewer", "Viewer")]
+	public async Task GetUsersHandler_AfterRoleChangeToAnotherPreviewUser_Succeeds(string userId, string change,
+		string roleId, string roleName)
+	{
+		// Arrange
+		await using PreviewHost host = PreviewHost.Start(0);
+		await using AsyncServiceScope scope = host.Services.CreateAsyncScope();
+		GetUsersHandler getUsers = scope.ServiceProvider.GetRequiredService<GetUsersHandler>();
+		CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+		(await getUsers.HandleAsync(new GetUsersQuery(), cancellationToken)).Success.Should().BeTrue();
+		(await ChangeRoleAsync(scope.ServiceProvider, change, userId, roleId, cancellationToken)).Success.Should()
+			.BeTrue();
+
+		// Act
+		Result<UsersAndRoles> reload = await getUsers.HandleAsync(new GetUsersQuery(), cancellationToken);
+
+		// Assert
+		reload.Success.Should().BeTrue();
+		UserWithRoles user = reload.Value!.Users.Single(candidate => candidate.Id == userId);
+		if (change == "assign")
+		{
+			user.Roles.Should().Contain(roleName);
+		}
+		else
+		{
+			user.Roles.Should().NotContain(roleName);
+		}
+	}
+
+	[Theory]
+	[InlineData("none")]
+	[InlineData("failed change")]
+	public async Task GetUsersHandler_NoSuccessfulChangeToReloadFailsUser_SucceedsAndListsThem(string change)
+	{
+		// Arrange
+		await using PreviewHost host = PreviewHost.Start(0);
+		await using AsyncServiceScope scope = host.Services.CreateAsyncScope();
+		GetUsersHandler getUsers = scope.ServiceProvider.GetRequiredService<GetUsersHandler>();
+		CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+		if (change == "failed change")
+		{
+			Result failed = await ChangeRoleAsync(scope.ServiceProvider, "assign", PreviewManagementApi.ReloadFailsUserId,
+				"rol_unknown", cancellationToken);
+			failed.Error!.Code.Should().Be(ManagementApiErrors.RoleNotFound);
+		}
+
+		// Act
+		Result<UsersAndRoles> load = await getUsers.HandleAsync(new GetUsersQuery(), cancellationToken);
+
+		// Assert
+		load.Success.Should().BeTrue();
+		load.Value!.Users.Should().Contain(user => user.Id == PreviewManagementApi.ReloadFailsUserId);
+	}
+
+	[Theory]
 	[InlineData("http://127.0.0.1:5102", true, 5102)]
 	[InlineData("http://localhost:5102", true, 5102)]
 	[InlineData("http://0.0.0.0:5102", false, 0)]
@@ -149,5 +258,26 @@ public class PreviewHostTests
 		// Assert
 		result.Should().Be(accepted);
 		actual.Should().Be(port);
+	}
+
+	// The reload-fails User holds Viewer and not Editor, so assigning Editor and removing Viewer both change them.
+	private static string ReloadFailsRoleId(string change) => change == "assign" ? "rol_editor" : "rol_viewer";
+
+	// Changes a Role through the app's handler, as the made-up Admin, so the Users page's cache is cleared as it is
+	// after a change on the page.
+	private static Task<Result> ChangeRoleAsync(IServiceProvider services, string change, string userId, string roleId,
+		CancellationToken cancellationToken)
+	{
+		ClaimsPrincipal admin = new(new ClaimsIdentity(
+		[
+			new Claim(ClaimTypes.NameIdentifier, PreviewManagementApi.AdminId),
+			new Claim(ClaimTypes.Role, ApplicationConstants.AdminRole),
+		], PreviewAuthenticationHandler.SchemeName));
+
+		return change == "assign"
+			? services.GetRequiredService<AssignRoleHandler>()
+				.HandleAsync(new AssignRoleCommand(userId, roleId), admin, cancellationToken)
+			: services.GetRequiredService<RemoveRoleHandler>()
+				.HandleAsync(new RemoveRoleCommand(userId, roleId), admin, cancellationToken);
 	}
 }
