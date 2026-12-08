@@ -21,14 +21,31 @@ public sealed class TriageSkillTests
 
 	// The queue honors only the relationship, so "needs #12" in an issue's text blocks nothing.
 	[Fact]
-	public void Body_TriageSkill_RecordsABlockerAsGitHubsRelationship()
+	public void Rules_FilingAnIssue_RecordABlockerAsGitHubsRelationship()
 	{
 		// Arrange
+		string path = Path.Combine(RepositoryRoot.Find(), "factory", "triage.md");
 
 		// Act
-		string skill = File.ReadAllText(SkillPath);
+		string rules = File.ReadAllText(path);
 
 		// Assert
-		skill.Should().Contain("dependencies/blocked_by").And.Contain("protectedPaths").And.Contain("manual-run");
+		rules.Should().Contain("dependencies/blocked_by").And.Contain("protectedPaths").And.Contain("manual-run");
+	}
+
+	// Both skills file issues, so both follow the one set of rules.
+	[Theory]
+	[InlineData("triage")]
+	[InlineData("workshop")]
+	public void Body_SkillThatFilesIssues_FollowsTheSharedRules(string name)
+	{
+		// Arrange
+		string path = Path.Combine(RepositoryRoot.Find(), ".claude", "skills", name, "SKILL.md");
+
+		// Act
+		string skill = File.ReadAllText(path);
+
+		// Assert
+		skill.Should().Contain("factory/triage.md");
 	}
 }
