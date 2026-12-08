@@ -21,11 +21,14 @@ namespace UI.Components.Features.Users;
 /// </summary>
 /// <param name="managementApi">The Management API boundary.</param>
 /// <param name="validator">Validates the <see cref="AssignRoleCommand" />.</param>
+/// <param name="adminRemovals">
+///   Where the caller check records a caller whom the Tenant no longer has as an Admin, so their cookie session ends.
+/// </param>
 /// <param name="usersCache">
 ///   The Users page's cache, cleared once the Management API call is made, so the list shows what the Tenant now holds.
 /// </param>
 public sealed class AssignRoleHandler(IManagementApi managementApi, IValidator<AssignRoleCommand> validator,
-	UsersAndRolesCache? usersCache = null)
+	AdminRemovals adminRemovals, UsersAndRolesCache? usersCache = null)
 {
 	/// <summary>
 	///   Validates <paramref name="command" />, checks <paramref name="admin" /> is a signed-in Admin whom the Tenant
@@ -37,7 +40,9 @@ public sealed class AssignRoleHandler(IManagementApi managementApi, IValidator<A
 	/// <returns>
 	///   Success; or a failure with <c>User.IdRequired</c> or <c>Role.IdRequired</c> for an invalid command,
 	///   <see cref="RoleChangeErrors.AdminRequired" /> for a caller who isn't an Admin with a User identifier, by their
-	///   claims or in the Tenant, or the failed Management API call's failure, with its code and message.
+	///   claims, or whom the Tenant no longer assigns the Admin Role or no longer has (these two Tenant cases are
+	///   recorded in <see cref="AdminRemovals" />), or the failed Management API call's failure, with its code and
+	///   message.
 	/// </returns>
 	public async Task<Result> HandleAsync(AssignRoleCommand command, ClaimsPrincipal admin,
 		CancellationToken cancellationToken)
@@ -54,7 +59,7 @@ public sealed class AssignRoleHandler(IManagementApi managementApi, IValidator<A
 		}
 
 		// The page already requires the Admin policy, but its claim can be stale, so the Tenant has the last word.
-		Result caller = await AdminCaller.ConfirmAsync(managementApi, admin, cancellationToken).ConfigureAwait(false);
+		Result caller = await AdminCaller.ConfirmAsync(managementApi, adminRemovals, admin, cancellationToken).ConfigureAwait(false);
 		if (caller.Failure)
 		{
 			return caller;
