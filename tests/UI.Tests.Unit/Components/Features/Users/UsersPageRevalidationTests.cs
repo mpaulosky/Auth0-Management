@@ -7,6 +7,8 @@
 // Project Name :  UI.Tests.Unit
 // =============================================
 
+using System.Diagnostics.CodeAnalysis;
+
 using Bunit.TestDoubles;
 
 using Domain.Abstractions;
@@ -46,11 +48,21 @@ public class UsersPageRevalidationTests : BunitContext
 		SetRendererInfo(new RendererInfo("Server", isInteractive: true));
 	}
 
-	public static TheoryData<string> LostAdminStates => ["signed out", "signed in without the Admin Role"];
+	/// <summary>How the Admin loses Admin access in a test.</summary>
+	[SuppressMessage(
+		"Maintainability", "CA1515", Justification = "It types the public theory's parameter, so it must be public.")]
+	public enum LostAdminState
+	{
+		SignedOut,
+		SignedInWithoutAdminRole,
+	}
+
+	public static TheoryData<LostAdminState> LostAdminStates =>
+		[LostAdminState.SignedOut, LostAdminState.SignedInWithoutAdminRole];
 
 	[Theory]
 	[MemberData(nameof(LostAdminStates))]
-	public void AuthenticationStateChanged_AdminAccessLost_HidesTheLoadedUsers(string newState)
+	public void AuthenticationStateChanged_AdminAccessLost_HidesTheLoadedUsers(LostAdminState newState)
 	{
 		// Arrange
 		UserSummary grace = new("auth0|grace", "Grace Hopper", "grace@example.com");
@@ -125,15 +137,20 @@ public class UsersPageRevalidationTests : BunitContext
 		cut.FindAll("[role='alert']").Should().BeEmpty();
 	}
 
-	private void LoseAdminAccess(string newState)
+	private void LoseAdminAccess(LostAdminState newState)
 	{
-		if (newState == "signed out")
+		switch (newState)
 		{
-			_authorization.SetNotAuthorized();
+			case LostAdminState.SignedOut:
+				_authorization.SetNotAuthorized();
 
-			return;
+				break;
+			case LostAdminState.SignedInWithoutAdminRole:
+				_authorization.SetAuthorized("Ada Lovelace").SetRoles("Viewer");
+
+				break;
+			default:
+				throw new ArgumentOutOfRangeException(nameof(newState), newState, "Unknown lost-Admin state.");
 		}
-
-		_authorization.SetAuthorized("Ada Lovelace").SetRoles("Viewer");
 	}
 }
