@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.37](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.37) | 2026-12-08 | fix(workshop): Wait for the pushed head before merging, and keep an unfenced review | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-237-fix-workshop-wait-for-the-pushed-head-before-merging-and-keep-an-unfenced-review.md) |
 | [v0.1.36](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.36) | 2026-12-08 | fix(users): Refuse a sign-in issued before the Admin Role was removed | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-235-fix-users-refuse-a-sign-in-issued-before-the-admin-role-was-removed.md) |
 | [v0.1.35](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.35) | 2026-12-08 | docs(users): Correct two comments in the Users slice | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-229-docs-users-correct-two-comments-in-the-users-slice.md) |
 | [v0.1.34](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.34) | 2026-12-08 | fix(auth): Tidy the comments, tests and blank-identifier guard of the Admin check | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-225-fix-auth-tidy-the-comments-tests-and-blank-identifier-guard-of-the-admin-check.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.30](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.30) | 2026-12-08 | fix(auth): Still sign out of Auth0 when Sign out is the request that finds a removal | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-209-fix-auth-still-sign-out-of-auth0-when-sign-out-is-the-request-that-finds-a-removal.md) |
 | [v0.1.29](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.29) | 2026-12-08 | fix(users): Refuse an old Admin cookie replayed after a new sign-in | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-208-fix-users-refuse-an-old-admin-cookie-replayed-after-a-new-sign-in.md) |
 | [v0.1.28](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.28) | 2026-12-08 | docs(users): Document the AdminRevalidation:Interval setting | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-205-docs-users-document-the-adminrevalidation-interval-setting.md) |
-| [v0.1.27](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.27) | 2026-12-08 | feat(users): Revalidate an Admin with one Management API call | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-202-feat-users-revalidate-an-admin-with-one-management-api-call.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->

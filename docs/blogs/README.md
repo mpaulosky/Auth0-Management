@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-08 | [fix(workshop): Wait for the pushed head before merging, and keep an unfenced review](2026-12-08-pr-237-fix-workshop-wait-for-the-pushed-head-before-merging-and-keep-an-unfenced-review.md) | release,automation |
 | 2026-12-08 | [fix(users): Refuse a sign-in issued before the Admin Role was removed](2026-12-08-pr-235-fix-users-refuse-a-sign-in-issued-before-the-admin-role-was-removed.md) | release,automation |
 | 2026-12-08 | [docs(users): Correct two comments in the Users slice](2026-12-08-pr-229-docs-users-correct-two-comments-in-the-users-slice.md) | release,automation |
 | 2026-12-08 | [fix(auth): Tidy the comments, tests and blank-identifier guard of the Admin check](2026-12-08-pr-225-fix-auth-tidy-the-comments-tests-and-blank-identifier-guard-of-the-admin-check.md) | release,automation |
