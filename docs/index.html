@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.36">v0.1.36</a></td>
+                <td>2026-12-08</td>
+                <td>fix(users): Refuse a sign-in issued before the Admin Role was removed</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-235-fix-users-refuse-a-sign-in-issued-before-the-admin-role-was-removed.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.35">v0.1.35</a></td>
                 <td>2026-12-08</td>
                 <td>docs(users): Correct two comments in the Users slice</td>
@@ -282,12 +288,6 @@
                 <td>feat(users): Revalidate an Admin with one Management API call</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-202-feat-users-revalidate-an-admin-with-one-management-api-call.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.26">v0.1.26</a></td>
-                <td>2026-12-08</td>
-                <td>fix(users): End the cookie session when an Admin loses the Admin Role</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-197-fix-users-end-the-cookie-session-when-an-admin-loses-the-admin-role.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.36</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-235-fix-users-refuse-a-sign-in-issued-before-the-admin-role-was-removed.md">fix(users): Refuse a sign-in issued before the Admin Role was removed</a></h3>
+              <p class="post-excerpt">AdminSessionValidator.SigningInAsync stamps a cookie session&#x27;s sign-in time (SignedInItemKey) and last check (LastCheckItemKey) from the server clock when the cookie scheme&#x27;s OnSigningIn runs. A…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/235">PR #235</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.35</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-202-feat-users-revalidate-an-admin-with-one-management-api-call.md">feat(users): Revalidate an Admin with one Management API call</a></h3>
               <p class="post-excerpt">Every Admin revalidation runs AdminRevalidationHandler.IsStillValidAsync. Today it makes two Management API calls: ListRolesAsync to find the Tenant&#x27;s Role named Admin, then ListRoleMembersAsync to…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/202">PR #202</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.26</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-197-fix-users-end-the-cookie-session-when-an-admin-loses-the-admin-role.md">fix(users): End the cookie session when an Admin loses the Admin Role</a></h3>
-              <p class="post-excerpt">Today only an open interactive page (a circuit) rechecks an Admin&#x27;s access. A reload is still let in until the User&#x27;s next sign-in, because the cookie session carries the Admin Role claim. This job…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/197">PR #197</a></p>
             </article>
           </li>
         </ul>
