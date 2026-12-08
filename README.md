@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.67](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.67) | 2026-12-08 | refactor(users): Reword the last-Admin line of RemoveRoleHandler's XML doc | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-337-refactor-users-reword-the-last-admin-line-of-removerolehandler-s-xml-doc.md) |
 | [v0.1.66](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.66) | 2026-12-08 | fix(users): Make the reload-failure message say to reload the page | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-334-fix-users-make-the-reload-failure-message-say-to-reload-the-page.md) |
 | [v0.1.65](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.65) | 2026-12-08 | test(auth): Put the call under Act in the constrained route parameter test | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-329-test-auth-put-the-call-under-act-in-the-constrained-route-parameter-test.md) |
 | [v0.1.64](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.64) | 2026-12-08 | fix(users): Record an Admin removal when the caller lookup is Forbidden | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-321-fix-users-record-an-admin-removal-when-the-caller-lookup-is-forbidden.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.60](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.60) | 2026-12-08 | refactor(users): Wrap the long caller-check lines in the Role handlers | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-315-refactor-users-wrap-the-long-caller-check-lines-in-the-role-handlers.md) |
 | [v0.1.59](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.59) | 2026-12-08 | test(users): Use a typed case in the lost-Admin revalidation theory | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-313-test-users-use-a-typed-case-in-the-lost-admin-revalidation-theory.md) |
 | [v0.1.58](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.58) | 2026-12-08 | test(auth): Say which guard failure endpoints receive a request | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-311-test-auth-say-which-guard-failure-endpoints-receive-a-request.md) |
-| [v0.1.57](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.57) | 2026-12-08 | test(users): Correct the comment on when the Role lookup runs | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-309-test-users-correct-the-comment-on-when-the-role-lookup-runs.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
