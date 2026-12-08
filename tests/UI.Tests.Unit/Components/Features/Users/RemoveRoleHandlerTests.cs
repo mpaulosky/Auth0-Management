@@ -45,6 +45,14 @@ public class RemoveRoleHandlerTests
 				new RoleSummary(AdminRoleId, ApplicationConstants.AdminRole),
 				new RoleSummary(ViewerRoleId, "Viewer"),
 			]));
+
+		// The caller and Ada hold the Admin Role in the Tenant unless a test says otherwise.
+		_managementApi.ListRoleMembersAsync(AdminRoleId, Arg.Any<CancellationToken>())
+			.Returns(Result.Ok<IReadOnlyList<UserSummary>>(
+			[
+				new UserSummary(AdminId, "Ada Admin", "admin@example.com"),
+				new UserSummary("auth0|ada", "Ada Lovelace", "ada@example.com"),
+			]));
 	}
 
 	public static TheoryData<string, string> Removals => new()
@@ -66,6 +74,29 @@ public class RemoveRoleHandlerTests
 			{
 				data.Add("roles", code);
 				data.Add("remove", code);
+			}
+
+			return data;
+		}
+	}
+
+	public static TheoryData<string> LastAdminMemberLists => ["only the target", "empty"];
+
+	public static TheoryData<string> NonAdminRemovalTargets => ["auth0|ada", AdminId];
+
+	public static TheoryData<string, string> AdminGuardLookupFailures
+	{
+		get
+		{
+			TheoryData<string, string> data = [];
+			foreach (string code in new[]
+				{
+					ManagementApiErrors.RoleNotFound, ManagementApiErrors.RateLimited, ManagementApiErrors.Forbidden,
+					ManagementApiErrors.Unavailable,
+				})
+			{
+				data.Add("roles", code);
+				data.Add("members", code);
 			}
 
 			return data;
@@ -108,7 +139,102 @@ public class RemoveRoleHandlerTests
 		result.Failure.Should().BeTrue();
 		result.Error.Should().Be(
 			new ResultError(RoleChangeErrors.OwnAdminRemoval, RoleChangeErrors.OwnAdminRemovalMessage));
-		result.Error!.Message.Should().Be("You can't remove your own Admin Role, so the Tenant keeps an Admin.");
+		result.Error!.Message.Should().Be("You can't remove your own Admin Role.");
+		await _managementApi.DidNotReceive()
+			.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+	}
+
+	[Theory]
+	[MemberData(nameof(LastAdminMemberLists))]
+	public async Task HandleAsync_NoOtherAdminRoleMember_FailsWithLastAdminRemovalWithoutRemoving(string members)
+	{
+		// Arrange
+		IReadOnlyList<UserSummary> memberList = members == "only the target"
+			? [new UserSummary("auth0|ada", "Ada Lovelace", "ada@example.com")]
+			: [];
+		_managementApi.ListRoleMembersAsync(AdminRoleId, Arg.Any<CancellationToken>())
+			.Returns(Result.Ok(memberList));
+
+		// Act
+		Result result = await CreateHandler().HandleAsync(new RemoveRoleCommand("auth0|ada", AdminRoleId),
+			Callers.Admin(AdminId), TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Failure.Should().BeTrue();
+		result.Error.Should().Be(
+			new ResultError(RoleChangeErrors.LastAdminRemoval, RoleChangeErrors.LastAdminRemovalMessage));
+		result.Error!.Code.Should().Be("Role.LastAdminRemoval");
+		result.Error.Message.Should()
+			.Be("You can't remove the Admin Role from its last member, so the Tenant keeps an Admin.");
+		await _managementApi.DidNotReceive()
+			.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+	}
+
+	[Fact]
+	public async Task HandleAsync_AdminRoleWithAnotherMember_ChecksMembersThenRemoves()
+	{
+		// Arrange
+		RemoveRoleCommand command = new("auth0|ada", AdminRoleId);
+
+		// Act
+		Result result = await CreateHandler().HandleAsync(command, Callers.Admin(AdminId),
+			TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().BeTrue();
+		await _managementApi.Received(1)
+			.ListRoleMembersAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+		Received.InOrder(() =>
+		{
+			_managementApi.ListRoleMembersAsync(AdminRoleId, Arg.Any<CancellationToken>());
+			_managementApi.RemoveRoleAsync("auth0|ada", AdminRoleId, Arg.Any<CancellationToken>());
+		});
+		await _managementApi.Received(1)
+			.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+	}
+
+	[Theory]
+	[MemberData(nameof(NonAdminRemovalTargets))]
+	public async Task HandleAsync_NonAdminRole_RemovesWithoutListingRoleMembers(string userId)
+	{
+		// Arrange
+		RemoveRoleCommand command = new(userId, ViewerRoleId);
+
+		// Act
+		Result result = await CreateHandler().HandleAsync(command, Callers.Admin(AdminId),
+			TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().BeTrue();
+		await _managementApi.DidNotReceive()
+			.ListRoleMembersAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+		await _managementApi.Received(1).RemoveRoleAsync(userId, ViewerRoleId, Arg.Any<CancellationToken>());
+	}
+
+	[Theory]
+	[MemberData(nameof(AdminGuardLookupFailures))]
+	public async Task HandleAsync_AdminGuardLookupFails_ReturnsThatFailureWithoutRemoving(string failingCall,
+		string code)
+	{
+		// Arrange
+		if (failingCall == "roles")
+		{
+			_managementApi.ListRolesAsync(Arg.Any<CancellationToken>())
+				.Returns(Result.Fail<IReadOnlyList<RoleSummary>>(code, BoundaryMessage));
+		}
+		else
+		{
+			_managementApi.ListRoleMembersAsync(AdminRoleId, Arg.Any<CancellationToken>())
+				.Returns(Result.Fail<IReadOnlyList<UserSummary>>(code, BoundaryMessage));
+		}
+
+		// Act
+		Result result = await CreateHandler().HandleAsync(new RemoveRoleCommand("auth0|ada", AdminRoleId),
+			Callers.Admin(AdminId), TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Failure.Should().BeTrue();
+		result.Error.Should().Be(new ResultError(code, BoundaryMessage));
 		await _managementApi.DidNotReceive()
 			.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
 	}

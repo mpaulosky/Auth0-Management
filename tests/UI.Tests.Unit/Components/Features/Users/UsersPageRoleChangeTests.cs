@@ -188,6 +188,28 @@ public class UsersPageRoleChangeTests : BunitContext
 	}
 
 	[Fact]
+	public async Task ClickRoleButton_RemoveLastAdminRoleMember_ShowsLastAdminRemovalMessageAndKeepsList()
+	{
+		// Arrange
+		// The page's list shows Grace as an Admin, but by the time the handler looks, she is the Role's only member.
+		SetMembersThen(s_adminRole, [s_admin, s_grace], [s_grace]);
+		IRenderedComponent<UsersPage> cut = RenderLoaded();
+
+		// Act
+		await cut.Find("button[aria-label='Remove Admin from Grace Hopper']").ClickAsync(new MouseEventArgs());
+
+		// Assert
+		cut.WaitForAssertion(() => cut.FindAll("[role='alert']").Should().ContainSingle());
+		string alert = cut.Find("[role='alert']").TextContent;
+		alert.Should().Contain(RoleChangeErrors.LastAdminRemoval)
+			.And.Contain(RoleChangeErrors.LastAdminRemovalMessage);
+		cut.FindAll("tbody tr").Should().HaveCount(4);
+		Badges(cut, 1).Should().Equal("Admin", "Viewer");
+		await _managementApi.DidNotReceive()
+			.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+	}
+
+	[Fact]
 	public void ClickRoleButton_WhileChangeRuns_DisablesRoleButtons()
 	{
 		// Arrange
