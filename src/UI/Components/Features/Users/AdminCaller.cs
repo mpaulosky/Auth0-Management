@@ -15,23 +15,29 @@ using Domain.Constants;
 namespace UI.Components.Features.Users;
 
 /// <summary>
-///   Confirms the caller of a Role change is an Admin, both in their claims and in the Tenant now.
+///   Confirms the caller of a Role change is an Admin, both in their claims and in the Tenant now, and records in
+///   <see cref="AdminRemovals" /> a loss of Admin access the Tenant check finds.
 /// </summary>
 internal static class AdminCaller
 {
 	/// <summary>
 	///   Checks <paramref name="admin" /> is an authenticated Admin with a User identifier, then that the Tenant still
 	///   assigns them the Admin Role: the circuit's claims can be stale for up to <c>AdminRevalidation:Interval</c>.
+	///   When the Tenant no longer assigns them the Admin Role, or no longer has them at all (the lookup fails with
+	///   <c>User.NotFound</c>), the removal is remembered in <paramref name="adminRemovals" />, so their cookie session
+	///   ends on its next request. A caller turned away by their claims makes no Management API call and records nothing.
 	/// </summary>
 	/// <param name="managementApi">The Management API boundary.</param>
+	/// <param name="adminRemovals">Where a removal of the caller's Admin access, found by the Tenant check, is recorded.</param>
 	/// <param name="admin">The signed-in caller, from the circuit's authentication state.</param>
 	/// <param name="cancellationToken">Cancels the Management API call.</param>
 	/// <returns>
 	///   Success; <see cref="RoleChangeErrors.AdminRequired" /> for a caller who isn't an Admin by their claims or in the
-	///   Tenant; or the failure of the lookup of their Roles, with its code and message.
+	///   Tenant, or whom the Tenant no longer has; or any other failure of the lookup of their Roles (rate limited,
+	///   forbidden, unavailable), passed through with its code and message, which records nothing.
 	/// </returns>
-	public static async Task<Result> ConfirmAsync(IManagementApi managementApi, ClaimsPrincipal admin,
-		CancellationToken cancellationToken)
+	public static async Task<Result> ConfirmAsync(IManagementApi managementApi, AdminRemovals adminRemovals,
+		ClaimsPrincipal admin, CancellationToken cancellationToken)
 	{
 		string? adminId = admin.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 		if (admin.Identity?.IsAuthenticated != true || !admin.IsInRole(ApplicationConstants.AdminRole) ||
@@ -47,14 +53,23 @@ internal static class AdminCaller
 			// A failed Result always has an Error.
 			ResultError error = roles.Error!;
 
-			return Result.Fail(error.Code, error.Message);
+			// A caller the Tenant no longer has isn't an Admin, as AdminRevalidationHandler also decides.
+			return error.Code == ManagementApiErrors.UserNotFound
+				? RejectRemovedAdmin(adminRemovals, adminId)
+				: Result.Fail(error.Code, error.Message);
 		}
 
 		bool isAdmin = (roles.Value ?? []).Any(role =>
 			string.Equals(role.Name, ApplicationConstants.AdminRole, StringComparison.Ordinal));
 
-		return isAdmin
-			? Result.Ok()
-			: Result.Fail(RoleChangeErrors.AdminRequired, RoleChangeErrors.AdminRequiredMessage);
+		return isAdmin ? Result.Ok() : RejectRemovedAdmin(adminRemovals, adminId);
+	}
+
+	private static Result RejectRemovedAdmin(AdminRemovals adminRemovals, string adminId)
+	{
+		// Remembered, so the caller's cookie session ends on its next request rather than when its check falls due.
+		adminRemovals.Remember(adminId);
+
+		return Result.Fail(RoleChangeErrors.AdminRequired, RoleChangeErrors.AdminRequiredMessage);
 	}
 }

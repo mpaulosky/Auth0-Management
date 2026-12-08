@@ -10,15 +10,18 @@
 namespace UI.Components.Features.Users;
 
 /// <summary>
-///   The stable codes, and their fixed messages, with which assigning or removing a Role fails before it reaches the
-///   Management API.
+///   The stable codes, and their fixed messages, with which assigning or removing a Role fails before any write to the
+///   Tenant. <see cref="AdminRequired" /> and <see cref="OwnAdminRemoval" /> can follow a Management API read.
 /// </summary>
 public static class RoleChangeErrors
 {
 	/// <summary>The Admin tried to remove their own Admin Role.</summary>
 	public const string OwnAdminRemoval = "Role.OwnAdminRemoval";
 
-	/// <summary>The caller isn't a signed-in Admin with a User identifier.</summary>
+	/// <summary>
+	///   The caller isn't a signed-in Admin with a User identifier by their claims, or the Tenant no longer assigns them
+	///   the Admin Role or no longer has them at all.
+	/// </summary>
 	public const string AdminRequired = "Admin.Required";
 
 	/// <summary>The command has no User identifier.</summary>

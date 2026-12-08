@@ -40,7 +40,8 @@ public static class UsersFeature
 	///   singleton validators of <see cref="AssignRoleCommand" /> and <see cref="RemoveRoleCommand" />, and the Admin
 	///   revalidation: its options, the scoped
 	///   <see cref="AdminRevalidationHandler" />, <see cref="AdminRevalidatingAuthenticationStateProvider" /> as the
-	///   <see cref="AuthenticationStateProvider" /> for open circuits, the <see cref="AdminRemovals" /> singleton and the
+	///   <see cref="AuthenticationStateProvider" /> for open circuits, the <see cref="AdminRemovals" /> singleton, which the
+	///   Role change handlers also record a removal in, and the
 	///   scoped <see cref="AdminSessionValidator" />, run from the cookie scheme's events for each request but the
 	///   sign-out request, which skips the check, and from the Auth0 OpenID Connect scheme's <c>OnTokenValidated</c>
 	///   event, which records when Auth0 issued the ID token, for the cookie scheme's sign-in event to record as the
