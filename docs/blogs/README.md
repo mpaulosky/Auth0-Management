@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-08 | [test(auth): Say which guard failure endpoints receive a request](2026-12-08-pr-311-test-auth-say-which-guard-failure-endpoints-receive-a-request.md) | release,automation |
 | 2026-12-08 | [test(users): Correct the comment on when the Role lookup runs](2026-12-08-pr-309-test-users-correct-the-comment-on-when-the-role-lookup-runs.md) | release,automation |
 | 2026-12-08 | [refactor(users): Say User rather than member in the Users slice's comments](2026-12-08-pr-307-refactor-users-say-user-rather-than-member-in-the-users-slice-s-comments.md) | release,automation |
 | 2026-12-08 | [test(users): Use a typed outcome in the Role handlers' cache tests](2026-12-08-pr-303-test-users-use-a-typed-outcome-in-the-role-handlers-cache-tests.md) | release,automation |
