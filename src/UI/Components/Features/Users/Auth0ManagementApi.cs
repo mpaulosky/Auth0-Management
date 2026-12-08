@@ -43,11 +43,10 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 	private const int UsersListLimit = 1000;
 	private const int MaxUserPages = UsersListLimit / UsersPerPage;
 
-	// An unverified assumption: that Auth0 answers a 404 from POST and DELETE /api/v2/users/{id}/roles with errorCode
-	// inexistent_role when a Role in the body doesn't exist. Auth0's API reference for these endpoints lists only a
-	// 404 "The user does not exist." with no errorCode, so check it against a real Tenant. Any 404 that doesn't carry
-	// this errorCode maps to User.NotFound.
-	private const string RoleNotFoundErrorCode = "inexistent_role";
+	// Observed against the real Tenant, POST and DELETE /api/v2/users/{id}/roles answer a missing User with a 404,
+	// errorCode inexistent_user and "The user does not exist.", and a missing Role with a 404, no errorCode and
+	// "The role does not exist.". So only this errorCode maps to User.NotFound, and any other 404 to Role.NotFound.
+	private const string UserNotFoundErrorCode = "inexistent_user";
 
 	private readonly IHttpClientFactory _httpClientFactory;
 	private readonly ILogger<Auth0ManagementApi> _logger;
@@ -198,7 +197,8 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 		_tokenProvider.Dispose();
 	}
 
-	// Changes a User's Roles, sharing the lists' failure mapping. A 404 names the Role or, failing that, the User.
+	// Changes a User's Roles, sharing the lists' failure mapping. A 404 names the User when Auth0 says so, and the Role
+	// otherwise.
 	private async Task<Result> ChangeAsync(string operation, Func<ManagementClient, Task> change,
 		CancellationToken cancellationToken)
 	{
@@ -219,9 +219,9 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 	private static string UserNotFoundCode(string? _) => ManagementApiErrors.UserNotFound;
 
 	private static string RoleChangeNotFoundCode(string? errorCode) =>
-		string.Equals(errorCode, RoleNotFoundErrorCode, StringComparison.Ordinal)
-			? ManagementApiErrors.RoleNotFound
-			: ManagementApiErrors.UserNotFound;
+		string.Equals(errorCode, UserNotFoundErrorCode, StringComparison.Ordinal)
+			? ManagementApiErrors.UserNotFound
+			: ManagementApiErrors.RoleNotFound;
 
 	// Runs one call and turns the failures the Management API is expected to have into a failed Result. Anything else is
 	// a bug, and so is left to reach the global error handler. notFoundCode picks a 404's code from Auth0's errorCode;
