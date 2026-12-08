@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-08 | [refactor(users): Wrap the long caller-check lines in the Role handlers](2026-12-08-pr-315-refactor-users-wrap-the-long-caller-check-lines-in-the-role-handlers.md) | release,automation |
 | 2026-12-08 | [test(users): Use a typed case in the lost-Admin revalidation theory](2026-12-08-pr-313-test-users-use-a-typed-case-in-the-lost-admin-revalidation-theory.md) | release,automation |
 | 2026-12-08 | [test(auth): Say which guard failure endpoints receive a request](2026-12-08-pr-311-test-auth-say-which-guard-failure-endpoints-receive-a-request.md) | release,automation |
 | 2026-12-08 | [test(users): Correct the comment on when the Role lookup runs](2026-12-08-pr-309-test-users-correct-the-comment-on-when-the-role-lookup-runs.md) | release,automation |
