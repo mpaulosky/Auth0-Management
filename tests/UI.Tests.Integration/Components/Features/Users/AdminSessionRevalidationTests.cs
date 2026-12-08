@@ -7,13 +7,18 @@
 // Project Name :  UI.Tests.Integration
 // =============================================
 
+using System.Globalization;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+
+using Auth0.AspNetCore.Authentication;
 
 using Domain.Abstractions;
 using Domain.Constants;
 
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -71,8 +76,11 @@ public class AdminSessionRevalidationTests : IClassFixture<UiWebApplicationFacto
 			.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
 			.Get(CookieAuthenticationDefaults.AuthenticationScheme);
 		DefaultHttpContext httpContext = new() { RequestServices = scope.ServiceProvider };
+		AuthenticationProperties properties = new();
+		properties.Items[AdminSessionValidator.IdTokenIssuedItemKey] = _factory.Services
+			.GetRequiredService<TimeProvider>().GetUtcNow().ToString("O", CultureInfo.InvariantCulture);
 		CookieSigningInContext context = new(httpContext, await CookieSchemeAsync(_factory), options,
-			CookieAdmin(userId), new AuthenticationProperties(), new CookieOptions());
+			CookieAdmin(userId), properties, new CookieOptions());
 
 		// Act
 		await options.Events.SigningIn(context);
@@ -80,6 +88,45 @@ public class AdminSessionRevalidationTests : IClassFixture<UiWebApplicationFacto
 		// Assert
 		removals.Contains(userId).Should().BeTrue();
 		context.Properties.Items.Should().ContainKey(AdminSessionValidator.SignedInItemKey);
+	}
+
+	[Fact]
+	public async Task Auth0TokenValidated_IdTokenWithIssueTime_RecordsIssueTime()
+	{
+		// Arrange
+		DateTimeOffset now = _factory.Services.GetRequiredService<TimeProvider>().GetUtcNow();
+		DateTimeOffset issuedAt = DateTimeOffset.FromUnixTimeSeconds(now.ToUnixTimeSeconds());
+		await using AsyncServiceScope scope = _factory.Services.CreateAsyncScope();
+		OpenIdConnectOptions options = _factory.Services
+			.GetRequiredService<IOptionsMonitor<OpenIdConnectOptions>>()
+			.Get(Auth0Constants.AuthenticationScheme);
+		AuthenticationScheme? scheme = await _factory.Services.GetRequiredService<IAuthenticationSchemeProvider>()
+			.GetSchemeAsync(Auth0Constants.AuthenticationScheme);
+		scheme.Should().NotBeNull();
+		DefaultHttpContext httpContext = new() { RequestServices = scope.ServiceProvider };
+		AuthenticationProperties properties = new();
+		TokenValidatedContext context = new(httpContext, scheme!, options, // Asserted above.
+			CookieAdmin("auth0|token-validated"), properties)
+		{
+			// Built from the factory's Auth0 settings, so the SDK's own checks of the ID token pass.
+			SecurityToken = new JwtSecurityToken(
+				$"https://{UiWebApplicationFactory.PlaceholderDomain}/",
+				UiWebApplicationFactory.PlaceholderClientId,
+				[
+					new Claim(JwtRegisteredClaimNames.Sub, "auth0|token-validated"),
+					new Claim(JwtRegisteredClaimNames.Iat,
+						issuedAt.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture), ClaimValueTypes.Integer64),
+				],
+				expires: now.UtcDateTime.AddHours(1)),
+		};
+
+		// Act
+		await options.Events.TokenValidated(context);
+
+		// Assert
+		context.Result.Should().BeNull();
+		properties.Items.Should().Contain(AdminSessionValidator.IdTokenIssuedItemKey,
+			issuedAt.ToString("O", CultureInfo.InvariantCulture));
 	}
 
 	private static async Task<AuthenticationScheme> CookieSchemeAsync(WebApplicationFactory<Program> factory)
