@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.87](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.87) | 2026-12-08 | docs(workshop): Record the Aspire telemetry research | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-387-docs-workshop-record-the-aspire-telemetry-research.md) |
 | [v0.1.86](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.86) | 2026-12-08 | feat(workshop): Screenshot the Users page's failed-Role-change alert | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-385-feat-workshop-screenshot-the-users-page-s-failed-role-change-alert.md) |
 | [v0.1.85](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.85) | 2026-12-08 | test(users): Share one capturing logger in UI.Tests.Unit | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-380-test-users-share-one-capturing-logger-in-ui-tests-unit.md) |
 | [v0.1.84](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.84) | 2026-12-08 | refactor(users): Name the subject of the SDK-handler sentence in AddUsersFeature's docs | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-378-refactor-users-name-the-subject-of-the-sdk-handler-sentence-in-addusersfeature-s-docs.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.80](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.80) | 2026-12-08 | feat(workshop): Screenshot the Users page after a failed reload | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-369-feat-workshop-screenshot-the-users-page-after-a-failed-reload.md) |
 | [v0.1.79](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.79) | 2026-12-08 | refactor(users): List the Forbidden caller lookup among the ways Admin access ends | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-368-refactor-users-list-the-forbidden-caller-lookup-among-the-ways-admin-access-ends.md) |
 | [v0.1.78](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.78) | 2026-12-08 | docs(workshop): Split protected-path work into its own manual-run issue | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-364-docs-workshop-split-protected-path-work-into-its-own-manual-run-issue.md) |
-| [v0.1.77](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.77) | 2026-12-08 | fix(users): Log an Error when a Forbidden caller lookup ends an Admin's access | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-363-fix-users-log-an-error-when-a-forbidden-caller-lookup-ends-an-admin-s-access.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
