@@ -34,8 +34,9 @@ namespace UI.Components.Features.Users;
 public static class UsersFeature
 {
 	/// <summary>
-	///   Adds the Users feature's options, its HTTP client, the <see cref="IManagementApi" /> singleton, the scoped
-	///   <see cref="GetUsersHandler" />, <see cref="AssignRoleHandler" /> and <see cref="RemoveRoleHandler" />, the
+	///   Adds the Users feature's options, its HTTP client, the <see cref="IManagementApi" /> singleton, the
+	///   <see cref="UsersAndRolesCache" /> singleton, which keeps the Users page's list for every Admin and circuit and
+	///   which the Admin checks never read, the scoped <see cref="GetUsersHandler" />, <see cref="AssignRoleHandler" /> and <see cref="RemoveRoleHandler" />, the
 	///   singleton validators of <see cref="AssignRoleCommand" /> and <see cref="RemoveRoleCommand" />, and the Admin
 	///   revalidation: its options, the scoped
 	///   <see cref="AdminRevalidationHandler" />, <see cref="AdminRevalidatingAuthenticationStateProvider" /> as the
@@ -66,6 +67,8 @@ public static class UsersFeature
 		// A singleton, so the client-credentials token it caches is reused across requests until it nears expiry.
 		services.AddSingleton<IManagementApi, Auth0ManagementApi>();
 
+		// A singleton, so every circuit and every Admin shares the one list it keeps.
+		services.AddSingleton<UsersAndRolesCache>();
 		services.AddScoped<GetUsersHandler>();
 		services.AddSingleton<IValidator<AssignRoleCommand>, AssignRoleCommandValidator>();
 		services.AddSingleton<IValidator<RemoveRoleCommand>, RemoveRoleCommandValidator>();

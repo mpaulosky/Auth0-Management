@@ -21,7 +21,11 @@ namespace UI.Components.Features.Users;
 /// </summary>
 /// <param name="managementApi">The Management API boundary.</param>
 /// <param name="validator">Validates the <see cref="AssignRoleCommand" />.</param>
-public sealed class AssignRoleHandler(IManagementApi managementApi, IValidator<AssignRoleCommand> validator)
+/// <param name="usersCache">
+///   The Users page's cache, cleared once the Management API call is made, so the list shows what the Tenant now holds.
+/// </param>
+public sealed class AssignRoleHandler(IManagementApi managementApi, IValidator<AssignRoleCommand> validator,
+	UsersAndRolesCache? usersCache = null)
 {
 	/// <summary>
 	///   Validates <paramref name="command" />, checks <paramref name="admin" /> is a signed-in Admin whom the Tenant
@@ -56,7 +60,15 @@ public sealed class AssignRoleHandler(IManagementApi managementApi, IValidator<A
 			return caller;
 		}
 
-		return await managementApi.AssignRoleAsync(command.UserId, command.RoleId, cancellationToken)
-			.ConfigureAwait(false);
+		try
+		{
+			return await managementApi.AssignRoleAsync(command.UserId, command.RoleId, cancellationToken)
+				.ConfigureAwait(false);
+		}
+		finally
+		{
+			// Even a failed or interrupted call may have changed the Tenant, so the list is read again either way.
+			usersCache?.Clear();
+		}
 	}
 }

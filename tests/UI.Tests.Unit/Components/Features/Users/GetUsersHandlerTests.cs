@@ -206,9 +206,43 @@ public class GetUsersHandlerTests
 		result.Error.Should().Be(new ResultError(code, Auth0Message));
 	}
 
+	[Fact]
+	public async Task HandleAsync_RepeatedWithinCacheTime_CallsManagementApiOnce()
+	{
+		// Arrange
+		UserSummary ada = new("auth0|ada", "Ada Lovelace", "ada@example.com");
+		SetUsers(ada);
+		SetRoles(new RoleSummary("rol_admin", "Admin"));
+		SetMembers("rol_admin", ada);
+		DateTimeOffset now = new(2026, 12, 7, 9, 0, 0, TimeSpan.Zero);
+		SettableTimeProvider timeProvider = new(now);
+		GetUsersHandler handler = CreateHandler(new UsersAndRolesCache(timeProvider));
+		Result<UsersAndRoles> first =
+			await handler.HandleAsync(new GetUsersQuery(), TestContext.Current.CancellationToken);
+		timeProvider.Now = now + UsersAndRolesCache.Duration - TimeSpan.FromMilliseconds(1);
+
+		// Act
+		Result<UsersAndRoles> second =
+			await handler.HandleAsync(new GetUsersQuery(), TestContext.Current.CancellationToken);
+
+		// Assert
+		second.Success.Should().BeTrue();
+		second.Value.Should().BeEquivalentTo(first.Value);
+		second.Value!.Users.Should().ContainSingle()
+			.Which.Should().BeEquivalentTo(new UserWithRoles("auth0|ada", "Ada Lovelace", "ada@example.com", ["Admin"]));
+		await _managementApi.Received(1).ListUsersAsync(Arg.Any<CancellationToken>());
+		await _managementApi.Received(1).ListRolesAsync(Arg.Any<CancellationToken>());
+		await _managementApi.Received(1).ListRoleMembersAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+	}
+
 	private GetUsersHandler CreateHandler()
 	{
 		return new GetUsersHandler(_managementApi);
+	}
+
+	private GetUsersHandler CreateHandler(UsersAndRolesCache usersCache)
+	{
+		return new GetUsersHandler(_managementApi, usersCache);
 	}
 
 	private void SetUsers(params UserSummary[] users)

@@ -154,9 +154,45 @@ public class AssignRoleHandlerTests
 			.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
 	}
 
+	// A failed call may still have been applied in the Tenant, so the cache is cleared either way.
+	[Theory]
+	[InlineData(null)]
+	[InlineData(ManagementApiErrors.Unavailable)]
+	public async Task HandleAsync_AssignCallMade_ClearsUsersCache(string? failureCode)
+	{
+		// Arrange
+		UserSummary ada = new("auth0|ada", "Ada Lovelace", "ada@example.com");
+		_managementApi.ListUsersAsync(Arg.Any<CancellationToken>())
+			.Returns(Result.Ok<IReadOnlyList<UserSummary>>([ada]));
+		_managementApi.ListRolesAsync(Arg.Any<CancellationToken>())
+			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([new RoleSummary("rol_editor", "Editor")]));
+		_managementApi.ListRoleMembersAsync("rol_editor", Arg.Any<CancellationToken>())
+			.Returns(Result.Ok<IReadOnlyList<UserSummary>>([]));
+		_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+			.Returns(failureCode is null ? Result.Ok() : Result.Fail(failureCode, BoundaryMessage));
+		UsersAndRolesCache usersCache = new(new SettableTimeProvider(DateTimeOffset.UnixEpoch));
+		GetUsersHandler getUsers = new(_managementApi, usersCache);
+		await getUsers.HandleAsync(new GetUsersQuery(), TestContext.Current.CancellationToken);
+
+		// Act
+		Result result = await CreateHandler(usersCache).HandleAsync(new AssignRoleCommand("auth0|ada", "rol_editor"),
+			Callers.Admin(AdminId), TestContext.Current.CancellationToken);
+		await getUsers.HandleAsync(new GetUsersQuery(), TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().Be(failureCode is null);
+		await _managementApi.Received(1).AssignRoleAsync("auth0|ada", "rol_editor", Arg.Any<CancellationToken>());
+		await _managementApi.Received(2).ListUsersAsync(Arg.Any<CancellationToken>());
+	}
+
 	private AssignRoleHandler CreateHandler()
 	{
 		return new AssignRoleHandler(_managementApi, new AssignRoleCommandValidator());
+	}
+
+	private AssignRoleHandler CreateHandler(UsersAndRolesCache usersCache)
+	{
+		return new AssignRoleHandler(_managementApi, new AssignRoleCommandValidator(), usersCache);
 	}
 }
 
