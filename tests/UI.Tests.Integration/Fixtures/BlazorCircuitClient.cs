@@ -26,7 +26,7 @@ namespace UI.Tests.Integration.Fixtures;
 /// </summary>
 /// <remarks>
 ///   It writes only the few MessagePack shapes those two calls need and reads only the message type, invocation target
-///   and completion result of what comes back.
+///   and completion result or error of what comes back.
 /// </remarks>
 internal sealed partial class BlazorCircuitClient : IAsyncDisposable
 {
@@ -74,9 +74,13 @@ internal sealed partial class BlazorCircuitClient : IAsyncDisposable
 	/// <param name="baseUri">The app's base URI.</param>
 	/// <param name="pageUri">The page's URI.</param>
 	/// <param name="cancellationToken">Cancels the wait.</param>
-	/// <returns>The circuit's ID, or <see langword="null" /> when the hub refused to start one.</returns>
+	/// <returns>
+	///   The circuit's ID, or <see langword="null" /> when the hub completed the call without a result, as it does when
+	///   it declines to start a circuit.
+	/// </returns>
 	/// <exception cref="InvalidOperationException">
-	///   The hub closed the connection instead, as it does when it refuses a message.
+	///   The hub completed the call with an error, whose text the message holds, or closed the connection instead, as it
+	///   does when it refuses a message.
 	/// </exception>
 	public async Task<string?> StartCircuitAsync(Uri baseUri, Uri pageUri, CancellationToken cancellationToken)
 	{
@@ -88,11 +92,14 @@ internal sealed partial class BlazorCircuitClient : IAsyncDisposable
 			HubMessage message = await ReadMessageAsync(cancellationToken).ConfigureAwait(false);
 			switch (message.Type)
 			{
+				case CompletionMessage when message.Error is not null:
+					throw new InvalidOperationException(
+						$"The hub answered StartCircuit with an error: {message.Error}");
 				case CompletionMessage:
 					return message.Result;
 				case CloseMessage:
 					throw new InvalidOperationException(
-						$"The hub closed the connection instead of starting a circuit: {message.Result}");
+						$"The hub closed the connection instead of starting a circuit: {message.Error}");
 			}
 		}
 	}
@@ -132,7 +139,7 @@ internal sealed partial class BlazorCircuitClient : IAsyncDisposable
 			HubMessage message = await ReadMessageAsync(cancellationToken).ConfigureAwait(false);
 			if (message.Type == CloseMessage)
 			{
-				throw new InvalidOperationException($"The hub closed the connection: {message.Result}");
+				throw new InvalidOperationException($"The hub closed the connection: {message.Error}");
 			}
 
 			if (message.Type == InvocationMessage && message.Target == "JS.RenderBatch" &&
@@ -263,7 +270,7 @@ internal sealed partial class BlazorCircuitClient : IAsyncDisposable
 
 			if (!await ReceiveAsync(cancellationToken).ConfigureAwait(false))
 			{
-				return new HubMessage(CloseMessage, null, "The connection closed.", []);
+				return new HubMessage(CloseMessage, null, null, "The connection closed.", []);
 			}
 		}
 	}
@@ -319,9 +326,9 @@ internal sealed partial class BlazorCircuitClient : IAsyncDisposable
 	[GeneratedRegex("""<!--Blazor:(?<marker>\{"type":"server".*?\})-->""")]
 	private static partial Regex ServerMarker();
 
-	// What the client reads of a hub message: its type, an invocation's target, and a completion's string result or a
-	// close message's error.
-	private sealed record HubMessage(int Type, string? Target, string? Result, byte[] Payload)
+	// What the client reads of a hub message: its type, an invocation's target, a completion's string result, and a
+	// completion's or close message's error.
+	private sealed record HubMessage(int Type, string? Target, string? Result, string? Error, byte[] Payload)
 	{
 		public static HubMessage Parse(byte[] payload)
 		{
@@ -332,14 +339,14 @@ internal sealed partial class BlazorCircuitClient : IAsyncDisposable
 			return type switch
 			{
 				// [1, headers, invocationId, target, arguments, ...]
-				InvocationMessage => new HubMessage(type, ReadInvocationTarget(reader), null, payload),
+				InvocationMessage => new HubMessage(type, ReadInvocationTarget(reader), null, null, payload),
 
 				// [3, headers, invocationId, resultKind, result?]
-				CompletionMessage => new HubMessage(type, null, ReadCompletionResult(reader), payload),
+				CompletionMessage => ReadCompletion(reader, payload),
 
 				// [7, error, allowReconnect]
-				CloseMessage => new HubMessage(type, null, reader.ReadNilOrString(), payload),
-				_ => new HubMessage(type, null, null, payload),
+				CloseMessage => new HubMessage(type, null, null, reader.ReadNilOrString(), payload),
+				_ => new HubMessage(type, null, null, null, payload),
 			};
 		}
 
@@ -351,14 +358,19 @@ internal sealed partial class BlazorCircuitClient : IAsyncDisposable
 			return reader.ReadNilOrString();
 		}
 
-		private static string? ReadCompletionResult(MessagePackReader reader)
+		private static HubMessage ReadCompletion(MessagePackReader reader, byte[] payload)
 		{
 			reader.SkipEmptyMap();
 			reader.ReadNilOrString();
 			int resultKind = reader.ReadByte();
 
 			// 1 is an error, 2 is no result and 3 is a result.
-			return resultKind is 1 or 3 ? reader.ReadNilOrString() : null;
+			return resultKind switch
+			{
+				1 => new HubMessage(CompletionMessage, null, null, reader.ReadNilOrString() ?? "", payload),
+				3 => new HubMessage(CompletionMessage, null, reader.ReadNilOrString(), null, payload),
+				_ => new HubMessage(CompletionMessage, null, null, null, payload),
+			};
 		}
 	}
 

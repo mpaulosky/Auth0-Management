@@ -71,6 +71,30 @@ public class GetUsersHandlerTests
 		result.Value[2].Roles.Should().BeEmpty();
 	}
 
+	// Ordinal order puts every upper-case letter before every lower-case one, so "Zeta" comes before "beta"; culture-
+	// sensitive and case-insensitive order would both put "beta" second.
+	[Fact]
+	public async Task HandleAsync_RoleNamesDifferOnlyInOrdinalOrder_ListsRoleNamesOrdinally()
+	{
+		// Arrange
+		UserSummary ada = new("auth0|ada", "Ada Lovelace", "ada@example.com");
+		SetUsers(ada);
+		SetRoles(new RoleSummary("rol_beta", "beta"), new RoleSummary("rol_alpha", "Alpha"),
+			new RoleSummary("rol_zeta", "Zeta"));
+		SetMembers("rol_beta", ada);
+		SetMembers("rol_alpha", ada);
+		SetMembers("rol_zeta", ada);
+
+		// Act
+		Result<IReadOnlyList<UserWithRoles>> result = await CreateHandler()
+			.HandleAsync(new GetUsersQuery(), TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().BeTrue();
+		result.Value.Should().ContainSingle()
+			.Which.Roles.Should().Equal(["Alpha", "Zeta", "beta"]);
+	}
+
 	[Fact]
 	public async Task HandleAsync_ManyUsersFewRoles_ListsMembersOncePerRole()
 	{
