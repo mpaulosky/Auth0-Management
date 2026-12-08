@@ -324,8 +324,8 @@ public class RemoveRoleHandlerTests
 				.Returns(Result.Fail(code, BoundaryMessage));
 		}
 
-		// The Role lookup runs only for a self-removal; a removal from the caller reaches RemoveRoleAsync once the
-		// lookup finds a Role that isn't Admin.
+		// The Role lookup (ListRolesAsync) runs on every removal, since the command carries only the Role's id; this
+		// self-removal of a Role that isn't Admin reaches RemoveRoleAsync because the lookup finds the Role isn't Admin.
 		RemoveRoleCommand command = new(AdminId, ViewerRoleId);
 
 		// Act
