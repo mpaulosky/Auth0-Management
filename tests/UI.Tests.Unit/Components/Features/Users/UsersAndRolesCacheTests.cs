@@ -122,7 +122,8 @@ public class UsersAndRolesCacheTests
 		// Assert
 		(await call.Should().ThrowAsync<InvalidOperationException>()).Which.Should().BeSameAs(thrown);
 		logger.Entries.Should().ContainSingle()
-			.Which.Should().Be((LogLevel.Error, (Exception?)thrown));
+			.Which.Should().Be((LogLevel.Error, (Exception?)thrown,
+				(string?)"Loading the Users and Roles for the Users page failed"));
 	}
 
 	[Fact]
@@ -235,10 +236,11 @@ public class UsersAndRolesCacheTests
 		}
 	}
 
-	// Keeps each entry's level and exception, so a test can check what was logged.
+	// Keeps each entry's level, exception and message template (the state's {OriginalFormat} value, null when the state
+	// carries none), so a test can check what was logged and that it was logged through a template.
 	private sealed class CapturingLogger : ILogger<UsersAndRolesCache>
 	{
-		public ConcurrentQueue<(LogLevel Level, Exception? Exception)> Entries { get; } = new();
+		public ConcurrentQueue<(LogLevel Level, Exception? Exception, string? Template)> Entries { get; } = new();
 
 		public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
 
@@ -247,7 +249,10 @@ public class UsersAndRolesCacheTests
 		public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
 			Func<TState, Exception?, string> formatter)
 		{
-			Entries.Enqueue((logLevel, exception));
+			string? template = state is IReadOnlyList<KeyValuePair<string, object?>> values
+				? values.FirstOrDefault(value => value.Key == "{OriginalFormat}").Value as string
+				: null;
+			Entries.Enqueue((logLevel, exception, template));
 		}
 	}
 }
