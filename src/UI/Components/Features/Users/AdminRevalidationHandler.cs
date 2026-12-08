@@ -20,7 +20,7 @@ namespace UI.Components.Features.Users;
 /// </summary>
 /// <remarks>
 ///   <para>
-///     Each check reads the User's own Roles in one Management API call (more only when they hold over 100 Roles),
+///     Each check reads the User's own Roles in one Management API call (more only when they hold 100 or more Roles),
 ///     rather than listing the Tenant's Roles to find the Admin Role and then its members, so every open circuit and
 ///     every cookie session spends as few calls as it can. The call needs the <c>read:users</c>, <c>read:roles</c> and
 ///     <c>read:role_members</c> scopes, which the app already has. It caches nothing, so a renamed or recreated Admin
@@ -63,8 +63,8 @@ public sealed partial class AdminRevalidationHandler
 	///   include the Admin Role, or when the Management API call failed with any code but
 	///   <see cref="ManagementApiErrors.Forbidden" /> or <see cref="ManagementApiErrors.UserNotFound" />, which keeps
 	///   the state until the next check.
-	///   <see langword="false" /> for an Admin with no identifier, one whose Roles in the Tenant no longer include the
-	///   Admin Role, a User the Tenant no longer has, or when the Management API call failed with
+	///   <see langword="false" /> for an Admin with no identifier or a blank one, one whose Roles in the Tenant no
+	///   longer include the Admin Role, a User the Tenant no longer has, or when the Management API call failed with
 	///   <see cref="ManagementApiErrors.Forbidden" />.
 	/// </returns>
 	public async Task<bool> IsStillValidAsync(ClaimsPrincipal user, CancellationToken cancellationToken)
@@ -77,7 +77,7 @@ public sealed partial class AdminRevalidationHandler
 		}
 
 		string? userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-		if (string.IsNullOrEmpty(userId))
+		if (string.IsNullOrWhiteSpace(userId))
 		{
 			return false;
 		}
