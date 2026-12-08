@@ -10,6 +10,8 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Components.Authorization;
 
+using UI.Security;
+
 namespace UI.Components.Features.Users;
 
 /// <summary>
@@ -76,6 +78,14 @@ public static class UsersFeature
 			{
 				await validatePrincipal(context).ConfigureAwait(false);
 				if (context.Principal is null)
+				{
+					return;
+				}
+
+				// Signing out needs no Admin Role, and rejecting the principal here would leave the sign-out endpoint
+				// an anonymous caller whose antiforgery token fails, so the Auth0 session would never end. Routing
+				// runs before authentication, so the request's endpoint is already known.
+				if (context.HttpContext.GetEndpoint()?.Metadata.GetMetadata<SignOutEndpointMetadata>() is not null)
 				{
 					return;
 				}

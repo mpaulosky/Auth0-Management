@@ -47,7 +47,9 @@ public static class AuthenticationEndpoints
 	public static IEndpointRouteBuilder MapAuthenticationEndpoints(this IEndpointRouteBuilder endpoints)
 	{
 		endpoints.MapGet(LoginPath, Login).AllowAnonymous();
-		endpoints.MapPost(LogoutPath, LogoutAsync);
+		// Marked as a sign-out endpoint, so a request-time session check that would end the cookie session first leaves
+		// the principal alone: the endpoint's antiforgery check then passes and it signs out of Auth0 too.
+		endpoints.MapPost(LogoutPath, LogoutAsync).WithMetadata(new SignOutEndpointMetadata());
 
 		// Logout changes state, so it's POST only. Routing would answer a GET with 405 itself, but in Development
 		// MapStaticAssets adds a {**path:file} GET fallback that wins the method match and then 404s.
