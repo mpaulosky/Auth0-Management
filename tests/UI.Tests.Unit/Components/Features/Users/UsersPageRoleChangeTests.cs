@@ -85,6 +85,9 @@ public class UsersPageRoleChangeTests : BunitContext
 
 	public static TheoryData<string> Changes => ["assign", "remove"];
 
+	// Whether a Role change runs, which disables every Role button.
+	public static TheoryData<bool> AssignButtonStates => [false, true];
+
 	public static TheoryData<string> ChangeFailures =>
 	[
 		ManagementApiErrors.UserNotFound,
@@ -214,6 +217,66 @@ public class UsersPageRoleChangeTests : BunitContext
 		cut.Find("button[aria-label='Remove Editor from Ada Admin']").HasAttribute("disabled").Should().BeFalse();
 	}
 
+	[Fact]
+	public void Render_DisabledRemoveButton_HasPaleFillSlateTextAtFullOpacityInLightTheme()
+	{
+		// Arrange
+		// Act
+		IRenderedComponent<UsersPage> cut = RenderLoaded();
+
+		// Assert
+		IElement button = cut.Find("button[aria-label='Remove Admin from Ada Admin']");
+		button.HasAttribute("disabled").Should().BeTrue();
+		string[] classes = Classes(button);
+		classes.Should().Contain(["disabled:bg-accent-100", "disabled:text-slate-700", "disabled:hover:bg-accent-100"])
+			.And.NotContain("disabled:opacity-50");
+	}
+
+	[Fact]
+	public void Render_DisabledRemoveButton_KeepsDimmedDarkFillInDarkTheme()
+	{
+		// Arrange
+		// Act
+		IRenderedComponent<UsersPage> cut = RenderLoaded();
+
+		// Assert
+		IElement button = cut.Find("button[aria-label='Remove Admin from Ada Admin']");
+		button.HasAttribute("disabled").Should().BeTrue();
+		Classes(button).Should().Contain([
+			"dark:bg-accent-700", "dark:hover:bg-accent-600", "dark:disabled:bg-accent-700", "dark:disabled:text-white",
+			"dark:disabled:hover:bg-accent-600", "dark:disabled:opacity-50",
+		]);
+	}
+
+	[Theory]
+	[MemberData(nameof(AssignButtonStates))]
+	public void Render_AssignButton_KeepsOutlineClassesWithDimmedDisabledState(bool changeRuns)
+	{
+		// Arrange
+		TaskCompletionSource<Result> pending = new();
+		_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+			.Returns(pending.Task);
+		IRenderedComponent<UsersPage> cut = RenderLoaded();
+
+		// Act
+		if (changeRuns)
+		{
+			cut.Find("button[aria-label='Assign Editor to Grace Hopper']").Click();
+		}
+
+		// Assert
+		cut.WaitForAssertion(() => cut.Find("button[aria-label='Assign Auditor to Grace Hopper']")
+			.HasAttribute("disabled").Should().Be(changeRuns));
+		string[] classes = Classes(cut.Find("button[aria-label='Assign Auditor to Grace Hopper']"));
+		classes.Should().Contain([
+			"disabled:opacity-50", "border-accent-300", "text-slate-800", "hover:bg-accent-200", "dark:border-accent-700",
+			"dark:text-slate-100", "dark:hover:bg-accent-800",
+		]);
+		classes.Should().NotContain(["disabled:bg-accent-100", "disabled:text-slate-700", "disabled:hover:bg-accent-100"])
+			.And.NotContain(cssClass => cssClass.StartsWith("dark:disabled:", StringComparison.Ordinal));
+		pending.SetResult(Result.Ok());
+	}
+
 	[Theory]
 	[MemberData(nameof(ChangeFailures))]
 	public void ClickRoleButton_ChangeFails_ShowsCodeAndFixedMessageAndKeepsList(string code)
@@ -313,6 +376,11 @@ public class UsersPageRoleChangeTests : BunitContext
 	private static string?[] ButtonLabels(IRenderedComponent<UsersPage> cut, int row)
 	{
 		return [.. Rows(cut)[row].QuerySelectorAll("button").Select(button => button.GetAttribute("aria-label"))];
+	}
+
+	private static string[] Classes(IElement button)
+	{
+		return [.. button.ClassList];
 	}
 
 	private static string[] Badges(IRenderedComponent<UsersPage> cut, int row)
