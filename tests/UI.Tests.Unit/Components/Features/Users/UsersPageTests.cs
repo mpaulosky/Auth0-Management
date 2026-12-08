@@ -34,6 +34,7 @@ public class UsersPageTests : BunitContext
 		Services.AddSingleton<IValidator<RemoveRoleCommand>, RemoveRoleCommandValidator>();
 		Services.AddScoped<AssignRoleHandler>();
 		Services.AddScoped<RemoveRoleHandler>();
+		Services.AddSingleton(new AdminRemovals(TimeProvider.System));
 
 		// The page is static, but the UsersList inside it is interactive (InteractiveServer, not prerendered), so bUnit
 		// needs to know which renderer the list stands in for. SetRendererInfo resolves the renderer, after which bUnit

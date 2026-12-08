@@ -25,6 +25,7 @@ public class AssignRoleHandlerTests
 	private const string AdminId = "auth0|admin";
 	private const string BoundaryMessage = "a failure message from the boundary";
 
+	private readonly AdminRemovals _adminRemovals = new(new SettableTimeProvider(DateTimeOffset.UnixEpoch));
 	private readonly IManagementApi _managementApi = Substitute.For<IManagementApi>();
 
 	public AssignRoleHandlerTests()
@@ -43,8 +44,24 @@ public class AssignRoleHandlerTests
 		ManagementApiErrors.Unavailable,
 	];
 
+	public static TheoryData<string> CallerLookupFailures =>
+	[
+		ManagementApiErrors.RoleNotFound,
+		ManagementApiErrors.RateLimited,
+		ManagementApiErrors.Forbidden,
+		ManagementApiErrors.Unavailable,
+	];
+
 	public static TheoryData<string> NotAdminCallers =>
 		["signed out", "signed in without the Admin Role", "Admin without a NameIdentifier"];
+
+	public static TheoryData<string> AdminLossesInTenant => ["Admin Role removed", ManagementApiErrors.UserNotFound];
+
+	public static TheoryData<string> NoAdminRemovals =>
+	[
+		"still an Admin", ManagementApiErrors.RateLimited, ManagementApiErrors.Forbidden,
+		ManagementApiErrors.Unavailable, "signed in without the Admin Role",
+	];
 
 	[Fact]
 	public async Task HandleAsync_AdminAssignsRole_AssignsThroughManagementApiAndSucceeds()
@@ -137,8 +154,70 @@ public class AssignRoleHandlerTests
 			.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
 	}
 
+	[Fact]
+	public async Task HandleAsync_CallerNotFoundInTenant_FailsWithAdminRequiredWithoutAssigning()
+	{
+		// Arrange
+		// The circuit's claim still says Admin, but the Tenant no longer has the caller.
+		_managementApi.ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>())
+			.Returns(Result.Fail<IReadOnlyList<RoleSummary>>(ManagementApiErrors.UserNotFound, BoundaryMessage));
+
+		// Act
+		Result result = await CreateHandler().HandleAsync(new AssignRoleCommand("auth0|ada", "rol_editor"),
+			Callers.Admin(AdminId), TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Failure.Should().BeTrue();
+		result.Error.Should().Be(new ResultError(RoleChangeErrors.AdminRequired, RoleChangeErrors.AdminRequiredMessage));
+		await _managementApi.DidNotReceive()
+			.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+	}
+
 	[Theory]
-	[MemberData(nameof(BoundaryFailures))]
+	[MemberData(nameof(AdminLossesInTenant))]
+	public async Task HandleAsync_TenantNoLongerHasCallerAsAdmin_RemembersAdminRemoval(string loss)
+	{
+		// Arrange
+		_managementApi.ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>())
+			.Returns(loss == ManagementApiErrors.UserNotFound
+				? Result.Fail<IReadOnlyList<RoleSummary>>(loss, BoundaryMessage)
+				: Result.Ok<IReadOnlyList<RoleSummary>>([new RoleSummary("rol_viewer", "Viewer")]));
+
+		// Act
+		await CreateHandler().HandleAsync(new AssignRoleCommand("auth0|ada", "rol_editor"), Callers.Admin(AdminId),
+			TestContext.Current.CancellationToken);
+
+		// Assert
+		_adminRemovals.Contains(AdminId).Should().BeTrue();
+	}
+
+	[Theory]
+	[MemberData(nameof(NoAdminRemovals))]
+	public async Task HandleAsync_NoAdminRemovalFound_RemembersNoRemoval(string scenario)
+	{
+		// Arrange
+		_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+			.Returns(Result.Ok());
+		ClaimsPrincipal principal = scenario == "signed in without the Admin Role"
+			? Callers.NotAdmin(scenario, AdminId)
+			: Callers.Admin(AdminId);
+		if (scenario is not ("still an Admin" or "signed in without the Admin Role"))
+		{
+			_managementApi.ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>())
+				.Returns(Result.Fail<IReadOnlyList<RoleSummary>>(scenario, BoundaryMessage));
+		}
+
+		// Act
+		Result result = await CreateHandler().HandleAsync(new AssignRoleCommand("auth0|ada", "rol_editor"), principal,
+			TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().Be(scenario == "still an Admin");
+		_adminRemovals.Contains(AdminId).Should().BeFalse();
+	}
+
+	[Theory]
+	[MemberData(nameof(CallerLookupFailures))]
 	public async Task HandleAsync_CallerRoleLookupFails_ReturnsThatFailureWithoutAssigning(string code)
 	{
 		// Arrange
@@ -215,12 +294,12 @@ public class AssignRoleHandlerTests
 
 	private AssignRoleHandler CreateHandler()
 	{
-		return new AssignRoleHandler(_managementApi, new AssignRoleCommandValidator());
+		return new AssignRoleHandler(_managementApi, new AssignRoleCommandValidator(), _adminRemovals);
 	}
 
 	private AssignRoleHandler CreateHandler(UsersAndRolesCache usersCache)
 	{
-		return new AssignRoleHandler(_managementApi, new AssignRoleCommandValidator(), usersCache);
+		return new AssignRoleHandler(_managementApi, new AssignRoleCommandValidator(), _adminRemovals, usersCache);
 	}
 }
 

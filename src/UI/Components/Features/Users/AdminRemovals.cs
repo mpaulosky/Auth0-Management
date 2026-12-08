@@ -12,16 +12,17 @@ using System.Collections.Concurrent;
 namespace UI.Components.Features.Users;
 
 /// <summary>
-///   When revalidation last removed each User's Admin access, because the Admin Role is no longer theirs in the Tenant
-///   or because the check failed with <c>ManagementApi.Forbidden</c>, so a cookie session that signed in at or before
-///   that removal ends at once on its next request, without another Management API call.
+///   When each User's Admin access was last found removed, so a cookie session that signed in at or before that removal
+///   ends at once on its next request, without another Management API call. Revalidation records a removal when the
+///   Admin Role is no longer theirs in the Tenant or the check failed with <c>ManagementApi.Forbidden</c>; the caller
+///   check of a Role change records one when the Tenant no longer assigns them the Admin Role or no longer has them.
 /// </summary>
 /// <remarks>
-///   A deliberate app-wide singleton: both an open circuit's revalidation and the request-time check write to it, and
-///   every request reads it, so it's thread-safe. A removal is kept until the app restarts, even after the User signs
-///   in again, so an older copy of their cookie stays refused while a session that signed in after the removal is
-///   checked as usual. It lives only in memory; after an app restart the request-time check's Interval catches a
-///   removal.
+///   A deliberate app-wide singleton: an open circuit's revalidation, the request-time check and a Role change's
+///   caller check write to it, and every request reads it, so it's thread-safe. A removal is kept until the app
+///   restarts, even after the User signs in again, so an older copy of their cookie stays refused while a session that
+///   signed in after the removal is checked as usual. It lives only in memory; after an app restart the request-time
+///   check's Interval catches a removal.
 /// </remarks>
 /// <param name="timeProvider">The clock the time of a removal comes from.</param>
 public sealed class AdminRemovals(TimeProvider timeProvider)
@@ -29,8 +30,8 @@ public sealed class AdminRemovals(TimeProvider timeProvider)
 	private readonly ConcurrentDictionary<string, DateTimeOffset> _removedAt = new(StringComparer.Ordinal);
 
 	/// <summary>
-	///   Remembers that revalidation removed the User's Admin access now, keeping the later of this and any earlier
-	///   removal.
+	///   Remembers that revalidation, or the caller check of a Role change, found the User's Admin access removed now,
+	///   keeping the later of this and any earlier removal.
 	/// </summary>
 	/// <param name="userId">The User's identifier.</param>
 	public void Remember(string userId)
@@ -46,9 +47,9 @@ public sealed class AdminRemovals(TimeProvider timeProvider)
 	/// </summary>
 	/// <param name="userId">The User's identifier.</param>
 	/// <returns>
-	///   <see langword="true" /> when revalidation, in a circuit or on a request, removed the User's Admin access since
-	///   the app started, whether the Admin Role is no longer theirs or the check failed with
-	///   <c>ManagementApi.Forbidden</c>.
+	///   <see langword="true" /> when revalidation, in a circuit or on a request, or the caller check of a Role change
+	///   found the User's Admin access removed since the app started, whether the Admin Role is no longer theirs, the
+	///   Tenant no longer has them, or revalidation failed with <c>ManagementApi.Forbidden</c>.
 	/// </returns>
 	public bool Contains(string userId)
 	{
