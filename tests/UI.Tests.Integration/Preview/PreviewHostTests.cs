@@ -1,6 +1,8 @@
 using System.Net;
+using System.Security.Claims;
 
 using Domain.Abstractions;
+using Domain.Constants;
 
 using Microsoft.Extensions.DependencyInjection;
 
@@ -108,6 +110,28 @@ public class PreviewHostTests
 			await otherManagementApi.ListRoleMembersAsync(roleId, cancellationToken);
 		otherMembers.Value!.Any(member => member.Id == userId).Should()
 			.Be(change == "remove", "each instance keeps its own copy of the made-up memberships");
+	}
+
+	[Fact]
+	public async Task AssignRoleHandler_PreviewAdmin_PassesTheTenantAdminCheckAndAssigns()
+	{
+		// Arrange
+		await using PreviewHost host = PreviewHost.Start(0);
+		await using AsyncServiceScope scope = host.Services.CreateAsyncScope();
+		AssignRoleHandler handler = scope.ServiceProvider.GetRequiredService<AssignRoleHandler>();
+		// The made-up Admin as the app sees them once the role claim is mapped to ClaimTypes.Role.
+		ClaimsPrincipal admin = new(new ClaimsIdentity(
+		[
+			new Claim(ClaimTypes.NameIdentifier, PreviewManagementApi.AdminId),
+			new Claim(ClaimTypes.Role, ApplicationConstants.AdminRole),
+		], PreviewAuthenticationHandler.SchemeName));
+
+		// Act
+		Result result = await handler.HandleAsync(new AssignRoleCommand("auth0|noroles", "rol_editor"), admin,
+			TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().BeTrue();
 	}
 
 	[Theory]

@@ -25,6 +25,13 @@ public class AssignRoleHandlerTests
 
 	private readonly IManagementApi _managementApi = Substitute.For<IManagementApi>();
 
+	public AssignRoleHandlerTests()
+	{
+		// The caller still holds the Admin Role in the Tenant unless a test says otherwise.
+		_managementApi.ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>())
+			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([new RoleSummary("rol_admin", ApplicationConstants.AdminRole)]));
+	}
+
 	public static TheoryData<string> BoundaryFailures =>
 	[
 		ManagementApiErrors.UserNotFound,
@@ -106,6 +113,45 @@ public class AssignRoleHandlerTests
 		result.Failure.Should().BeTrue();
 		result.Error.Should().Be(new ResultError(RoleChangeErrors.AdminRequired, RoleChangeErrors.AdminRequiredMessage));
 		_managementApi.ReceivedCalls().Should().BeEmpty();
+	}
+
+	[Fact]
+	public async Task HandleAsync_CallerNoLongerAdminInTenant_FailsWithAdminRequiredWithoutAssigning()
+	{
+		// Arrange
+		// The circuit's claim still says Admin, but the Tenant has since removed the Role.
+		_managementApi.ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>())
+			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([new RoleSummary("rol_viewer", "Viewer")]));
+
+		// Act
+		Result result = await CreateHandler().HandleAsync(new AssignRoleCommand(AdminId, "rol_admin"),
+			Callers.Admin(AdminId), TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Failure.Should().BeTrue();
+		result.Error.Should().Be(new ResultError(RoleChangeErrors.AdminRequired, RoleChangeErrors.AdminRequiredMessage));
+		await _managementApi.Received(1).ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>());
+		await _managementApi.DidNotReceive()
+			.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+	}
+
+	[Theory]
+	[MemberData(nameof(BoundaryFailures))]
+	public async Task HandleAsync_CallerRoleLookupFails_ReturnsThatFailureWithoutAssigning(string code)
+	{
+		// Arrange
+		_managementApi.ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>())
+			.Returns(Result.Fail<IReadOnlyList<RoleSummary>>(code, BoundaryMessage));
+
+		// Act
+		Result result = await CreateHandler().HandleAsync(new AssignRoleCommand("auth0|ada", "rol_editor"),
+			Callers.Admin(AdminId), TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Failure.Should().BeTrue();
+		result.Error.Should().Be(new ResultError(code, BoundaryMessage));
+		await _managementApi.DidNotReceive()
+			.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
 	}
 
 	private AssignRoleHandler CreateHandler()

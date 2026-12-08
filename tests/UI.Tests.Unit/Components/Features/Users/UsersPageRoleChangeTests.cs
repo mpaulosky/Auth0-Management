@@ -65,6 +65,9 @@ public class UsersPageRoleChangeTests : BunitContext
 		SetMembers(s_editor, s_admin);
 		SetMembers(s_viewer, s_grace);
 		SetMembers(s_auditor);
+		// The handlers confirm the signed-in Admin still holds the Admin Role in the Tenant.
+		_managementApi.ListUserRolesAsync(s_admin.Id, Arg.Any<CancellationToken>())
+			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([s_adminRole, s_editor]));
 		_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
 			.Returns(Result.Ok());
 		_managementApi.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
@@ -202,6 +205,27 @@ public class UsersPageRoleChangeTests : BunitContext
 		pending.SetResult(Result.Ok());
 		cut.WaitForAssertion(() => cut.Find("button[aria-label='Assign Auditor to Grace Hopper']")
 			.HasAttribute("disabled").Should().BeFalse());
+	}
+
+	[Fact]
+	public async Task Dispose_WhileChangeRunsThenChangeSucceeds_StopsWithoutReloadingOrThrowing()
+	{
+		// Arrange
+		TaskCompletionSource<Result> pending = new();
+		_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+			.Returns(pending.Task);
+		IRenderedComponent<UsersPage> cut = RenderLoaded();
+		Task click = cut.Find("button[aria-label='Assign Editor to Grace Hopper']").ClickAsync(new MouseEventArgs());
+
+		// Act
+		await DisposeComponentsAsync();
+		pending.SetResult(Result.Ok());
+		await click;
+
+		// Assert
+		Exception? unhandled = Renderer.UnhandledException.IsCompleted ? await Renderer.UnhandledException : null;
+		unhandled.Should().BeNull();
+		await _managementApi.Received(1).ListUsersAsync(Arg.Any<CancellationToken>());
 	}
 
 	private IRenderedComponent<UsersPage> RenderLoaded()
