@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.40](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.40) | 2026-12-08 | fix(users): Never remember a blank identifier from an open circuit | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-246-fix-users-never-remember-a-blank-identifier-from-an-open-circuit.md) |
 | [v0.1.39](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.39) | 2026-12-08 | feat(users): Assign and remove Roles | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-241-feat-users-assign-and-remove-roles.md) |
 | [v0.1.38](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.38) | 2026-12-08 | test(auth): Check header sign-in on every mapped page and endpoint | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-242-test-auth-check-header-sign-in-on-every-mapped-page-and-endpoint.md) |
 | [v0.1.37](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.37) | 2026-12-08 | fix(workshop): Wait for the pushed head before merging, and keep an unfenced review | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-237-fix-workshop-wait-for-the-pushed-head-before-merging-and-keep-an-unfenced-review.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.33](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.33) | 2026-12-08 | test(users): Tighten the Users list tests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-226-test-users-tighten-the-users-list-tests.md) |
 | [v0.1.32](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.32) | 2026-12-08 | fix(workshop): Mark a job merged when a person merges its pull request | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-222-fix-workshop-mark-a-job-merged-when-a-person-merges-its-pull-request.md) |
 | [v0.1.31](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.31) | 2026-12-08 | fix(users): Tidy the Users page and its list | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-216-fix-users-tidy-the-users-page-and-its-list.md) |
-| [v0.1.30](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.30) | 2026-12-08 | fix(auth): Still sign out of Auth0 when Sign out is the request that finds a removal | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-209-fix-auth-still-sign-out-of-auth0-when-sign-out-is-the-request-that-finds-a-removal.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
