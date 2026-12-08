@@ -7,8 +7,8 @@
 // Project Name :  UI.Tests.Unit
 // =============================================
 
-using System.Diagnostics.CodeAnalysis;
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Security.Claims;
 
 using Domain.Abstractions;
