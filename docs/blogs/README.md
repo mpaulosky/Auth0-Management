@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-08 | [test(auth): Tighten the header sign-in guard's endpoint checks](2026-12-08-pr-279-test-auth-tighten-the-header-sign-in-guard-s-endpoint-checks.md) | release,automation |
 | 2026-12-08 | [fix(users): Age the Users and Roles cache by elapsed time and log a failed load](2026-12-08-pr-275-fix-users-age-the-users-and-roles-cache-by-elapsed-time-and-log-a-failed-load.md) | release,automation |
 | 2026-12-08 | [fix(users): End access when a Role change finds the caller's Admin Role gone](2026-12-08-pr-265-fix-users-end-access-when-a-role-change-finds-the-caller-s-admin-role-gone.md) | release,automation |
 | 2026-12-08 | [feat(users): Refuse to remove the Admin Role from its last member](2026-12-08-pr-264-feat-users-refuse-to-remove-the-admin-role-from-its-last-member.md) | release,automation |
