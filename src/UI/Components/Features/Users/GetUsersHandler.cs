@@ -19,23 +19,36 @@ namespace UI.Components.Features.Users;
 ///   plus one per Role, however many Users the Tenant has. Each call may take several paged requests.
 /// </remarks>
 /// <param name="managementApi">The Management API boundary.</param>
-public sealed class GetUsersHandler(IManagementApi managementApi)
+/// <param name="usersCache">
+///   Keeps the result for <see cref="UsersAndRolesCache.Duration" />, shared by every Admin; without it, each call
+///   reads the Tenant.
+/// </param>
+public sealed class GetUsersHandler(IManagementApi managementApi, UsersAndRolesCache? usersCache = null)
 {
 	/// <summary>
 	///   Lists every User, in the order the Management API returns them, each with their Role names sorted by name, and
 	///   every Role, sorted by name.
 	/// </summary>
 	/// <param name="query">The query, which carries nothing.</param>
-	/// <param name="cancellationToken">Cancels the Management API calls.</param>
+	/// <param name="cancellationToken">
+	///   Cancels the Management API calls, or with the cache, only this caller's wait for the shared load.
+	/// </param>
 	/// <returns>
 	///   Every User with their Roles and every Role, including one no one holds, or the first failed Management API call's failure, with its code and message.
 	///   A Role member missing from the Users list, such as one past Auth0's 1,000-User limit, is left out.
+	///   With the cache, a successful result up to <see cref="UsersAndRolesCache.Duration" /> old.
 	/// </returns>
-	public async Task<Result<UsersAndRoles>> HandleAsync(GetUsersQuery query,
-		CancellationToken cancellationToken)
+	public Task<Result<UsersAndRoles>> HandleAsync(GetUsersQuery query, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(query);
 
+		return usersCache is null
+			? LoadAsync(cancellationToken)
+			: usersCache.GetOrLoadAsync(LoadAsync, cancellationToken);
+	}
+
+	private async Task<Result<UsersAndRoles>> LoadAsync(CancellationToken cancellationToken)
+	{
 		Result<IReadOnlyList<UserSummary>> users =
 			await managementApi.ListUsersAsync(cancellationToken).ConfigureAwait(false);
 		if (users.Failure)
