@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.50">v0.1.50</a></td>
+                <td>2026-12-08</td>
+                <td>test(auth): Assert the antiforgery refusal in the guard&#x27;s refused-token test</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-292-test-auth-assert-the-antiforgery-refusal-in-the-guard-s-refused-token-test.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.49">v0.1.49</a></td>
                 <td>2026-12-08</td>
                 <td>fix(users): Skip blank member ids in the last-Admin guard</td>
@@ -282,12 +288,6 @@
                 <td>feat(users): Cache Users and Roles</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-251-feat-users-cache-users-and-roles.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.40">v0.1.40</a></td>
-                <td>2026-12-08</td>
-                <td>fix(users): Never remember a blank identifier from an open circuit</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-246-fix-users-never-remember-a-blank-identifier-from-an-open-circuit.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.50</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-292-test-auth-assert-the-antiforgery-refusal-in-the-guard-s-refused-token-test.md">test(auth): Assert the antiforgery refusal in the guard&#x27;s refused-token test</a></h3>
+              <p class="post-excerpt">The guard&#x27;s refused-token test now checks the refusal itself, so an unrelated 404 or 500 can&#x27;t make it pass. Test-only: nothing under src/ changes.</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/292">PR #292</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.49</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-251-feat-users-cache-users-and-roles.md">feat(users): Cache Users and Roles</a></h3>
               <p class="post-excerpt">The Users page (/admin/users) reads every User of the Tenant with their Roles, and every Role, from the Management API on each load. This job keeps that one read, GetUsersHandler&#x27;s UsersAndRoles, in…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/251">PR #251</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.40</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-246-fix-users-never-remember-a-blank-identifier-from-an-open-circuit.md">fix(users): Never remember a blank identifier from an open circuit</a></h3>
-              <p class="post-excerpt">When an open circuit&#x27;s revalidation finds that an Admin is no longer valid, AdminRevalidatingAuthenticationStateProvider remembers the User in AdminRemovals, so their next request ends the cookie…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/246">PR #246</a></p>
             </article>
           </li>
         </ul>

@@ -250,10 +250,10 @@ public partial class HeaderSignInGuardTests : IClassFixture<NoTestAuthWebApplica
 	}
 
 	[Theory]
-	[InlineData(ThemeEndpoints.Path)]
-	[InlineData(PaletteEndpoints.Path)]
-	[InlineData(AuthenticationEndpoints.LogoutPath)]
-	public async Task ShouldHaveReachedTheEndpoint_RefusedAntiforgeryToken_Fails(string path)
+	[InlineData(ThemeEndpoints.Path, "/profile")]
+	[InlineData(PaletteEndpoints.Path, "/profile")]
+	[InlineData(AuthenticationEndpoints.LogoutPath, "/")]
+	public async Task ShouldHaveReachedTheEndpoint_RefusedAntiforgeryToken_Fails(string path, string refusalLocation)
 	{
 		// Arrange
 		MappedEndpoint endpoint = MappedEndpoints(_factory)
@@ -265,6 +265,10 @@ public partial class HeaderSignInGuardTests : IClassFixture<NoTestAuthWebApplica
 		await ScrapeAntiforgeryTokenAsync(client);
 		string otherToken = await ScrapeAntiforgeryTokenAsync(otherClient);
 		using HttpResponseMessage response = await SendAsync(client, endpoint, otherToken);
+		response.StatusCode.Should()
+			.Be(HttpStatusCode.Found, "{0} must answer a refused token with its refusal redirect", endpoint);
+		(response.Headers.Location?.OriginalString).Should()
+			.Be(refusalLocation, "{0} must redirect a refused token to its refusal location", endpoint);
 
 		// Act
 		Action act = () => ShouldHaveReachedTheEndpoint(response, endpoint);
