@@ -8,6 +8,7 @@
 // =============================================
 
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 
 using Domain.Abstractions;
 
@@ -25,6 +26,15 @@ public class UsersAndRolesCacheTests
 	private static readonly DateTimeOffset s_now = new(2026, 12, 7, 9, 0, 0, TimeSpan.Zero);
 
 	private readonly SettableTimeProvider _timeProvider = new(s_now);
+
+	/// <summary>How a load of the Users and Roles fails in a test.</summary>
+	[SuppressMessage(
+		"Maintainability", "CA1515", Justification = "It types the public theory's parameter, so it must be public.")]
+	public enum LoadFailure
+	{
+		FailedResult,
+		ThrownException,
+	}
 
 	[Theory]
 	[InlineData(0, 1)]
@@ -51,22 +61,26 @@ public class UsersAndRolesCacheTests
 	}
 
 	[Theory]
-	[InlineData("failed Result")]
-	[InlineData("exception")]
-	public async Task GetOrLoadAsync_LoadFails_NextCallLoadsAgain(string failure)
+	[InlineData(LoadFailure.FailedResult)]
+	[InlineData(LoadFailure.ThrownException)]
+	public async Task GetOrLoadAsync_LoadFails_NextCallLoadsAgain(LoadFailure failure)
 	{
 		// Arrange
 		UsersAndRolesCache cache = new(_timeProvider, NullLogger<UsersAndRolesCache>.Instance);
 		InvalidOperationException thrown = new("the load failed");
 		CountingLoad load = new(_ => Task.FromResult(Ok("auth0|ada")));
-		CountingLoad failingLoad = new(_ => failure == "exception"
-			? Task.FromException<Result<UsersAndRoles>>(thrown)
-			: Task.FromResult(Result.Fail<UsersAndRoles>(ManagementApiErrors.Unavailable, "Auth0 is unavailable.")));
+		CountingLoad failingLoad = new(_ => failure switch
+		{
+			LoadFailure.FailedResult =>
+				Task.FromResult(Result.Fail<UsersAndRoles>(ManagementApiErrors.Unavailable, "Auth0 is unavailable.")),
+			LoadFailure.ThrownException => Task.FromException<Result<UsersAndRoles>>(thrown),
+			_ => throw new ArgumentOutOfRangeException(nameof(failure), failure, null),
+		});
 
 		// Act
 		Func<Task<Result<UsersAndRoles>>> first = () =>
 			cache.GetOrLoadAsync(failingLoad.RunAsync, TestContext.Current.CancellationToken);
-		if (failure == "exception")
+		if (failure == LoadFailure.ThrownException)
 		{
 			(await first.Should().ThrowAsync<InvalidOperationException>()).Which.Should().BeSameAs(thrown);
 		}
