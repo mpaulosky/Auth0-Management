@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.80](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.80) | 2026-12-08 | feat(workshop): Screenshot the Users page after a failed reload | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-369-feat-workshop-screenshot-the-users-page-after-a-failed-reload.md) |
 | [v0.1.79](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.79) | 2026-12-08 | refactor(users): List the Forbidden caller lookup among the ways Admin access ends | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-368-refactor-users-list-the-forbidden-caller-lookup-among-the-ways-admin-access-ends.md) |
 | [v0.1.78](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.78) | 2026-12-08 | docs(workshop): Split protected-path work into its own manual-run issue | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-364-docs-workshop-split-protected-path-work-into-its-own-manual-run-issue.md) |
 | [v0.1.77](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.77) | 2026-12-08 | fix(users): Log an Error when a Forbidden caller lookup ends an Admin's access | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-363-fix-users-log-an-error-when-a-forbidden-caller-lookup-ends-an-admin-s-access.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.73](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.73) | 2026-12-08 | fix(users): Map a 404 without inexistent_user on a Role change to Role.NotFound | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-353-fix-users-map-a-404-without-inexistent-user-on-a-role-change-to-role-notfound.md) |
 | [v0.1.72](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.72) | 2026-12-08 | feat(users): Record no ID token issue time when the Auth0 SDK rejects the token | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-347-feat-users-record-no-id-token-issue-time-when-the-auth0-sdk-rejects-the-token.md) |
 | [v0.1.71](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.71) | 2026-12-08 | feat(preview): Fail the Users reload once after a Role change to a made-up User | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-349-feat-preview-fail-the-users-reload-once-after-a-role-change-to-a-made-up-user.md) |
-| [v0.1.70](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.70) | 2026-12-08 | fix(users): Keep the User row stripes steady when the Role-change alert shows | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-343-fix-users-keep-the-user-row-stripes-steady-when-the-role-change-alert-shows.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
