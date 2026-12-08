@@ -186,7 +186,7 @@ public class RemoveRoleHandlerTests
 			new ResultError(RoleChangeErrors.LastAdminRemoval, RoleChangeErrors.LastAdminRemovalMessage));
 		result.Error!.Code.Should().Be("Role.LastAdminRemoval");
 		result.Error.Message.Should()
-			.Be("You can't remove the Admin Role from its last member, so the Tenant keeps an Admin.");
+			.Be("You can't remove the Admin Role from the last User who holds it, so the Tenant keeps an Admin.");
 		await _managementApi.DidNotReceive()
 			.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
 	}
