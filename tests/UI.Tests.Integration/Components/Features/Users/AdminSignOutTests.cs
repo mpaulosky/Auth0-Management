@@ -177,5 +177,15 @@ public class AdminSignOutTests : IClassFixture<NoTestAuthWebApplicationFactory>
 		{
 			return Task.FromResult(Result.Ok<IReadOnlyList<RoleSummary>>([]));
 		}
+
+		public Task<Result> AssignRoleAsync(string userId, string roleId, CancellationToken cancellationToken)
+		{
+			throw new InvalidOperationException("This test doesn't change Roles.");
+		}
+
+		public Task<Result> RemoveRoleAsync(string userId, string roleId, CancellationToken cancellationToken)
+		{
+			throw new InvalidOperationException("This test doesn't change Roles.");
+		}
 	}
 }

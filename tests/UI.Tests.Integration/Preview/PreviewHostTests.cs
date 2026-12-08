@@ -80,6 +80,37 @@ public class PreviewHostTests
 	}
 
 	[Theory]
+	[InlineData("assign")]
+	[InlineData("remove")]
+	public async Task AssignRoleAsyncAndRemoveRoleAsync_PreviewUser_ChangeShowsInRoleMembers(string change)
+	{
+		// Arrange
+		await using PreviewHost host = PreviewHost.Start(0);
+		IManagementApi managementApi = host.Services.GetRequiredService<IManagementApi>();
+		CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+		// Alan holds no Role and Ada is an Admin, so each change shows against the made-up data.
+		string userId = change == "assign" ? "auth0|noroles" : "auth0|ada";
+		string roleId = change == "assign" ? "rol_editor" : "rol_admin";
+
+		// Act
+		Result result = change == "assign"
+			? await managementApi.AssignRoleAsync(userId, roleId, cancellationToken)
+			: await managementApi.RemoveRoleAsync(userId, roleId, cancellationToken);
+
+		// Assert
+		result.Success.Should().BeTrue();
+		Result<IReadOnlyList<UserSummary>> members = await managementApi.ListRoleMembersAsync(roleId, cancellationToken);
+		bool isMember = members.Value!.Any(member => member.Id == userId);
+		isMember.Should().Be(change == "assign");
+		await using PreviewHost otherHost = PreviewHost.Start(0);
+		IManagementApi otherManagementApi = otherHost.Services.GetRequiredService<IManagementApi>();
+		Result<IReadOnlyList<UserSummary>> otherMembers =
+			await otherManagementApi.ListRoleMembersAsync(roleId, cancellationToken);
+		otherMembers.Value!.Any(member => member.Id == userId).Should()
+			.Be(change == "remove", "each instance keeps its own copy of the made-up memberships");
+	}
+
+	[Theory]
 	[InlineData("http://127.0.0.1:5102", true, 5102)]
 	[InlineData("http://localhost:5102", true, 5102)]
 	[InlineData("http://0.0.0.0:5102", false, 0)]
