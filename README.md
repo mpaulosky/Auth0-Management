@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.39](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.39) | 2026-12-08 | feat(users): Assign and remove Roles | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-241-feat-users-assign-and-remove-roles.md) |
 | [v0.1.38](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.38) | 2026-12-08 | test(auth): Check header sign-in on every mapped page and endpoint | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-242-test-auth-check-header-sign-in-on-every-mapped-page-and-endpoint.md) |
 | [v0.1.37](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.37) | 2026-12-08 | fix(workshop): Wait for the pushed head before merging, and keep an unfenced review | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-237-fix-workshop-wait-for-the-pushed-head-before-merging-and-keep-an-unfenced-review.md) |
 | [v0.1.36](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.36) | 2026-12-08 | fix(users): Refuse a sign-in issued before the Admin Role was removed | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-235-fix-users-refuse-a-sign-in-issued-before-the-admin-role-was-removed.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.32](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.32) | 2026-12-08 | fix(workshop): Mark a job merged when a person merges its pull request | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-222-fix-workshop-mark-a-job-merged-when-a-person-merges-its-pull-request.md) |
 | [v0.1.31](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.31) | 2026-12-08 | fix(users): Tidy the Users page and its list | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-216-fix-users-tidy-the-users-page-and-its-list.md) |
 | [v0.1.30](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.30) | 2026-12-08 | fix(auth): Still sign out of Auth0 when Sign out is the request that finds a removal | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-209-fix-auth-still-sign-out-of-auth0-when-sign-out-is-the-request-that-finds-a-removal.md) |
-| [v0.1.29](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.29) | 2026-12-08 | fix(users): Refuse an old Admin cookie replayed after a new sign-in | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-208-fix-users-refuse-an-old-admin-cookie-replayed-after-a-new-sign-in.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
