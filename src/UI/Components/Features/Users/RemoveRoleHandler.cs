@@ -50,10 +50,9 @@ public sealed class RemoveRoleHandler(IManagementApi managementApi, IValidator<R
 	///   recorded in <see cref="AdminRemovals" />), <c>ManagementApi.Forbidden</c> with its code and message when the
 	///   lookup of the caller's Roles is forbidden (also recorded in <see cref="AdminRemovals" />),
 	///   <see cref="RoleChangeErrors.OwnAdminRemoval" /> when the caller would remove their own Admin Role,
-	///   <see cref="RoleChangeErrors.LastAdminRemoval" /> when no User other than this one, with a non-blank id, holds
-	///   the Admin Role, or the
-	///   failed Management API call's failure (the caller, Role or Role's Users lookup, or the removal), with its code
-	///   and message.
+	///   <see cref="RoleChangeErrors.LastAdminRemoval" /> when no other User with a non-blank id holds the Admin Role, or
+	///   the failed Management API call's failure (the caller, Role or Role's Users lookup, or the removal), with its
+	///   code and message.
 	/// </returns>
 	public async Task<Result> HandleAsync(RemoveRoleCommand command, ClaimsPrincipal admin,
 		CancellationToken cancellationToken)
