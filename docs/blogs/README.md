@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-08 | [test(users): Assert the cache's load failure message template](2026-12-08-pr-302-test-users-assert-the-cache-s-load-failure-message-template.md) | release,automation |
 | 2026-12-08 | [refactor(users): Say that overlapping removals can still pass the last-Admin guard](2026-12-08-pr-300-refactor-users-say-that-overlapping-removals-can-still-pass-the-last-admin-guard.md) | release,automation |
 | 2026-12-08 | [test(users): Tighten two Users tests left by #221](2026-12-08-pr-297-test-users-tighten-two-users-tests-left-by-221.md) | release,automation |
 | 2026-12-08 | [fix(users): Reword the last-Admin removal message without 'member'](2026-12-08-pr-291-fix-users-reword-the-last-admin-removal-message-without-member.md) | release,automation |
