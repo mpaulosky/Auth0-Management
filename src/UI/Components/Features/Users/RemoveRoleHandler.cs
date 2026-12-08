@@ -47,7 +47,8 @@ public sealed class RemoveRoleHandler(IManagementApi managementApi, IValidator<R
 	///   claims, or whom the Tenant no longer assigns the Admin Role or no longer has (these two Tenant cases are
 	///   recorded in <see cref="AdminRemovals" />),
 	///   <see cref="RoleChangeErrors.OwnAdminRemoval" /> when the caller would remove their own Admin Role,
-	///   <see cref="RoleChangeErrors.LastAdminRemoval" /> when no member other than the User holds the Admin Role, or the
+	///   <see cref="RoleChangeErrors.LastAdminRemoval" /> when no member other than the User, with a non-blank id, holds
+	///   the Admin Role, or the
 	///   failed Management API call's failure (the caller, Role or member lookup, or the removal), with its code and
 	///   message.
 	/// </returns>
@@ -130,7 +131,9 @@ public sealed class RemoveRoleHandler(IManagementApi managementApi, IValidator<R
 			return Result.Fail(error.Code, error.Message);
 		}
 
+		// A member without an id can't be shown to hold the Role, so it doesn't count: the guard fails closed.
 		bool anotherMember = (members.Value ?? []).Any(member =>
+			!string.IsNullOrWhiteSpace(member.Id) &&
 			!string.Equals(member.Id, command.UserId, StringComparison.Ordinal));
 
 		return anotherMember
