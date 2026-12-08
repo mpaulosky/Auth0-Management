@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.30">v0.1.30</a></td>
+                <td>2026-12-08</td>
+                <td>fix(auth): Still sign out of Auth0 when Sign out is the request that finds a removal</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-209-fix-auth-still-sign-out-of-auth0-when-sign-out-is-the-request-that-finds-a-removal.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.29">v0.1.29</a></td>
                 <td>2026-12-08</td>
                 <td>fix(users): Refuse an old Admin cookie replayed after a new sign-in</td>
@@ -282,12 +288,6 @@
                 <td>docs(claude): Trim CLAUDE.md and move the script notes to factory/</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-177-docs-claude-trim-claude-md-and-move-the-script-notes-to-factory.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.20">v0.1.20</a></td>
-                <td>2026-12-07</td>
-                <td>feat(users): List Users with their Roles</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-165-feat-users-list-users-with-their-roles.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.30</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-209-fix-auth-still-sign-out-of-auth0-when-sign-out-is-the-request-that-finds-a-removal.md">fix(auth): Still sign out of Auth0 when Sign out is the request that finds a removal</a></h3>
+              <p class="post-excerpt">The cookie scheme&#x27;s OnValidatePrincipal wrapper in UsersFeature runs AdminSessionValidator on every request, including POST /authentication/logout. When an Admin&#x27;s removal is remembered in…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/209">PR #209</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.29</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-177-docs-claude-trim-claude-md-and-move-the-script-notes-to-factory.md">docs(claude): Trim CLAUDE.md and move the script notes to factory/</a></h3>
               <p class="post-excerpt">The root CLAUDE.md goes from 11,196 to 7,715 characters.</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/177">PR #177</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-07">7 Dec 2026</time><span class="post-tag">v0.1.20</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-165-feat-users-list-users-with-their-roles.md">feat(users): List Users with their Roles</a></h3>
-              <p class="post-excerpt">An Admin sees every User of the Tenant, with their name, email and Roles, on a new Users page at /admin/users in the existing Users slice (src/UI/Components/Features/Users/). A new GetUsersQuery and…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/165">PR #165</a></p>
             </article>
           </li>
         </ul>
