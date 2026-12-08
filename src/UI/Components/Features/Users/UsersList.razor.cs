@@ -234,6 +234,7 @@ public sealed partial class UsersList
 		ManagementApiErrors.Forbidden => ManagementApiErrors.ForbiddenMessage,
 		ManagementApiErrors.Unavailable => ManagementApiErrors.UnavailableMessage,
 		RoleChangeErrors.OwnAdminRemoval => RoleChangeErrors.OwnAdminRemovalMessage,
+		RoleChangeErrors.LastAdminRemoval => RoleChangeErrors.LastAdminRemovalMessage,
 		RoleChangeErrors.AdminRequired => RoleChangeErrors.AdminRequiredMessage,
 		RoleChangeErrors.UserIdRequired => RoleChangeErrors.UserIdRequiredMessage,
 		RoleChangeErrors.RoleIdRequired => RoleChangeErrors.RoleIdRequiredMessage,
