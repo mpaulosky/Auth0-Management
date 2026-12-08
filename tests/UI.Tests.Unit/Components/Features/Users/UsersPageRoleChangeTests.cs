@@ -32,6 +32,11 @@ public class UsersPageRoleChangeTests : BunitContext
 {
 	private const string BoundaryText = "auth0-own-error-text-8c2e";
 
+	private const string RoleChangedListNotRefreshedMessage =
+		"The Role was changed, but the list couldn't be refreshed. Try again later.";
+
+	private const string GenericLoadFailureMessage = "The Users couldn't be loaded. Try again later.";
+
 	private static readonly UserSummary s_admin = new("auth0|admin", "Ada Admin", "ada@example.com");
 	private static readonly UserSummary s_grace = new("auth0|grace", "Grace Hopper", "grace@example.com");
 	private static readonly UserSummary s_noName = new("auth0|noname", null, "noname@example.com");
@@ -150,6 +155,47 @@ public class UsersPageRoleChangeTests : BunitContext
 
 		await _managementApi.Received(2).ListUsersAsync(Arg.Any<CancellationToken>());
 		cut.FindAll("[role='alert']").Should().BeEmpty();
+	}
+
+	[Theory]
+	[MemberData(nameof(Changes))]
+	public async Task ClickRoleButton_ChangeSucceedsButReloadFails_KeepsListAndShowsRoleChangedMessage(string change)
+	{
+		// Arrange
+		SetUsersThen(UsersLoaded(), UsersFailed());
+		IRenderedComponent<UsersPage> cut = RenderLoaded();
+		string label = change == "assign" ? "Assign Editor to Grace Hopper" : "Remove Viewer from Grace Hopper";
+
+		// Act
+		await cut.Find($"button[aria-label='{label}']").ClickAsync(new MouseEventArgs());
+
+		// Assert
+		cut.WaitForAssertion(() => cut.FindAll("[role='alert']").Should().ContainSingle());
+		string alert = cut.Find("[role='alert']").TextContent;
+		alert.Should().Contain(RoleChangedListNotRefreshedMessage)
+			.And.NotContain(ManagementApiErrors.UnavailableMessage)
+			.And.NotContain(GenericLoadFailureMessage);
+		cut.FindAll("tbody tr").Should().HaveCount(4);
+		cut.Markup.Should().NotContain(BoundaryText);
+	}
+
+	[Fact]
+	public async Task ClickRoleButton_AfterReloadFailedThenChangeAndReloadSucceed_ClearsRoleChangedMessage()
+	{
+		// Arrange
+		SetUsersThen(UsersLoaded(), UsersFailed(), UsersLoaded());
+		IRenderedComponent<UsersPage> cut = RenderLoaded();
+		await cut.Find("button[aria-label='Assign Editor to Grace Hopper']").ClickAsync(new MouseEventArgs());
+		cut.WaitForAssertion(() => cut.Find("[role='alert']").TextContent.Should()
+			.Contain(RoleChangedListNotRefreshedMessage));
+
+		// Act
+		await cut.Find("button[aria-label='Assign Auditor to Grace Hopper']").ClickAsync(new MouseEventArgs());
+
+		// Assert
+		cut.WaitForAssertion(() => cut.FindAll("[role='alert']").Should().BeEmpty());
+		cut.FindAll("tbody tr").Should().HaveCount(4);
+		await _managementApi.Received(3).ListUsersAsync(Arg.Any<CancellationToken>());
 	}
 
 	[Fact]
@@ -283,6 +329,19 @@ public class UsersPageRoleChangeTests : BunitContext
 		ManagementApiErrors.RateLimited => ManagementApiErrors.RateLimitedMessage,
 		_ => ManagementApiErrors.UnavailableMessage,
 	};
+
+	private static Result<IReadOnlyList<UserSummary>> UsersLoaded() =>
+		Result.Ok<IReadOnlyList<UserSummary>>([s_admin, s_grace, s_noName, s_bare]);
+
+	private static Result<IReadOnlyList<UserSummary>> UsersFailed() =>
+		Result.Fail<IReadOnlyList<UserSummary>>(ManagementApiErrors.Unavailable, BoundaryText);
+
+	// ListUsersAsync answers each call with the next result in turn, repeating the last.
+	private void SetUsersThen(
+		Result<IReadOnlyList<UserSummary>> first, params Result<IReadOnlyList<UserSummary>>[] then)
+	{
+		_managementApi.ListUsersAsync(Arg.Any<CancellationToken>()).Returns(first, then);
+	}
 
 	private void SetMembers(RoleSummary role, params UserSummary[] members)
 	{
