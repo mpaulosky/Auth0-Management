@@ -35,7 +35,12 @@ public class AdminSessionValidatorTests
 	private readonly IManagementApi _managementApi = Substitute.For<IManagementApi>();
 	private readonly IAuthenticationService _authenticationService = Substitute.For<IAuthenticationService>();
 	private readonly SettableTimeProvider _timeProvider = new(s_now);
-	private readonly AdminRemovals _removals = new();
+	private readonly AdminRemovals _removals;
+
+	public AdminSessionValidatorTests()
+	{
+		_removals = new AdminRemovals(_timeProvider);
+	}
 
 	public static TheoryData<string> OtherFailures => new()
 	{
@@ -137,13 +142,68 @@ public class AdminSessionValidatorTests
 	}
 
 	[Fact]
-	public async Task ValidatePrincipalAsync_RemovalRemembered_RejectsWithoutCallingManagementApi()
+	public async Task ValidatePrincipalAsync_OldAdminTicketReplayedAfterNewSignIn_RejectsWithoutCallingManagementApi()
 	{
 		// Arrange
 		SetAdminStillMember();
-		_removals.Remember(AdminUserId);
+		AdminSessionValidator validator = CreateValidator();
+		AuthenticationProperties oldProperties = new();
+		await validator.SigningInAsync(SigningInContext(CookieAdmin(), oldProperties));
+		AuthenticationTicket oldTicket = new(CookieAdmin(), oldProperties,
+			CookieAuthenticationDefaults.AuthenticationScheme);
+		RememberRemovalAt(s_now + TimeSpan.FromMinutes(1));
+		_timeProvider.Now = s_now + TimeSpan.FromMinutes(2);
+		await validator.SigningInAsync(SigningInContext(CookieViewer(), new AuthenticationProperties()));
+		_timeProvider.Now = s_now + TimeSpan.FromMinutes(3);
+		CookieValidatePrincipalContext replay = ValidateContext(oldTicket);
+
+		// Act
+		await validator.ValidatePrincipalAsync(replay);
+
+		// Assert
+		replay.Principal.Should().BeNull();
+		await _authenticationService.Received(1).SignOutAsync(replay.HttpContext,
+			CookieAuthenticationDefaults.AuthenticationScheme, Arg.Any<AuthenticationProperties?>());
+		_managementApi.ReceivedCalls().Should().BeEmpty();
+	}
+
+	[Theory]
+	[InlineData("no recorded sign-in")]
+	[InlineData("recorded sign-in that doesn't parse")]
+	[InlineData("signed in before the removal")]
+	[InlineData("signed in at the removal")]
+	[InlineData("signed in again, then removed again")]
+	public async Task ValidatePrincipalAsync_RemovalRemembered_RejectsWithoutCallingManagementApi(string scenario)
+	{
+		// Arrange
+		SetAdminStillMember();
 		AuthenticationProperties properties = new();
 		properties.Items[AdminSessionValidator.LastCheckItemKey] = s_now.ToString("O", CultureInfo.InvariantCulture);
+		switch (scenario)
+		{
+			case "no recorded sign-in":
+				RememberRemovalAt(s_now);
+				break;
+			case "recorded sign-in that doesn't parse":
+				RememberRemovalAt(s_now);
+				properties.Items[AdminSessionValidator.SignedInItemKey] = "not a time";
+				break;
+			case "signed in before the removal":
+				RecordSignIn(properties, s_now - TimeSpan.FromMinutes(5));
+				RememberRemovalAt(s_now - TimeSpan.FromMinutes(1));
+				break;
+			case "signed in at the removal":
+				RecordSignIn(properties, s_now - TimeSpan.FromMinutes(1));
+				RememberRemovalAt(s_now - TimeSpan.FromMinutes(1));
+				break;
+			default:
+				RememberRemovalAt(s_now - TimeSpan.FromMinutes(5));
+				RecordSignIn(properties, s_now - TimeSpan.FromMinutes(3));
+				RememberRemovalAt(s_now - TimeSpan.FromMinutes(1));
+				break;
+		}
+
+		_timeProvider.Now = s_now;
 		CookieValidatePrincipalContext context = ValidateContext(new AuthenticationTicket(CookieAdmin(), properties,
 			CookieAuthenticationDefaults.AuthenticationScheme));
 
@@ -151,8 +211,87 @@ public class AdminSessionValidatorTests
 		await CreateValidator().ValidatePrincipalAsync(context);
 
 		// Assert
-		context.Principal.Should().BeNull();
+		context.Principal.Should().BeNull(scenario);
 		await _authenticationService.Received(1).SignOutAsync(context.HttpContext,
+			CookieAuthenticationDefaults.AuthenticationScheme, Arg.Any<AuthenticationProperties?>());
+		_managementApi.ReceivedCalls().Should().BeEmpty(scenario);
+	}
+
+	[Theory]
+	[InlineData("as issued")]
+	[InlineData("renewed later")]
+	public async Task ValidatePrincipalAsync_SignedInAfterRemoval_KeepsPrincipalWithoutCallingManagementApi(
+		string scenario)
+	{
+		// Arrange
+		SetAdminStillMember();
+		AdminSessionValidator validator = CreateValidator();
+		RememberRemovalAt(s_now);
+		_timeProvider.Now = s_now + TimeSpan.FromMinutes(1);
+		AuthenticationProperties properties = new() { IssuedUtc = _timeProvider.Now };
+		await validator.SigningInAsync(SigningInContext(CookieAdmin(), properties));
+		if (scenario == "renewed later")
+		{
+			// As the cookie handler renews a ticket: a new IssuedUtc, and the Items copied unchanged.
+			properties = new AuthenticationProperties(new Dictionary<string, string?>(properties.Items))
+			{
+				IssuedUtc = s_now + TimeSpan.FromMinutes(4),
+			};
+		}
+
+		_timeProvider.Now = s_now + TimeSpan.FromMinutes(5);
+		ClaimsPrincipal principal = CookieAdmin();
+		CookieValidatePrincipalContext context = ValidateContext(new AuthenticationTicket(principal, properties,
+			CookieAuthenticationDefaults.AuthenticationScheme));
+
+		// Act
+		await validator.ValidatePrincipalAsync(context);
+
+		// Assert
+		context.Principal.Should().BeSameAs(principal, scenario);
+		_managementApi.ReceivedCalls().Should().BeEmpty(scenario);
+		await _authenticationService.DidNotReceiveWithAnyArgs()
+			.SignOutAsync(default!, default, default);
+	}
+
+	[Fact]
+	public async Task ValidatePrincipalAsync_TicketRenewedAfterConcurrentRemoval_RejectsWithoutCallingManagementApi()
+	{
+		// Arrange
+		SetAdminStillMember();
+		_managementApi.When(api => api.ListUserRolesAsync(AdminUserId, Arg.Any<CancellationToken>())).Do(_ =>
+		{
+			// An open circuit or another request removes the User while this check waits on the Management API.
+			RememberRemovalAt(s_now + TimeSpan.FromMinutes(1));
+		});
+		AuthenticationProperties properties = new() { IssuedUtc = s_now - TimeSpan.FromHours(1) };
+		RecordSignIn(properties, s_now - TimeSpan.FromHours(1));
+		properties.Items[AdminSessionValidator.LastCheckItemKey] =
+			(s_now - s_interval).ToString("O", CultureInfo.InvariantCulture);
+		ClaimsPrincipal principal = CookieAdmin();
+		AdminSessionValidator validator = CreateValidator();
+		CookieValidatePrincipalContext first = ValidateContext(new AuthenticationTicket(principal, properties,
+			CookieAuthenticationDefaults.AuthenticationScheme));
+		await validator.ValidatePrincipalAsync(first);
+		_managementApi.ClearReceivedCalls();
+
+		// As the cookie handler renews the first request's ticket: a new IssuedUtc, and the Items copied unchanged.
+		AuthenticationProperties renewed = new(new Dictionary<string, string?>(first.Properties.Items))
+		{
+			IssuedUtc = s_now + TimeSpan.FromMinutes(2),
+		};
+		_timeProvider.Now = s_now + TimeSpan.FromMinutes(3);
+		CookieValidatePrincipalContext replay = ValidateContext(new AuthenticationTicket(CookieAdmin(), renewed,
+			CookieAuthenticationDefaults.AuthenticationScheme));
+
+		// Act
+		await validator.ValidatePrincipalAsync(replay);
+
+		// Assert
+		first.Principal.Should().BeSameAs(principal);
+		first.ShouldRenew.Should().BeTrue();
+		replay.Principal.Should().BeNull();
+		await _authenticationService.Received(1).SignOutAsync(replay.HttpContext,
 			CookieAuthenticationDefaults.AuthenticationScheme, Arg.Any<AuthenticationProperties?>());
 		_managementApi.ReceivedCalls().Should().BeEmpty();
 	}
@@ -261,27 +400,50 @@ public class AdminSessionValidatorTests
 	}
 
 	[Fact]
-	public async Task SigningInAsync_RemovalRemembered_ForgetsRemovalAndRecordsCheck()
+	public async Task SigningInAsync_RemovalRemembered_KeepsRemovalAndRecordsSignInAndCheck()
 	{
 		// Arrange
-		_removals.Remember(AdminUserId);
+		RememberRemovalAt(s_now - TimeSpan.FromMinutes(1));
+		_timeProvider.Now = s_now;
 		AuthenticationProperties properties = new();
-		CookieSigningInContext context = new(CreateHttpContext(), CookieScheme(), new CookieAuthenticationOptions(),
-			CookieAdmin(), properties, new CookieOptions());
+		CookieSigningInContext context = SigningInContext(CookieAdmin(), properties);
 
 		// Act
 		await CreateValidator().SigningInAsync(context);
 
 		// Assert
-		_removals.Contains(AdminUserId).Should().BeFalse();
+		_removals.Contains(AdminUserId).Should().BeTrue();
+		RecordedSignIn(properties).Should().Be(s_now);
 		RecordedCheck(properties).Should().Be(s_now);
 	}
 
 	private static DateTimeOffset? RecordedCheck(AuthenticationProperties properties)
 	{
-		return properties.Items.TryGetValue(AdminSessionValidator.LastCheckItemKey, out string? value) && value is not null
+		return RecordedTime(properties, AdminSessionValidator.LastCheckItemKey);
+	}
+
+	private static DateTimeOffset? RecordedSignIn(AuthenticationProperties properties)
+	{
+		return RecordedTime(properties, AdminSessionValidator.SignedInItemKey);
+	}
+
+	private static DateTimeOffset? RecordedTime(AuthenticationProperties properties, string key)
+	{
+		return properties.Items.TryGetValue(key, out string? value) && value is not null
 			? DateTimeOffset.Parse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind)
 			: null;
+	}
+
+	private static void RecordSignIn(AuthenticationProperties properties, DateTimeOffset time)
+	{
+		properties.Items[AdminSessionValidator.SignedInItemKey] = time.ToString("O", CultureInfo.InvariantCulture);
+	}
+
+	// Moves the clock to the time of the removal, as the removal is recorded at the clock's current time.
+	private void RememberRemovalAt(DateTimeOffset time)
+	{
+		_timeProvider.Now = time;
+		_removals.Remember(AdminUserId);
 	}
 
 	// A cookie's principal carries its Roles under the Auth0 role claim type, as the sign-in stored them, not under
@@ -297,6 +459,17 @@ public class AdminSessionValidatorTests
 		return new ClaimsPrincipal(new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme));
 	}
 
+	// The same User after a sign-in that brought Roles without Admin.
+	private static ClaimsPrincipal CookieViewer()
+	{
+		return new ClaimsPrincipal(new ClaimsIdentity(
+			[
+				new Claim(ClaimTypes.NameIdentifier, AdminUserId),
+				new Claim(Auth0Options.DefaultRoleClaimType, "Viewer"),
+			],
+			CookieAuthenticationDefaults.AuthenticationScheme));
+	}
+
 	private static AuthenticationScheme CookieScheme()
 	{
 		return new AuthenticationScheme(CookieAuthenticationDefaults.AuthenticationScheme, null,
@@ -307,6 +480,12 @@ public class AdminSessionValidatorTests
 	{
 		return new CookieValidatePrincipalContext(CreateHttpContext(), CookieScheme(), new CookieAuthenticationOptions(),
 			ticket);
+	}
+
+	private CookieSigningInContext SigningInContext(ClaimsPrincipal principal, AuthenticationProperties properties)
+	{
+		return new CookieSigningInContext(CreateHttpContext(), CookieScheme(), new CookieAuthenticationOptions(),
+			principal, properties, new CookieOptions());
 	}
 
 	private DefaultHttpContext CreateHttpContext()
