@@ -27,6 +27,9 @@ public sealed partial class UsersList
 
 	private const string GenericChangeFailureMessage = "The Role couldn't be changed. Try again later.";
 
+	private const string ReloadFailureMessage =
+		"The Role was changed, but the list couldn't be refreshed. Try again later.";
+
 	private const string NotSet = "Not set";
 
 	private const string None = "None";
@@ -48,6 +51,9 @@ public sealed partial class UsersList
 	private bool _changing;
 
 	private ResultError? _changeError;
+
+	// The Role change succeeded but the list loaded after it failed, so the list shows what it held before the change.
+	private bool _reloadFailed;
 
 	private string? _errorMessage;
 
@@ -82,7 +88,9 @@ public sealed partial class UsersList
 	protected override async Task OnParametersSetAsync() =>
 		await HasLostAdminAccessAsync().ConfigureAwait(true);
 
-	private async Task LoadAsync()
+	// A reload after a Role change keeps the list it already shows when it fails; only the first load's failure
+	// replaces the list with the load error.
+	private async Task LoadAsync(bool reload = false)
 	{
 		Result<UsersAndRoles> result;
 		try
@@ -104,6 +112,13 @@ public sealed partial class UsersList
 
 		if (result.Failure)
 		{
+			if (reload)
+			{
+				_reloadFailed = true;
+
+				return;
+			}
+
 			_errorMessage = MessageFor(result.Error?.Code);
 
 			return;
@@ -114,7 +129,8 @@ public sealed partial class UsersList
 	}
 
 	// Runs one change at a time: every Role button is disabled while it runs. A success loads the list again, so it
-	// shows what Auth0 now holds; a failure keeps the list and shows the code with its fixed message.
+	// shows what Auth0 now holds, or keeps the list with a fixed message if that load fails; a failure keeps the list
+	// and shows the code with its fixed message.
 	private async Task ChangeRoleAsync(UserWithRoles user, RoleSummary role, bool holds)
 	{
 		if (_changing || _adminAccessLost)
@@ -124,6 +140,7 @@ public sealed partial class UsersList
 
 		_changing = true;
 		_changeError = null;
+		_reloadFailed = false;
 		try
 		{
 			Result result = holds
@@ -146,7 +163,7 @@ public sealed partial class UsersList
 				return;
 			}
 
-			await LoadAsync().ConfigureAwait(true);
+			await LoadAsync(reload: true).ConfigureAwait(true);
 		}
 		catch (OperationCanceledException) when (_loading.IsCancellationRequested)
 		{
