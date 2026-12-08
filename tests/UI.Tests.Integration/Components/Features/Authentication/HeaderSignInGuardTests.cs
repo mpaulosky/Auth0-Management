@@ -16,7 +16,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.AspNetCore.Routing.Constraints;
 using Microsoft.AspNetCore.Routing.Patterns;
 using Microsoft.AspNetCore.StaticAssets;
 using Microsoft.AspNetCore.WebUtilities;
@@ -37,7 +36,7 @@ namespace UI.Tests.Integration.Components.Features.Authentication;
 ///   covered without editing this test.
 /// </summary>
 public partial class HeaderSignInGuardTests : IClassFixture<NoTestAuthWebApplicationFactory>,
-	IClassFixture<TestOnlyEndpointsFixture>
+	IClassFixture<TestOnlyEndpointsFixture>, IClassFixture<GuardFailureEndpointsFixture>
 {
 	private const string AlternateRoleClaimType = "https://auth0-management-app/roles";
 
@@ -56,13 +55,18 @@ public partial class HeaderSignInGuardTests : IClassFixture<NoTestAuthWebApplica
 
 	private readonly TestOnlyEndpointsFixture _testOnlyEndpoints;
 
-	public HeaderSignInGuardTests(NoTestAuthWebApplicationFactory factory, TestOnlyEndpointsFixture testOnlyEndpoints)
+	private readonly GuardFailureEndpointsFixture _guardFailureEndpoints;
+
+	public HeaderSignInGuardTests(NoTestAuthWebApplicationFactory factory, TestOnlyEndpointsFixture testOnlyEndpoints,
+		GuardFailureEndpointsFixture guardFailureEndpoints)
 	{
 		ArgumentNullException.ThrowIfNull(factory);
 		ArgumentNullException.ThrowIfNull(testOnlyEndpoints);
+		ArgumentNullException.ThrowIfNull(guardFailureEndpoints);
 
 		_factory = factory;
 		_testOnlyEndpoints = testOnlyEndpoints;
+		_guardFailureEndpoints = guardFailureEndpoints;
 	}
 
 	[GeneratedRegex("<input[^>]*name=\"__RequestVerificationToken\"[^>]*>")]
@@ -174,6 +178,7 @@ public partial class HeaderSignInGuardTests : IClassFixture<NoTestAuthWebApplica
 
 			// Assert
 			ShouldHaveReachedTheEndpoint(expected, endpoint);
+			ShouldHaveReachedTheEndpoint(actual, endpoint);
 			actual.StatusCode.Should().Be(expected.StatusCode, "{0} must answer as it does without the headers",
 				endpoint);
 			WithoutQuery(actual.Headers.Location).Should().Be(WithoutQuery(expected.Headers.Location),
@@ -200,6 +205,108 @@ public partial class HeaderSignInGuardTests : IClassFixture<NoTestAuthWebApplica
 		html.Should().NotContain("Log out");
 		html.Should().NotContain("Welcome!");
 	}
+
+	[Theory]
+	[InlineData(TestOnlyEndpointsStartupFilter.AlphaPattern, PlaceholderWord)]
+	[InlineData(TestOnlyEndpointsStartupFilter.IntPattern, "1")]
+	[InlineData(TestOnlyEndpointsStartupFilter.LongPattern, "1")]
+	[InlineData(TestOnlyEndpointsStartupFilter.GuidPattern, PlaceholderGuid)]
+	public async Task RequestAuthorizedEndpoints_ConstrainedRouteParameter_IsChallengedLikeAVisitor(string pattern,
+		string placeholder)
+	{
+		// Arrange
+		ArgumentNullException.ThrowIfNull(pattern);
+		string placeholderPath = pattern[..pattern.IndexOf('{', StringComparison.Ordinal)] + placeholder;
+		IReadOnlyList<MappedEndpoint> endpoints =
+			[.. MappedEndpoints(_testOnlyEndpoints.Factory).Where(endpoint => endpoint.RequiresAuthorization)];
+		endpoints.Select(endpoint => endpoint.Path).Should().Contain(placeholderPath,
+			"the enumeration must fill the constrained route parameter with a value the constraint accepts");
+
+		// Act
+		// Assert
+		// A placeholder the constraint rejects doesn't route to the endpoint, so it isn't challenged.
+		await ShouldBeChallengedLikeAVisitorAsync(_testOnlyEndpoints.Factory,
+			[.. endpoints.Where(endpoint => endpoint.Path == placeholderPath)], "Admin", null);
+	}
+
+	[Fact]
+	public async Task ShouldHaveReachedTheEndpoint_UnnamedPostEndpoint_Fails()
+	{
+		// Arrange
+		MappedEndpoint endpoint =
+			MappedEndpointFor(GuardFailureRouteEndpoint(GuardFailureEndpointsStartupFilter.UnnamedPostPath));
+		endpoint.Method.Should().Be(HttpMethods.Post);
+		using HttpClient client = _guardFailureEndpoints.Factory.CreateClient(
+			new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+		using HttpResponseMessage response = await SendAsync(client, endpoint, antiforgeryToken: null);
+		response.StatusCode.Should().Be(HttpStatusCode.OK, "the endpoint must answer successfully");
+
+		// Act
+		Action act = () => ShouldHaveReachedTheEndpoint(response, endpoint);
+
+		// Assert
+		act.Should().Throw<Exception>()
+			.Which.Message.Should().Contain($"POST {GuardFailureEndpointsStartupFilter.UnnamedPostPath}");
+	}
+
+	[Theory]
+	[InlineData(ThemeEndpoints.Path)]
+	[InlineData(PaletteEndpoints.Path)]
+	[InlineData(AuthenticationEndpoints.LogoutPath)]
+	public async Task ShouldHaveReachedTheEndpoint_RefusedAntiforgeryToken_Fails(string path)
+	{
+		// Arrange
+		MappedEndpoint endpoint = MappedEndpoints(_factory)
+			.Single(endpoint => endpoint.Path == path && !HttpMethods.IsGet(endpoint.Method));
+		WebApplicationFactoryClientOptions options = new() { AllowAutoRedirect = false };
+		using HttpClient client = _factory.CreateClient(options);
+		using HttpClient otherClient = _factory.CreateClient(options);
+		// The client gets its own antiforgery cookie, then sends a token bound to the other client's cookie.
+		await ScrapeAntiforgeryTokenAsync(client);
+		string otherToken = await ScrapeAntiforgeryTokenAsync(otherClient);
+		using HttpResponseMessage response = await SendAsync(client, endpoint, otherToken);
+
+		// Act
+		Action act = () => ShouldHaveReachedTheEndpoint(response, endpoint);
+
+		// Assert
+		act.Should().Throw<Exception>("{0} must refuse a token bound to another client's cookie", endpoint);
+	}
+
+	[Theory]
+	[InlineData(GuardFailureEndpointsStartupFilter.MinLengthPattern)]
+	[InlineData(GuardFailureEndpointsStartupFilter.BoolPattern)]
+	[InlineData(GuardFailureEndpointsStartupFilter.PolicyObjectPattern)]
+	public void MappedEndpoint_UnknownRouteConstraint_FailsTheEnumeration(string pattern)
+	{
+		// Arrange
+		RouteEndpoint routeEndpoint = GuardFailureRouteEndpoint(pattern);
+
+		// Act
+		Action act = () => MappedEndpointFor(routeEndpoint);
+
+		// Assert
+		act.Should().Throw<Exception>()
+			.Which.Message.Should().Contain(pattern).And.Contain("constraint the test doesn't know");
+	}
+
+	[Fact]
+	public void MappedEndpoint_CatchAllRouteParameter_FailsTheEnumeration()
+	{
+		// Arrange
+		RouteEndpoint routeEndpoint = GuardFailureRouteEndpoint(GuardFailureEndpointsStartupFilter.CatchAllPattern);
+
+		// Act
+		Action act = () => MappedEndpointFor(routeEndpoint);
+
+		// Assert
+		act.Should().Throw<Exception>()
+			.Which.Message.Should().Contain(GuardFailureEndpointsStartupFilter.CatchAllPattern)
+			.And.Contain("catch-all");
+	}
+
+	private RouteEndpoint GuardFailureRouteEndpoint(string pattern) =>
+		RouteEndpoints(_guardFailureEndpoints.Factory).Single(endpoint => endpoint.RoutePattern.RawText == pattern);
 
 	private static void AddTestAuthHeaders(HttpClient client, string? roleClaimValue, string? roleClaimType)
 	{
@@ -269,6 +376,11 @@ public partial class HeaderSignInGuardTests : IClassFixture<NoTestAuthWebApplica
 					$"https://{UiWebApplicationFactory.PlaceholderDomain}/v2/logout",
 					"{0} must reach the endpoint and redirect to Auth0's end-session endpoint, not home", endpoint);
 				break;
+			default:
+				// An answer alone can't show a new endpoint got past its own checks, so it must be named above.
+				throw new InvalidOperationException(
+					$"{endpoint} is an endpoint this check doesn't name: add a case for it that proves the request "
+					+ "reached the endpoint.");
 		}
 	}
 
@@ -344,17 +456,24 @@ public partial class HeaderSignInGuardTests : IClassFixture<NoTestAuthWebApplica
 				// MapStaticAssets' Development-only {**path:file} fallback carries no StaticAssetDescriptor, so it's left
 				// out by its pattern. Any other catch-all fails the enumeration in PlaceholderPath.
 				.Where(endpoint => endpoint.RoutePattern.RawText != StaticAssetsFallbackPattern)
-				.Select(endpoint => new MappedEndpoint(
-					MethodFor(endpoint),
-					PlaceholderPath(endpoint),
-					(endpoint.Metadata.GetMetadata<IAuthorizeData>() is not null
-						|| endpoint.Metadata.GetMetadata<AuthorizationPolicy>() is not null)
-					&& endpoint.Metadata.GetMetadata<IAllowAnonymous>() is null))
+				.Select(MappedEndpointFor)
 				// Distinct removes only exact duplicates of method, path and authorization, so two endpoints that differ
 				// in any of these are each still requested.
 				.Distinct(),
 		];
 	}
+
+	/// <summary>
+	///   One route endpoint as the test requests it: its method, its path with each route parameter filled, and whether
+	///   it requires authorization. It fails for a route parameter the test can't fill.
+	/// </summary>
+	private static MappedEndpoint MappedEndpointFor(RouteEndpoint endpoint) =>
+		new(
+			MethodFor(endpoint),
+			PlaceholderPath(endpoint),
+			(endpoint.Metadata.GetMetadata<IAuthorizeData>() is not null
+				|| endpoint.Metadata.GetMetadata<AuthorizationPolicy>() is not null)
+			&& endpoint.Metadata.GetMetadata<IAllowAnonymous>() is null);
 
 	private static IEnumerable<RouteEndpoint> RouteEndpoints(WebApplicationFactory<Program> factory)
 	{
@@ -413,22 +532,14 @@ public partial class HeaderSignInGuardTests : IClassFixture<NoTestAuthWebApplica
 		return values.Length == 0 ? PlaceholderWord : values[0]!;
 	}
 
+	// The app maps every route from a string, so each constraint has Content. One given as a policy object has none
+	// and fails the enumeration as a constraint the test doesn't know.
 	private static string? PlaceholderFor(RoutePatternParameterPolicyReference policy) =>
-		(policy.Content ?? ConstraintName(policy.ParameterPolicy)) switch
+		policy.Content switch
 		{
 			"alpha" => PlaceholderWord,
 			"int" or "long" => "1",
 			"guid" => PlaceholderGuid,
-			_ => null,
-		};
-
-	private static string? ConstraintName(IParameterPolicy? policy) =>
-		policy switch
-		{
-			AlphaRouteConstraint => "alpha",
-			IntRouteConstraint => "int",
-			LongRouteConstraint => "long",
-			GuidRouteConstraint => "guid",
 			_ => null,
 		};
 
