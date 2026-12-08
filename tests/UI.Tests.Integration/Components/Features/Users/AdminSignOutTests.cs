@@ -66,6 +66,7 @@ public class AdminSignOutTests : IClassFixture<NoTestAuthWebApplicationFactory>
 		await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
 		AntiforgeryTokenSet tokens = factory.Services.GetRequiredService<IAntiforgery>()
 			.GetTokens(new DefaultHttpContext { User = principal, RequestServices = scope.ServiceProvider });
+		// The antiforgery options always name their cookie, so Name isn't null.
 		string antiforgeryCookieName = factory.Services.GetRequiredService<IOptions<AntiforgeryOptions>>().Value
 			.Cookie.Name!;
 		using HttpClient client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
@@ -74,6 +75,7 @@ public class AdminSignOutTests : IClassFixture<NoTestAuthWebApplicationFactory>
 		request.Headers.Add("Cookie",
 			$"{CookieName}={ProtectTicket(factory, principal, properties)}; {antiforgeryCookieName}={tokens.CookieToken}");
 		request.Content = new FormUrlEncodedContent([
+			// GetTokens always issues a request token, so RequestToken isn't null.
 			new KeyValuePair<string, string>("__RequestVerificationToken", tokens.RequestToken!),
 		]);
 

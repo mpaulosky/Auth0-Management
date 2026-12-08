@@ -9,6 +9,7 @@
 
 using System.Collections.Concurrent;
 using System.Net;
+using System.Web;
 
 using Domain.Abstractions;
 
@@ -246,6 +247,29 @@ public class Auth0ManagementApiTests
 		handler.ApiRequests.Should().HaveCount(expectedRequests)
 			.And.OnlyContain(request =>
 				request.RequestUri!.AbsolutePath == $"/api/v2/users/{Uri.EscapeDataString(UserId)}/roles");
+	}
+
+	[Fact]
+	public async Task ListUserRolesAsync_SeveralPages_RequestsEachPageWithPerPage100()
+	{
+		// Arrange
+		List<FakeRole> roles = [.. Enumerable.Range(1, 150).Select(number => new FakeRole($"rol_{number}", $"Role {number}"))];
+		using FakeManagementApiHandler handler = new() { UserRolePages = [.. roles.Chunk(100)] };
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+
+		// Act
+		Result<IReadOnlyList<RoleSummary>> result =
+			await api.ListUserRolesAsync(UserId, TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().BeTrue();
+		// HttpClient sets RequestUri on every request it sends, so both RequestUri! below are never null.
+		List<HttpRequestMessage> pageRequests = [.. handler.ApiRequests.Where(request =>
+			request.RequestUri!.AbsolutePath == $"/api/v2/users/{Uri.EscapeDataString(UserId)}/roles")];
+		pageRequests.Should().HaveCount(2)
+			.And.OnlyContain(request => HttpUtility.ParseQueryString(request.RequestUri!.Query)["per_page"] == "100");
 	}
 
 	[Fact]
