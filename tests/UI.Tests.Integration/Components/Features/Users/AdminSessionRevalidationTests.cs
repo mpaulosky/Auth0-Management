@@ -105,7 +105,7 @@ public class AdminSessionRevalidationTests : IClassFixture<UiWebApplicationFacto
 		await options.Events.TokenValidated(context);
 
 		// Assert
-		context.Result?.Failure.Should().NotBeNull();
+		(context.Result?.Failure).Should().NotBeNull();
 		context.Properties!.Items.Should().NotContainKey(AdminSessionValidator.IdTokenIssuedItemKey);
 	}
 
@@ -121,7 +121,7 @@ public class AdminSessionRevalidationTests : IClassFixture<UiWebApplicationFacto
 		await options.Events.TokenValidated(context);
 
 		// Assert
-		context.Result?.Failure.Should().BeNull();
+		(context.Result?.Failure).Should().BeNull();
 		context.Properties!.Items.Should().Contain(AdminSessionValidator.IdTokenIssuedItemKey,
 			issuedAt.ToString("O", CultureInfo.InvariantCulture));
 	}
