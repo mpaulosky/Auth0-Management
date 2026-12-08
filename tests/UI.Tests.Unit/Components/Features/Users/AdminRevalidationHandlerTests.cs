@@ -84,8 +84,8 @@ public class AdminRevalidationHandlerTests
 		valid.Should().BeTrue();
 		_managementApi.ReceivedCalls().Should().ContainSingle();
 		await _managementApi.Received(1).ListUserRolesAsync(AdminUserId, Arg.Any<CancellationToken>());
-		await _managementApi.DidNotReceiveWithAnyArgs().ListRolesAsync(default);
-		await _managementApi.DidNotReceiveWithAnyArgs().ListRoleMembersAsync(default!, default);
+		await _managementApi.DidNotReceive().ListRolesAsync(Arg.Any<CancellationToken>());
+		await _managementApi.DidNotReceive().ListRoleMembersAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
 	}
 
 	[Theory]
