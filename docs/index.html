@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.53">v0.1.53</a></td>
+                <td>2026-12-08</td>
+                <td>refactor(users): Say that overlapping removals can still pass the last-Admin guard</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-300-refactor-users-say-that-overlapping-removals-can-still-pass-the-last-admin-guard.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.52">v0.1.52</a></td>
                 <td>2026-12-08</td>
                 <td>test(users): Tighten two Users tests left by #221</td>
@@ -282,12 +288,6 @@
                 <td>feat(users): Refuse to remove the Admin Role from its last member</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-264-feat-users-refuse-to-remove-the-admin-role-from-its-last-member.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.43">v0.1.43</a></td>
-                <td>2026-12-08</td>
-                <td>test(auth): Tighten the header sign-in guard</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-257-test-auth-tighten-the-header-sign-in-guard.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.53</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-300-refactor-users-say-that-overlapping-removals-can-still-pass-the-last-admin-guard.md">refactor(users): Say that overlapping removals can still pass the last-Admin guard</a></h3>
+              <p class="post-excerpt">The comments in RemoveRoleHandler said the last-Admin guard misses only removals at exactly the same moment. The window is wider. Comments only.</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/300">PR #300</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.52</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-264-feat-users-refuse-to-remove-the-admin-role-from-its-last-member.md">feat(users): Refuse to remove the Admin Role from its last member</a></h3>
               <p class="post-excerpt">Until now only removing your own Admin Role was refused. RemoveRoleHandler now also reads the Admin Role&#x27;s members before removing it from another User, and refuses with Role.LastAdminRemoval when…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/264">PR #264</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.43</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-257-test-auth-tighten-the-header-sign-in-guard.md">test(auth): Tighten the header sign-in guard</a></h3>
-              <p class="post-excerpt">HeaderSignInGuardTests proves that no code in the app signs a caller in from TestAuthHandler&#x27;s request headers once the handler is gone. Today it has four gaps:</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/257">PR #257</a></p>
             </article>
           </li>
         </ul>
