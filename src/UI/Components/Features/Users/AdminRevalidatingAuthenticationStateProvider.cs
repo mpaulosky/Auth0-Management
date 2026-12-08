@@ -50,7 +50,7 @@ public sealed class AdminRevalidatingAuthenticationStateProvider(
 
 			bool stillValid = await handler.IsStillValidAsync(user, cancellationToken).ConfigureAwait(false);
 			string? userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-			if (!stillValid && user.Identity?.IsAuthenticated == true && !string.IsNullOrEmpty(userId))
+			if (!stillValid && user.Identity?.IsAuthenticated == true && !string.IsNullOrWhiteSpace(userId))
 			{
 				removals.Remember(userId);
 			}
