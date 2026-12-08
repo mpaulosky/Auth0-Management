@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.55">v0.1.55</a></td>
+                <td>2026-12-08</td>
+                <td>test(users): Use a typed outcome in the Role handlers&#x27; cache tests</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-303-test-users-use-a-typed-outcome-in-the-role-handlers-cache-tests.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.54">v0.1.54</a></td>
                 <td>2026-12-08</td>
                 <td>test(users): Assert the cache&#x27;s load failure message template</td>
@@ -282,12 +288,6 @@
                 <td>fix(users): Age the Users and Roles cache by elapsed time and log a failed load</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-275-fix-users-age-the-users-and-roles-cache-by-elapsed-time-and-log-a-failed-load.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.45">v0.1.45</a></td>
-                <td>2026-12-08</td>
-                <td>fix(users): End access when a Role change finds the caller&#x27;s Admin Role gone</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-265-fix-users-end-access-when-a-role-change-finds-the-caller-s-admin-role-gone.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.55</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-303-test-users-use-a-typed-outcome-in-the-role-handlers-cache-tests.md">test(users): Use a typed outcome in the Role handlers&#x27; cache tests</a></h3>
+              <p class="post-excerpt">The two Role handlers&#x27; cache theories take an enum instead of a string, so a typo can&#x27;t silently run the wrong assertions. The enum is public with a CA1515 suppression, because the public theories&#x27;…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/303">PR #303</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.54</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-275-fix-users-age-the-users-and-roles-cache-by-elapsed-time-and-log-a-failed-load.md">fix(users): Age the Users and Roles cache by elapsed time and log a failed load</a></h3>
               <p class="post-excerpt">The Users and Roles cache now measures its age with TimeProvider.GetTimestamp/GetElapsedTime, so moving the clock backwards can&#x27;t keep the list longer than 30 seconds, and it logs a load that…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/275">PR #275</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.45</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-265-fix-users-end-access-when-a-role-change-finds-the-caller-s-admin-role-gone.md">fix(users): End access when a Role change finds the caller&#x27;s Admin Role gone</a></h3>
-              <p class="post-excerpt">The caller check of a Role change now answers a caller the Tenant no longer has with Admin.Required instead of User.NotFound, and records a removal it finds in AdminRemovals, so the caller&#x27;s next…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/265">PR #265</a></p>
             </article>
           </li>
         </ul>

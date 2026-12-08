@@ -481,10 +481,10 @@ public class RemoveRoleHandlerTests
 
 	// A failed or interrupted call may still have been applied in the Tenant, so the cache is cleared either way.
 	[Theory]
-	[InlineData("success")]
-	[InlineData("failed Result")]
-	[InlineData("thrown cancellation")]
-	public async Task HandleAsync_RemoveCallMade_ClearsUsersCache(string outcome)
+	[InlineData(RoleCallOutcome.Success)]
+	[InlineData(RoleCallOutcome.FailedResult)]
+	[InlineData(RoleCallOutcome.ThrownCancellation)]
+	public async Task HandleAsync_RemoveCallMade_ClearsUsersCache(RoleCallOutcome outcome)
 	{
 		// Arrange
 		UserSummary ada = new("auth0|ada", "Ada Lovelace", "ada@example.com");
@@ -495,9 +495,11 @@ public class RemoveRoleHandlerTests
 		_managementApi.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
 			.Returns(outcome switch
 			{
-				"success" => Task.FromResult(Result.Ok()),
-				"failed Result" => Task.FromResult(Result.Fail(ManagementApiErrors.Unavailable, BoundaryMessage)),
-				_ => Task.FromException<Result>(new OperationCanceledException()),
+				RoleCallOutcome.Success => Task.FromResult(Result.Ok()),
+				RoleCallOutcome.FailedResult =>
+					Task.FromResult(Result.Fail(ManagementApiErrors.Unavailable, BoundaryMessage)),
+				RoleCallOutcome.ThrownCancellation => Task.FromException<Result>(new OperationCanceledException()),
+				_ => throw new ArgumentOutOfRangeException(nameof(outcome), outcome, null),
 			});
 		UsersAndRolesCache usersCache = new(new SettableTimeProvider(DateTimeOffset.UnixEpoch),
 			NullLogger<UsersAndRolesCache>.Instance);
@@ -520,14 +522,14 @@ public class RemoveRoleHandlerTests
 		await getUsers.HandleAsync(new GetUsersQuery(), TestContext.Current.CancellationToken);
 
 		// Assert
-		if (outcome == "thrown cancellation")
+		if (outcome == RoleCallOutcome.ThrownCancellation)
 		{
 			cancelled.Should().NotBeNull();
 		}
 		else
 		{
 			cancelled.Should().BeNull();
-			result!.Success.Should().Be(outcome == "success");
+			result!.Success.Should().Be(outcome == RoleCallOutcome.Success);
 		}
 
 		await _managementApi.Received(1).RemoveRoleAsync("auth0|ada", ViewerRoleId, Arg.Any<CancellationToken>());

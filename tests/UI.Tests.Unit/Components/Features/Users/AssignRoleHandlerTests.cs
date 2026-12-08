@@ -7,6 +7,7 @@
 // Project Name :  UI.Tests.Unit
 // =============================================
 
+using System.Diagnostics.CodeAnalysis;
 using System.Security.Claims;
 
 using Domain.Abstractions;
@@ -237,10 +238,10 @@ public class AssignRoleHandlerTests
 
 	// A failed or interrupted call may still have been applied in the Tenant, so the cache is cleared either way.
 	[Theory]
-	[InlineData("success")]
-	[InlineData("failed Result")]
-	[InlineData("thrown cancellation")]
-	public async Task HandleAsync_AssignCallMade_ClearsUsersCache(string outcome)
+	[InlineData(RoleCallOutcome.Success)]
+	[InlineData(RoleCallOutcome.FailedResult)]
+	[InlineData(RoleCallOutcome.ThrownCancellation)]
+	public async Task HandleAsync_AssignCallMade_ClearsUsersCache(RoleCallOutcome outcome)
 	{
 		// Arrange
 		UserSummary ada = new("auth0|ada", "Ada Lovelace", "ada@example.com");
@@ -253,9 +254,11 @@ public class AssignRoleHandlerTests
 		_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
 			.Returns(outcome switch
 			{
-				"success" => Task.FromResult(Result.Ok()),
-				"failed Result" => Task.FromResult(Result.Fail(ManagementApiErrors.Unavailable, BoundaryMessage)),
-				_ => Task.FromException<Result>(new OperationCanceledException()),
+				RoleCallOutcome.Success => Task.FromResult(Result.Ok()),
+				RoleCallOutcome.FailedResult =>
+					Task.FromResult(Result.Fail(ManagementApiErrors.Unavailable, BoundaryMessage)),
+				RoleCallOutcome.ThrownCancellation => Task.FromException<Result>(new OperationCanceledException()),
+				_ => throw new ArgumentOutOfRangeException(nameof(outcome), outcome, null),
 			});
 		UsersAndRolesCache usersCache = new(new SettableTimeProvider(DateTimeOffset.UnixEpoch),
 			NullLogger<UsersAndRolesCache>.Instance);
@@ -278,14 +281,14 @@ public class AssignRoleHandlerTests
 		await getUsers.HandleAsync(new GetUsersQuery(), TestContext.Current.CancellationToken);
 
 		// Assert
-		if (outcome == "thrown cancellation")
+		if (outcome == RoleCallOutcome.ThrownCancellation)
 		{
 			cancelled.Should().NotBeNull();
 		}
 		else
 		{
 			cancelled.Should().BeNull();
-			result!.Success.Should().Be(outcome == "success");
+			result!.Success.Should().Be(outcome == RoleCallOutcome.Success);
 		}
 
 		await _managementApi.Received(1).AssignRoleAsync("auth0|ada", "rol_editor", Arg.Any<CancellationToken>());
@@ -301,6 +304,16 @@ public class AssignRoleHandlerTests
 	{
 		return new AssignRoleHandler(_managementApi, new AssignRoleCommandValidator(), _adminRemovals, usersCache);
 	}
+}
+
+/// <summary>How the Management API call behind a Role change handler ends in a test.</summary>
+[SuppressMessage(
+	"Maintainability", "CA1515", Justification = "It types the public theories' parameter, so it must be public.")]
+public enum RoleCallOutcome
+{
+	Success,
+	FailedResult,
+	ThrownCancellation,
 }
 
 /// <summary>The callers a Role change handler is tested with.</summary>
