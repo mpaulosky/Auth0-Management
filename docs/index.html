@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.64">v0.1.64</a></td>
+                <td>2026-12-08</td>
+                <td>fix(users): Record an Admin removal when the caller lookup is Forbidden</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-321-fix-users-record-an-admin-removal-when-the-caller-lookup-is-forbidden.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.63">v0.1.63</a></td>
                 <td>2026-12-08</td>
                 <td>fix(users): Keep the Role button focusable and put the change alert near its row</td>
@@ -282,12 +288,6 @@
                 <td>test(users): Use a typed outcome in the Role handlers&#x27; cache tests</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-303-test-users-use-a-typed-outcome-in-the-role-handlers-cache-tests.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.54">v0.1.54</a></td>
-                <td>2026-12-08</td>
-                <td>test(users): Assert the cache&#x27;s load failure message template</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-302-test-users-assert-the-cache-s-load-failure-message-template.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.64</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-321-fix-users-record-an-admin-removal-when-the-caller-lookup-is-forbidden.md">fix(users): Record an Admin removal when the caller lookup is Forbidden</a></h3>
+              <p class="post-excerpt">A ManagementApi.Forbidden lookup of the caller&#x27;s Roles now records the Admin removal, as the periodic Admin check does, so the Admin is signed out on their next request. The Role change still fails…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/321">PR #321</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.63</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-303-test-users-use-a-typed-outcome-in-the-role-handlers-cache-tests.md">test(users): Use a typed outcome in the Role handlers&#x27; cache tests</a></h3>
               <p class="post-excerpt">The two Role handlers&#x27; cache theories take an enum instead of a string, so a typo can&#x27;t silently run the wrong assertions. The enum is public with a CA1515 suppression, because the public theories&#x27;…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/303">PR #303</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.54</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-302-test-users-assert-the-cache-s-load-failure-message-template.md">test(users): Assert the cache&#x27;s load failure message template</a></h3>
-              <p class="post-excerpt">The cache&#x27;s load-failure test now checks the logged message template, so an interpolated message would fail it. Test-only: nothing under src/ changes.</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/302">PR #302</a></p>
             </article>
           </li>
         </ul>
