@@ -50,4 +50,24 @@ public interface IManagementApi
 	/// <returns>Every Role the User holds, or a failure, <see cref="ManagementApiErrors.UserNotFound" /> when the User
 	///   doesn't exist.</returns>
 	Task<Result<IReadOnlyList<RoleSummary>>> ListUserRolesAsync(string userId, CancellationToken cancellationToken);
+
+	/// <summary>
+	///   Assigns a Role to a User. Assigning a Role the User already holds succeeds and changes nothing.
+	/// </summary>
+	/// <param name="userId">The User's identifier.</param>
+	/// <param name="roleId">The Role's identifier.</param>
+	/// <param name="cancellationToken">Cancels the call.</param>
+	/// <returns>Success, or a failure, <see cref="ManagementApiErrors.RoleNotFound" /> when the Role doesn't exist and
+	///   <see cref="ManagementApiErrors.UserNotFound" /> when the User doesn't.</returns>
+	Task<Result> AssignRoleAsync(string userId, string roleId, CancellationToken cancellationToken);
+
+	/// <summary>
+	///   Removes a Role from a User. Removing a Role the User doesn't hold succeeds and changes nothing.
+	/// </summary>
+	/// <param name="userId">The User's identifier.</param>
+	/// <param name="roleId">The Role's identifier.</param>
+	/// <param name="cancellationToken">Cancels the call.</param>
+	/// <returns>Success, or a failure, <see cref="ManagementApiErrors.RoleNotFound" /> when the Role doesn't exist and
+	///   <see cref="ManagementApiErrors.UserNotFound" /> when the User doesn't.</returns>
+	Task<Result> RemoveRoleAsync(string userId, string roleId, CancellationToken cancellationToken);
 }

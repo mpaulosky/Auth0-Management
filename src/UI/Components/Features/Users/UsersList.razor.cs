@@ -7,6 +7,8 @@
 // Project Name :  UI
 // =============================================
 
+using System.Security.Claims;
+
 using Domain.Abstractions;
 using Domain.Constants;
 
@@ -16,12 +18,14 @@ using Microsoft.AspNetCore.Components.Authorization;
 namespace UI.Components.Features.Users;
 
 /// <summary>
-///   The Users page's live list: every User of the Tenant with their Roles, loaded once in the circuit, and hidden
-///   again if the circuit's User stops being an Admin.
+///   The Users page's live list: every User of the Tenant with their Roles, loaded in the circuit, with a button per
+///   Role to assign it to or remove it from each User, and hidden again if the circuit's User stops being an Admin.
 /// </summary>
 public sealed partial class UsersList
 {
 	private const string GenericFailureMessage = "The Users couldn't be loaded. Try again later.";
+
+	private const string GenericChangeFailureMessage = "The Role couldn't be changed. Try again later.";
 
 	private const string NotSet = "Not set";
 
@@ -35,6 +39,15 @@ public sealed partial class UsersList
 	private readonly CancellationTokenSource _loading = new();
 
 	private IReadOnlyList<UserWithRoles>? _users;
+
+	private IReadOnlyList<RoleSummary> _roles = [];
+
+	// The signed-in Admin, passed to the Role change handlers; anonymous until the authentication state is read.
+	private ClaimsPrincipal _admin = new(new ClaimsIdentity());
+
+	private bool _changing;
+
+	private ResultError? _changeError;
 
 	private string? _errorMessage;
 
@@ -62,7 +75,16 @@ public sealed partial class UsersList
 			return;
 		}
 
-		Result<IReadOnlyList<UserWithRoles>> result;
+		await LoadAsync().ConfigureAwait(true);
+	}
+
+	/// <inheritdoc />
+	protected override async Task OnParametersSetAsync() =>
+		await HasLostAdminAccessAsync().ConfigureAwait(true);
+
+	private async Task LoadAsync()
+	{
+		Result<UsersAndRoles> result;
 		try
 		{
 			// Back on the renderer's context, which the state below belongs to.
@@ -87,12 +109,79 @@ public sealed partial class UsersList
 			return;
 		}
 
-		_users = result.Value ?? [];
+		_users = result.Value?.Users ?? [];
+		_roles = result.Value?.Roles ?? [];
 	}
 
-	/// <inheritdoc />
-	protected override async Task OnParametersSetAsync() =>
-		await HasLostAdminAccessAsync().ConfigureAwait(true);
+	// Runs one change at a time: every Role button is disabled while it runs. A success loads the list again, so it
+	// shows what Auth0 now holds; a failure keeps the list and shows the code with its fixed message.
+	private async Task ChangeRoleAsync(UserWithRoles user, RoleSummary role, bool holds)
+	{
+		if (_changing || _adminAccessLost)
+		{
+			return;
+		}
+
+		_changing = true;
+		_changeError = null;
+		try
+		{
+			Result result = holds
+				? await RemoveHandler.HandleAsync(new RemoveRoleCommand(user.Id, role.Id), _admin, _loading.Token)
+					.ConfigureAwait(true)
+				: await AssignHandler.HandleAsync(new AssignRoleCommand(user.Id, role.Id), _admin, _loading.Token)
+					.ConfigureAwait(true);
+			if (_adminAccessLost)
+			{
+				return;
+			}
+
+			if (result.Failure)
+			{
+				string code = result.Error?.Code ?? string.Empty;
+				_changeError = new ResultError(code, ChangeMessageFor(code));
+
+				return;
+			}
+
+			await LoadAsync().ConfigureAwait(true);
+		}
+		catch (OperationCanceledException) when (_loading.IsCancellationRequested)
+		{
+			// The page was left or Admin access ended while the change ran, so there's nothing to show.
+		}
+		finally
+		{
+			_changing = false;
+		}
+	}
+
+	// Role names are unique within a Tenant, so the name the User's row lists is this Role.
+	private static bool Holds(UserWithRoles user, RoleSummary role) =>
+		user.Roles.Contains(role.Name, StringComparer.Ordinal);
+
+	// The handler refuses it as well; disabling the button saves a request that can only fail.
+	private bool IsDisabled(UserWithRoles user, RoleSummary role, bool holds) =>
+		_changing ||
+		(holds &&
+			string.Equals(role.Name, ApplicationConstants.AdminRole, StringComparison.Ordinal) &&
+			string.Equals(user.Id, _admin.FindFirst(ClaimTypes.NameIdentifier)?.Value, StringComparison.Ordinal));
+
+	private static string ButtonLabel(UserWithRoles user, RoleSummary role, bool holds)
+	{
+		string who = user.Name ?? user.Email ?? user.Id;
+
+		return holds ? $"Remove {role.Name} from {who}" : $"Assign {role.Name} to {who}";
+	}
+
+	private static string ButtonClass(bool holds) =>
+		"rounded-lg px-2.5 py-1 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 " +
+		"focus-visible:outline-accent-500 dark:focus-visible:outline-accent-300 disabled:cursor-not-allowed " +
+		"disabled:opacity-50 motion-safe:transition " +
+		(holds
+			? "bg-accent-600 text-white hover:bg-accent-700 dark:bg-accent-700 dark:hover:bg-accent-600"
+			: "border border-accent-300 text-slate-800 hover:bg-accent-200 dark:border-accent-700 dark:text-slate-100 " +
+			"dark:hover:bg-accent-800");
 
 	// No cascading state means no AddCascadingAuthenticationState, which Program.cs always calls: there's nothing to
 	// react to, and the router already enforced the Admin policy when the page opened.
@@ -109,6 +198,7 @@ public sealed partial class UsersList
 		}
 
 		AuthenticationState state = await AuthenticationState.ConfigureAwait(true);
+		_admin = state.User;
 		bool isAdmin = state.User.Identity?.IsAuthenticated == true && state.User.IsInRole(ApplicationConstants.AdminRole);
 		if (isAdmin)
 		{
@@ -131,6 +221,21 @@ public sealed partial class UsersList
 		ManagementApiErrors.Unavailable => ManagementApiErrors.UnavailableMessage,
 		ManagementApiErrors.RoleNotFound => ManagementApiErrors.RoleNotFoundMessage,
 		_ => GenericFailureMessage,
+	};
+
+	// As for a load, the page shows only the fixed message chosen by the code, never the failure's own text.
+	private static string ChangeMessageFor(string code) => code switch
+	{
+		ManagementApiErrors.UserNotFound => ManagementApiErrors.UserNotFoundMessage,
+		ManagementApiErrors.RoleNotFound => ManagementApiErrors.RoleNotFoundMessage,
+		ManagementApiErrors.RateLimited => ManagementApiErrors.RateLimitedMessage,
+		ManagementApiErrors.Forbidden => ManagementApiErrors.ForbiddenMessage,
+		ManagementApiErrors.Unavailable => ManagementApiErrors.UnavailableMessage,
+		RoleChangeErrors.OwnAdminRemoval => RoleChangeErrors.OwnAdminRemovalMessage,
+		RoleChangeErrors.AdminRequired => RoleChangeErrors.AdminRequiredMessage,
+		RoleChangeErrors.UserIdRequired => RoleChangeErrors.UserIdRequiredMessage,
+		RoleChangeErrors.RoleIdRequired => RoleChangeErrors.RoleIdRequiredMessage,
+		_ => GenericChangeFailureMessage,
 	};
 
 	private static string CellTextClass(string? value) =>

@@ -43,6 +43,10 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 	private const int UsersListLimit = 1000;
 	private const int MaxUserPages = UsersListLimit / UsersPerPage;
 
+	// The errorCode Auth0 documents on a 404 from POST and DELETE /api/v2/users/{id}/roles when a Role in the body
+	// doesn't exist; a missing User answers inexistent_user. Any 404 that doesn't name the Role is the User's.
+	private const string RoleNotFoundErrorCode = "inexistent_role";
+
 	private readonly IHttpClientFactory _httpClientFactory;
 	private readonly ILogger<Auth0ManagementApi> _logger;
 	private readonly string _domain;
@@ -75,7 +79,7 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 	/// <inheritdoc />
 	public Task<Result<IReadOnlyList<UserSummary>>> ListUsersAsync(CancellationToken cancellationToken)
 	{
-		return CallAsync(nameof(ListUsersAsync), notFoundCode: null, async client =>
+		return CallAsync<IReadOnlyList<UserSummary>>(nameof(ListUsersAsync), notFoundCode: null, async client =>
 		{
 			Pager<UserResponseSchema> pager = await client.Users.ListAsync(
 				new ListUsersRequestParameters { PerPage = UsersPerPage, IncludeTotals = true },
@@ -98,7 +102,7 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 	/// <inheritdoc />
 	public Task<Result<IReadOnlyList<RoleSummary>>> ListRolesAsync(CancellationToken cancellationToken)
 	{
-		return CallAsync(nameof(ListRolesAsync), notFoundCode: null, async client =>
+		return CallAsync<IReadOnlyList<RoleSummary>>(nameof(ListRolesAsync), notFoundCode: null, async client =>
 		{
 			Pager<Role> pager = await client.Roles.ListAsync(
 				new ListRolesRequestParameters { PerPage = RolesPerPage, IncludeTotals = true },
@@ -123,7 +127,7 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(roleId);
 
-		return CallAsync(nameof(ListRoleMembersAsync), ManagementApiErrors.RoleNotFound, async client =>
+		return CallAsync<IReadOnlyList<UserSummary>>(nameof(ListRoleMembersAsync), RoleNotFoundCode, async client =>
 		{
 			// With take and no from, Auth0 pages the members by checkpoint, which has no limit on how far it reads.
 			Pager<RoleUser> pager = await client.Roles.Users.ListAsync(roleId,
@@ -145,7 +149,7 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(userId);
 
-		return CallAsync(nameof(ListUserRolesAsync), ManagementApiErrors.UserNotFound, async client =>
+		return CallAsync<IReadOnlyList<RoleSummary>>(nameof(ListUserRolesAsync), UserNotFoundCode, async client =>
 		{
 			Pager<Role> pager = await client.Users.Roles.ListAsync(userId,
 				new ListUserRolesRequestParameters { PerPage = UserRolesPerPage, IncludeTotals = true },
@@ -165,15 +169,63 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 	}
 
 	/// <inheritdoc />
+	public Task<Result> AssignRoleAsync(string userId, string roleId, CancellationToken cancellationToken)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+		ArgumentException.ThrowIfNullOrWhiteSpace(roleId);
+
+		return ChangeAsync(nameof(AssignRoleAsync), client => client.Users.Roles.AssignAsync(userId,
+			new AssignUserRolesRequestContent { Roles = [roleId] }, cancellationToken: cancellationToken),
+			cancellationToken);
+	}
+
+	/// <inheritdoc />
+	public Task<Result> RemoveRoleAsync(string userId, string roleId, CancellationToken cancellationToken)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+		ArgumentException.ThrowIfNullOrWhiteSpace(roleId);
+
+		return ChangeAsync(nameof(RemoveRoleAsync), client => client.Users.Roles.DeleteAsync(userId,
+			new DeleteUserRolesRequestContent { Roles = [roleId] }, cancellationToken: cancellationToken),
+			cancellationToken);
+	}
+
+	/// <inheritdoc />
 	public void Dispose()
 	{
 		_tokenProvider.Dispose();
 	}
 
+	// Changes a User's Roles, sharing the lists' failure mapping. A 404 names the Role or, failing that, the User.
+	private async Task<Result> ChangeAsync(string operation, Func<ManagementClient, Task> change,
+		CancellationToken cancellationToken)
+	{
+		Result<bool> result = await CallAsync(operation, RoleChangeNotFoundCode, async client =>
+		{
+			await change(client).ConfigureAwait(false);
+			return true;
+		}, cancellationToken).ConfigureAwait(false);
+
+		// A failed Result always has an Error.
+		return result.Failure ? Result.Fail(result.Error!.Code, result.Error.Message) : Result.Ok();
+	}
+
+	// A Role's members are listed by the Role's id alone, so any 404 is the Role's.
+	private static string RoleNotFoundCode(string? _) => ManagementApiErrors.RoleNotFound;
+
+	// A User's Roles are listed by the User's id alone, so any 404 is the User's.
+	private static string UserNotFoundCode(string? _) => ManagementApiErrors.UserNotFound;
+
+	private static string RoleChangeNotFoundCode(string? errorCode) =>
+		string.Equals(errorCode, RoleNotFoundErrorCode, StringComparison.Ordinal)
+			? ManagementApiErrors.RoleNotFound
+			: ManagementApiErrors.UserNotFound;
+
 	// Runs one call and turns the failures the Management API is expected to have into a failed Result. Anything else is
-	// a bug, and so is left to reach the global error handler.
-	private async Task<Result<IReadOnlyList<T>>> CallAsync<T>(string operation, string? notFoundCode,
-		Func<ManagementClient, Task<List<T>>> call, CancellationToken cancellationToken)
+	// a bug, and so is left to reach the global error handler. notFoundCode picks a 404's code from Auth0's errorCode;
+	// without it, a 404 counts as the Management API being unavailable.
+	private async Task<Result<T>> CallAsync<T>(string operation, Func<string?, string>? notFoundCode,
+		Func<ManagementClient, Task<T>> call, CancellationToken cancellationToken)
 	{
 		// A client per call, on a fresh HttpClient from the factory, so the handlers rotate as the factory intends; the
 		// token provider, which is what's worth keeping, is shared. The SDK's own retries are off: a retry on 429 or a
@@ -188,7 +240,7 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 
 		try
 		{
-			return Result.Ok<IReadOnlyList<T>>(await call(client).ConfigureAwait(false));
+			return Result.Ok(await call(client).ConfigureAwait(false));
 		}
 		catch (ManagementApiException exception)
 		{
@@ -198,7 +250,7 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 				exception.Description ?? exception.Body?.ToString() ?? exception.Message);
 			return exception.StatusCode switch
 			{
-				404 when notFoundCode is not null => Fail<T>(notFoundCode, NotFoundMessage(notFoundCode)),
+				404 when notFoundCode is not null => NotFound<T>(notFoundCode(exception.ErrorCode)),
 				429 => Fail<T>(ManagementApiErrors.RateLimited, ManagementApiErrors.RateLimitedMessage),
 				403 => Fail<T>(ManagementApiErrors.Forbidden, ManagementApiErrors.ForbiddenMessage),
 				_ => Unavailable<T>(),
@@ -223,25 +275,25 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 	}
 
 	// Each call that passes a not-found code passes one of these; another code is a bug in this class.
-	private static string NotFoundMessage(string notFoundCode)
+	private static Result<T> NotFound<T>(string notFoundCode)
 	{
 		return notFoundCode switch
 		{
-			ManagementApiErrors.RoleNotFound => ManagementApiErrors.RoleNotFoundMessage,
-			ManagementApiErrors.UserNotFound => ManagementApiErrors.UserNotFoundMessage,
+			ManagementApiErrors.RoleNotFound => Fail<T>(notFoundCode, ManagementApiErrors.RoleNotFoundMessage),
+			ManagementApiErrors.UserNotFound => Fail<T>(notFoundCode, ManagementApiErrors.UserNotFoundMessage),
 			_ => throw new ArgumentOutOfRangeException(nameof(notFoundCode), notFoundCode,
 				"A not-found code without a message."),
 		};
 	}
 
-	private static Result<IReadOnlyList<T>> Unavailable<T>()
+	private static Result<T> Unavailable<T>()
 	{
 		return Fail<T>(ManagementApiErrors.Unavailable, ManagementApiErrors.UnavailableMessage);
 	}
 
-	private static Result<IReadOnlyList<T>> Fail<T>(string code, string message)
+	private static Result<T> Fail<T>(string code, string message)
 	{
-		return Result.Fail<IReadOnlyList<T>>(code, message);
+		return Result.Fail<T>(code, message);
 	}
 
 	[LoggerMessage(Level = LogLevel.Warning,
