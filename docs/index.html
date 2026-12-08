@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.73">v0.1.73</a></td>
+                <td>2026-12-08</td>
+                <td>fix(users): Map a 404 without inexistent_user on a Role change to Role.NotFound</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-353-fix-users-map-a-404-without-inexistent-user-on-a-role-change-to-role-notfound.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.72">v0.1.72</a></td>
                 <td>2026-12-08</td>
                 <td>feat(users): Record no ID token issue time when the Auth0 SDK rejects the token</td>
@@ -282,12 +288,6 @@
                 <td>fix(users): Record an Admin removal when the caller lookup is Forbidden</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-321-fix-users-record-an-admin-removal-when-the-caller-lookup-is-forbidden.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.63">v0.1.63</a></td>
-                <td>2026-12-08</td>
-                <td>fix(users): Keep the Role button focusable and put the change alert near its row</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-322-fix-users-keep-the-role-button-focusable-and-put-the-change-alert-near-its-row.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.73</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-353-fix-users-map-a-404-without-inexistent-user-on-a-role-change-to-role-notfound.md">fix(users): Map a 404 without inexistent_user on a Role change to Role.NotFound</a></h3>
+              <p class="post-excerpt">Against the real Tenant, a missing Role on a Role assign or remove is a 404 with no errorCode, and a missing User is a 404 with inexistent_user. The app expected inexistent_role, so a missing Role…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/353">PR #353</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.72</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-321-fix-users-record-an-admin-removal-when-the-caller-lookup-is-forbidden.md">fix(users): Record an Admin removal when the caller lookup is Forbidden</a></h3>
               <p class="post-excerpt">A ManagementApi.Forbidden lookup of the caller&#x27;s Roles now records the Admin removal, as the periodic Admin check does, so the Admin is signed out on their next request. The Role change still fails…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/321">PR #321</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.63</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-322-fix-users-keep-the-role-button-focusable-and-put-the-change-alert-near-its-row.md">fix(users): Keep the Role button focusable and put the change alert near its row</a></h3>
-              <p class="post-excerpt">Role buttons use aria-disabled rather than disabled, so the clicked button keeps focus, and the Role-change alert appears in a table row directly under the clicked User.</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/322">PR #322</a></p>
             </article>
           </li>
         </ul>
