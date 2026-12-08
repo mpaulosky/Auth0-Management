@@ -16,7 +16,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.AspNetCore.Routing.Constraints;
 using Microsoft.AspNetCore.Routing.Patterns;
 using Microsoft.AspNetCore.StaticAssets;
 using Microsoft.AspNetCore.WebUtilities;
@@ -377,6 +376,11 @@ public partial class HeaderSignInGuardTests : IClassFixture<NoTestAuthWebApplica
 					$"https://{UiWebApplicationFactory.PlaceholderDomain}/v2/logout",
 					"{0} must reach the endpoint and redirect to Auth0's end-session endpoint, not home", endpoint);
 				break;
+			default:
+				// An answer alone can't show a new endpoint got past its own checks, so it must be named above.
+				throw new InvalidOperationException(
+					$"{endpoint} is an endpoint this check doesn't name: add a case for it that proves the request "
+					+ "reached the endpoint.");
 		}
 	}
 
@@ -528,22 +532,14 @@ public partial class HeaderSignInGuardTests : IClassFixture<NoTestAuthWebApplica
 		return values.Length == 0 ? PlaceholderWord : values[0]!;
 	}
 
+	// The app maps every route from a string, so each constraint has Content. One given as a policy object has none
+	// and fails the enumeration as a constraint the test doesn't know.
 	private static string? PlaceholderFor(RoutePatternParameterPolicyReference policy) =>
-		(policy.Content ?? ConstraintName(policy.ParameterPolicy)) switch
+		policy.Content switch
 		{
 			"alpha" => PlaceholderWord,
 			"int" or "long" => "1",
 			"guid" => PlaceholderGuid,
-			_ => null,
-		};
-
-	private static string? ConstraintName(IParameterPolicy? policy) =>
-		policy switch
-		{
-			AlphaRouteConstraint => "alpha",
-			IntRouteConstraint => "int",
-			LongRouteConstraint => "long",
-			GuidRouteConstraint => "guid",
 			_ => null,
 		};
 
