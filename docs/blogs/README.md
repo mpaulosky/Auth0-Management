@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-08 | [docs(users): Document the AdminRevalidation:Interval setting](2026-12-08-pr-205-docs-users-document-the-adminrevalidation-interval-setting.md) | release,automation |
 | 2026-12-08 | [feat(users): Revalidate an Admin with one Management API call](2026-12-08-pr-202-feat-users-revalidate-an-admin-with-one-management-api-call.md) | release,automation |
 | 2026-12-08 | [fix(users): End the cookie session when an Admin loses the Admin Role](2026-12-08-pr-197-fix-users-end-the-cookie-session-when-an-admin-loses-the-admin-role.md) | release,automation |
 | 2026-12-07 | [fix(auth): Remove Admin access when revalidation is Forbidden](2026-12-07-pr-195-fix-auth-remove-admin-access-when-revalidation-is-forbidden.md) | release,automation |
