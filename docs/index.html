@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.40">v0.1.40</a></td>
+                <td>2026-12-08</td>
+                <td>fix(users): Never remember a blank identifier from an open circuit</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-246-fix-users-never-remember-a-blank-identifier-from-an-open-circuit.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.39">v0.1.39</a></td>
                 <td>2026-12-08</td>
                 <td>feat(users): Assign and remove Roles</td>
@@ -282,12 +288,6 @@
                 <td>fix(users): Tidy the Users page and its list</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-216-fix-users-tidy-the-users-page-and-its-list.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.30">v0.1.30</a></td>
-                <td>2026-12-08</td>
-                <td>fix(auth): Still sign out of Auth0 when Sign out is the request that finds a removal</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-209-fix-auth-still-sign-out-of-auth0-when-sign-out-is-the-request-that-finds-a-removal.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.40</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-246-fix-users-never-remember-a-blank-identifier-from-an-open-circuit.md">fix(users): Never remember a blank identifier from an open circuit</a></h3>
+              <p class="post-excerpt">When an open circuit&#x27;s revalidation finds that an Admin is no longer valid, AdminRevalidatingAuthenticationStateProvider remembers the User in AdminRemovals, so their next request ends the cookie…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/246">PR #246</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.39</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-216-fix-users-tidy-the-users-page-and-its-list.md">fix(users): Tidy the Users page and its list</a></h3>
               <p class="post-excerpt">Four small fixes to the Users page (UsersPage) and its live list (UsersList) in the Users slice. A User with no Roles shows &quot;None&quot; in the Roles cell instead of a blank one. The Users table gets a…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/216">PR #216</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.30</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-209-fix-auth-still-sign-out-of-auth0-when-sign-out-is-the-request-that-finds-a-removal.md">fix(auth): Still sign out of Auth0 when Sign out is the request that finds a removal</a></h3>
-              <p class="post-excerpt">The cookie scheme&#x27;s OnValidatePrincipal wrapper in UsersFeature runs AdminSessionValidator on every request, including POST /authentication/logout. When an Admin&#x27;s removal is remembered in…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/209">PR #209</a></p>
             </article>
           </li>
         </ul>
