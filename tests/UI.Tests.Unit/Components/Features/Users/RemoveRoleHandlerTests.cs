@@ -7,7 +7,6 @@
 // Project Name :  UI.Tests.Unit
 // =============================================
 
-using System.Collections.Concurrent;
 using System.Security.Claims;
 
 using Domain.Abstractions;
@@ -30,7 +29,7 @@ public class RemoveRoleHandlerTests
 	private const string BoundaryMessage = "a failure message from the boundary";
 
 	private readonly AdminRemovals _adminRemovals = new(new SettableTimeProvider(DateTimeOffset.UnixEpoch));
-	private readonly CapturingLogger _logger = new();
+	private readonly CapturingLogger<RemoveRoleHandler> _logger = new();
 	private readonly IManagementApi _managementApi = Substitute.For<IManagementApi>();
 
 	public RemoveRoleHandlerTests()
@@ -560,8 +559,7 @@ public class RemoveRoleHandlerTests
 			TestContext.Current.CancellationToken);
 
 		// Assert
-		(LogLevel Level, string Message, IReadOnlyDictionary<string, object?> State) entry =
-			_logger.Entries.Should().ContainSingle().Subject;
+		LogEntry entry = _logger.Entries.Should().ContainSingle().Subject;
 		entry.Level.Should().Be(LogLevel.Error);
 		entry.State.Should().ContainKey("ErrorCode").WhoseValue.Should().Be(ManagementApiErrors.Forbidden);
 		entry.Message.Should().Contain(ManagementApiErrors.Forbidden);
@@ -608,26 +606,5 @@ public class RemoveRoleHandlerTests
 	{
 		return new RemoveRoleHandler(_managementApi, new RemoveRoleCommandValidator(), _adminRemovals, _logger,
 			usersCache);
-	}
-
-	private sealed class CapturingLogger : ILogger<RemoveRoleHandler>
-	{
-		public ConcurrentQueue<(LogLevel Level, string Message, IReadOnlyDictionary<string, object?> State)> Entries
-		{
-			get;
-		} = new();
-
-		public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
-
-		public bool IsEnabled(LogLevel logLevel) => true;
-
-		public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
-			Func<TState, Exception?, string> formatter)
-		{
-			Dictionary<string, object?> pairs = state is IEnumerable<KeyValuePair<string, object?>> values
-				? values.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal)
-				: [];
-			Entries.Enqueue((logLevel, $"{formatter(state, exception)} {exception}", pairs));
-		}
 	}
 }
