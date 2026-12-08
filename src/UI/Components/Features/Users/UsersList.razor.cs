@@ -272,6 +272,11 @@ public sealed partial class UsersList
 		_ => GenericChangeFailureMessage,
 	};
 
+	// Stripes by the User's position in the list, not CSS even:, so an alert row doesn't shift the stripes below it; the
+	// alert row takes its User's stripe so it reads as part of that row.
+	private static string? RowStripeClass(int index) =>
+		index % 2 == 1 ? "bg-accent-50 dark:bg-accent-950/30" : null;
+
 	private static string CellTextClass(string? value) =>
 		value is null ? "italic text-slate-600 dark:text-slate-300" : "";
 }
