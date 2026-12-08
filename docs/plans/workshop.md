@@ -41,7 +41,7 @@ questions, passes feedback to an escalated job, or files a new issue.
 | --- | --- | --- |
 | Orchestrator skill | `.claude/skills/workshop/SKILL.md` | Spawns agents, calls the scripts, never edits code or state itself |
 | Agents | `.claude/agents/workshop-*.md` | intake, spec-writer, builder, reviewer-code, reviewer-security, reviewer-ux, reviewer-ui, approver |
-| Job state | `factory/bin/job.cs` | C# file-based app; the only writer of `job.json`; refuses illegal moves; squash-merges through `gh api`, pinned to the checked head |
+| Job state | `factory/bin/job.cs` | C# file-based app; the only writer of `job.json`; refuses illegal moves; squash-merges through `gh api`, pinned to the checked head; `sync` ends a job a person merged |
 | Gate | `factory/bin/gate.cs` | Runs `checks.sh` from the main checkout in the job's worktree; `--merge` adds the slow tier |
 | Route | `factory/bin/route.cs` | Risk and surfaces to reviewers and models |
 | Cleanup | `factory/bin/clean.cs` | Deletes merged branches and their worktrees, at a run's start, after each merge and at its end |

@@ -47,7 +47,7 @@ The repo uses pnpm for Node tooling; npm is refused.
 factory/checks.sh                                       # every lint, build and fast test; what "ready to push" means
 factory/checks.sh --merge                               # adds the slow tier (AppHost and E2E tests)
 git config core.hooksPath .github/hooks                 # once per clone: the pre-push hook runs checks.sh
-dotnet run factory/bin/job.cs -- list                   # the Workshop's jobs (new, move, show, list, queue, next, merge)
+dotnet run factory/bin/job.cs -- list                   # the Workshop's jobs (new, move, show, list, queue, next, merge, sync)
 dotnet run factory/bin/gate.cs -- <issue> [--merge] [--push]  # gate .worktrees/<issue>; --merge adds the slow tier
 dotnet run factory/bin/gate.cs -- --baseline            # on a clean main: record its test count for later gates
 dotnet run factory/bin/route.cs -- <issue>              # reviewers and models from the job's intake.json
