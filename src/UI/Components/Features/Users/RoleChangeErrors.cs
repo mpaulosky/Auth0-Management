@@ -13,8 +13,8 @@ namespace UI.Components.Features.Users;
 ///   The stable codes, and their fixed messages, with which assigning or removing a Role fails before any write to the
 ///   Tenant. <see cref="AdminRequired" />, <see cref="OwnAdminRemoval" /> and <see cref="LastAdminRemoval" /> can
 ///   follow a Management API read. Removing the Admin Role has two guards: an Admin can't remove their own
-///   (<see cref="OwnAdminRemoval" />), and no one can remove it from its last member (<see cref="LastAdminRemoval" />),
-///   so the Tenant keeps an Admin.
+///   (<see cref="OwnAdminRemoval" />), and no one can remove it from the last User who holds it
+///   (<see cref="LastAdminRemoval" />), so the Tenant keeps an Admin.
 /// </summary>
 public static class RoleChangeErrors
 {
@@ -22,7 +22,7 @@ public static class RoleChangeErrors
 	public const string OwnAdminRemoval = "Role.OwnAdminRemoval";
 
 	/// <summary>
-	///   The Admin tried to remove the Admin Role from another User when no other member of the Tenant holds it.
+	///   The Admin tried to remove the Admin Role from another User when no other User of the Tenant holds it.
 	/// </summary>
 	public const string LastAdminRemoval = "Role.LastAdminRemoval";
 

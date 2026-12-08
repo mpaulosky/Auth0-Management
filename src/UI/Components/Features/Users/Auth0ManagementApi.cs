@@ -131,7 +131,7 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 
 		return CallAsync<IReadOnlyList<UserSummary>>(nameof(ListRoleMembersAsync), RoleNotFoundCode, async client =>
 		{
-			// With take and no from, Auth0 pages the members by checkpoint, which has no limit on how far it reads.
+			// With take and no from, Auth0 pages the Role's Users by checkpoint, which has no limit on how far it reads.
 			Pager<RoleUser> pager = await client.Roles.Users.ListAsync(roleId,
 				new ListRoleUsersRequestParameters { Take = MembersPerPage },
 				cancellationToken: cancellationToken).ConfigureAwait(false);
@@ -212,7 +212,7 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 		return result.Failure ? Result.Fail(result.Error!.Code, result.Error.Message) : Result.Ok();
 	}
 
-	// A Role's members are listed by the Role's id alone, so any 404 is the Role's.
+	// The Users who hold a Role are listed by the Role's id alone, so any 404 is the Role's.
 	private static string RoleNotFoundCode(string? _) => ManagementApiErrors.RoleNotFound;
 
 	// A User's Roles are listed by the User's id alone, so any 404 is the User's.

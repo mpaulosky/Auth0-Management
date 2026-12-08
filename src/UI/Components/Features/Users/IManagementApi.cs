@@ -38,7 +38,7 @@ public interface IManagementApi
 	/// </summary>
 	/// <param name="roleId">The Role's identifier.</param>
 	/// <param name="cancellationToken">Cancels the call.</param>
-	/// <returns>Every member of the Role, or a failure, <see cref="ManagementApiErrors.RoleNotFound" /> when the Role
+	/// <returns>Every User holding the Role, or a failure, <see cref="ManagementApiErrors.RoleNotFound" /> when the Role
 	///   doesn't exist.</returns>
 	Task<Result<IReadOnlyList<UserSummary>>> ListRoleMembersAsync(string roleId, CancellationToken cancellationToken);
 
