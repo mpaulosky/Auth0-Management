@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.57](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.57) | 2026-12-08 | test(users): Correct the comment on when the Role lookup runs | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-309-test-users-correct-the-comment-on-when-the-role-lookup-runs.md) |
 | [v0.1.56](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.56) | 2026-12-08 | refactor(users): Say User rather than member in the Users slice's comments | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-307-refactor-users-say-user-rather-than-member-in-the-users-slice-s-comments.md) |
 | [v0.1.55](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.55) | 2026-12-08 | test(users): Use a typed outcome in the Role handlers' cache tests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-303-test-users-use-a-typed-outcome-in-the-role-handlers-cache-tests.md) |
 | [v0.1.54](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.54) | 2026-12-08 | test(users): Assert the cache's load failure message template | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-302-test-users-assert-the-cache-s-load-failure-message-template.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.50](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.50) | 2026-12-08 | test(auth): Assert the antiforgery refusal in the guard's refused-token test | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-292-test-auth-assert-the-antiforgery-refusal-in-the-guard-s-refused-token-test.md) |
 | [v0.1.49](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.49) | 2026-12-08 | fix(users): Skip blank member ids in the last-Admin guard | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-288-fix-users-skip-blank-member-ids-in-the-last-admin-guard.md) |
 | [v0.1.48](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.48) | 2026-12-08 | fix(users): Keep the Users table when the reload after a Role change fails | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-284-fix-users-keep-the-users-table-when-the-reload-after-a-role-change-fails.md) |
-| [v0.1.47](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.47) | 2026-12-08 | test(auth): Tighten the header sign-in guard's endpoint checks | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-279-test-auth-tighten-the-header-sign-in-guard-s-endpoint-checks.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
