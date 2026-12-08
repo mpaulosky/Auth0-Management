@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.45">v0.1.45</a></td>
+                <td>2026-12-08</td>
+                <td>fix(users): End access when a Role change finds the caller&#x27;s Admin Role gone</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-265-fix-users-end-access-when-a-role-change-finds-the-caller-s-admin-role-gone.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.44">v0.1.44</a></td>
                 <td>2026-12-08</td>
                 <td>feat(users): Refuse to remove the Admin Role from its last member</td>
@@ -282,12 +288,6 @@
                 <td>fix(users): Refuse a sign-in issued before the Admin Role was removed</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-235-fix-users-refuse-a-sign-in-issued-before-the-admin-role-was-removed.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.35">v0.1.35</a></td>
-                <td>2026-12-08</td>
-                <td>docs(users): Correct two comments in the Users slice</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-229-docs-users-correct-two-comments-in-the-users-slice.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.45</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-265-fix-users-end-access-when-a-role-change-finds-the-caller-s-admin-role-gone.md">fix(users): End access when a Role change finds the caller&#x27;s Admin Role gone</a></h3>
+              <p class="post-excerpt">The caller check of a Role change now answers a caller the Tenant no longer has with Admin.Required instead of User.NotFound, and records a removal it finds in AdminRemovals, so the caller&#x27;s next…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/265">PR #265</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.44</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-235-fix-users-refuse-a-sign-in-issued-before-the-admin-role-was-removed.md">fix(users): Refuse a sign-in issued before the Admin Role was removed</a></h3>
               <p class="post-excerpt">AdminSessionValidator.SigningInAsync stamps a cookie session&#x27;s sign-in time (SignedInItemKey) and last check (LastCheckItemKey) from the server clock when the cookie scheme&#x27;s OnSigningIn runs. A…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/235">PR #235</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.35</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-229-docs-users-correct-two-comments-in-the-users-slice.md">docs(users): Correct two comments in the Users slice</a></h3>
-              <p class="post-excerpt">Two comments in the Users slice say more or less than the code does. In UsersList, the comment in the load&#x27;s cancellation catch says the page was left, but the load is also cancelled when the…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/229">PR #229</a></p>
             </article>
           </li>
         </ul>
