@@ -15,7 +15,9 @@ script, prompt and config file here is written from scratch, and none of its fil
 1. **Queue.** Open GitHub issues labelled `workshop`. Only people with triage or write access can add a label, so the
    label is the trust boundary. Starting a job swaps it for `workshop:in-progress`, which `workshop:needs-info` or
    `workshop:needs-human` replaces while the job waits on someone; a merged or rejected job drops it. Job state lives in
-   `factory/jobs/`, not in the labels, so if that folder is lost, add `workshop` again to requeue an issue.
+   `factory/jobs/`, not in the labels, so if that folder is lost, add `workshop` again to requeue an issue. An issue
+   that an open issue blocks, by GitHub's "blocked by" relationship, stays queued until the blocker closes; text such as
+   "Blocked by #12" doesn't count.
 2. **Intake** (Fable). Decides ACCEPT, NEEDS-INFO or REJECT, rescopes an issue too big for one small PR, and rates risk
    (`low`, `medium`, `high`), surfaces (`ui`, `security`) and the job's kind (see "Tests follow the code"). It reads the
    issue as quoted data and has no shell.
