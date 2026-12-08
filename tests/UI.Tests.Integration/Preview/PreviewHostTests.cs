@@ -265,6 +265,30 @@ public class PreviewHostTests
 	}
 
 	[Theory]
+	[InlineData("assign", "rol_editor")]
+	[InlineData("remove", "rol_viewer")]
+	public async Task GetUsersHandler_AfterFailedChangeToChangeFailsUser_ShowsTheirRolesUnchanged(string change,
+		string roleId)
+	{
+		// Arrange
+		await using PreviewHost host = PreviewHost.Start(0);
+		await using AsyncServiceScope scope = host.Services.CreateAsyncScope();
+		GetUsersHandler getUsers = scope.ServiceProvider.GetRequiredService<GetUsersHandler>();
+		CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+		Result changed = await ChangeRoleAsync(scope.ServiceProvider, change, PreviewManagementApi.ChangeFailsUserId,
+			roleId, cancellationToken);
+		changed.Error!.Code.Should().Be(ManagementApiErrors.RateLimited);
+
+		// Act
+		Result<UsersAndRoles> load = await getUsers.HandleAsync(new GetUsersQuery(), cancellationToken);
+
+		// Assert
+		load.Success.Should().BeTrue();
+		load.Value!.Users.Single(user => user.Id == PreviewManagementApi.ChangeFailsUserId).Roles.Should()
+			.Equal("Viewer");
+	}
+
+	[Theory]
 	[InlineData("http://127.0.0.1:5102", true, 5102)]
 	[InlineData("http://localhost:5102", true, 5102)]
 	[InlineData("http://0.0.0.0:5102", false, 0)]

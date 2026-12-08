@@ -8,7 +8,8 @@ namespace UI.Preview;
 // instance keeps its own copy of the Role memberships, so assigning and removing Roles shows on the next load without
 // leaking into another preview host. A successful Role change to the reload-fails User (ReloadFailsUserId) makes the
 // next Users load fail once as unreachable, so the page's "the list couldn't be refreshed" alert can be previewed too;
-// the load after that succeeds and shows the change.
+// the load after that succeeds and shows the change. A Role change to the change-fails User (ChangeFailsUserId) is
+// refused as rate limited, so the page's failed-change alert can be previewed too.
 #pragma warning disable CA1812 // Created by dependency injection.
 internal sealed class PreviewManagementApi : IManagementApi
 #pragma warning restore CA1812
@@ -21,6 +22,9 @@ internal sealed class PreviewManagementApi : IManagementApi
 	// reload like any other change.
 	public const string ReloadFailsUserId = "auth0|reload-fails";
 
+	// Every Role change to this User fails with ManagementApi.RateLimited and changes nothing.
+	public const string ChangeFailsUserId = "auth0|change-fails";
+
 	private static readonly UserSummary[] Users =
 	[
 		new(AdminId, AdminName, "admin@tenant.example"),
@@ -31,13 +35,14 @@ internal sealed class PreviewManagementApi : IManagementApi
 		new("auth0|noemail", "Grace Hopper", null),
 		new("auth0|noroles", "Alan Turing", "alan@tenant.example"),
 		new(ReloadFailsUserId, "Katherine Johnson", "katherine@tenant.example"),
+		new(ChangeFailsUserId, "Margaret Hamilton", "margaret@tenant.example"),
 	];
 
 	private static readonly Dictionary<string, UserSummary[]> InitialMembers = new(StringComparer.Ordinal)
 	{
 		["rol_admin"] = [Users[0], Users[1]],
 		["rol_editor"] = [Users[1], Users[2], Users[4]],
-		["rol_viewer"] = [Users[1], Users[2], Users[3], Users[6]],
+		["rol_viewer"] = [Users[1], Users[2], Users[3], Users[6], Users[7]],
 	};
 
 	private static readonly RoleSummary[] Roles =
@@ -125,6 +130,11 @@ internal sealed class PreviewManagementApi : IManagementApi
 		if (user is null)
 		{
 			return Result.Fail(ManagementApiErrors.UserNotFound, ManagementApiErrors.UserNotFoundMessage);
+		}
+
+		if (string.Equals(user.Id, ChangeFailsUserId, StringComparison.Ordinal))
+		{
+			return Result.Fail(ManagementApiErrors.RateLimited, ManagementApiErrors.RateLimitedMessage);
 		}
 
 		lock (_lock)
