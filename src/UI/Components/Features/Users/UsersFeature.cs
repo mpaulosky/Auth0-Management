@@ -7,22 +7,31 @@
 // Project Name :  UI
 // =============================================
 
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Components.Authorization;
 
 namespace UI.Components.Features.Users;
 
 /// <summary>
 ///   Registers the Users feature: the Machine to Machine application's settings, the Management API boundary, the
-///   handler behind the Users page and the revalidation that switches an open circuit to unauthenticated once the
-///   Admin Role is removed in the Tenant, which the open Users page reacts to by hiding its Users.
+///   handler behind the Users page and the Admin revalidation. An Admin's access ends when the Admin Role is removed
+///   from them in the Tenant, or when revalidation fails with <c>ManagementApi.Forbidden</c>: an open circuit switches
+///   to unauthenticated, which the open Users page reacts to by hiding its Users, and the cookie session ends on the first
+///   request after the next check, within <c>AdminRevalidation:Interval</c>, or at once when a removal has already been
+///   found.
 /// </summary>
 public static class UsersFeature
 {
 	/// <summary>
 	///   Adds the Users feature's options, its HTTP client, the <see cref="IManagementApi" /> singleton and the scoped
 	///   <see cref="GetUsersHandler" />, and the Admin revalidation: its options, the scoped
-	///   <see cref="AdminRevalidationHandler" /> and <see cref="AdminRevalidatingAuthenticationStateProvider" /> as the
-	///   <see cref="AuthenticationStateProvider" />.
+	///   <see cref="AdminRevalidationHandler" />, <see cref="AdminRevalidatingAuthenticationStateProvider" /> as the
+	///   <see cref="AuthenticationStateProvider" /> for open circuits, the <see cref="AdminRemovals" /> singleton and the
+	///   scoped <see cref="AdminSessionValidator" />, run from the cookie scheme's events for each request. Access ends
+	///   when the Admin Role is removed from the Admin in the Tenant or when revalidation fails with
+	///   <c>ManagementApi.Forbidden</c>: in an open circuit at its next check, and for requests on the first one after
+	///   the next check, within <c>AdminRevalidation:Interval</c>, or at once when a removal has already been found,
+	///   which ends the cookie session.
 	/// </summary>
 	/// <param name="services">The service collection to add to.</param>
 	/// <param name="configuration">The app's configuration.</param>
@@ -53,6 +62,37 @@ public static class UsersFeature
 		// AddScoped, not TryAdd: AddRazorComponents, called first, already registered its own provider, and the last
 		// registration wins.
 		services.AddScoped<AuthenticationStateProvider, AdminRevalidatingAuthenticationStateProvider>();
+
+		services.AddSingleton<AdminRemovals>();
+		services.AddScoped<AdminSessionValidator>();
+
+		// The Authentication feature, added first, sets its own cookie events, so these wrap whatever is already there
+		// rather than replace it.
+		services.Configure<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme, options =>
+		{
+			Func<CookieValidatePrincipalContext, Task> validatePrincipal = options.Events.OnValidatePrincipal;
+			options.Events.OnValidatePrincipal = async context =>
+			{
+				await validatePrincipal(context).ConfigureAwait(false);
+				if (context.Principal is null)
+				{
+					return;
+				}
+
+				AdminSessionValidator validator =
+					context.HttpContext.RequestServices.GetRequiredService<AdminSessionValidator>();
+				await validator.ValidatePrincipalAsync(context).ConfigureAwait(false);
+			};
+
+			Func<CookieSigningInContext, Task> signingIn = options.Events.OnSigningIn;
+			options.Events.OnSigningIn = async context =>
+			{
+				await signingIn(context).ConfigureAwait(false);
+				AdminSessionValidator validator =
+					context.HttpContext.RequestServices.GetRequiredService<AdminSessionValidator>();
+				await validator.SigningInAsync(context).ConfigureAwait(false);
+			};
+		});
 
 		return services;
 	}

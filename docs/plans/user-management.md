@@ -88,5 +88,7 @@ one has merged**.
 ## Limits
 
 - Auth0's user list stops at 1,000 Users. Past that the page needs search, which Articles doesn't have either.
-- A change to your own Roles takes effect at your next sign-in.
+- A removed Admin Role ends your access on your first request after the app next checks, within
+  `AdminRevalidation:Interval`, or at once if the app has already found the removal; that request signs you out of the
+  app. A newly granted Role takes effect at your next sign-in.
 - Articles also planned a 30-second auto-refresh but never built it; it isn't included.
