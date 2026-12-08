@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-08 | [fix(users): Never remember a blank identifier from an open circuit](2026-12-08-pr-246-fix-users-never-remember-a-blank-identifier-from-an-open-circuit.md) | release,automation |
 | 2026-12-08 | [feat(users): Assign and remove Roles](2026-12-08-pr-241-feat-users-assign-and-remove-roles.md) | release,automation |
 | 2026-12-08 | [test(auth): Check header sign-in on every mapped page and endpoint](2026-12-08-pr-242-test-auth-check-header-sign-in-on-every-mapped-page-and-endpoint.md) | release,automation |
 | 2026-12-08 | [fix(workshop): Wait for the pushed head before merging, and keep an unfenced review](2026-12-08-pr-237-fix-workshop-wait-for-the-pushed-head-before-merging-and-keep-an-unfenced-review.md) | release,automation |
