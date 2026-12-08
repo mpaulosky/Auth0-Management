@@ -39,6 +39,7 @@ Its settings come from user secrets or environment variables, never from the sig
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.27](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.27) | 2026-12-08 | feat(users): Revalidate an Admin with one Management API call | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-202-feat-users-revalidate-an-admin-with-one-management-api-call.md) |
 | [v0.1.26](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.26) | 2026-12-08 | fix(users): End the cookie session when an Admin loses the Admin Role | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-197-fix-users-end-the-cookie-session-when-an-admin-loses-the-admin-role.md) |
 | [v0.1.25](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.25) | 2026-12-07 | fix(auth): Remove Admin access when revalidation is Forbidden | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-195-fix-auth-remove-admin-access-when-revalidation-is-forbidden.md) |
 | [v0.1.24](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.24) | 2026-12-07 | fix(workshop): Let the screenshot and UX reviews see Admin pages | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-193-fix-workshop-let-the-screenshot-and-ux-reviews-see-admin-pages.md) |
@@ -48,7 +49,6 @@ Its settings come from user secrets or environment variables, never from the sig
 | [v0.1.20](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.20) | 2026-12-07 | feat(users): List Users with their Roles | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-165-feat-users-list-users-with-their-roles.md) |
 | [v0.1.19](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.19) | 2026-12-07 | fix(workshop): Open a dashboard tab only when none is open | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-156-fix-workshop-open-a-dashboard-tab-only-when-none-is-open.md) |
 | [v0.1.18](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.18) | 2026-12-07 | test(auth): Add a static rule against header-driven sign-in | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-154-test-auth-add-a-static-rule-against-header-driven-sign-in.md) |
-| [v0.1.17](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.17) | 2026-12-07 | fix(workshop): Let a job with a new package reach the approver | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-152-fix-workshop-let-a-job-with-a-new-package-reach-the-approver.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
