@@ -26,7 +26,8 @@ namespace UI.Components.Features.Users;
 /// <param name="managementApi">The Management API boundary.</param>
 /// <param name="validator">Validates the <see cref="RemoveRoleCommand" />.</param>
 /// <param name="adminRemovals">
-///   Where the caller check records a caller whom the Tenant no longer has as an Admin, so their cookie session ends.
+///   Where the caller check records a caller whom the Tenant no longer has as an Admin, or whose Roles lookup fails
+///   with <c>ManagementApi.Forbidden</c>, so their cookie session ends.
 /// </param>
 /// <param name="usersCache">
 ///   The Users page's cache, cleared once the Management API call is made, so the list shows what the Tenant now holds.
@@ -46,7 +47,8 @@ public sealed class RemoveRoleHandler(IManagementApi managementApi, IValidator<R
 	///   Success; or a failure with <c>User.IdRequired</c> or <c>Role.IdRequired</c> for an invalid command,
 	///   <see cref="RoleChangeErrors.AdminRequired" /> for a caller who isn't an Admin with a User identifier, by their
 	///   claims, or whom the Tenant no longer assigns the Admin Role or no longer has (these two Tenant cases are
-	///   recorded in <see cref="AdminRemovals" />),
+	///   recorded in <see cref="AdminRemovals" />), <c>ManagementApi.Forbidden</c> with its code and message when the
+	///   lookup of the caller's Roles is forbidden (also recorded in <see cref="AdminRemovals" />),
 	///   <see cref="RoleChangeErrors.OwnAdminRemoval" /> when the caller would remove their own Admin Role,
 	///   <see cref="RoleChangeErrors.LastAdminRemoval" /> when no User other than this one, with a non-blank id, holds
 	///   the Admin Role, or the

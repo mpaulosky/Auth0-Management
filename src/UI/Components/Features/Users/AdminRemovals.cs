@@ -15,7 +15,8 @@ namespace UI.Components.Features.Users;
 ///   When each User's Admin access was last found removed, so a cookie session that signed in at or before that removal
 ///   ends at once on its next request, without another Management API call. Revalidation records a removal when the
 ///   Admin Role is no longer theirs in the Tenant or the check failed with <c>ManagementApi.Forbidden</c>; the caller
-///   check of a Role change records one when the Tenant no longer assigns them the Admin Role or no longer has them.
+///   check of a Role change records one when the Tenant no longer assigns them the Admin Role, no longer has them, or
+///   the lookup of their Roles failed with <c>ManagementApi.Forbidden</c>.
 /// </summary>
 /// <remarks>
 ///   A deliberate app-wide singleton: an open circuit's revalidation, the request-time check and a Role change's
@@ -31,7 +32,8 @@ public sealed class AdminRemovals(TimeProvider timeProvider)
 
 	/// <summary>
 	///   Remembers that revalidation, or the caller check of a Role change, found the User's Admin access removed now,
-	///   keeping the later of this and any earlier removal.
+	///   or its lookup of their Roles failed with <c>ManagementApi.Forbidden</c>, keeping the later of this and any
+	///   earlier removal.
 	/// </summary>
 	/// <param name="userId">The User's identifier.</param>
 	public void Remember(string userId)
@@ -49,7 +51,8 @@ public sealed class AdminRemovals(TimeProvider timeProvider)
 	/// <returns>
 	///   <see langword="true" /> when revalidation, in a circuit or on a request, or the caller check of a Role change
 	///   found the User's Admin access removed since the app started, whether the Admin Role is no longer theirs, the
-	///   Tenant no longer has them, or revalidation failed with <c>ManagementApi.Forbidden</c>.
+	///   Tenant no longer has them, or revalidation or the caller check's lookup of their Roles failed with
+	///   <c>ManagementApi.Forbidden</c>.
 	/// </returns>
 	public bool Contains(string userId)
 	{
