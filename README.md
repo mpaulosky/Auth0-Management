@@ -31,6 +31,16 @@ Its settings come from user secrets or environment variables, never from the sig
 | `Auth0:Management:ClientSecret` | `Auth0__Management__ClientSecret` | Yes |
 | `Auth0:Management:Audience` | `Auth0__Management__Audience` | No: defaults to `https://{Domain}/api/v2/` |
 
+## Admin revalidation
+
+The app checks again, once per interval, that the signed-in Admin still holds the Admin Role in the Tenant: on each
+open Admin page and on the requests of each cookie session. A shorter interval ends a removed Admin's access sooner, but
+each check costs one Management API request.
+
+| Setting | Environment variable | Required |
+| --- | --- | --- |
+| `AdminRevalidation:Interval` | `AdminRevalidation__Interval` | No: defaults to `00:10:00` (10 minutes); from `00:01:00` to `00:30:00`, validated at startup |
+
 ## Releases
 
 <!-- The release workflow writes this table from PR titles, which Markdown lint can reject. -->
