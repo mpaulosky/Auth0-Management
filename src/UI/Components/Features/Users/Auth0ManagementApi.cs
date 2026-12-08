@@ -43,8 +43,10 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 	private const int UsersListLimit = 1000;
 	private const int MaxUserPages = UsersListLimit / UsersPerPage;
 
-	// The errorCode Auth0 documents on a 404 from POST and DELETE /api/v2/users/{id}/roles when a Role in the body
-	// doesn't exist; a missing User answers inexistent_user. Any 404 that doesn't name the Role is the User's.
+	// An unverified assumption: that Auth0 answers a 404 from POST and DELETE /api/v2/users/{id}/roles with errorCode
+	// inexistent_role when a Role in the body doesn't exist. Auth0's API reference for these endpoints lists only a
+	// 404 "The user does not exist." with no errorCode, so check it against a real Tenant. Any 404 that doesn't carry
+	// this errorCode maps to User.NotFound.
 	private const string RoleNotFoundErrorCode = "inexistent_role";
 
 	private readonly IHttpClientFactory _httpClientFactory;

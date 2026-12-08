@@ -131,7 +131,9 @@ public sealed partial class UsersList
 					.ConfigureAwait(true)
 				: await AssignHandler.HandleAsync(new AssignRoleCommand(user.Id, role.Id), _admin, _loading.Token)
 					.ConfigureAwait(true);
-			if (_adminAccessLost)
+			// The page was left or Admin access ended while the change ran, and the handler finished anyway. After Dispose
+			// the token source is gone, so there's no reload; IsCancellationRequested is still safe to read.
+			if (_adminAccessLost || _loading.IsCancellationRequested)
 			{
 				return;
 			}

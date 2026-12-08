@@ -18,23 +18,25 @@ using FluentValidation.Results;
 namespace UI.Components.Features.Users;
 
 /// <summary>
-///   Removes a Role from a User for a signed-in Admin, but never the Admin's own Admin Role, so the Tenant always keeps
-///   an Admin.
+///   Removes a Role from a User for a signed-in Admin, but never the Admin's own Admin Role. Only that self-removal is
+///   refused: one Admin can still remove another's Admin Role.
 /// </summary>
 /// <param name="managementApi">The Management API boundary.</param>
 /// <param name="validator">Validates the <see cref="RemoveRoleCommand" />.</param>
 public sealed class RemoveRoleHandler(IManagementApi managementApi, IValidator<RemoveRoleCommand> validator)
 {
 	/// <summary>
-	///   Validates <paramref name="command" />, checks <paramref name="admin" /> is a signed-in Admin, refuses the
-	///   removal of their own Admin Role, and removes the Role through the Management API.
+	///   Validates <paramref name="command" />, checks <paramref name="admin" /> is a signed-in Admin whom the Tenant
+	///   still assigns the Admin Role, refuses the removal of their own Admin Role, and removes the Role through the
+	///   Management API.
 	/// </summary>
 	/// <param name="command">The User and the Role.</param>
 	/// <param name="admin">The signed-in caller, from the circuit's authentication state.</param>
 	/// <param name="cancellationToken">Cancels the Management API calls.</param>
 	/// <returns>
 	///   Success; or a failure with <c>User.IdRequired</c> or <c>Role.IdRequired</c> for an invalid command,
-	///   <see cref="RoleChangeErrors.AdminRequired" /> for a caller who isn't an Admin with a User identifier,
+	///   <see cref="RoleChangeErrors.AdminRequired" /> for a caller who isn't an Admin with a User identifier, by their
+	///   claims or in the Tenant,
 	///   <see cref="RoleChangeErrors.OwnAdminRemoval" /> when the caller would remove their own Admin Role, or the failed
 	///   Management API call's failure, with its code and message.
 	/// </returns>
@@ -52,14 +54,15 @@ public sealed class RemoveRoleHandler(IManagementApi managementApi, IValidator<R
 			return Result.Fail(error.ErrorCode, error.ErrorMessage);
 		}
 
-		// The page already requires the Admin policy; this guards the handler for any other caller.
-		string? adminId = admin.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-		if (admin.Identity?.IsAuthenticated != true || !admin.IsInRole(ApplicationConstants.AdminRole) ||
-			string.IsNullOrWhiteSpace(adminId))
+		// The page already requires the Admin policy, but its claim can be stale, so the Tenant has the last word.
+		Result caller = await AdminCaller.ConfirmAsync(managementApi, admin, cancellationToken).ConfigureAwait(false);
+		if (caller.Failure)
 		{
-			return Result.Fail(RoleChangeErrors.AdminRequired, RoleChangeErrors.AdminRequiredMessage);
+			return caller;
 		}
 
+		// The id must be exactly as Auth0 returns it, as the Users list gives it, for this check to find a self-removal.
+		string? adminId = admin.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 		if (string.Equals(command.UserId, adminId, StringComparison.Ordinal))
 		{
 			// The command carries only the Role's id, so its name comes from the Tenant.

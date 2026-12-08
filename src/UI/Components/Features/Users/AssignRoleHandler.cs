@@ -10,7 +10,6 @@
 using System.Security.Claims;
 
 using Domain.Abstractions;
-using Domain.Constants;
 
 using FluentValidation;
 using FluentValidation.Results;
@@ -25,16 +24,16 @@ namespace UI.Components.Features.Users;
 public sealed class AssignRoleHandler(IManagementApi managementApi, IValidator<AssignRoleCommand> validator)
 {
 	/// <summary>
-	///   Validates <paramref name="command" />, checks <paramref name="admin" /> is a signed-in Admin, and assigns the
-	///   Role through the Management API.
+	///   Validates <paramref name="command" />, checks <paramref name="admin" /> is a signed-in Admin whom the Tenant
+	///   still assigns the Admin Role, and assigns the Role through the Management API.
 	/// </summary>
 	/// <param name="command">The User and the Role.</param>
 	/// <param name="admin">The signed-in caller, from the circuit's authentication state.</param>
 	/// <param name="cancellationToken">Cancels the Management API call.</param>
 	/// <returns>
 	///   Success; or a failure with <c>User.IdRequired</c> or <c>Role.IdRequired</c> for an invalid command,
-	///   <see cref="RoleChangeErrors.AdminRequired" /> for a caller who isn't an Admin with a User identifier, or the
-	///   Management API's failure, with its code and message.
+	///   <see cref="RoleChangeErrors.AdminRequired" /> for a caller who isn't an Admin with a User identifier, by their
+	///   claims or in the Tenant, or the failed Management API call's failure, with its code and message.
 	/// </returns>
 	public async Task<Result> HandleAsync(AssignRoleCommand command, ClaimsPrincipal admin,
 		CancellationToken cancellationToken)
@@ -50,18 +49,14 @@ public sealed class AssignRoleHandler(IManagementApi managementApi, IValidator<A
 			return Result.Fail(error.ErrorCode, error.ErrorMessage);
 		}
 
-		// The page already requires the Admin policy; this guards the handler for any other caller.
-		if (!IsAdmin(admin))
+		// The page already requires the Admin policy, but its claim can be stale, so the Tenant has the last word.
+		Result caller = await AdminCaller.ConfirmAsync(managementApi, admin, cancellationToken).ConfigureAwait(false);
+		if (caller.Failure)
 		{
-			return Result.Fail(RoleChangeErrors.AdminRequired, RoleChangeErrors.AdminRequiredMessage);
+			return caller;
 		}
 
 		return await managementApi.AssignRoleAsync(command.UserId, command.RoleId, cancellationToken)
 			.ConfigureAwait(false);
 	}
-
-	private static bool IsAdmin(ClaimsPrincipal admin) =>
-		admin.Identity?.IsAuthenticated == true &&
-		admin.IsInRole(ApplicationConstants.AdminRole) &&
-		!string.IsNullOrWhiteSpace(admin.FindFirst(ClaimTypes.NameIdentifier)?.Value);
 }
