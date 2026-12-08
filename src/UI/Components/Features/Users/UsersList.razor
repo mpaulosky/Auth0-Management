@@ -24,23 +24,6 @@ else if (_users is { Count: 0 })
 }
 else if (_users is not null)
 {
-	@if (_changeError is not null)
-	{
-		<p
-			role="alert"
-			class="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
-			@_changeError.Message <span class="font-mono text-xs">(@_changeError.Code)</span>
-		</p>
-	}
-	else if (_reloadFailed)
-	{
-		<p
-			role="alert"
-			class="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
-			@ReloadFailureMessage
-		</p>
-	}
-
 	@* Focusable, so a keyboard user can scroll a table wider than the screen. *@
 	<div
 		tabindex="0"
@@ -86,7 +69,7 @@ else if (_users is not null)
 									<button
 										type="button"
 										aria-label="@ButtonLabel(user, role, holds)"
-										disabled="@IsDisabled(user, role, holds)"
+										aria-disabled="@AriaDisabled(user, role, holds)"
 										class="@ButtonClass(holds)"
 										@onclick="() => ChangeRoleAsync(user, role, holds)">
 										@(holds ? "Remove" : "Assign") @role.Name
@@ -95,6 +78,26 @@ else if (_users is not null)
 							</div>
 						</td>
 					</tr>
+					@if (string.Equals(user.Id, _changedUserId, StringComparison.Ordinal) &&
+						(_changeError is not null || _reloadFailed))
+					{
+						<tr @key="@($"{user.Id}-alert")">
+							<td colspan="4" class="px-4 py-2.5">
+								<p
+									role="alert"
+									class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+									@if (_changeError is not null)
+									{
+										<text>@_changeError.Message <span class="font-mono text-xs">(@_changeError.Code)</span></text>
+									}
+									else
+									{
+										<text>@ReloadFailureMessage</text>
+									}
+								</p>
+							</td>
+						</tr>
+					}
 				}
 			</tbody>
 		</table>

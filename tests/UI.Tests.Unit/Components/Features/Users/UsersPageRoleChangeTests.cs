@@ -88,6 +88,9 @@ public class UsersPageRoleChangeTests : BunitContext
 	// Whether a Role change runs, which disables every Role button.
 	public static TheoryData<bool> AssignButtonStates => [false, true];
 
+	// A Role change that fails, or one that works but whose reload fails.
+	public static TheoryData<string> AlertOutcomes => ["change fails", "reload fails"];
+
 	public static TheoryData<string> ChangeFailures =>
 	[
 		ManagementApiErrors.UserNotFound,
@@ -178,7 +181,7 @@ public class UsersPageRoleChangeTests : BunitContext
 		alert.Should().Contain(RoleChangedListNotRefreshedMessage)
 			.And.NotContain(ManagementApiErrors.UnavailableMessage)
 			.And.NotContain(GenericLoadFailureMessage);
-		cut.FindAll("tbody tr").Should().HaveCount(4);
+		UserRows(cut).Should().HaveCount(4);
 		cut.Markup.Should().NotContain(BoundaryText);
 	}
 
@@ -210,11 +213,13 @@ public class UsersPageRoleChangeTests : BunitContext
 
 		// Assert
 		IElement[] buttons = [.. cut.FindAll("tbody button")];
-		buttons.Where(button => button.HasAttribute("disabled"))
+		buttons.Where(button => button.HasAttribute("aria-disabled"))
 			.Select(button => button.GetAttribute("aria-label"))
 			.Should().Equal("Remove Admin from Ada Admin");
-		cut.Find("button[aria-label='Remove Admin from Grace Hopper']").HasAttribute("disabled").Should().BeFalse();
-		cut.Find("button[aria-label='Remove Editor from Ada Admin']").HasAttribute("disabled").Should().BeFalse();
+		cut.Find("button[aria-label='Remove Admin from Ada Admin']").GetAttribute("aria-disabled").Should().Be("true");
+		buttons.Should().NotContain(button => button.HasAttribute("disabled"));
+		cut.Find("button[aria-label='Remove Admin from Grace Hopper']").HasAttribute("aria-disabled").Should().BeFalse();
+		cut.Find("button[aria-label='Remove Editor from Ada Admin']").HasAttribute("aria-disabled").Should().BeFalse();
 	}
 
 	[Fact]
@@ -226,10 +231,15 @@ public class UsersPageRoleChangeTests : BunitContext
 
 		// Assert
 		IElement button = cut.Find("button[aria-label='Remove Admin from Ada Admin']");
-		button.HasAttribute("disabled").Should().BeTrue();
+		button.GetAttribute("aria-disabled").Should().Be("true");
+		button.HasAttribute("disabled").Should().BeFalse();
 		string[] classes = Classes(button);
-		classes.Should().Contain(["disabled:bg-accent-100", "disabled:text-slate-700", "disabled:hover:bg-accent-100"])
-			.And.NotContain("disabled:opacity-50");
+		classes.Should().Contain([
+			"aria-disabled:cursor-not-allowed", "aria-disabled:bg-accent-100", "aria-disabled:text-slate-700",
+			"aria-disabled:hover:bg-accent-100",
+		])
+			.And.NotContain("aria-disabled:opacity-50")
+			.And.NotContain(cssClass => cssClass.StartsWith("disabled:", StringComparison.Ordinal));
 	}
 
 	[Fact]
@@ -241,11 +251,13 @@ public class UsersPageRoleChangeTests : BunitContext
 
 		// Assert
 		IElement button = cut.Find("button[aria-label='Remove Admin from Ada Admin']");
-		button.HasAttribute("disabled").Should().BeTrue();
+		button.GetAttribute("aria-disabled").Should().Be("true");
+		button.HasAttribute("disabled").Should().BeFalse();
 		Classes(button).Should().Contain([
-			"dark:bg-accent-700", "dark:hover:bg-accent-600", "dark:disabled:bg-accent-700", "dark:disabled:text-white",
-			"dark:disabled:hover:bg-accent-600", "dark:disabled:opacity-50",
-		]);
+			"dark:bg-accent-700", "dark:hover:bg-accent-600", "dark:aria-disabled:bg-accent-700",
+			"dark:aria-disabled:text-white", "dark:aria-disabled:hover:bg-accent-600", "dark:aria-disabled:opacity-50",
+		])
+			.And.NotContain(cssClass => cssClass.StartsWith("dark:disabled:", StringComparison.Ordinal));
 	}
 
 	[Theory]
@@ -266,14 +278,19 @@ public class UsersPageRoleChangeTests : BunitContext
 
 		// Assert
 		cut.WaitForAssertion(() => cut.Find("button[aria-label='Assign Auditor to Grace Hopper']")
-			.HasAttribute("disabled").Should().Be(changeRuns));
-		string[] classes = Classes(cut.Find("button[aria-label='Assign Auditor to Grace Hopper']"));
+			.GetAttribute("aria-disabled").Should().Be(changeRuns ? "true" : null));
+		IElement button = cut.Find("button[aria-label='Assign Auditor to Grace Hopper']");
+		button.HasAttribute("disabled").Should().BeFalse();
+		string[] classes = Classes(button);
 		classes.Should().Contain([
-			"disabled:opacity-50", "border-accent-300", "text-slate-800", "hover:bg-accent-200", "dark:border-accent-700",
-			"dark:text-slate-100", "dark:hover:bg-accent-800",
+			"aria-disabled:opacity-50", "border-accent-300", "text-slate-800", "hover:bg-accent-200",
+			"dark:border-accent-700", "dark:text-slate-100", "dark:hover:bg-accent-800",
 		]);
-		classes.Should().NotContain(["disabled:bg-accent-100", "disabled:text-slate-700", "disabled:hover:bg-accent-100"])
-			.And.NotContain(cssClass => cssClass.StartsWith("dark:disabled:", StringComparison.Ordinal));
+		classes.Should().NotContain([
+			"aria-disabled:bg-accent-100", "aria-disabled:text-slate-700", "aria-disabled:hover:bg-accent-100",
+		])
+			.And.NotContain(cssClass => cssClass.StartsWith("dark:aria-disabled:", StringComparison.Ordinal))
+			.And.NotContain(cssClass => cssClass.StartsWith("disabled:", StringComparison.Ordinal));
 		pending.SetResult(Result.Ok());
 	}
 
@@ -293,7 +310,7 @@ public class UsersPageRoleChangeTests : BunitContext
 		cut.WaitForAssertion(() => cut.FindAll("[role='alert']").Should().ContainSingle());
 		string alert = cut.Find("[role='alert']").TextContent;
 		alert.Should().Contain(code).And.Contain(FixedMessageFor(code));
-		cut.FindAll("tbody tr").Should().HaveCount(4);
+		UserRows(cut).Should().HaveCount(4);
 		cut.Markup.Should().NotContain(BoundaryText);
 	}
 
@@ -313,7 +330,7 @@ public class UsersPageRoleChangeTests : BunitContext
 		string alert = cut.Find("[role='alert']").TextContent;
 		alert.Should().Contain(RoleChangeErrors.LastAdminRemoval)
 			.And.Contain(RoleChangeErrors.LastAdminRemovalMessage);
-		cut.FindAll("tbody tr").Should().HaveCount(4);
+		UserRows(cut).Should().HaveCount(4);
 		Badges(cut, 1).Should().Equal("Admin", "Viewer");
 		await _managementApi.DidNotReceive()
 			.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
@@ -333,10 +350,90 @@ public class UsersPageRoleChangeTests : BunitContext
 
 		// Assert
 		cut.WaitForAssertion(() => cut.FindAll("tbody button").Should()
-			.OnlyContain(button => button.HasAttribute("disabled")));
+			.OnlyContain(button => button.GetAttribute("aria-disabled") == "true" && !button.HasAttribute("disabled")));
 		pending.SetResult(Result.Ok());
+		cut.WaitForAssertion(() => cut.FindAll("tbody button")
+			.Where(button => button.GetAttribute("aria-label") != "Remove Admin from Ada Admin")
+			.Should().OnlyContain(button => !button.HasAttribute("aria-disabled") && !button.HasAttribute("disabled")));
+	}
+
+	[Fact]
+	public async Task ClickRoleButton_AriaDisabledWhileChangeRuns_StartsNoSecondChange()
+	{
+		// Arrange
+		TaskCompletionSource<Result> pending = new();
+		_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+			.Returns(pending.Task);
+		IRenderedComponent<UsersPage> cut = RenderLoaded();
+		Task first = cut.Find("button[aria-label='Assign Editor to Grace Hopper']").ClickAsync(new MouseEventArgs());
 		cut.WaitForAssertion(() => cut.Find("button[aria-label='Assign Auditor to Grace Hopper']")
-			.HasAttribute("disabled").Should().BeFalse());
+			.GetAttribute("aria-disabled").Should().Be("true"));
+
+		// Act
+		await cut.Find("button[aria-label='Assign Auditor to Grace Hopper']").ClickAsync(new MouseEventArgs());
+
+		// Assert
+		await _managementApi.Received(1)
+			.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+		pending.SetResult(Result.Ok());
+		await first;
+		cut.WaitForAssertion(() => cut.Find("button[aria-label='Assign Auditor to Grace Hopper']")
+			.HasAttribute("aria-disabled").Should().BeFalse());
+		await _managementApi.Received(1)
+			.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+	}
+
+	[Fact]
+	public async Task ClickRoleButton_OwnAdminRoleRemoveButton_IgnoresTheClick()
+	{
+		// Arrange
+		IRenderedComponent<UsersPage> cut = RenderLoaded();
+		_managementApi.ClearReceivedCalls();
+
+		// Act
+		await cut.Find("button[aria-label='Remove Admin from Ada Admin']").ClickAsync(new MouseEventArgs());
+
+		// Assert
+		await _managementApi.DidNotReceive()
+			.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+		await _managementApi.DidNotReceive().ListUserRolesAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+		cut.FindAll("[role='alert']").Should().BeEmpty();
+	}
+
+	[Theory]
+	[MemberData(nameof(AlertOutcomes))]
+	public async Task ClickRoleButton_ChangeOrReloadFails_ShowsAlertInRowUnderClickedUser(string outcome)
+	{
+		// Arrange
+		if (outcome == "change fails")
+		{
+			_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+				.Returns(Result.Fail(ManagementApiErrors.Unavailable, BoundaryText));
+		}
+		else
+		{
+			SetUsersThen(UsersLoaded(), UsersFailed());
+		}
+
+		IRenderedComponent<UsersPage> cut = RenderLoaded();
+
+		// Act
+		await cut.Find("button[aria-label='Assign Editor to noname@example.com']").ClickAsync(new MouseEventArgs());
+
+		// Assert
+		cut.WaitForAssertion(() => cut.FindAll("[role='alert']").Should().ContainSingle());
+		IElement alert = cut.Find("[role='alert']");
+		alert.Closest("table").Should().NotBeNull();
+		IElement? alertRow = alert.Closest("tr");
+		alertRow.Should().NotBeNull();
+		IElement? previous = alertRow!.PreviousElementSibling;
+		previous.Should().NotBeNull();
+		previous!.QuerySelector("button[aria-label='Assign Editor to noname@example.com']").Should().NotBeNull();
+		IElement[] cells = [.. alertRow.Children];
+		cells.Should().ContainSingle();
+		cells[0].LocalName.Should().Be("td");
+		cells[0].GetAttribute("colspan").Should().Be("4");
+		UserRows(cut).Should().HaveCount(4);
 	}
 
 	[Fact]
@@ -371,6 +468,12 @@ public class UsersPageRoleChangeTests : BunitContext
 	private static IElement[] Rows(IRenderedComponent<UsersPage> cut)
 	{
 		return [.. cut.FindAll("tbody tr")];
+	}
+
+	// The rows that show a User, leaving out a Role-change alert row.
+	private static IElement[] UserRows(IRenderedComponent<UsersPage> cut)
+	{
+		return [.. Rows(cut).Where(row => row.QuerySelector("button") is not null)];
 	}
 
 	private static string?[] ButtonLabels(IRenderedComponent<UsersPage> cut, int row)
