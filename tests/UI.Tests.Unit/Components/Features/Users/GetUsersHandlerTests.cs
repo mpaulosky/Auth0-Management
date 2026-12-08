@@ -54,21 +54,22 @@ public class GetUsersHandlerTests
 		SetMembers("rol_editor", ada);
 
 		// Act
-		Result<IReadOnlyList<UserWithRoles>> result = await CreateHandler()
+		Result<UsersAndRoles> result = await CreateHandler()
 			.HandleAsync(new GetUsersQuery(), TestContext.Current.CancellationToken);
 
 		// Assert
 		result.Success.Should().BeTrue();
 		result.Value.Should().NotBeNull();
-		result.Value!.Should().HaveCount(3);
-		result.Value[0].Should().BeEquivalentTo(
+		IReadOnlyList<UserWithRoles> users = result.Value!.Users;
+		users.Should().HaveCount(3);
+		users[0].Should().BeEquivalentTo(
 			new UserWithRoles("auth0|ada", "Ada Lovelace", "ada@example.com", ["Admin", "Editor", "Viewer"]),
 			options => options.WithStrictOrdering());
-		result.Value[1].Should().BeEquivalentTo(
+		users[1].Should().BeEquivalentTo(
 			new UserWithRoles("auth0|grace", "Grace Hopper", "grace@example.com", ["Viewer"]),
 			options => options.WithStrictOrdering());
-		result.Value[2].Should().BeEquivalentTo(new UserWithRoles("auth0|alan", null, null, []));
-		result.Value[2].Roles.Should().BeEmpty();
+		users[2].Should().BeEquivalentTo(new UserWithRoles("auth0|alan", null, null, []));
+		users[2].Roles.Should().BeEmpty();
 	}
 
 	// Ordinal order puts every upper-case letter before every lower-case one, so "Zeta" comes before "beta"; culture-
@@ -86,12 +87,12 @@ public class GetUsersHandlerTests
 		SetMembers("rol_zeta", ada);
 
 		// Act
-		Result<IReadOnlyList<UserWithRoles>> result = await CreateHandler()
+		Result<UsersAndRoles> result = await CreateHandler()
 			.HandleAsync(new GetUsersQuery(), TestContext.Current.CancellationToken);
 
 		// Assert
 		result.Success.Should().BeTrue();
-		result.Value.Should().ContainSingle()
+		result.Value!.Users.Should().ContainSingle()
 			.Which.Roles.Should().Equal(["Alpha", "Zeta", "beta"]);
 	}
 
@@ -108,7 +109,7 @@ public class GetUsersHandlerTests
 		SetMembers("rol_c");
 
 		// Act
-		Result<IReadOnlyList<UserWithRoles>> result = await CreateHandler()
+		Result<UsersAndRoles> result = await CreateHandler()
 			.HandleAsync(new GetUsersQuery(), TestContext.Current.CancellationToken);
 
 		// Assert
@@ -132,13 +133,41 @@ public class GetUsersHandlerTests
 		SetMembers("rol_admin", ada, pastTheLimit);
 
 		// Act
-		Result<IReadOnlyList<UserWithRoles>> result = await CreateHandler()
+		Result<UsersAndRoles> result = await CreateHandler()
 			.HandleAsync(new GetUsersQuery(), TestContext.Current.CancellationToken);
 
 		// Assert
 		result.Success.Should().BeTrue();
-		result.Value.Should().ContainSingle()
+		result.Value!.Users.Should().ContainSingle()
 			.Which.Should().BeEquivalentTo(new UserWithRoles("auth0|ada", "Ada Lovelace", "ada@example.com", ["Admin"]));
+	}
+
+	// Ordinal order puts "Zeta" before "beta"; the Role with no members is listed all the same.
+	[Fact]
+	public async Task HandleAsync_TenantHasRoles_ReturnsEveryRoleOrderedByName()
+	{
+		// Arrange
+		UserSummary ada = new("auth0|ada", "Ada Lovelace", "ada@example.com");
+		SetUsers(ada);
+		SetRoles(new RoleSummary("rol_beta", "beta"), new RoleSummary("rol_zeta", "Zeta"),
+			new RoleSummary("rol_alpha", "Alpha"), new RoleSummary("rol_unused", "Unused"));
+		SetMembers("rol_beta", ada);
+		SetMembers("rol_zeta", ada);
+		SetMembers("rol_alpha", ada);
+		SetMembers("rol_unused");
+
+		// Act
+		Result<UsersAndRoles> result = await CreateHandler()
+			.HandleAsync(new GetUsersQuery(), TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().BeTrue();
+		result.Value!.Roles.Should().Equal(
+			new RoleSummary("rol_alpha", "Alpha"),
+			new RoleSummary("rol_unused", "Unused"),
+			new RoleSummary("rol_zeta", "Zeta"),
+			new RoleSummary("rol_beta", "beta"));
+		await _managementApi.Received(1).ListRolesAsync(Arg.Any<CancellationToken>());
 	}
 
 	[Theory]
@@ -168,7 +197,7 @@ public class GetUsersHandlerTests
 		}
 
 		// Act
-		Result<IReadOnlyList<UserWithRoles>> result = await CreateHandler()
+		Result<UsersAndRoles> result = await CreateHandler()
 			.HandleAsync(new GetUsersQuery(), TestContext.Current.CancellationToken);
 
 		// Assert

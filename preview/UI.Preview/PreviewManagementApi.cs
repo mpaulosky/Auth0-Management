@@ -4,7 +4,9 @@ using UI.Components.Features.Users;
 
 namespace UI.Preview;
 
-// Made-up Users and Roles, chosen to show the awkward cases: a long email, no name, no email and no Roles.
+// Made-up Users and Roles, chosen to show the awkward cases: a long email, no name, no email and no Roles. Each
+// instance keeps its own copy of the Role memberships, so assigning and removing Roles shows on the next load without
+// leaking into another preview host.
 #pragma warning disable CA1812 // Created by dependency injection.
 internal sealed class PreviewManagementApi : IManagementApi
 #pragma warning restore CA1812
@@ -23,7 +25,7 @@ internal sealed class PreviewManagementApi : IManagementApi
 		new("auth0|noroles", "Alan Turing", "alan@tenant.example"),
 	];
 
-	private static readonly Dictionary<string, UserSummary[]> Members = new(StringComparer.Ordinal)
+	private static readonly Dictionary<string, UserSummary[]> InitialMembers = new(StringComparer.Ordinal)
 	{
 		["rol_admin"] = [Users[0], Users[1]],
 		["rol_editor"] = [Users[1], Users[2], Users[4]],
@@ -37,6 +39,12 @@ internal sealed class PreviewManagementApi : IManagementApi
 		new("rol_viewer", "Viewer"),
 	];
 
+	// Guarded by _lock: circuits call the singleton from several threads.
+	private readonly Dictionary<string, List<UserSummary>> _members =
+		InitialMembers.ToDictionary(pair => pair.Key, pair => pair.Value.ToList(), StringComparer.Ordinal);
+
+	private readonly Lock _lock = new();
+
 	public Task<Result<IReadOnlyList<UserSummary>>> ListUsersAsync(CancellationToken cancellationToken)
 	{
 		return Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>(Users));
@@ -49,14 +57,65 @@ internal sealed class PreviewManagementApi : IManagementApi
 
 	public Task<Result<IReadOnlyList<UserSummary>>> ListRoleMembersAsync(string roleId, CancellationToken cancellationToken)
 	{
-		return Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>(Members.GetValueOrDefault(roleId) ?? []));
+		lock (_lock)
+		{
+			return Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>([.. _members.GetValueOrDefault(roleId) ?? []]));
+		}
 	}
 
 	public Task<Result<IReadOnlyList<RoleSummary>>> ListUserRolesAsync(string userId, CancellationToken cancellationToken)
 	{
-		RoleSummary[] roles = [.. Roles.Where(role => (Members.GetValueOrDefault(role.Id) ?? [])
-			.Any(member => string.Equals(member.Id, userId, StringComparison.Ordinal)))];
+		lock (_lock)
+		{
+			RoleSummary[] roles = [.. Roles.Where(role => (_members.GetValueOrDefault(role.Id) ?? [])
+				.Any(member => string.Equals(member.Id, userId, StringComparison.Ordinal)))];
 
-		return Task.FromResult(Result.Ok<IReadOnlyList<RoleSummary>>(roles));
+			return Task.FromResult(Result.Ok<IReadOnlyList<RoleSummary>>(roles));
+		}
+	}
+
+	public Task<Result> AssignRoleAsync(string userId, string roleId, CancellationToken cancellationToken)
+	{
+		return Task.FromResult(Change(userId, roleId, (members, user) =>
+		{
+			if (!members.Any(member => string.Equals(member.Id, user.Id, StringComparison.Ordinal)))
+			{
+				members.Add(user);
+			}
+		}));
+	}
+
+	public Task<Result> RemoveRoleAsync(string userId, string roleId, CancellationToken cancellationToken)
+	{
+		return Task.FromResult(Change(userId, roleId,
+			(members, user) => members.RemoveAll(member => string.Equals(member.Id, user.Id, StringComparison.Ordinal))));
+	}
+
+	// Answers as Auth0 does for an unknown Role or User, so the page's failure alert can be previewed too.
+	private Result Change(string userId, string roleId, Action<List<UserSummary>, UserSummary> change)
+	{
+		UserSummary? user = Users.FirstOrDefault(candidate => string.Equals(candidate.Id, userId, StringComparison.Ordinal));
+		if (!Roles.Any(role => string.Equals(role.Id, roleId, StringComparison.Ordinal)))
+		{
+			return Result.Fail(ManagementApiErrors.RoleNotFound, ManagementApiErrors.RoleNotFoundMessage);
+		}
+
+		if (user is null)
+		{
+			return Result.Fail(ManagementApiErrors.UserNotFound, ManagementApiErrors.UserNotFoundMessage);
+		}
+
+		lock (_lock)
+		{
+			if (!_members.TryGetValue(roleId, out List<UserSummary>? members))
+			{
+				members = [];
+				_members[roleId] = members;
+			}
+
+			change(members, user);
+		}
+
+		return Result.Ok();
 	}
 }

@@ -2,7 +2,8 @@
 @attribute [Authorize(Policy = ApplicationConstants.AdminPolicy)]
 
 @* The page is static, so its title and heading are in the first HTML. Only the Users list is live, and it isn't
-   prerendered: the circuit loads the Users once per visit, rather than the prerender and then the circuit. *@
+   prerendered, so opening the page loads the Users once, in the circuit, rather than in the prerender and again in
+   the circuit. *@
 
 @using Domain.Constants
 @using Microsoft.AspNetCore.Authorization

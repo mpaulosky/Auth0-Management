@@ -1,0 +1,275 @@
+// ============================================
+// Copyright (c) 2026. All rights reserved.
+// File Name :     UsersPageRoleChangeTests.cs
+// Company :       mpaulosky
+// Author :        Teqslamer
+// Solution Name : Blazor-Server
+// Project Name :  UI.Tests.Unit
+// =============================================
+
+using System.Security.Claims;
+
+using AngleSharp.Dom;
+
+using Domain.Abstractions;
+using Domain.Constants;
+
+using FluentValidation;
+
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+
+using UI.Components.Features.Users;
+
+namespace UI.Tests.Unit.Components.Features.Users;
+
+/// <summary>
+///   Assigning and removing Roles from the Users page, as a signed-in Admin, with the real handlers and validators over
+///   a substitute Management API.
+/// </summary>
+public class UsersPageRoleChangeTests : BunitContext
+{
+	private const string BoundaryText = "auth0-own-error-text-8c2e";
+
+	private static readonly UserSummary s_admin = new("auth0|admin", "Ada Admin", "ada@example.com");
+	private static readonly UserSummary s_grace = new("auth0|grace", "Grace Hopper", "grace@example.com");
+	private static readonly UserSummary s_noName = new("auth0|noname", null, "noname@example.com");
+	private static readonly UserSummary s_bare = new("auth0|bare", null, null);
+
+	private static readonly RoleSummary s_adminRole = new("rol_admin", ApplicationConstants.AdminRole);
+	private static readonly RoleSummary s_auditor = new("rol_auditor", "Auditor");
+	private static readonly RoleSummary s_editor = new("rol_editor", "Editor");
+	private static readonly RoleSummary s_viewer = new("rol_viewer", "Viewer");
+
+	private readonly IManagementApi _managementApi = Substitute.For<IManagementApi>();
+
+	public UsersPageRoleChangeTests()
+	{
+		Services.AddSingleton(_managementApi);
+		Services.AddScoped<GetUsersHandler>();
+		Services.AddSingleton<IValidator<AssignRoleCommand>, AssignRoleCommandValidator>();
+		Services.AddSingleton<IValidator<RemoveRoleCommand>, RemoveRoleCommandValidator>();
+		Services.AddScoped<AssignRoleHandler>();
+		Services.AddScoped<RemoveRoleHandler>();
+		AddAuthorization()
+			.SetAuthorized(s_admin.Name!)
+			.SetRoles(ApplicationConstants.AdminRole)
+			.SetClaims(new Claim(ClaimTypes.NameIdentifier, s_admin.Id));
+
+		_managementApi.ListUsersAsync(Arg.Any<CancellationToken>())
+			.Returns(Result.Ok<IReadOnlyList<UserSummary>>([s_admin, s_grace, s_noName, s_bare]));
+		_managementApi.ListRolesAsync(Arg.Any<CancellationToken>())
+			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([s_viewer, s_adminRole, s_editor, s_auditor]));
+		SetMembers(s_adminRole, s_admin, s_grace);
+		SetMembers(s_editor, s_admin);
+		SetMembers(s_viewer, s_grace);
+		SetMembers(s_auditor);
+		// The handlers confirm the signed-in Admin still holds the Admin Role in the Tenant.
+		_managementApi.ListUserRolesAsync(s_admin.Id, Arg.Any<CancellationToken>())
+			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([s_adminRole, s_editor]));
+		_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+			.Returns(Result.Ok());
+		_managementApi.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+			.Returns(Result.Ok());
+
+		// The renderer comes last: bUnit takes no more services once it's resolved.
+		SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+	}
+
+	public static TheoryData<string> Changes => ["assign", "remove"];
+
+	public static TheoryData<string> ChangeFailures =>
+	[
+		ManagementApiErrors.UserNotFound,
+		ManagementApiErrors.RoleNotFound,
+		ManagementApiErrors.RateLimited,
+		ManagementApiErrors.Forbidden,
+		ManagementApiErrors.Unavailable,
+	];
+
+	[Fact]
+	public void Render_UsersLoaded_ShowsAssignOrRemoveButtonPerRolePerUser()
+	{
+		// Arrange
+		// Act
+		IRenderedComponent<UsersPage> cut = RenderLoaded();
+
+		// Assert
+		ButtonLabels(cut, 0).Should().Equal(
+			"Remove Admin from Ada Admin", "Assign Auditor to Ada Admin", "Remove Editor from Ada Admin",
+			"Assign Viewer to Ada Admin");
+		ButtonLabels(cut, 1).Should().Equal(
+			"Remove Admin from Grace Hopper", "Assign Auditor to Grace Hopper", "Assign Editor to Grace Hopper",
+			"Remove Viewer from Grace Hopper");
+		ButtonLabels(cut, 2).Should().Equal(
+			"Assign Admin to noname@example.com", "Assign Auditor to noname@example.com",
+			"Assign Editor to noname@example.com", "Assign Viewer to noname@example.com");
+		ButtonLabels(cut, 3).Should().Equal(
+			"Assign Admin to auth0|bare", "Assign Auditor to auth0|bare", "Assign Editor to auth0|bare",
+			"Assign Viewer to auth0|bare");
+		IElement[] graceButtons = [.. Rows(cut)[1].QuerySelectorAll("button")];
+		graceButtons.Select(button => button.TextContent.Trim()).Should().Equal(
+			"Remove Admin", "Assign Auditor", "Assign Editor", "Remove Viewer");
+		cut.FindAll("thead th").Select(header => header.TextContent.Trim()).Should().Equal(
+			"Name", "Email", "Roles", "Change Roles");
+	}
+
+	[Theory]
+	[MemberData(nameof(Changes))]
+	public async Task ClickRoleButton_ChangeSucceeds_ReloadsListShowingTheChange(string change)
+	{
+		// Arrange
+		if (change == "assign")
+		{
+			SetMembersThen(s_editor, [s_admin], [s_admin, s_grace]);
+		}
+		else
+		{
+			SetMembersThen(s_viewer, [s_grace], []);
+		}
+
+		IRenderedComponent<UsersPage> cut = RenderLoaded();
+		string label = change == "assign" ? "Assign Editor to Grace Hopper" : "Remove Viewer from Grace Hopper";
+
+		// Act
+		await cut.Find($"button[aria-label='{label}']").ClickAsync(new MouseEventArgs());
+
+		// Assert
+		string[] expectedBadges = change == "assign" ? ["Admin", "Editor", "Viewer"] : ["Admin"];
+		cut.WaitForAssertion(() => Badges(cut, 1).Should().Equal(expectedBadges));
+		if (change == "assign")
+		{
+			await _managementApi.Received(1).AssignRoleAsync(s_grace.Id, s_editor.Id, Arg.Any<CancellationToken>());
+		}
+		else
+		{
+			await _managementApi.Received(1).RemoveRoleAsync(s_grace.Id, s_viewer.Id, Arg.Any<CancellationToken>());
+		}
+
+		await _managementApi.Received(2).ListUsersAsync(Arg.Any<CancellationToken>());
+		cut.FindAll("[role='alert']").Should().BeEmpty();
+	}
+
+	[Fact]
+	public void Render_SignedInAdmin_DisablesOnlyRemoveOwnAdminRoleButton()
+	{
+		// Arrange
+		// Act
+		IRenderedComponent<UsersPage> cut = RenderLoaded();
+
+		// Assert
+		IElement[] buttons = [.. cut.FindAll("tbody button")];
+		buttons.Where(button => button.HasAttribute("disabled"))
+			.Select(button => button.GetAttribute("aria-label"))
+			.Should().Equal("Remove Admin from Ada Admin");
+		cut.Find("button[aria-label='Remove Admin from Grace Hopper']").HasAttribute("disabled").Should().BeFalse();
+		cut.Find("button[aria-label='Remove Editor from Ada Admin']").HasAttribute("disabled").Should().BeFalse();
+	}
+
+	[Theory]
+	[MemberData(nameof(ChangeFailures))]
+	public void ClickRoleButton_ChangeFails_ShowsCodeAndFixedMessageAndKeepsList(string code)
+	{
+		// Arrange
+		_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+			.Returns(Result.Fail(code, BoundaryText));
+		IRenderedComponent<UsersPage> cut = RenderLoaded();
+
+		// Act
+		cut.Find("button[aria-label='Assign Editor to Grace Hopper']").Click();
+
+		// Assert
+		cut.WaitForAssertion(() => cut.FindAll("[role='alert']").Should().ContainSingle());
+		string alert = cut.Find("[role='alert']").TextContent;
+		alert.Should().Contain(code).And.Contain(FixedMessageFor(code));
+		cut.FindAll("tbody tr").Should().HaveCount(4);
+		cut.Markup.Should().NotContain(BoundaryText);
+	}
+
+	[Fact]
+	public void ClickRoleButton_WhileChangeRuns_DisablesRoleButtons()
+	{
+		// Arrange
+		TaskCompletionSource<Result> pending = new();
+		_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+			.Returns(pending.Task);
+		IRenderedComponent<UsersPage> cut = RenderLoaded();
+
+		// Act
+		cut.Find("button[aria-label='Assign Editor to Grace Hopper']").Click();
+
+		// Assert
+		cut.WaitForAssertion(() => cut.FindAll("tbody button").Should()
+			.OnlyContain(button => button.HasAttribute("disabled")));
+		pending.SetResult(Result.Ok());
+		cut.WaitForAssertion(() => cut.Find("button[aria-label='Assign Auditor to Grace Hopper']")
+			.HasAttribute("disabled").Should().BeFalse());
+	}
+
+	[Fact]
+	public async Task Dispose_WhileChangeRunsThenChangeSucceeds_StopsWithoutReloadingOrThrowing()
+	{
+		// Arrange
+		TaskCompletionSource<Result> pending = new();
+		_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+			.Returns(pending.Task);
+		IRenderedComponent<UsersPage> cut = RenderLoaded();
+		Task click = cut.Find("button[aria-label='Assign Editor to Grace Hopper']").ClickAsync(new MouseEventArgs());
+
+		// Act
+		await DisposeComponentsAsync();
+		pending.SetResult(Result.Ok());
+		await click;
+
+		// Assert
+		Exception? unhandled = Renderer.UnhandledException.IsCompleted ? await Renderer.UnhandledException : null;
+		unhandled.Should().BeNull();
+		await _managementApi.Received(1).ListUsersAsync(Arg.Any<CancellationToken>());
+	}
+
+	private IRenderedComponent<UsersPage> RenderLoaded()
+	{
+		IRenderedComponent<UsersPage> cut = Render<UsersPage>();
+		cut.WaitForAssertion(() => cut.FindAll("tbody tr").Should().HaveCount(4));
+
+		return cut;
+	}
+
+	private static IElement[] Rows(IRenderedComponent<UsersPage> cut)
+	{
+		return [.. cut.FindAll("tbody tr")];
+	}
+
+	private static string?[] ButtonLabels(IRenderedComponent<UsersPage> cut, int row)
+	{
+		return [.. Rows(cut)[row].QuerySelectorAll("button").Select(button => button.GetAttribute("aria-label"))];
+	}
+
+	private static string[] Badges(IRenderedComponent<UsersPage> cut, int row)
+	{
+		return [.. Rows(cut)[row].QuerySelectorAll("td")[2].QuerySelectorAll("span")
+			.Select(badge => badge.TextContent.Trim())];
+	}
+
+	private static string FixedMessageFor(string code) => code switch
+	{
+		ManagementApiErrors.UserNotFound => ManagementApiErrors.UserNotFoundMessage,
+		ManagementApiErrors.RoleNotFound => ManagementApiErrors.RoleNotFoundMessage,
+		ManagementApiErrors.Forbidden => ManagementApiErrors.ForbiddenMessage,
+		ManagementApiErrors.RateLimited => ManagementApiErrors.RateLimitedMessage,
+		_ => ManagementApiErrors.UnavailableMessage,
+	};
+
+	private void SetMembers(RoleSummary role, params UserSummary[] members)
+	{
+		_managementApi.ListRoleMembersAsync(role.Id, Arg.Any<CancellationToken>())
+			.Returns(Result.Ok<IReadOnlyList<UserSummary>>(members));
+	}
+
+	private void SetMembersThen(RoleSummary role, UserSummary[] first, UserSummary[] then)
+	{
+		_managementApi.ListRoleMembersAsync(role.Id, Arg.Any<CancellationToken>())
+			.Returns(Result.Ok<IReadOnlyList<UserSummary>>(first), Result.Ok<IReadOnlyList<UserSummary>>(then));
+	}
+}

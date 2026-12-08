@@ -17,15 +17,23 @@ namespace UI.Tests.Unit.Components.Features.Users;
 
 /// <summary>
 ///   Stands in for Auth0: the token endpoint (<c>/oauth/token</c>) and the Management API's Users, Roles, Role members
-///   and User's Roles lists, served a page at a time, or a failure when one is set.
+///   and User's Roles lists, served a page at a time, and the assigning and removing of a User's Roles, or a failure
+///   when one is set.
 /// </summary>
 internal sealed class FakeManagementApiHandler : HttpMessageHandler
 {
 	/// <summary>The distinctive access token the fake token endpoint hands out.</summary>
 	public const string AccessToken = "placeholder-access-token-5e1d7c";
 
+	/// <summary>The <c>errorCode</c> Auth0 answers a 404 with when the User doesn't exist.</summary>
+	public const string UserNotFoundErrorCode = "inexistent_user";
+
+	/// <summary>The <c>errorCode</c> Auth0 answers a 404 with when a Role doesn't exist.</summary>
+	public const string RoleNotFoundErrorCode = "inexistent_role";
+
 	private readonly ConcurrentQueue<string> _tokenRequestBodies = new();
 	private readonly ConcurrentQueue<HttpRequestMessage> _apiRequests = new();
+	private readonly ConcurrentQueue<FakeRoleChange> _roleChanges = new();
 
 	/// <summary>
 	///   Auth0 serves only the first 1,000 Users of the list: a page that starts at record 1,000 or later answers 400
@@ -72,6 +80,9 @@ internal sealed class FakeManagementApiHandler : HttpMessageHandler
 	/// <summary>The requests to the Management API.</summary>
 	public IReadOnlyCollection<HttpRequestMessage> ApiRequests => _apiRequests;
 
+	/// <summary>Each request that assigned or removed a User's Roles, with its JSON body.</summary>
+	public IReadOnlyCollection<FakeRoleChange> RoleChanges => _roleChanges;
+
 	/// <summary>The audience each token request asked for.</summary>
 	public IEnumerable<string?> RequestedAudiences =>
 		_tokenRequestBodies.Select(body => HttpUtility.ParseQueryString(body)["audience"]);
@@ -111,6 +122,19 @@ internal sealed class FakeManagementApiHandler : HttpMessageHandler
 		if (ApiFailure is { } apiFailure)
 		{
 			return Json(apiFailure, FailureBody);
+		}
+
+		if ((request.Method == HttpMethod.Post || request.Method == HttpMethod.Delete) &&
+			path.StartsWith("/api/v2/users/", StringComparison.Ordinal) && path.EndsWith("/roles", StringComparison.Ordinal))
+		{
+			// Read now: the content is disposed once the response is back.
+			string body = request.Content is null
+				? string.Empty
+				: await request.Content.ReadAsStringAsync(cancellationToken);
+			_roleChanges.Enqueue(new FakeRoleChange(request.Method, path, body));
+
+			// Auth0 answers both with no content.
+			return new HttpResponseMessage(HttpStatusCode.NoContent);
 		}
 
 		System.Collections.Specialized.NameValueCollection query = HttpUtility.ParseQueryString(request.RequestUri?.Query ?? string.Empty);
@@ -197,6 +221,9 @@ internal sealed class FakeManagementApiHandler : HttpMessageHandler
 
 /// <summary>A User as the fake Management API serves it.</summary>
 internal sealed record FakeUser(string Id, string? Name, string? Email);
+
+/// <summary>A request that assigned or removed a User's Roles.</summary>
+internal sealed record FakeRoleChange(HttpMethod Method, string Path, string Body);
 
 /// <summary>A Role as the fake Management API serves it.</summary>
 internal sealed record FakeRole(string Id, string Name);

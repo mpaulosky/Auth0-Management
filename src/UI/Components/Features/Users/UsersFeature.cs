@@ -9,6 +9,8 @@
 
 using Auth0.AspNetCore.Authentication;
 
+using FluentValidation;
+
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Components.Authorization;
@@ -19,7 +21,8 @@ namespace UI.Components.Features.Users;
 
 /// <summary>
 ///   Registers the Users feature: the Machine to Machine application's settings, the Management API boundary, the
-///   handler behind the Users page and the Admin revalidation. An Admin's access ends when the Admin Role is removed
+///   handlers behind the Users page, which lists the Users and assigns and removes their Roles, and the Admin
+///   revalidation. An Admin's access ends when the Admin Role is removed
 ///   from them in the Tenant, when they're deleted from the Tenant, or when revalidation fails with
 ///   <c>ManagementApi.Forbidden</c>: an open circuit switches to unauthenticated, which the open Users page reacts to
 ///   by hiding its Users, and the cookie session ends on the request that runs the due check, within
@@ -31,8 +34,10 @@ namespace UI.Components.Features.Users;
 public static class UsersFeature
 {
 	/// <summary>
-	///   Adds the Users feature's options, its HTTP client, the <see cref="IManagementApi" /> singleton and the scoped
-	///   <see cref="GetUsersHandler" />, and the Admin revalidation: its options, the scoped
+	///   Adds the Users feature's options, its HTTP client, the <see cref="IManagementApi" /> singleton, the scoped
+	///   <see cref="GetUsersHandler" />, <see cref="AssignRoleHandler" /> and <see cref="RemoveRoleHandler" />, the
+	///   singleton validators of <see cref="AssignRoleCommand" /> and <see cref="RemoveRoleCommand" />, and the Admin
+	///   revalidation: its options, the scoped
 	///   <see cref="AdminRevalidationHandler" />, <see cref="AdminRevalidatingAuthenticationStateProvider" /> as the
 	///   <see cref="AuthenticationStateProvider" /> for open circuits, the <see cref="AdminRemovals" /> singleton and the
 	///   scoped <see cref="AdminSessionValidator" />, run from the cookie scheme's events for each request but the
@@ -62,6 +67,10 @@ public static class UsersFeature
 		services.AddSingleton<IManagementApi, Auth0ManagementApi>();
 
 		services.AddScoped<GetUsersHandler>();
+		services.AddSingleton<IValidator<AssignRoleCommand>, AssignRoleCommandValidator>();
+		services.AddSingleton<IValidator<RemoveRoleCommand>, RemoveRoleCommandValidator>();
+		services.AddScoped<AssignRoleHandler>();
+		services.AddScoped<RemoveRoleHandler>();
 
 		services.AddOptions<AdminRevalidationOptions>()
 			.BindConfiguration(AdminRevalidationOptions.SectionName)

@@ -256,5 +256,19 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 
 			return Task.FromResult(Result.Ok(roles));
 		}
+
+		public Task<Result> AssignRoleAsync(string userId, string roleId, CancellationToken cancellationToken)
+		{
+			Interlocked.Increment(ref _calls);
+
+			throw new InvalidOperationException("This test doesn't change Roles.");
+		}
+
+		public Task<Result> RemoveRoleAsync(string userId, string roleId, CancellationToken cancellationToken)
+		{
+			Interlocked.Increment(ref _calls);
+
+			throw new InvalidOperationException("This test doesn't change Roles.");
+		}
 	}
 }
