@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.49">v0.1.49</a></td>
+                <td>2026-12-08</td>
+                <td>fix(users): Skip blank member ids in the last-Admin guard</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-288-fix-users-skip-blank-member-ids-in-the-last-admin-guard.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.48">v0.1.48</a></td>
                 <td>2026-12-08</td>
                 <td>fix(users): Keep the Users table when the reload after a Role change fails</td>
@@ -282,12 +288,6 @@
                 <td>fix(users): Never remember a blank identifier from an open circuit</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-246-fix-users-never-remember-a-blank-identifier-from-an-open-circuit.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.39">v0.1.39</a></td>
-                <td>2026-12-08</td>
-                <td>feat(users): Assign and remove Roles</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-241-feat-users-assign-and-remove-roles.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.49</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-288-fix-users-skip-blank-member-ids-in-the-last-admin-guard.md">fix(users): Skip blank member ids in the last-Admin guard</a></h3>
+              <p class="post-excerpt">The last-Admin guard in RemoveRoleHandler no longer counts a Role member with a blank id as another Admin, so it refuses the removal rather than allowing it. Auth0 always returns user_id, so this…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/288">PR #288</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.48</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-246-fix-users-never-remember-a-blank-identifier-from-an-open-circuit.md">fix(users): Never remember a blank identifier from an open circuit</a></h3>
               <p class="post-excerpt">When an open circuit&#x27;s revalidation finds that an Admin is no longer valid, AdminRevalidatingAuthenticationStateProvider remembers the User in AdminRemovals, so their next request ends the cookie…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/246">PR #246</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.39</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-241-feat-users-assign-and-remove-roles.md">feat(users): Assign and remove Roles</a></h3>
-              <p class="post-excerpt">Job 3 of docs/plans/user-management.md. On /admin/users an Admin can now assign a Role to a User and remove it from them. The Management API boundary (IManagementApi) gets two new members…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/241">PR #241</a></p>
             </article>
           </li>
         </ul>
