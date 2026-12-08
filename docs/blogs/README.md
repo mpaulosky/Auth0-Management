@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-08 | [feat(workshop): Skip issues that another open issue blocks](2026-12-08-pr-341-feat-workshop-skip-issues-that-another-open-issue-blocks.md) | release,automation |
 | 2026-12-08 | [refactor(users): Reword the last-Admin line of RemoveRoleHandler's XML doc](2026-12-08-pr-337-refactor-users-reword-the-last-admin-line-of-removerolehandler-s-xml-doc.md) | release,automation |
 | 2026-12-08 | [fix(users): Make the reload-failure message say to reload the page](2026-12-08-pr-334-fix-users-make-the-reload-failure-message-say-to-reload-the-page.md) | release,automation |
 | 2026-12-08 | [test(auth): Put the call under Act in the constrained route parameter test](2026-12-08-pr-329-test-auth-put-the-call-under-act-in-the-constrained-route-parameter-test.md) | release,automation |
