@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.51](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.51) | 2026-12-08 | fix(users): Reword the last-Admin removal message without 'member' | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-291-fix-users-reword-the-last-admin-removal-message-without-member.md) |
 | [v0.1.50](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.50) | 2026-12-08 | test(auth): Assert the antiforgery refusal in the guard's refused-token test | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-292-test-auth-assert-the-antiforgery-refusal-in-the-guard-s-refused-token-test.md) |
 | [v0.1.49](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.49) | 2026-12-08 | fix(users): Skip blank member ids in the last-Admin guard | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-288-fix-users-skip-blank-member-ids-in-the-last-admin-guard.md) |
 | [v0.1.48](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.48) | 2026-12-08 | fix(users): Keep the Users table when the reload after a Role change fails | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-284-fix-users-keep-the-users-table-when-the-reload-after-a-role-change-fails.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.44](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.44) | 2026-12-08 | feat(users): Refuse to remove the Admin Role from its last member | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-264-feat-users-refuse-to-remove-the-admin-role-from-its-last-member.md) |
 | [v0.1.43](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.43) | 2026-12-08 | test(auth): Tighten the header sign-in guard | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-257-test-auth-tighten-the-header-sign-in-guard.md) |
 | [v0.1.42](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.42) | 2026-12-08 | fix(workshop): Shoot the pages that use a changed component | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-254-fix-workshop-shoot-the-pages-that-use-a-changed-component.md) |
-| [v0.1.41](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.41) | 2026-12-08 | feat(users): Cache Users and Roles | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-251-feat-users-cache-users-and-roles.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
