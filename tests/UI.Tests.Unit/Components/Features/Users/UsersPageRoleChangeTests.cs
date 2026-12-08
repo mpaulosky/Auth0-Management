@@ -35,8 +35,6 @@ public class UsersPageRoleChangeTests : BunitContext
 	private const string RoleChangedListNotRefreshedMessage =
 		"The Role was changed, but the list couldn't be refreshed. Reload the page later to see the change.";
 
-	private const string GenericLoadFailureMessage = "The Users couldn't be loaded. Try again later.";
-
 	private static readonly UserSummary s_admin = new("auth0|admin", "Ada Admin", "ada@example.com");
 	private static readonly UserSummary s_grace = new("auth0|grace", "Grace Hopper", "grace@example.com");
 	private static readonly UserSummary s_noName = new("auth0|noname", null, "noname@example.com");
@@ -189,10 +187,7 @@ public class UsersPageRoleChangeTests : BunitContext
 
 		// Assert
 		cut.WaitForAssertion(() => cut.FindAll("[role='alert']").Should().ContainSingle());
-		string alert = cut.Find("[role='alert']").TextContent;
-		alert.Should().Contain(RoleChangedListNotRefreshedMessage)
-			.And.NotContain(ManagementApiErrors.UnavailableMessage)
-			.And.NotContain(GenericLoadFailureMessage);
+		cut.Find("[role='alert']").TextContent.Trim().Should().Be(RoleChangedListNotRefreshedMessage);
 		UserRows(cut).Should().HaveCount(4);
 		cut.Markup.Should().NotContain(BoundaryText);
 	}
