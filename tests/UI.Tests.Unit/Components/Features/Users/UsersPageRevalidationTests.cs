@@ -12,6 +12,8 @@ using Bunit.TestDoubles;
 using Domain.Abstractions;
 using Domain.Constants;
 
+using FluentValidation;
+
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -32,6 +34,10 @@ public class UsersPageRevalidationTests : BunitContext
 	{
 		Services.AddSingleton(_managementApi);
 		Services.AddScoped<GetUsersHandler>();
+		Services.AddSingleton<IValidator<AssignRoleCommand>, AssignRoleCommandValidator>();
+		Services.AddSingleton<IValidator<RemoveRoleCommand>, RemoveRoleCommandValidator>();
+		Services.AddScoped<AssignRoleHandler>();
+		Services.AddScoped<RemoveRoleHandler>();
 		_authorization = AddAuthorization();
 		_authorization.SetAuthorized("Ada Lovelace").SetRoles(ApplicationConstants.AdminRole);
 

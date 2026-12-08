@@ -1,0 +1,184 @@
+// ============================================
+// Copyright (c) 2026. All rights reserved.
+// File Name :     AssignRoleHandlerTests.cs
+// Company :       mpaulosky
+// Author :        Teqslamer
+// Solution Name : Blazor-Server
+// Project Name :  UI.Tests.Unit
+// =============================================
+
+using System.Security.Claims;
+
+using Domain.Abstractions;
+using Domain.Constants;
+
+using UI.Components.Features.Users;
+
+using TestContext = Xunit.TestContext;
+
+namespace UI.Tests.Unit.Components.Features.Users;
+
+public class AssignRoleHandlerTests
+{
+	private const string AdminId = "auth0|admin";
+	private const string BoundaryMessage = "a failure message from the boundary";
+
+	private readonly IManagementApi _managementApi = Substitute.For<IManagementApi>();
+
+	public AssignRoleHandlerTests()
+	{
+		// The caller still holds the Admin Role in the Tenant unless a test says otherwise.
+		_managementApi.ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>())
+			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([new RoleSummary("rol_admin", ApplicationConstants.AdminRole)]));
+	}
+
+	public static TheoryData<string> BoundaryFailures =>
+	[
+		ManagementApiErrors.UserNotFound,
+		ManagementApiErrors.RoleNotFound,
+		ManagementApiErrors.RateLimited,
+		ManagementApiErrors.Forbidden,
+		ManagementApiErrors.Unavailable,
+	];
+
+	public static TheoryData<string> NotAdminCallers =>
+		["signed out", "signed in without the Admin Role", "Admin without a NameIdentifier"];
+
+	[Fact]
+	public async Task HandleAsync_AdminAssignsRole_AssignsThroughManagementApiAndSucceeds()
+	{
+		// Arrange
+		_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+			.Returns(Result.Ok());
+
+		// Act
+		Result result = await CreateHandler().HandleAsync(new AssignRoleCommand("auth0|ada", "rol_editor"),
+			Callers.Admin(AdminId), TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().BeTrue();
+		await _managementApi.Received(1)
+			.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+		await _managementApi.Received(1).AssignRoleAsync("auth0|ada", "rol_editor", Arg.Any<CancellationToken>());
+	}
+
+	[Theory]
+	[MemberData(nameof(BoundaryFailures))]
+	public async Task HandleAsync_ManagementApiFails_ReturnsThatFailure(string code)
+	{
+		// Arrange
+		_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+			.Returns(Result.Fail(code, BoundaryMessage));
+
+		// Act
+		Result result = await CreateHandler().HandleAsync(new AssignRoleCommand("auth0|ada", "rol_editor"),
+			Callers.Admin(AdminId), TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Failure.Should().BeTrue();
+		result.Error.Should().Be(new ResultError(code, BoundaryMessage));
+	}
+
+	[Theory]
+	[InlineData("", "rol_editor", "User.IdRequired")]
+	[InlineData("auth0|ada", " ", "Role.IdRequired")]
+	public async Task HandleAsync_InvalidCommand_FailsWithValidationCodeWithoutCallingManagementApi(string userId,
+		string roleId, string expectedCode)
+	{
+		// Arrange
+		AssignRoleCommand command = new(userId, roleId);
+
+		// Act
+		Result result = await CreateHandler().HandleAsync(command, Callers.Admin(AdminId),
+			TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Failure.Should().BeTrue();
+		result.Error!.Code.Should().Be(expectedCode);
+		_managementApi.ReceivedCalls().Should().BeEmpty();
+	}
+
+	[Theory]
+	[MemberData(nameof(NotAdminCallers))]
+	public async Task HandleAsync_CallerNotAdmin_FailsWithAdminRequiredWithoutCallingManagementApi(string caller)
+	{
+		// Arrange
+		ClaimsPrincipal principal = Callers.NotAdmin(caller, AdminId);
+
+		// Act
+		Result result = await CreateHandler().HandleAsync(new AssignRoleCommand("auth0|ada", "rol_editor"), principal,
+			TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Failure.Should().BeTrue();
+		result.Error.Should().Be(new ResultError(RoleChangeErrors.AdminRequired, RoleChangeErrors.AdminRequiredMessage));
+		_managementApi.ReceivedCalls().Should().BeEmpty();
+	}
+
+	[Fact]
+	public async Task HandleAsync_CallerNoLongerAdminInTenant_FailsWithAdminRequiredWithoutAssigning()
+	{
+		// Arrange
+		// The circuit's claim still says Admin, but the Tenant has since removed the Role.
+		_managementApi.ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>())
+			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([new RoleSummary("rol_viewer", "Viewer")]));
+
+		// Act
+		Result result = await CreateHandler().HandleAsync(new AssignRoleCommand(AdminId, "rol_admin"),
+			Callers.Admin(AdminId), TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Failure.Should().BeTrue();
+		result.Error.Should().Be(new ResultError(RoleChangeErrors.AdminRequired, RoleChangeErrors.AdminRequiredMessage));
+		await _managementApi.Received(1).ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>());
+		await _managementApi.DidNotReceive()
+			.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+	}
+
+	[Theory]
+	[MemberData(nameof(BoundaryFailures))]
+	public async Task HandleAsync_CallerRoleLookupFails_ReturnsThatFailureWithoutAssigning(string code)
+	{
+		// Arrange
+		_managementApi.ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>())
+			.Returns(Result.Fail<IReadOnlyList<RoleSummary>>(code, BoundaryMessage));
+
+		// Act
+		Result result = await CreateHandler().HandleAsync(new AssignRoleCommand("auth0|ada", "rol_editor"),
+			Callers.Admin(AdminId), TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Failure.Should().BeTrue();
+		result.Error.Should().Be(new ResultError(code, BoundaryMessage));
+		await _managementApi.DidNotReceive()
+			.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+	}
+
+	private AssignRoleHandler CreateHandler()
+	{
+		return new AssignRoleHandler(_managementApi, new AssignRoleCommandValidator());
+	}
+}
+
+/// <summary>The callers a Role change handler is tested with.</summary>
+internal static class Callers
+{
+	public static ClaimsPrincipal Admin(string id)
+	{
+		return new ClaimsPrincipal(new ClaimsIdentity(
+			[new Claim(ClaimTypes.NameIdentifier, id), new Claim(ClaimTypes.Role, ApplicationConstants.AdminRole)],
+			"Test"));
+	}
+
+	public static ClaimsPrincipal NotAdmin(string caller, string id)
+	{
+		return caller switch
+		{
+			"signed out" => new ClaimsPrincipal(new ClaimsIdentity()),
+			"signed in without the Admin Role" => new ClaimsPrincipal(new ClaimsIdentity(
+				[new Claim(ClaimTypes.NameIdentifier, id), new Claim(ClaimTypes.Role, "Viewer")], "Test")),
+			_ => new ClaimsPrincipal(new ClaimsIdentity(
+				[new Claim(ClaimTypes.Role, ApplicationConstants.AdminRole)], "Test")),
+		};
+	}
+}

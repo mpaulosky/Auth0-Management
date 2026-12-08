@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.39">v0.1.39</a></td>
+                <td>2026-12-08</td>
+                <td>feat(users): Assign and remove Roles</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-241-feat-users-assign-and-remove-roles.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.38">v0.1.38</a></td>
                 <td>2026-12-08</td>
                 <td>test(auth): Check header sign-in on every mapped page and endpoint</td>
@@ -282,12 +288,6 @@
                 <td>fix(auth): Still sign out of Auth0 when Sign out is the request that finds a removal</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-209-fix-auth-still-sign-out-of-auth0-when-sign-out-is-the-request-that-finds-a-removal.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.29">v0.1.29</a></td>
-                <td>2026-12-08</td>
-                <td>fix(users): Refuse an old Admin cookie replayed after a new sign-in</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-208-fix-users-refuse-an-old-admin-cookie-replayed-after-a-new-sign-in.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.39</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-241-feat-users-assign-and-remove-roles.md">feat(users): Assign and remove Roles</a></h3>
+              <p class="post-excerpt">Job 3 of docs/plans/user-management.md. On /admin/users an Admin can now assign a Role to a User and remove it from them. The Management API boundary (IManagementApi) gets two new members…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/241">PR #241</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.38</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-209-fix-auth-still-sign-out-of-auth0-when-sign-out-is-the-request-that-finds-a-removal.md">fix(auth): Still sign out of Auth0 when Sign out is the request that finds a removal</a></h3>
               <p class="post-excerpt">The cookie scheme&#x27;s OnValidatePrincipal wrapper in UsersFeature runs AdminSessionValidator on every request, including POST /authentication/logout. When an Admin&#x27;s removal is remembered in…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/209">PR #209</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.29</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-208-fix-users-refuse-an-old-admin-cookie-replayed-after-a-new-sign-in.md">fix(users): Refuse an old Admin cookie replayed after a new sign-in</a></h3>
-              <p class="post-excerpt">Signing in forgets a User&#x27;s remembered removal (AdminSessionValidator.SigningInAsync calls AdminRemovals.Forget). A removed Admin who kept a copy of their old cookie can sign in again without the…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/208">PR #208</a></p>
             </article>
           </li>
         </ul>

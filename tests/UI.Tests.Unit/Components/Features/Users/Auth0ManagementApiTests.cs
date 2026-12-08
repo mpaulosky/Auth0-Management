@@ -9,6 +9,7 @@
 
 using System.Collections.Concurrent;
 using System.Net;
+using System.Text.Json;
 using System.Web;
 
 using Domain.Abstractions;
@@ -66,6 +67,28 @@ public class Auth0ManagementApiTests
 		{ "user-roles", "network", "ManagementApi.Unavailable" },
 		{ "user-roles", "timeout", "ManagementApi.Unavailable" },
 	};
+
+	public static TheoryData<string, string, string> RoleChangeFailures
+	{
+		get
+		{
+			TheoryData<string, string, string> data = [];
+			foreach (string call in new[] { "assign", "remove" })
+			{
+				data.Add(call, "404-user", ManagementApiErrors.UserNotFound);
+				data.Add(call, "404-role", ManagementApiErrors.RoleNotFound);
+				data.Add(call, "403", ManagementApiErrors.Forbidden);
+				data.Add(call, "429", ManagementApiErrors.RateLimited);
+				data.Add(call, "500", ManagementApiErrors.Unavailable);
+				data.Add(call, "503", ManagementApiErrors.Unavailable);
+				data.Add(call, "token-401", ManagementApiErrors.Unavailable);
+				data.Add(call, "network", ManagementApiErrors.Unavailable);
+				data.Add(call, "timeout", ManagementApiErrors.Unavailable);
+			}
+
+			return data;
+		}
+	}
 
 	[Fact]
 	public async Task ListUsersAsync_ManagementApiReturnsSeveralPages_ReturnsEveryUser()
@@ -405,6 +428,70 @@ public class Auth0ManagementApiTests
 	}
 
 	[Fact]
+	public async Task AssignRoleAsync_ManagementApiAccepts_PostsRoleToUsersRolesAndSucceeds()
+	{
+		// Arrange
+		using FakeManagementApiHandler handler = new();
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+
+		// Act
+		Result result = await api.AssignRoleAsync(UserId, RoleId, TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().BeTrue();
+		FakeRoleChange change = handler.RoleChanges.Should().ContainSingle().Subject;
+		change.Method.Should().Be(HttpMethod.Post);
+		change.Path.Should().Be($"/api/v2/users/{Uri.EscapeDataString(UserId)}/roles");
+		RolesIn(change.Body).Should().Equal(RoleId);
+	}
+
+	[Fact]
+	public async Task RemoveRoleAsync_ManagementApiAccepts_DeletesRoleFromUsersRolesAndSucceeds()
+	{
+		// Arrange
+		using FakeManagementApiHandler handler = new();
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+
+		// Act
+		Result result = await api.RemoveRoleAsync(UserId, RoleId, TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().BeTrue();
+		FakeRoleChange change = handler.RoleChanges.Should().ContainSingle().Subject;
+		change.Method.Should().Be(HttpMethod.Delete);
+		change.Path.Should().Be($"/api/v2/users/{Uri.EscapeDataString(UserId)}/roles");
+		RolesIn(change.Body).Should().Equal(RoleId);
+	}
+
+	[Theory]
+	[MemberData(nameof(RoleChangeFailures))]
+	public async Task AssignAndRemoveRoleAsync_ManagementApiFails_ReturnsStableCodeAndFixedMessage(string call,
+		string failure, string expectedCode)
+	{
+		// Arrange
+		using FakeManagementApiHandler handler = new();
+		Fail(handler, failure);
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+		CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+		// Act
+		Result result = call == "assign"
+			? await api.AssignRoleAsync(UserId, RoleId, cancellationToken)
+			: await api.RemoveRoleAsync(UserId, RoleId, cancellationToken);
+
+		// Assert
+		result.Failure.Should().BeTrue();
+		result.Error.Should().Be(new ResultError(expectedCode, FixedMessageFor(expectedCode)));
+		result.Error!.Message.Should().NotContain(Auth0ErrorText);
+	}
+
+	[Fact]
 	public async Task ListUsersAsync_CallerCancels_ThrowsOperationCanceledException()
 	{
 		// Arrange
@@ -437,6 +524,16 @@ public class Auth0ManagementApiTests
 			case "timeout":
 				handler.TimeOutOnApiCall = true;
 				break;
+			case "404-user":
+				handler.ApiFailure = HttpStatusCode.NotFound;
+				handler.FailureBody =
+					$$"""{"statusCode":404,"error":"Not Found","message":"{{Auth0ErrorText}}","errorCode":"{{FakeManagementApiHandler.UserNotFoundErrorCode}}"}""";
+				break;
+			case "404-role":
+				handler.ApiFailure = HttpStatusCode.NotFound;
+				handler.FailureBody =
+					$$"""{"statusCode":404,"error":"Not Found","message":"{{Auth0ErrorText}}","errorCode":"{{FakeManagementApiHandler.RoleNotFoundErrorCode}}"}""";
+				break;
 			default:
 				int status = int.Parse(failure, System.Globalization.CultureInfo.InvariantCulture);
 				handler.ApiFailure = (HttpStatusCode)status;
@@ -445,6 +542,21 @@ public class Auth0ManagementApiTests
 				break;
 		}
 	}
+
+	private static string[] RolesIn(string body)
+	{
+		using JsonDocument document = JsonDocument.Parse(body);
+		return [.. document.RootElement.GetProperty("roles").EnumerateArray().Select(role => role.GetString() ?? string.Empty)];
+	}
+
+	private static string FixedMessageFor(string code) => code switch
+	{
+		ManagementApiErrors.UserNotFound => ManagementApiErrors.UserNotFoundMessage,
+		ManagementApiErrors.RoleNotFound => ManagementApiErrors.RoleNotFoundMessage,
+		ManagementApiErrors.Forbidden => ManagementApiErrors.ForbiddenMessage,
+		ManagementApiErrors.RateLimited => ManagementApiErrors.RateLimitedMessage,
+		_ => ManagementApiErrors.UnavailableMessage,
+	};
 
 	private static async Task<Result> ListAsync(IManagementApi api, string list, CancellationToken cancellationToken)
 	{

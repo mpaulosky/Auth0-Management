@@ -12,7 +12,7 @@ using Domain.Abstractions;
 namespace UI.Components.Features.Users;
 
 /// <summary>
-///   Lists every User of the Tenant with the names of their Roles, for the Users page.
+///   Lists every User of the Tenant with the names of their Roles, and every Role of the Tenant, for the Users page.
 /// </summary>
 /// <remarks>
 ///   It looks up the members of each Role rather than the Roles of each User, so a load takes two Management API calls
@@ -22,15 +22,16 @@ namespace UI.Components.Features.Users;
 public sealed class GetUsersHandler(IManagementApi managementApi)
 {
 	/// <summary>
-	///   Lists every User, in the order the Management API returns them, each with their Role names sorted by name.
+	///   Lists every User, in the order the Management API returns them, each with their Role names sorted by name, and
+	///   every Role, sorted by name.
 	/// </summary>
 	/// <param name="query">The query, which carries nothing.</param>
 	/// <param name="cancellationToken">Cancels the Management API calls.</param>
 	/// <returns>
-	///   Every User with their Roles, or the first failed Management API call's failure, with its code and message.
+	///   Every User with their Roles and every Role, including one no one holds, or the first failed Management API call's failure, with its code and message.
 	///   A Role member missing from the Users list, such as one past Auth0's 1,000-User limit, is left out.
 	/// </returns>
-	public async Task<Result<IReadOnlyList<UserWithRoles>>> HandleAsync(GetUsersQuery query,
+	public async Task<Result<UsersAndRoles>> HandleAsync(GetUsersQuery query,
 		CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(query);
@@ -80,16 +81,16 @@ public sealed class GetUsersHandler(IManagementApi managementApi)
 			}
 		}
 
-		return Result.Ok<IReadOnlyList<UserWithRoles>>([
-			.. userList.Select(user => new UserWithRoles(user.Id, user.Name, user.Email, [.. roleNamesByUserId[user.Id]])),
-		]);
+		return Result.Ok(new UsersAndRoles(
+			[.. userList.Select(user => new UserWithRoles(user.Id, user.Name, user.Email, [.. roleNamesByUserId[user.Id]]))],
+			[.. roleList.OrderBy(role => role.Name, StringComparer.Ordinal)]));
 	}
 
-	private static Result<IReadOnlyList<UserWithRoles>> Fail(Result failed)
+	private static Result<UsersAndRoles> Fail(Result failed)
 	{
 		// Only called for a failed Result, and a failed Result always has an Error.
 		ResultError error = failed.Error!;
 
-		return Result.Fail<IReadOnlyList<UserWithRoles>>(error.Code, error.Message);
+		return Result.Fail<UsersAndRoles>(error.Code, error.Message);
 	}
 }

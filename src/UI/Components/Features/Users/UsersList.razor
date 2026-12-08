@@ -1,7 +1,10 @@
 @implements IDisposable
 @inject GetUsersHandler Handler
+@inject AssignRoleHandler AssignHandler
+@inject RemoveRoleHandler RemoveHandler
 
-@* The Users page's live list. The page hosts it without prerendering, so it loads the Users once, in the circuit. *@
+@* The Users page's live list. The page hosts it without prerendering, so it loads the Users once, in the circuit, and
+   again after each Role change. *@
 
 @if (_users is null && _errorMessage is null)
 {
@@ -21,6 +24,15 @@ else if (_users is { Count: 0 })
 }
 else if (_users is not null)
 {
+	@if (_changeError is not null)
+	{
+		<p
+			role="alert"
+			class="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+			@_changeError.Message <span class="font-mono text-xs">(@_changeError.Code)</span>
+		</p>
+	}
+
 	@* Focusable, so a keyboard user can scroll a table wider than the screen. *@
 	<div
 		tabindex="0"
@@ -34,6 +46,7 @@ else if (_users is not null)
 					<th scope="col" class="px-4 py-3 font-medium">Name</th>
 					<th scope="col" class="px-4 py-3 font-medium">Email</th>
 					<th scope="col" class="px-4 py-3 font-medium">Roles</th>
+					<th scope="col" class="px-4 py-3 font-medium">Change Roles</th>
 				</tr>
 			</thead>
 			<tbody class="divide-y divide-accent-200 dark:divide-accent-800">
@@ -57,6 +70,22 @@ else if (_users is not null)
 								</div>
 							</td>
 						}
+						<td class="px-4 py-2.5">
+							<div class="flex flex-wrap gap-2">
+								@foreach (RoleSummary role in _roles)
+								{
+									bool holds = Holds(user, role);
+									<button
+										type="button"
+										aria-label="@ButtonLabel(user, role, holds)"
+										disabled="@IsDisabled(user, role, holds)"
+										class="@ButtonClass(holds)"
+										@onclick="() => ChangeRoleAsync(user, role, holds)">
+										@(holds ? "Remove" : "Assign") @role.Name
+									</button>
+								}
+							</div>
+						</td>
 					</tr>
 				}
 			</tbody>
