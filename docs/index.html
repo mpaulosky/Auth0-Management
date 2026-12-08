@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.35">v0.1.35</a></td>
+                <td>2026-12-08</td>
+                <td>docs(users): Correct two comments in the Users slice</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-229-docs-users-correct-two-comments-in-the-users-slice.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.34">v0.1.34</a></td>
                 <td>2026-12-08</td>
                 <td>fix(auth): Tidy the comments, tests and blank-identifier guard of the Admin check</td>
@@ -282,12 +288,6 @@
                 <td>fix(users): End the cookie session when an Admin loses the Admin Role</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-197-fix-users-end-the-cookie-session-when-an-admin-loses-the-admin-role.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.25">v0.1.25</a></td>
-                <td>2026-12-07</td>
-                <td>fix(auth): Remove Admin access when revalidation is Forbidden</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-195-fix-auth-remove-admin-access-when-revalidation-is-forbidden.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.35</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-229-docs-users-correct-two-comments-in-the-users-slice.md">docs(users): Correct two comments in the Users slice</a></h3>
+              <p class="post-excerpt">Two comments in the Users slice say more or less than the code does. In UsersList, the comment in the load&#x27;s cancellation catch says the page was left, but the load is also cancelled when the…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/229">PR #229</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.34</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-197-fix-users-end-the-cookie-session-when-an-admin-loses-the-admin-role.md">fix(users): End the cookie session when an Admin loses the Admin Role</a></h3>
               <p class="post-excerpt">Today only an open interactive page (a circuit) rechecks an Admin&#x27;s access. A reload is still let in until the User&#x27;s next sign-in, because the cookie session carries the Admin Role claim. This job…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/197">PR #197</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-07">7 Dec 2026</time><span class="post-tag">v0.1.25</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-195-fix-auth-remove-admin-access-when-revalidation-is-forbidden.md">fix(auth): Remove Admin access when revalidation is Forbidden</a></h3>
-              <p class="post-excerpt">AdminRevalidationHandler rechecks that a circuit&#x27;s Admin is still a member of the Tenant&#x27;s Admin Role, through the Management API. Today every failed call keeps the Admin&#x27;s access and logs a…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/195">PR #195</a></p>
             </article>
           </li>
         </ul>
