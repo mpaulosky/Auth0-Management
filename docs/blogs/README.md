@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-08 | [fix(workshop): Let the UI reviewer find the shot report and see the changed feature's pages](2026-12-08-pr-359-fix-workshop-let-the-ui-reviewer-find-the-shot-report-and-see-the-changed-feature-s-pages.md) | release,automation |
 | 2026-12-08 | [test(users): Say aria-disabled in the AssignButtonStates comment](2026-12-08-pr-360-test-users-say-aria-disabled-in-the-assignbuttonstates-comment.md) | release,automation |
 | 2026-12-08 | [fix(users): Drop the hover fill from an unusable Assign button](2026-12-08-pr-357-fix-users-drop-the-hover-fill-from-an-unusable-assign-button.md) | release,automation |
 | 2026-12-08 | [fix(users): Map a 404 without inexistent_user on a Role change to Role.NotFound](2026-12-08-pr-353-fix-users-map-a-404-without-inexistent-user-on-a-role-change-to-role-notfound.md) | release,automation |
