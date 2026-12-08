@@ -16,6 +16,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.Routing.Constraints;
 using Microsoft.AspNetCore.Routing.Patterns;
 using Microsoft.AspNetCore.StaticAssets;
 using Microsoft.AspNetCore.WebUtilities;
@@ -42,6 +43,12 @@ public partial class HeaderSignInGuardTests : IClassFixture<NoTestAuthWebApplica
 
 	// The value a route parameter without a constraint, or with an alpha one, is filled with.
 	private const string PlaceholderWord = "placeholder";
+
+	// A fixed GUID, so a guid-constrained route parameter matches and every run requests the same path.
+	private const string PlaceholderGuid = "6f1c2a8e-4b3d-4e5f-9a7b-1c2d3e4f5a6b";
+
+	// MapStaticAssets maps it only in Development, as a GET fallback for files outside its manifest.
+	private const string StaticAssetsFallbackPattern = "{**path:file}";
 
 	private const string AntiforgeryFieldName = "__RequestVerificationToken";
 
@@ -84,7 +91,9 @@ public partial class HeaderSignInGuardTests : IClassFixture<NoTestAuthWebApplica
 		endpoints.Select(endpoint => endpoint.Path).Should().Contain(["/profile", "/admin/users"],
 			"the enumeration must find the app's authorized pages");
 
-		// Act and Assert
+		// Act
+		// Assert
+		// The helper requests each endpoint in turn and checks its answer.
 		await ShouldBeChallengedLikeAVisitorAsync(_factory, endpoints, roleClaimValue, roleClaimType);
 	}
 
@@ -101,7 +110,9 @@ public partial class HeaderSignInGuardTests : IClassFixture<NoTestAuthWebApplica
 		endpoints.Select(endpoint => endpoint.Path).Should().Contain(placeholderPath,
 			"the enumeration must fill the route parameter with a placeholder instead of dropping the endpoint");
 
-		// Act and Assert
+		// Act
+		// Assert
+		// The helper requests each endpoint in turn and checks its answer.
 		await ShouldBeChallengedLikeAVisitorAsync(_testOnlyEndpoints.Factory,
 			[.. endpoints.Where(endpoint => endpoint.Path == placeholderPath)], roleClaimValue, roleClaimType);
 	}
@@ -122,7 +133,9 @@ public partial class HeaderSignInGuardTests : IClassFixture<NoTestAuthWebApplica
 		endpoints.Select(endpoint => endpoint.Path).Should().Contain(TestOnlyEndpointsStartupFilter.PolicyPath,
 			"an endpoint with AuthorizationPolicy metadata and no IAuthorizeData still requires authorization");
 
-		// Act and Assert
+		// Act
+		// Assert
+		// The helper requests each endpoint in turn and checks its answer.
 		await ShouldBeChallengedLikeAVisitorAsync(_testOnlyEndpoints.Factory,
 			[.. endpoints.Where(endpoint => endpoint.Path == TestOnlyEndpointsStartupFilter.PolicyPath)],
 			roleClaimValue, roleClaimType);
@@ -328,15 +341,17 @@ public partial class HeaderSignInGuardTests : IClassFixture<NoTestAuthWebApplica
 				// some need content negotiation. Their data source type is internal, so they're recognized by their
 				// StaticAssetDescriptor metadata.
 				.Where(endpoint => endpoint.Metadata.GetMetadata<StaticAssetDescriptor>() is null)
-				// A plain request can't fill in a route parameter's value, so an endpoint whose pattern has one
-				// can't be reached. This also leaves out MapStaticAssets' Development-only {**path:file} fallback,
-				// which carries no StaticAssetDescriptor.
-				.Where(endpoint => endpoint.RoutePattern.Parameters.Count == 0)
+				// MapStaticAssets' Development-only {**path:file} fallback carries no StaticAssetDescriptor, so it's left
+				// out by its pattern. Any other catch-all fails the enumeration in PlaceholderPath.
+				.Where(endpoint => endpoint.RoutePattern.RawText != StaticAssetsFallbackPattern)
 				.Select(endpoint => new MappedEndpoint(
 					MethodFor(endpoint),
-					LiteralPath(endpoint.RoutePattern),
-					endpoint.Metadata.GetMetadata<IAuthorizeData>() is not null
+					PlaceholderPath(endpoint),
+					(endpoint.Metadata.GetMetadata<IAuthorizeData>() is not null
+						|| endpoint.Metadata.GetMetadata<AuthorizationPolicy>() is not null)
 					&& endpoint.Metadata.GetMetadata<IAllowAnonymous>() is null))
+				// Distinct removes only exact duplicates of method, path and authorization, so two endpoints that differ
+				// in any of these are each still requested.
 				.Distinct(),
 		];
 	}
@@ -361,9 +376,61 @@ public partial class HeaderSignInGuardTests : IClassFixture<NoTestAuthWebApplica
 		return methods.First(method => !HttpMethods.IsHead(method));
 	}
 
-	private static string LiteralPath(RoutePattern pattern) =>
-		"/" + string.Join("/", pattern.PathSegments.Select(segment =>
-			string.Concat(segment.Parts.Cast<RoutePatternLiteralPart>().Select(part => part.Content))));
+	// A plain request can't leave a route parameter empty, so each one is filled with a value its constraint accepts.
+	// An endpoint whose parameter the test can't fill fails the test instead of silently dropping out of the guard.
+	private static string PlaceholderPath(RouteEndpoint endpoint)
+	{
+		RoutePattern pattern = endpoint.RoutePattern;
+
+		return "/" + string.Join("/", pattern.PathSegments.Select(segment =>
+			string.Concat(segment.Parts.Select(part => part switch
+			{
+				RoutePatternLiteralPart literal => literal.Content,
+				RoutePatternSeparatorPart separator => separator.Content,
+				RoutePatternParameterPart parameter => PlaceholderValue(endpoint, parameter),
+				_ => throw new InvalidOperationException(
+					$"{endpoint.DisplayName} ({pattern.RawText}) has a route part the test doesn't know."),
+			}))));
+	}
+
+	private static string PlaceholderValue(RouteEndpoint endpoint, RoutePatternParameterPart parameter)
+	{
+		string description = $"{endpoint.DisplayName} ({endpoint.RoutePattern.RawText})";
+		parameter.IsCatchAll.Should().BeFalse(
+			"{0} has a catch-all route parameter, which the test can't fill with one placeholder", description);
+		IReadOnlyList<RoutePatternParameterPolicyReference> policies =
+			endpoint.RoutePattern.ParameterPolicies.TryGetValue(parameter.Name,
+				out IReadOnlyList<RoutePatternParameterPolicyReference>? references)
+				? references
+				: [];
+		string?[] values = [.. policies.Select(PlaceholderFor).Distinct()];
+		values.Should().NotContainNulls(
+			"{0} has a route parameter constraint the test doesn't know: give it a placeholder", description);
+		values.Should().HaveCountLessThanOrEqualTo(1,
+			"{0} has route parameter constraints that need different placeholders", description);
+
+		// The checks above leave at most one value, and none of them null.
+		return values.Length == 0 ? PlaceholderWord : values[0]!;
+	}
+
+	private static string? PlaceholderFor(RoutePatternParameterPolicyReference policy) =>
+		(policy.Content ?? ConstraintName(policy.ParameterPolicy)) switch
+		{
+			"alpha" => PlaceholderWord,
+			"int" or "long" => "1",
+			"guid" => PlaceholderGuid,
+			_ => null,
+		};
+
+	private static string? ConstraintName(IParameterPolicy? policy) =>
+		policy switch
+		{
+			AlphaRouteConstraint => "alpha",
+			IntRouteConstraint => "int",
+			LongRouteConstraint => "long",
+			GuidRouteConstraint => "guid",
+			_ => null,
+		};
 
 	private sealed record MappedEndpoint(string Method, string Path, bool RequiresAuthorization)
 	{
