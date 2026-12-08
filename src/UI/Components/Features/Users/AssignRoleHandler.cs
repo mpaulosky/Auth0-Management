@@ -59,7 +59,8 @@ public sealed class AssignRoleHandler(IManagementApi managementApi, IValidator<A
 		}
 
 		// The page already requires the Admin policy, but its claim can be stale, so the Tenant has the last word.
-		Result caller = await AdminCaller.ConfirmAsync(managementApi, adminRemovals, admin, cancellationToken).ConfigureAwait(false);
+		Result caller = await AdminCaller.ConfirmAsync(managementApi, adminRemovals,
+			admin, cancellationToken).ConfigureAwait(false);
 		if (caller.Failure)
 		{
 			return caller;
