@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-08 | [fix(users): Skip blank member ids in the last-Admin guard](2026-12-08-pr-288-fix-users-skip-blank-member-ids-in-the-last-admin-guard.md) | release,automation |
 | 2026-12-08 | [fix(users): Keep the Users table when the reload after a Role change fails](2026-12-08-pr-284-fix-users-keep-the-users-table-when-the-reload-after-a-role-change-fails.md) | release,automation |
 | 2026-12-08 | [test(auth): Tighten the header sign-in guard's endpoint checks](2026-12-08-pr-279-test-auth-tighten-the-header-sign-in-guard-s-endpoint-checks.md) | release,automation |
 | 2026-12-08 | [fix(users): Age the Users and Roles cache by elapsed time and log a failed load](2026-12-08-pr-275-fix-users-age-the-users-and-roles-cache-by-elapsed-time-and-log-a-failed-load.md) | release,automation |

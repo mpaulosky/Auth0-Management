@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.49](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.49) | 2026-12-08 | fix(users): Skip blank member ids in the last-Admin guard | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-288-fix-users-skip-blank-member-ids-in-the-last-admin-guard.md) |
 | [v0.1.48](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.48) | 2026-12-08 | fix(users): Keep the Users table when the reload after a Role change fails | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-284-fix-users-keep-the-users-table-when-the-reload-after-a-role-change-fails.md) |
 | [v0.1.47](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.47) | 2026-12-08 | test(auth): Tighten the header sign-in guard's endpoint checks | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-279-test-auth-tighten-the-header-sign-in-guard-s-endpoint-checks.md) |
 | [v0.1.46](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.46) | 2026-12-08 | fix(users): Age the Users and Roles cache by elapsed time and log a failed load | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-275-fix-users-age-the-users-and-roles-cache-by-elapsed-time-and-log-a-failed-load.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.42](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.42) | 2026-12-08 | fix(workshop): Shoot the pages that use a changed component | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-254-fix-workshop-shoot-the-pages-that-use-a-changed-component.md) |
 | [v0.1.41](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.41) | 2026-12-08 | feat(users): Cache Users and Roles | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-251-feat-users-cache-users-and-roles.md) |
 | [v0.1.40](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.40) | 2026-12-08 | fix(users): Never remember a blank identifier from an open circuit | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-246-fix-users-never-remember-a-blank-identifier-from-an-open-circuit.md) |
-| [v0.1.39](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.39) | 2026-12-08 | feat(users): Assign and remove Roles | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-241-feat-users-assign-and-remove-roles.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
