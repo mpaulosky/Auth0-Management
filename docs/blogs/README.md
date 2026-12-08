@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-08 | [fix(auth): Tidy the comments, tests and blank-identifier guard of the Admin check](2026-12-08-pr-225-fix-auth-tidy-the-comments-tests-and-blank-identifier-guard-of-the-admin-check.md) | release,automation |
 | 2026-12-08 | [test(users): Tighten the Users list tests](2026-12-08-pr-226-test-users-tighten-the-users-list-tests.md) | release,automation |
 | 2026-12-08 | [fix(workshop): Mark a job merged when a person merges its pull request](2026-12-08-pr-222-fix-workshop-mark-a-job-merged-when-a-person-merges-its-pull-request.md) | release,automation |
 | 2026-12-08 | [fix(users): Tidy the Users page and its list](2026-12-08-pr-216-fix-users-tidy-the-users-page-and-its-list.md) | release,automation |
