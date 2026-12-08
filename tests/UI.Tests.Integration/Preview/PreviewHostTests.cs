@@ -1,5 +1,7 @@
 using System.Net;
 
+using Domain.Abstractions;
+
 using Microsoft.Extensions.DependencyInjection;
 
 using UI.Components.Features.Users;
@@ -59,6 +61,22 @@ public class PreviewHostTests
 		// Assert
 		host.Address.Host.Should().Be("127.0.0.1");
 		users.Value.Should().NotBeEmpty().And.OnlyContain(user => user.Email == null || user.Email.EndsWith(".example"));
+	}
+
+	[Fact]
+	public async Task ListUserRolesAsync_PreviewAdmin_IncludesAdminRole()
+	{
+		// Arrange
+		await using PreviewHost host = PreviewHost.Start(0);
+		IManagementApi managementApi = host.Services.GetRequiredService<IManagementApi>();
+
+		// Act
+		Result<IReadOnlyList<RoleSummary>> roles = await managementApi.ListUserRolesAsync(PreviewManagementApi.AdminId,
+			TestContext.Current.CancellationToken);
+
+		// Assert
+		roles.Success.Should().BeTrue();
+		roles.Value.Should().Contain(role => role.Name == "Admin");
 	}
 
 	[Theory]

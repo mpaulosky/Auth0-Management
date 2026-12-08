@@ -18,6 +18,9 @@ public static class ManagementApiErrors
 	/// <summary>The Role doesn't exist in the Tenant.</summary>
 	public const string RoleNotFound = "Role.NotFound";
 
+	/// <summary>The User doesn't exist in the Tenant.</summary>
+	public const string UserNotFound = "User.NotFound";
+
 	/// <summary>The Management API refused the call for now because of its rate limit.</summary>
 	public const string RateLimited = "ManagementApi.RateLimited";
 
@@ -29,6 +32,9 @@ public static class ManagementApiErrors
 
 	/// <summary>The message for <see cref="RoleNotFound" />.</summary>
 	public const string RoleNotFoundMessage = "The Role wasn't found. It may have been deleted in Auth0.";
+
+	/// <summary>The message for <see cref="UserNotFound" />.</summary>
+	public const string UserNotFoundMessage = "The User wasn't found. They may have been deleted in Auth0.";
 
 	/// <summary>The message for <see cref="RateLimited" />.</summary>
 	public const string RateLimitedMessage = "Auth0 is receiving too many requests. Wait a moment and try again.";

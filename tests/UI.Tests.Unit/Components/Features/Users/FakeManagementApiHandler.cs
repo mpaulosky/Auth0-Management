@@ -16,8 +16,8 @@ using System.Web;
 namespace UI.Tests.Unit.Components.Features.Users;
 
 /// <summary>
-///   Stands in for Auth0: the token endpoint (<c>/oauth/token</c>) and the Management API's Users, Roles and Role
-///   members lists, served a page at a time, or a failure when one is set.
+///   Stands in for Auth0: the token endpoint (<c>/oauth/token</c>) and the Management API's Users, Roles, Role members
+///   and User's Roles lists, served a page at a time, or a failure when one is set.
 /// </summary>
 internal sealed class FakeManagementApiHandler : HttpMessageHandler
 {
@@ -41,6 +41,9 @@ internal sealed class FakeManagementApiHandler : HttpMessageHandler
 
 	/// <summary>The Roles, one list per page.</summary>
 	public IReadOnlyList<IReadOnlyList<FakeRole>> RolePages { get; init; } = [];
+
+	/// <summary>The User's own Roles, one list per page, served for any User's identifier.</summary>
+	public IReadOnlyList<IReadOnlyList<FakeRole>> UserRolePages { get; init; } = [];
 
 	/// <summary>The Role's members, one list per page, linked by a checkpoint cursor.</summary>
 	public IReadOnlyList<IReadOnlyList<FakeUser>> MemberPages { get; init; } = [];
@@ -134,15 +137,12 @@ internal sealed class FakeManagementApiHandler : HttpMessageHandler
 
 		if (path == "/api/v2/roles")
 		{
-			IReadOnlyList<FakeRole> page = PageAt(RolePages, query["page"]);
-			return Json(HttpStatusCode.OK, JsonSerializer.Serialize(new Dictionary<string, object>
-			{
-				["start"] = 0,
-				["limit"] = 50,
-				["total"] = RolePages.Sum(roles => roles.Count),
-				["roles"] = page.Select(role => new Dictionary<string, string> { ["id"] = role.Id, ["name"] = role.Name })
-					.ToList(),
-			}));
+			return RolesPage(RolePages, query["page"]);
+		}
+
+		if (path.StartsWith("/api/v2/users/", StringComparison.Ordinal) && path.EndsWith("/roles", StringComparison.Ordinal))
+		{
+			return RolesPage(UserRolePages, query["page"]);
 		}
 
 		if (path.StartsWith("/api/v2/roles/", StringComparison.Ordinal) && path.EndsWith("/users", StringComparison.Ordinal))
@@ -161,6 +161,19 @@ internal sealed class FakeManagementApiHandler : HttpMessageHandler
 		}
 
 		return Json(HttpStatusCode.NotFound, """{"statusCode":404,"error":"Not Found","message":"No such route."}""");
+	}
+
+	private static HttpResponseMessage RolesPage(IReadOnlyList<IReadOnlyList<FakeRole>> pages, string? pageText)
+	{
+		IReadOnlyList<FakeRole> page = PageAt(pages, pageText);
+		return Json(HttpStatusCode.OK, JsonSerializer.Serialize(new Dictionary<string, object>
+		{
+			["start"] = 0,
+			["limit"] = 50,
+			["total"] = pages.Sum(roles => roles.Count),
+			["roles"] = page.Select(role => new Dictionary<string, string> { ["id"] = role.Id, ["name"] = role.Name })
+				.ToList(),
+		}));
 	}
 
 	private static IReadOnlyList<T> PageAt<T>(IReadOnlyList<IReadOnlyList<T>> pages, string? page)

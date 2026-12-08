@@ -41,4 +41,13 @@ public interface IManagementApi
 	/// <returns>Every member of the Role, or a failure, <see cref="ManagementApiErrors.RoleNotFound" /> when the Role
 	///   doesn't exist.</returns>
 	Task<Result<IReadOnlyList<UserSummary>>> ListRoleMembersAsync(string roleId, CancellationToken cancellationToken);
+
+	/// <summary>
+	///   Lists every Role assigned to the User directly.
+	/// </summary>
+	/// <param name="userId">The User's identifier.</param>
+	/// <param name="cancellationToken">Cancels the call.</param>
+	/// <returns>Every Role the User holds, or a failure, <see cref="ManagementApiErrors.UserNotFound" /> when the User
+	///   doesn't exist.</returns>
+	Task<Result<IReadOnlyList<RoleSummary>>> ListUserRolesAsync(string userId, CancellationToken cancellationToken);
 }

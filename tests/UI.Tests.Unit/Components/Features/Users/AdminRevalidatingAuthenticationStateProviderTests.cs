@@ -35,16 +35,14 @@ public class AdminRevalidatingAuthenticationStateProviderTests
 	{
 		// Arrange
 		IManagementApi managementApi = Substitute.For<IManagementApi>();
-		managementApi.ListRolesAsync(Arg.Any<CancellationToken>())
-			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([new RoleSummary("rol_admin", ApplicationConstants.AdminRole)]));
-		managementApi.ListRoleMembersAsync("rol_admin", Arg.Any<CancellationToken>())
-			.Returns(Result.Ok<IReadOnlyList<UserSummary>>(
-				stillMember ? [new UserSummary("auth0|ada", "Ada Lovelace", "ada@example.com")] : []));
+		managementApi.ListUserRolesAsync("auth0|ada", Arg.Any<CancellationToken>())
+			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>(
+				stillMember ? [new RoleSummary("rol_admin", ApplicationConstants.AdminRole)] : []));
 
 		// A valid state raises no event, so a second check is what shows the first one kept the state.
 		TaskCompletionSource secondCheck = new(TaskCreationOptions.RunContinuationsAsynchronously);
 		int checks = 0;
-		managementApi.When(api => api.ListRolesAsync(Arg.Any<CancellationToken>())).Do(_ =>
+		managementApi.When(api => api.ListUserRolesAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())).Do(_ =>
 		{
 			if (Interlocked.Increment(ref checks) >= 2)
 			{
@@ -91,16 +89,14 @@ public class AdminRevalidatingAuthenticationStateProviderTests
 	{
 		// Arrange
 		IManagementApi managementApi = Substitute.For<IManagementApi>();
-		managementApi.ListRolesAsync(Arg.Any<CancellationToken>())
-			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([new RoleSummary("rol_admin", ApplicationConstants.AdminRole)]));
-		managementApi.ListRoleMembersAsync("rol_admin", Arg.Any<CancellationToken>())
-			.Returns(Result.Ok<IReadOnlyList<UserSummary>>(
-				stillMember ? [new UserSummary("auth0|ada", "Ada Lovelace", "ada@example.com")] : []));
+		managementApi.ListUserRolesAsync("auth0|ada", Arg.Any<CancellationToken>())
+			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>(
+				stillMember ? [new RoleSummary("rol_admin", ApplicationConstants.AdminRole)] : []));
 
 		// The second check starts only after the first one has finished, so by then the first one's outcome is final.
 		TaskCompletionSource secondCheck = new(TaskCreationOptions.RunContinuationsAsynchronously);
 		int checks = 0;
-		managementApi.When(api => api.ListRolesAsync(Arg.Any<CancellationToken>())).Do(_ =>
+		managementApi.When(api => api.ListUserRolesAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())).Do(_ =>
 		{
 			if (Interlocked.Increment(ref checks) >= 2)
 			{

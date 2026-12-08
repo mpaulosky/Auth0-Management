@@ -28,7 +28,6 @@ namespace UI.Tests.Unit.Components.Features.Users;
 public class AdminSessionValidatorTests
 {
 	private const string AdminUserId = "auth0|ada";
-	private const string AdminRoleId = "rol_admin";
 
 	private static readonly TimeSpan s_interval = TimeSpan.FromMinutes(10);
 	private static readonly DateTimeOffset s_now = new(2026, 12, 7, 9, 0, 0, TimeSpan.Zero);
@@ -38,18 +37,16 @@ public class AdminSessionValidatorTests
 	private readonly SettableTimeProvider _timeProvider = new(s_now);
 	private readonly AdminRemovals _removals = new();
 
-	public static TheoryData<string, string> OtherFailures => new()
+	public static TheoryData<string> OtherFailures => new()
 	{
-		{ "roles", ManagementApiErrors.RateLimited },
-		{ "roles", ManagementApiErrors.Unavailable },
-		{ "members", ManagementApiErrors.RateLimited },
-		{ "members", ManagementApiErrors.Unavailable },
-		{ "members", ManagementApiErrors.RoleNotFound },
+		ManagementApiErrors.RateLimited,
+		ManagementApiErrors.Unavailable,
+		ManagementApiErrors.RoleNotFound,
 	};
 
 	[Theory]
-	[InlineData("removed from the Role's members")]
-	[InlineData("Admin Role gone from the Tenant")]
+	[InlineData("Roles without Admin")]
+	[InlineData("User deleted from the Tenant")]
 	[InlineData("no NameIdentifier claim")]
 	public async Task ValidatePrincipalAsync_AdminNoLongerHoldsAdminRoleInTenant_RejectsPrincipalAndSignsOut(
 		string scenario)
@@ -58,18 +55,15 @@ public class AdminSessionValidatorTests
 		ClaimsPrincipal principal = CookieAdmin();
 		switch (scenario)
 		{
-			case "removed from the Role's members":
-				SetRoles(new RoleSummary(AdminRoleId, ApplicationConstants.AdminRole));
-				SetMembers(AdminRoleId, new UserSummary("auth0|grace", "Grace Hopper", "grace@example.com"));
+			case "Roles without Admin":
+				SetUserRoles(new RoleSummary("rol_viewer", "Viewer"));
 				break;
-			case "Admin Role gone from the Tenant":
-				SetRoles(new RoleSummary("rol_viewer", "Viewer"));
-				SetMembers("rol_viewer", new UserSummary(AdminUserId, "Ada Lovelace", "ada@example.com"));
+			case "User deleted from the Tenant":
+				SetFailure(ManagementApiErrors.UserNotFound);
 				break;
 			default:
 				principal = CookieAdmin(withNameIdentifier: false);
-				SetRoles(new RoleSummary(AdminRoleId, ApplicationConstants.AdminRole));
-				SetMembers(AdminRoleId, new UserSummary(AdminUserId, "Ada Lovelace", "ada@example.com"));
+				SetAdminStillMember();
 				break;
 		}
 
@@ -111,7 +105,7 @@ public class AdminSessionValidatorTests
 		principal.Claims.Should().NotContain(claim => claim.Type == ClaimTypes.Role);
 		context.ShouldRenew.Should().BeTrue();
 		RecordedCheck(context.Properties).Should().Be(s_now);
-		await _managementApi.Received(1).ListRoleMembersAsync(AdminRoleId, Arg.Any<CancellationToken>());
+		await _managementApi.Received(1).ListUserRolesAsync(AdminUserId, Arg.Any<CancellationToken>());
 		await _authenticationService.DidNotReceiveWithAnyArgs()
 			.SignOutAsync(default!, default, default);
 	}
@@ -120,7 +114,7 @@ public class AdminSessionValidatorTests
 	[InlineData(-1, 1)]
 	[InlineData(0, 2)]
 	public async Task ValidatePrincipalAsync_SecondRequest_CallsManagementApiOnlyOncePerInterval(
-		int secondsFromInterval, int expectedRoleListings)
+		int secondsFromInterval, int expectedChecks)
 	{
 		// Arrange
 		SetAdminStillMember();
@@ -136,7 +130,8 @@ public class AdminSessionValidatorTests
 
 		// Assert
 		second.Principal.Should().BeSameAs(principal);
-		await _managementApi.Received(expectedRoleListings).ListRolesAsync(Arg.Any<CancellationToken>());
+		await _managementApi.Received(expectedChecks)
+			.ListUserRolesAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
 		await _authenticationService.DidNotReceiveWithAnyArgs()
 			.SignOutAsync(default!, default, default);
 	}
@@ -166,8 +161,7 @@ public class AdminSessionValidatorTests
 	public async Task ValidatePrincipalAsync_RequestTimeCheckFindsRemoval_RemembersRemoval()
 	{
 		// Arrange
-		SetRoles(new RoleSummary(AdminRoleId, ApplicationConstants.AdminRole));
-		SetMembers(AdminRoleId, new UserSummary("auth0|grace", "Grace Hopper", "grace@example.com"));
+		SetUserRoles(new RoleSummary("rol_viewer", "Viewer"));
 		CookieValidatePrincipalContext context = ValidateContext(new AuthenticationTicket(CookieAdmin(),
 			CookieAuthenticationDefaults.AuthenticationScheme));
 
@@ -183,8 +177,7 @@ public class AdminSessionValidatorTests
 	public async Task ValidatePrincipalAsync_SameTicketAfterRequestTimeRemoval_RejectsWithoutCallingManagementApi()
 	{
 		// Arrange
-		SetRoles(new RoleSummary(AdminRoleId, ApplicationConstants.AdminRole));
-		SetMembers(AdminRoleId, new UserSummary("auth0|grace", "Grace Hopper", "grace@example.com"));
+		SetUserRoles(new RoleSummary("rol_viewer", "Viewer"));
 		AuthenticationProperties properties = new();
 		properties.Items[AdminSessionValidator.LastCheckItemKey] =
 			(s_now - s_interval).ToString("O", CultureInfo.InvariantCulture);
@@ -229,13 +222,11 @@ public class AdminSessionValidatorTests
 			.SignOutAsync(default!, default, default);
 	}
 
-	[Theory]
-	[InlineData("roles")]
-	[InlineData("members")]
-	public async Task ValidatePrincipalAsync_ManagementApiForbidden_RejectsPrincipalAndSignsOut(string failingCall)
+	[Fact]
+	public async Task ValidatePrincipalAsync_ManagementApiForbidden_RejectsPrincipalAndSignsOut()
 	{
 		// Arrange
-		SetFailure(failingCall, ManagementApiErrors.Forbidden);
+		SetFailure(ManagementApiErrors.Forbidden);
 		CookieValidatePrincipalContext context = ValidateContext(new AuthenticationTicket(CookieAdmin(),
 			CookieAuthenticationDefaults.AuthenticationScheme));
 
@@ -250,11 +241,10 @@ public class AdminSessionValidatorTests
 
 	[Theory]
 	[MemberData(nameof(OtherFailures))]
-	public async Task ValidatePrincipalAsync_ManagementApiFailsOtherwise_KeepsPrincipalAndRecordsCheck(
-		string failingCall, string code)
+	public async Task ValidatePrincipalAsync_ManagementApiFailsOtherwise_KeepsPrincipalAndRecordsCheck(string code)
 	{
 		// Arrange
-		SetFailure(failingCall, code);
+		SetFailure(code);
 		ClaimsPrincipal principal = CookieAdmin();
 		CookieValidatePrincipalContext context = ValidateContext(new AuthenticationTicket(principal,
 			CookieAuthenticationDefaults.AuthenticationScheme));
@@ -338,34 +328,19 @@ public class AdminSessionValidatorTests
 
 	private void SetAdminStillMember()
 	{
-		SetRoles(new RoleSummary(AdminRoleId, ApplicationConstants.AdminRole));
-		SetMembers(AdminRoleId, new UserSummary(AdminUserId, "Ada Lovelace", "ada@example.com"));
+		SetUserRoles(new RoleSummary("rol_admin", ApplicationConstants.AdminRole));
 	}
 
-	private void SetRoles(params RoleSummary[] roles)
+	private void SetUserRoles(params RoleSummary[] roles)
 	{
-		_managementApi.ListRolesAsync(Arg.Any<CancellationToken>())
+		_managementApi.ListUserRolesAsync(AdminUserId, Arg.Any<CancellationToken>())
 			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>(roles));
 	}
 
-	private void SetMembers(string roleId, params UserSummary[] members)
+	private void SetFailure(string code)
 	{
-		_managementApi.ListRoleMembersAsync(roleId, Arg.Any<CancellationToken>())
-			.Returns(Result.Ok<IReadOnlyList<UserSummary>>(members));
-	}
-
-	private void SetFailure(string failingCall, string code)
-	{
-		if (failingCall == "roles")
-		{
-			_managementApi.ListRolesAsync(Arg.Any<CancellationToken>())
-				.Returns(Result.Fail<IReadOnlyList<RoleSummary>>(code, "a failure message from the boundary"));
-			return;
-		}
-
-		SetRoles(new RoleSummary(AdminRoleId, ApplicationConstants.AdminRole));
-		_managementApi.ListRoleMembersAsync(AdminRoleId, Arg.Any<CancellationToken>())
-			.Returns(Result.Fail<IReadOnlyList<UserSummary>>(code, "a failure message from the boundary"));
+		_managementApi.ListUserRolesAsync(AdminUserId, Arg.Any<CancellationToken>())
+			.Returns(Result.Fail<IReadOnlyList<RoleSummary>>(code, "a failure message from the boundary"));
 	}
 
 	// The repo has no FakeTimeProvider package, so the clock is a TimeProvider whose time a test sets.

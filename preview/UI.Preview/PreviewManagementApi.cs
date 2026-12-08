@@ -51,4 +51,12 @@ internal sealed class PreviewManagementApi : IManagementApi
 	{
 		return Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>(Members.GetValueOrDefault(roleId) ?? []));
 	}
+
+	public Task<Result<IReadOnlyList<RoleSummary>>> ListUserRolesAsync(string userId, CancellationToken cancellationToken)
+	{
+		RoleSummary[] roles = [.. Roles.Where(role => (Members.GetValueOrDefault(role.Id) ?? [])
+			.Any(member => string.Equals(member.Id, userId, StringComparison.Ordinal)))];
+
+		return Task.FromResult(Result.Ok<IReadOnlyList<RoleSummary>>(roles));
+	}
 }

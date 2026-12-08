@@ -215,5 +215,16 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 
 			return Task.FromResult(Result.Ok(members));
 		}
+
+		public Task<Result<IReadOnlyList<RoleSummary>>> ListUserRolesAsync(string userId,
+			CancellationToken cancellationToken)
+		{
+			Interlocked.Increment(ref _calls);
+			IReadOnlyList<RoleSummary> roles = userId == s_ada.Id
+				? [new RoleSummary("rol_admin", "Admin")]
+				: [new RoleSummary("rol_viewer", "Viewer")];
+
+			return Task.FromResult(Result.Ok(roles));
+		}
 	}
 }

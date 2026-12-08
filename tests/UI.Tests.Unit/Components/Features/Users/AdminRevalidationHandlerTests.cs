@@ -24,7 +24,6 @@ namespace UI.Tests.Unit.Components.Features.Users;
 public class AdminRevalidationHandlerTests
 {
 	private const string AdminUserId = "auth0|ada";
-	private const string AdminRoleId = "rol_admin";
 	private const string UserName = "Ada Lovelace";
 	private const string UserEmail = "ada@example.com";
 	private const string Auth0Message = "a failure message from the boundary";
@@ -32,26 +31,16 @@ public class AdminRevalidationHandlerTests
 	private readonly IManagementApi _managementApi = Substitute.For<IManagementApi>();
 	private readonly CapturingLogger _logger = new();
 
-	public static TheoryData<string, string> BoundaryFailures
+	public static TheoryData<string> BoundaryFailures => new()
 	{
-		get
-		{
-			TheoryData<string, string> data = [];
-			foreach (string call in new[] { "roles", "members" })
-			{
-				data.Add(call, ManagementApiErrors.RateLimited);
-				data.Add(call, ManagementApiErrors.Unavailable);
-			}
-
-			data.Add("members", ManagementApiErrors.RoleNotFound);
-
-			return data;
-		}
-	}
+		ManagementApiErrors.RateLimited,
+		ManagementApiErrors.Unavailable,
+		ManagementApiErrors.RoleNotFound,
+	};
 
 	[Theory]
-	[InlineData("removed from the Role's members")]
-	[InlineData("Admin Role gone from the Tenant")]
+	[InlineData("only the Viewer Role")]
+	[InlineData("Roles named like Admin but not exactly")]
 	[InlineData("no NameIdentifier claim")]
 	public async Task IsStillValidAsync_AdminNoLongerHoldsAdminRoleInTenant_ReturnsFalse(string scenario)
 	{
@@ -59,19 +48,15 @@ public class AdminRevalidationHandlerTests
 		ClaimsPrincipal user = Admin();
 		switch (scenario)
 		{
-			case "removed from the Role's members":
-				SetRoles(new RoleSummary(AdminRoleId, ApplicationConstants.AdminRole));
-				SetMembers(AdminRoleId, new UserSummary("auth0|grace", "Grace Hopper", "grace@example.com"));
+			case "only the Viewer Role":
+				SetUserRoles(new RoleSummary("rol_viewer", "Viewer"));
 				break;
-			case "Admin Role gone from the Tenant":
-				SetRoles(new RoleSummary("rol_viewer", "Viewer"), new RoleSummary("rol_admins", "Admins"));
-				SetMembers("rol_viewer", new UserSummary(AdminUserId, UserName, UserEmail));
-				SetMembers("rol_admins", new UserSummary(AdminUserId, UserName, UserEmail));
+			case "Roles named like Admin but not exactly":
+				SetUserRoles(new RoleSummary("rol_admins", "Admins"), new RoleSummary("rol_lower", "admin"));
 				break;
 			default:
 				user = Admin(withNameIdentifier: false);
-				SetRoles(new RoleSummary(AdminRoleId, ApplicationConstants.AdminRole));
-				SetMembers(AdminRoleId, new UserSummary(AdminUserId, UserName, UserEmail));
+				SetUserRoles(new RoleSummary("rol_admin", ApplicationConstants.AdminRole));
 				break;
 		}
 
@@ -80,22 +65,50 @@ public class AdminRevalidationHandlerTests
 
 		// Assert
 		valid.Should().BeFalse(scenario);
+		if (scenario == "no NameIdentifier claim")
+		{
+			_managementApi.ReceivedCalls().Should().BeEmpty();
+		}
 	}
 
 	[Fact]
 	public async Task IsStillValidAsync_AdminStillMemberOfAdminRole_ReturnsTrue()
 	{
 		// Arrange
-		SetRoles(new RoleSummary("rol_viewer", "Viewer"), new RoleSummary(AdminRoleId, ApplicationConstants.AdminRole));
-		SetMembers(AdminRoleId, new UserSummary("auth0|grace", "Grace Hopper", "grace@example.com"),
-			new UserSummary(AdminUserId, UserName, UserEmail));
+		SetUserRoles(new RoleSummary("rol_viewer", "Viewer"), new RoleSummary("rol_admin", ApplicationConstants.AdminRole));
 
 		// Act
 		bool valid = await CreateHandler().IsStillValidAsync(Admin(), TestContext.Current.CancellationToken);
 
 		// Assert
 		valid.Should().BeTrue();
-		await _managementApi.Received(1).ListRoleMembersAsync(AdminRoleId, Arg.Any<CancellationToken>());
+		_managementApi.ReceivedCalls().Should().ContainSingle();
+		await _managementApi.Received(1).ListUserRolesAsync(AdminUserId, Arg.Any<CancellationToken>());
+		await _managementApi.DidNotReceive().ListRolesAsync(Arg.Any<CancellationToken>());
+		await _managementApi.DidNotReceive().ListRoleMembersAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+	}
+
+	[Theory]
+	[InlineData("User.NotFound")]
+	[InlineData("no Roles")]
+	public async Task IsStillValidAsync_UserDeletedFromTenant_ReturnsFalseWithoutLogging(string scenario)
+	{
+		// Arrange
+		if (scenario == "no Roles")
+		{
+			SetUserRoles();
+		}
+		else
+		{
+			SetFailure(ManagementApiErrors.UserNotFound);
+		}
+
+		// Act
+		bool valid = await CreateHandler().IsStillValidAsync(Admin(), TestContext.Current.CancellationToken);
+
+		// Assert
+		valid.Should().BeFalse(scenario);
+		_logger.Entries.Should().BeEmpty(scenario);
 	}
 
 	[Theory]
@@ -127,10 +140,10 @@ public class AdminRevalidationHandlerTests
 
 	[Theory]
 	[MemberData(nameof(BoundaryFailures))]
-	public async Task IsStillValidAsync_ManagementApiFails_ReturnsTrue(string failingCall, string code)
+	public async Task IsStillValidAsync_ManagementApiFails_ReturnsTrue(string code)
 	{
 		// Arrange
-		SetFailure(failingCall, code);
+		SetFailure(code);
 
 		// Act
 		bool valid = await CreateHandler().IsStillValidAsync(Admin(), TestContext.Current.CancellationToken);
@@ -141,11 +154,10 @@ public class AdminRevalidationHandlerTests
 
 	[Theory]
 	[MemberData(nameof(BoundaryFailures))]
-	public async Task IsStillValidAsync_ManagementApiFails_LogsWarningWithCodeAndNoSecrets(string failingCall,
-		string code)
+	public async Task IsStillValidAsync_ManagementApiFails_LogsWarningWithCodeAndNoSecrets(string code)
 	{
 		// Arrange
-		SetFailure(failingCall, code);
+		SetFailure(code);
 
 		// Act
 		await CreateHandler().IsStillValidAsync(Admin(), TestContext.Current.CancellationToken);
@@ -158,13 +170,11 @@ public class AdminRevalidationHandlerTests
 		message.Should().NotContainAny(UserName, UserEmail, "Bearer", "token", "secret");
 	}
 
-	[Theory]
-	[InlineData("roles")]
-	[InlineData("members")]
-	public async Task IsStillValidAsync_ManagementApiForbidden_ReturnsFalse(string failingCall)
+	[Fact]
+	public async Task IsStillValidAsync_ManagementApiForbidden_ReturnsFalse()
 	{
 		// Arrange
-		SetFailure(failingCall, ManagementApiErrors.Forbidden);
+		SetFailure(ManagementApiErrors.Forbidden);
 
 		// Act
 		bool valid = await CreateHandler().IsStillValidAsync(Admin(), TestContext.Current.CancellationToken);
@@ -173,13 +183,11 @@ public class AdminRevalidationHandlerTests
 		valid.Should().BeFalse();
 	}
 
-	[Theory]
-	[InlineData("roles")]
-	[InlineData("members")]
-	public async Task IsStillValidAsync_ManagementApiForbidden_LogsErrorWithCodeAndNoSecrets(string failingCall)
+	[Fact]
+	public async Task IsStillValidAsync_ManagementApiForbidden_LogsErrorWithCodeAndNoSecrets()
 	{
 		// Arrange
-		SetFailure(failingCall, ManagementApiErrors.Forbidden);
+		SetFailure(ManagementApiErrors.Forbidden);
 
 		// Act
 		await CreateHandler().IsStillValidAsync(Admin(), TestContext.Current.CancellationToken);
@@ -192,15 +200,14 @@ public class AdminRevalidationHandlerTests
 		message.Should().NotContainAny(UserName, UserEmail, "Bearer", "token", "secret");
 	}
 
-	// Not named in the spec: the spec requires a cancellation the caller asked for to propagate rather than be
-	// swallowed as a failed call that keeps the state.
+	// A cancellation the caller asked for propagates rather than being swallowed as a failed call that keeps the state.
 	[Fact]
 	public async Task IsStillValidAsync_CallerCancels_ThrowsOperationCanceledException()
 	{
 		// Arrange
 		using CancellationTokenSource cancellation = new();
 		await cancellation.CancelAsync();
-		_managementApi.ListRolesAsync(Arg.Any<CancellationToken>())
+		_managementApi.ListUserRolesAsync(AdminUserId, Arg.Any<CancellationToken>())
 			.Returns<Task<Result<IReadOnlyList<RoleSummary>>>>(call =>
 				Task.FromCanceled<Result<IReadOnlyList<RoleSummary>>>(call.Arg<CancellationToken>()));
 
@@ -238,31 +245,16 @@ public class AdminRevalidationHandlerTests
 		return new AdminRevalidationHandler(_managementApi, _logger);
 	}
 
-	private void SetRoles(params RoleSummary[] roles)
+	private void SetUserRoles(params RoleSummary[] roles)
 	{
-		_managementApi.ListRolesAsync(Arg.Any<CancellationToken>())
+		_managementApi.ListUserRolesAsync(AdminUserId, Arg.Any<CancellationToken>())
 			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>(roles));
 	}
 
-	private void SetMembers(string roleId, params UserSummary[] members)
+	private void SetFailure(string code)
 	{
-		_managementApi.ListRoleMembersAsync(roleId, Arg.Any<CancellationToken>())
-			.Returns(Result.Ok<IReadOnlyList<UserSummary>>(members));
-	}
-
-	private void SetFailure(string failingCall, string code)
-	{
-		if (failingCall == "roles")
-		{
-			_managementApi.ListRolesAsync(Arg.Any<CancellationToken>())
-				.Returns(Result.Fail<IReadOnlyList<RoleSummary>>(code, Auth0Message));
-		}
-		else
-		{
-			SetRoles(new RoleSummary(AdminRoleId, ApplicationConstants.AdminRole));
-			_managementApi.ListRoleMembersAsync(AdminRoleId, Arg.Any<CancellationToken>())
-				.Returns(Result.Fail<IReadOnlyList<UserSummary>>(code, Auth0Message));
-		}
+		_managementApi.ListUserRolesAsync(AdminUserId, Arg.Any<CancellationToken>())
+			.Returns(Result.Fail<IReadOnlyList<RoleSummary>>(code, Auth0Message));
 	}
 
 	private sealed class CapturingLogger : ILogger<AdminRevalidationHandler>
