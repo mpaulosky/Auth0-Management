@@ -126,14 +126,15 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 
 		// Assert
 		response.StatusCode.Should().Be(HttpStatusCode.OK);
-		Match card = Regex.Match(html,
-			@"<section[^>]*>(?:(?!</section>).)*?<h2[^>]*>\s*Users\s*</h2>(?:(?!</section>).)*</section>",
-			RegexOptions.Singleline);
-		card.Success.Should().BeTrue("the page has a Users card");
-		string cardHtml = WebUtility.HtmlDecode(card.Value);
-		cardHtml.Should().MatchRegex(@"<p[^>]*>\s*Loading the Users list…\s*</p>");
-		cardHtml.Should().MatchRegex("<!--Blazor:[^>]*\"type\":\"server\"");
-		cardHtml.Should().NotContain("Loading Users…");
+		string decoded = WebUtility.HtmlDecode(html);
+		Match heading = Regex.Match(decoded, @"<h2[^>]*>\s*Users\s*</h2>");
+		heading.Success.Should().BeTrue("the page has a Users card");
+		string afterHeading = decoded[(heading.Index + heading.Length)..];
+		afterHeading.Should().MatchRegex(@"<p[^>]*>\s*Loading the Users list…\s*</p>");
+		int message = afterHeading.IndexOf("Loading the Users list…", StringComparison.Ordinal);
+		afterHeading[message..].Should().MatchRegex("<!--Blazor:[^>]*\"type\":\"server\"",
+			"the list's server marker follows the loading message");
+		decoded.Should().NotContain("Loading Users…");
 		managementApi.Calls.Should().Be(0);
 	}
 

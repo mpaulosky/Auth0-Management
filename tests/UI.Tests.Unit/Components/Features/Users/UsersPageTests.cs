@@ -29,8 +29,9 @@ public class UsersPageTests : BunitContext
 		Services.AddSingleton(_managementApi);
 		Services.AddScoped<GetUsersHandler>();
 
-		// The page declares InteractiveServer, so bUnit needs to know which renderer it stands in for. It resolves the
-		// renderer, after which bUnit takes no more services, so it comes last.
+		// The page is static, but the UsersList inside it is interactive (InteractiveServer, not prerendered), so bUnit
+		// needs to know which renderer the list stands in for. SetRendererInfo resolves the renderer, after which bUnit
+		// takes no more services, so it comes last.
 		SetRendererInfo(new RendererInfo("Server", isInteractive: true));
 	}
 
