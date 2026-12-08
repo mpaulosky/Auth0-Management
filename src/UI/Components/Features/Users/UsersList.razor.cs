@@ -28,7 +28,7 @@ public sealed partial class UsersList
 	private const string GenericChangeFailureMessage = "The Role couldn't be changed. Try again later.";
 
 	private const string ReloadFailureMessage =
-		"The Role was changed, but the list couldn't be refreshed. Try again later.";
+		"The Role was changed, but the list couldn't be refreshed. Reload the page later to see the change.";
 
 	private const string NotSet = "Not set";
 
