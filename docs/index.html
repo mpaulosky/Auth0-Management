@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.43">v0.1.43</a></td>
+                <td>2026-12-08</td>
+                <td>test(auth): Tighten the header sign-in guard</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-257-test-auth-tighten-the-header-sign-in-guard.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.42">v0.1.42</a></td>
                 <td>2026-12-08</td>
                 <td>fix(workshop): Shoot the pages that use a changed component</td>
@@ -282,12 +288,6 @@
                 <td>fix(auth): Tidy the comments, tests and blank-identifier guard of the Admin check</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-225-fix-auth-tidy-the-comments-tests-and-blank-identifier-guard-of-the-admin-check.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.33">v0.1.33</a></td>
-                <td>2026-12-08</td>
-                <td>test(users): Tighten the Users list tests</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-226-test-users-tighten-the-users-list-tests.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.43</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-257-test-auth-tighten-the-header-sign-in-guard.md">test(auth): Tighten the header sign-in guard</a></h3>
+              <p class="post-excerpt">HeaderSignInGuardTests proves that no code in the app signs a caller in from TestAuthHandler&#x27;s request headers once the handler is gone. Today it has four gaps:</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/257">PR #257</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.42</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-225-fix-auth-tidy-the-comments-tests-and-blank-identifier-guard-of-the-admin-check.md">fix(auth): Tidy the comments, tests and blank-identifier guard of the Admin check</a></h3>
               <p class="post-excerpt">The Admin&#x27;s revalidation has one bug. AdminRevalidationHandler.IsStillValidAsync checks the Admin&#x27;s identifier (ClaimTypes.NameIdentifier) with string.IsNullOrEmpty. A whitespace-only identifier…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/225">PR #225</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.33</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-226-test-users-tighten-the-users-list-tests.md">test(users): Tighten the Users list tests</a></h3>
-              <p class="post-excerpt">Five test-only follow-ups to the Users list, as intake scoped them. Nothing under src/ changes.</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/226">PR #226</a></p>
             </article>
           </li>
         </ul>
