@@ -196,11 +196,14 @@ public sealed partial class UsersList
 	private static string ButtonClass(bool holds) =>
 		"rounded-lg px-2.5 py-1 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 " +
 		"focus-visible:outline-accent-500 dark:focus-visible:outline-accent-300 disabled:cursor-not-allowed " +
-		"disabled:opacity-50 motion-safe:transition " +
+		"motion-safe:transition " +
 		(holds
-			? "bg-accent-600 text-white hover:bg-accent-700 dark:bg-accent-700 dark:hover:bg-accent-600"
+			// Disabled, the Light Theme shows a flat pale fill at full opacity; the Dark Theme keeps its dimmed fill.
+			? "bg-accent-600 text-white hover:bg-accent-700 dark:bg-accent-700 dark:hover:bg-accent-600 " +
+			"disabled:bg-accent-100 disabled:text-slate-700 disabled:hover:bg-accent-100 dark:disabled:bg-accent-700 " +
+			"dark:disabled:text-white dark:disabled:hover:bg-accent-600 dark:disabled:opacity-50"
 			: "border border-accent-300 text-slate-800 hover:bg-accent-200 dark:border-accent-700 dark:text-slate-100 " +
-			"dark:hover:bg-accent-800");
+			"dark:hover:bg-accent-800 disabled:opacity-50");
 
 	// No cascading state means no AddCascadingAuthenticationState, which Program.cs always calls: there's nothing to
 	// react to, and the router already enforced the Admin policy when the page opened.
