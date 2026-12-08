@@ -33,7 +33,7 @@ public class UsersPageRoleChangeTests : BunitContext
 	private const string BoundaryText = "auth0-own-error-text-8c2e";
 
 	private const string RoleChangedListNotRefreshedMessage =
-		"The Role was changed, but the list couldn't be refreshed. Try again later.";
+		"The Role was changed, but the list couldn't be refreshed. Reload the page later to see the change.";
 
 	private const string GenericLoadFailureMessage = "The Users couldn't be loaded. Try again later.";
 
