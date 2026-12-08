@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.68">v0.1.68</a></td>
+                <td>2026-12-08</td>
+                <td>feat(workshop): Skip issues that another open issue blocks</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-341-feat-workshop-skip-issues-that-another-open-issue-blocks.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.67">v0.1.67</a></td>
                 <td>2026-12-08</td>
                 <td>refactor(users): Reword the last-Admin line of RemoveRoleHandler&#x27;s XML doc</td>
@@ -282,12 +288,6 @@
                 <td>test(users): Use a typed case in the lost-Admin revalidation theory</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-313-test-users-use-a-typed-case-in-the-lost-admin-revalidation-theory.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.58">v0.1.58</a></td>
-                <td>2026-12-08</td>
-                <td>test(auth): Say which guard failure endpoints receive a request</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-311-test-auth-say-which-guard-failure-endpoints-receive-a-request.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.68</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-341-feat-workshop-skip-issues-that-another-open-issue-blocks.md">feat(workshop): Skip issues that another open issue blocks</a></h3>
+              <p class="post-excerpt">job.cs next now passes over an issue that an open issue blocks, and picks it up once the blocker closes.</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/341">PR #341</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.67</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-313-test-users-use-a-typed-case-in-the-lost-admin-revalidation-theory.md">test(users): Use a typed case in the lost-Admin revalidation theory</a></h3>
               <p class="post-excerpt">The lost-Admin theory takes an enum instead of a string, so an unknown value can&#x27;t silently run the wrong case. The enum is public with a CA1515 suppression, because the public theory&#x27;s parameter…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/313">PR #313</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.58</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-311-test-auth-say-which-guard-failure-endpoints-receive-a-request.md">test(auth): Say which guard failure endpoints receive a request</a></h3>
-              <p class="post-excerpt">The fixture&#x27;s remark now says the constraint and catch-all endpoints are only enumerated, and only the unnamed POST receives a request. Comment only.</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/311">PR #311</a></p>
             </article>
           </li>
         </ul>
