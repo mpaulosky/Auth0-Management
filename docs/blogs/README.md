@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-08 | [docs(workshop): Record the Aspire telemetry research](2026-12-08-pr-387-docs-workshop-record-the-aspire-telemetry-research.md) | release,automation |
 | 2026-12-08 | [feat(workshop): Screenshot the Users page's failed-Role-change alert](2026-12-08-pr-385-feat-workshop-screenshot-the-users-page-s-failed-role-change-alert.md) | release,automation |
 | 2026-12-08 | [test(users): Share one capturing logger in UI.Tests.Unit](2026-12-08-pr-380-test-users-share-one-capturing-logger-in-ui-tests-unit.md) | release,automation |
 | 2026-12-08 | [refactor(users): Name the subject of the SDK-handler sentence in AddUsersFeature's docs](2026-12-08-pr-378-refactor-users-name-the-subject-of-the-sdk-handler-sentence-in-addusersfeature-s-docs.md) | release,automation |
