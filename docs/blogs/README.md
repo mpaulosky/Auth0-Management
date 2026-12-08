@@ -4,6 +4,8 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-08 | [docs(workshop): Split protected-path work into its own manual-run issue](2026-12-08-pr-364-docs-workshop-split-protected-path-work-into-its-own-manual-run-issue.md) | release,automation |
+| 2026-12-08 | [fix(users): Log an Error when a Forbidden caller lookup ends an Admin's access](2026-12-08-pr-363-fix-users-log-an-error-when-a-forbidden-caller-lookup-ends-an-admin-s-access.md) | release,automation |
 | 2026-12-08 | [fix(workshop): Let the UI reviewer find the shot report and see the changed feature's pages](2026-12-08-pr-359-fix-workshop-let-the-ui-reviewer-find-the-shot-report-and-see-the-changed-feature-s-pages.md) | release,automation |
 | 2026-12-08 | [test(users): Say aria-disabled in the AssignButtonStates comment](2026-12-08-pr-360-test-users-say-aria-disabled-in-the-assignbuttonstates-comment.md) | release,automation |
 | 2026-12-08 | [fix(users): Drop the hover fill from an unusable Assign button](2026-12-08-pr-357-fix-users-drop-the-hover-fill-from-an-unusable-assign-button.md) | release,automation |

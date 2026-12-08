@@ -25,11 +25,15 @@ namespace UI.Components.Features.Users;
 ///   Where the caller check records a caller whom the Tenant no longer has as an Admin, or whose Roles lookup fails
 ///   with <c>ManagementApi.Forbidden</c>, so their cookie session ends.
 /// </param>
+/// <param name="logger">
+///   Passed to the caller check, which logs an Error when the lookup of the caller's Roles fails with
+///   <c>ManagementApi.Forbidden</c>, so a scope the Machine to Machine application has lost doesn't go unnoticed.
+/// </param>
 /// <param name="usersCache">
 ///   The Users page's cache, cleared once the Management API call is made, so the list shows what the Tenant now holds.
 /// </param>
 public sealed class AssignRoleHandler(IManagementApi managementApi, IValidator<AssignRoleCommand> validator,
-	AdminRemovals adminRemovals, UsersAndRolesCache? usersCache = null)
+	AdminRemovals adminRemovals, ILogger<AssignRoleHandler> logger, UsersAndRolesCache? usersCache = null)
 {
 	/// <summary>
 	///   Validates <paramref name="command" />, checks <paramref name="admin" /> is a signed-in Admin whom the Tenant
@@ -61,7 +65,7 @@ public sealed class AssignRoleHandler(IManagementApi managementApi, IValidator<A
 		}
 
 		// The page already requires the Admin policy, but its claim can be stale, so the Tenant has the last word.
-		Result caller = await AdminCaller.ConfirmAsync(managementApi, adminRemovals,
+		Result caller = await AdminCaller.ConfirmAsync(managementApi, adminRemovals, logger,
 			admin, cancellationToken).ConfigureAwait(false);
 		if (caller.Failure)
 		{

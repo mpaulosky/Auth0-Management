@@ -7,11 +7,13 @@
 // Project Name :  UI.Tests.Unit
 // =============================================
 
+using System.Collections.Concurrent;
 using System.Security.Claims;
 
 using Domain.Abstractions;
 using Domain.Constants;
 
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
 using UI.Components.Features.Users;
@@ -28,6 +30,7 @@ public class RemoveRoleHandlerTests
 	private const string BoundaryMessage = "a failure message from the boundary";
 
 	private readonly AdminRemovals _adminRemovals = new(new SettableTimeProvider(DateTimeOffset.UnixEpoch));
+	private readonly CapturingLogger _logger = new();
 	private readonly IManagementApi _managementApi = Substitute.For<IManagementApi>();
 
 	public RemoveRoleHandlerTests()
@@ -115,6 +118,12 @@ public class RemoveRoleHandlerTests
 			return data;
 		}
 	}
+
+	public static TheoryData<string> CallerChecksNotForbidden =>
+	[
+		"still an Admin", "signed in without the Admin Role", "Admin Role removed", ManagementApiErrors.UserNotFound,
+		ManagementApiErrors.RateLimited, ManagementApiErrors.Unavailable,
+	];
 
 	public static TheoryData<string> NotAdminCallers =>
 		["signed out", "signed in without the Admin Role", "Admin without a NameIdentifier"];
@@ -539,13 +548,86 @@ public class RemoveRoleHandlerTests
 		await _managementApi.Received(2).ListUsersAsync(Arg.Any<CancellationToken>());
 	}
 
+	[Fact]
+	public async Task HandleAsync_CallerRoleLookupForbidden_LogsErrorWithCodeAndNoUserData()
+	{
+		// Arrange
+		_managementApi.ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>())
+			.Returns(Result.Fail<IReadOnlyList<RoleSummary>>(ManagementApiErrors.Forbidden, BoundaryMessage));
+
+		// Act
+		await CreateHandler().HandleAsync(new RemoveRoleCommand("auth0|ada", "rol_editor"), Callers.Admin(AdminId),
+			TestContext.Current.CancellationToken);
+
+		// Assert
+		(LogLevel Level, string Message, IReadOnlyDictionary<string, object?> State) entry =
+			_logger.Entries.Should().ContainSingle().Subject;
+		entry.Level.Should().Be(LogLevel.Error);
+		entry.State.Should().ContainKey("ErrorCode").WhoseValue.Should().Be(ManagementApiErrors.Forbidden);
+		entry.Message.Should().Contain(ManagementApiErrors.Forbidden);
+		entry.Message.Should().NotContain(AdminId);
+		entry.Message.Should().NotContainEquivalentOf("Bearer");
+		entry.Message.Should().NotContainEquivalentOf("token");
+		entry.Message.Should().NotContainEquivalentOf("secret");
+	}
+
+	[Theory]
+	[MemberData(nameof(CallerChecksNotForbidden))]
+	public async Task HandleAsync_CallerCheckNotForbidden_LogsNothing(string scenario)
+	{
+		// Arrange
+		ClaimsPrincipal principal = scenario == "signed in without the Admin Role"
+			? Callers.NotAdmin(scenario, AdminId)
+			: Callers.Admin(AdminId);
+		if (scenario == "Admin Role removed")
+		{
+			_managementApi.ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>())
+				.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([new RoleSummary("rol_viewer", "Viewer")]));
+		}
+		else if (scenario is not ("still an Admin" or "signed in without the Admin Role"))
+		{
+			_managementApi.ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>())
+				.Returns(Result.Fail<IReadOnlyList<RoleSummary>>(scenario, BoundaryMessage));
+		}
+
+		// Act
+		Result result = await CreateHandler().HandleAsync(new RemoveRoleCommand("auth0|ada", "rol_editor"), principal,
+			TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().Be(scenario == "still an Admin");
+		_logger.Entries.Should().BeEmpty();
+	}
+
 	private RemoveRoleHandler CreateHandler()
 	{
-		return new RemoveRoleHandler(_managementApi, new RemoveRoleCommandValidator(), _adminRemovals);
+		return new RemoveRoleHandler(_managementApi, new RemoveRoleCommandValidator(), _adminRemovals, _logger);
 	}
 
 	private RemoveRoleHandler CreateHandler(UsersAndRolesCache usersCache)
 	{
-		return new RemoveRoleHandler(_managementApi, new RemoveRoleCommandValidator(), _adminRemovals, usersCache);
+		return new RemoveRoleHandler(_managementApi, new RemoveRoleCommandValidator(), _adminRemovals, _logger,
+			usersCache);
+	}
+
+	private sealed class CapturingLogger : ILogger<RemoveRoleHandler>
+	{
+		public ConcurrentQueue<(LogLevel Level, string Message, IReadOnlyDictionary<string, object?> State)> Entries
+		{
+			get;
+		} = new();
+
+		public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+		public bool IsEnabled(LogLevel logLevel) => true;
+
+		public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+			Func<TState, Exception?, string> formatter)
+		{
+			Dictionary<string, object?> pairs = state is IEnumerable<KeyValuePair<string, object?>> values
+				? values.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal)
+				: [];
+			Entries.Enqueue((logLevel, $"{formatter(state, exception)} {exception}", pairs));
+		}
 	}
 }
