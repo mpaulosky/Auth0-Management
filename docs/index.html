@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.27">v0.1.27</a></td>
+                <td>2026-12-08</td>
+                <td>feat(users): Revalidate an Admin with one Management API call</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-202-feat-users-revalidate-an-admin-with-one-management-api-call.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.26">v0.1.26</a></td>
                 <td>2026-12-08</td>
                 <td>fix(users): End the cookie session when an Admin loses the Admin Role</td>
@@ -282,12 +288,6 @@
                 <td>test(auth): Add a static rule against header-driven sign-in</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-154-test-auth-add-a-static-rule-against-header-driven-sign-in.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.17">v0.1.17</a></td>
-                <td>2026-12-07</td>
-                <td>fix(workshop): Let a job with a new package reach the approver</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-152-fix-workshop-let-a-job-with-a-new-package-reach-the-approver.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.27</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-202-feat-users-revalidate-an-admin-with-one-management-api-call.md">feat(users): Revalidate an Admin with one Management API call</a></h3>
+              <p class="post-excerpt">Every Admin revalidation runs AdminRevalidationHandler.IsStillValidAsync. Today it makes two Management API calls: ListRolesAsync to find the Tenant&#x27;s Role named Admin, then ListRoleMembersAsync to…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/202">PR #202</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.26</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-154-test-auth-add-a-static-rule-against-header-driven-sign-in.md">test(auth): Add a static rule against header-driven sign-in</a></h3>
               <p class="post-excerpt">HeaderSignInGuardTests proves that a Visitor cannot sign in by sending headers, but only for /, /profile and /admin. This adds a static rule to tests/Architecture.Tests that scans the UI assembly&#x27;s…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/154">PR #154</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-07">7 Dec 2026</time><span class="post-tag">v0.1.17</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-152-fix-workshop-let-a-job-with-a-new-package-reach-the-approver.md">fix(workshop): Let a job with a new package reach the approver</a></h3>
-              <p class="post-excerpt">The security reviewer now grades a new package advisory, not warning.</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/152">PR #152</a></p>
             </article>
           </li>
         </ul>
