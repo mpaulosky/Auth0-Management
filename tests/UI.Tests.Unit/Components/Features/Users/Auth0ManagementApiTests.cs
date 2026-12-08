@@ -491,6 +491,40 @@ public class Auth0ManagementApiTests
 		result.Error!.Message.Should().NotContain(Auth0ErrorText);
 	}
 
+	[Theory]
+	[InlineData("assign", FakeManagementApiHandler.UserNotFoundErrorCode, "User.NotFound")]
+	[InlineData("assign", null, "Role.NotFound")]
+	[InlineData("assign", "inexistent_role", "Role.NotFound")]
+	[InlineData("remove", FakeManagementApiHandler.UserNotFoundErrorCode, "User.NotFound")]
+	[InlineData("remove", null, "Role.NotFound")]
+	[InlineData("remove", "inexistent_role", "Role.NotFound")]
+	public async Task AssignAndRemoveRoleAsync_ManagementApiReturns404_MapsErrorCodeToUserOrRoleNotFound(string call,
+		string? errorCode, string expectedCode)
+	{
+		// Arrange
+		using FakeManagementApiHandler handler = new()
+		{
+			ApiFailure = HttpStatusCode.NotFound,
+			FailureBody = errorCode is null
+				? $$"""{"statusCode":404,"error":"Not Found","message":"{{Auth0ErrorText}}"}"""
+				: $$"""{"statusCode":404,"error":"Not Found","message":"{{Auth0ErrorText}}","errorCode":"{{errorCode}}"}""",
+		};
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+		CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+		// Act
+		Result result = call == "assign"
+			? await api.AssignRoleAsync(UserId, RoleId, cancellationToken)
+			: await api.RemoveRoleAsync(UserId, RoleId, cancellationToken);
+
+		// Assert
+		result.Failure.Should().BeTrue();
+		result.Error.Should().Be(new ResultError(expectedCode, FixedMessageFor(expectedCode)));
+		result.Error!.Message.Should().NotContain(Auth0ErrorText);
+	}
+
 	[Fact]
 	public async Task ListUsersAsync_CallerCancels_ThrowsOperationCanceledException()
 	{
@@ -532,7 +566,7 @@ public class Auth0ManagementApiTests
 			case "404-role":
 				handler.ApiFailure = HttpStatusCode.NotFound;
 				handler.FailureBody =
-					$$"""{"statusCode":404,"error":"Not Found","message":"{{Auth0ErrorText}}","errorCode":"{{FakeManagementApiHandler.RoleNotFoundErrorCode}}"}""";
+					$$"""{"statusCode":404,"error":"Not Found","message":"{{Auth0ErrorText}}"}""";
 				break;
 			default:
 				int status = int.Parse(failure, System.Globalization.CultureInfo.InvariantCulture);

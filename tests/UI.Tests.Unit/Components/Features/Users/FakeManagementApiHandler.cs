@@ -25,11 +25,11 @@ internal sealed class FakeManagementApiHandler : HttpMessageHandler
 	/// <summary>The distinctive access token the fake token endpoint hands out.</summary>
 	public const string AccessToken = "placeholder-access-token-5e1d7c";
 
-	/// <summary>The <c>errorCode</c> Auth0 answers a 404 with when the User doesn't exist.</summary>
+	/// <summary>
+	///   The <c>errorCode</c> Auth0 answers a 404 with when the User doesn't exist, as observed against the real Tenant.
+	///   A missing Role comes back as a 404 with no <c>errorCode</c>.
+	/// </summary>
 	public const string UserNotFoundErrorCode = "inexistent_user";
-
-	/// <summary>The <c>errorCode</c> Auth0 answers a 404 with when a Role doesn't exist.</summary>
-	public const string RoleNotFoundErrorCode = "inexistent_role";
 
 	private readonly ConcurrentQueue<string> _tokenRequestBodies = new();
 	private readonly ConcurrentQueue<HttpRequestMessage> _apiRequests = new();
