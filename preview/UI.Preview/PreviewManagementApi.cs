@@ -6,13 +6,18 @@ namespace UI.Preview;
 
 // Made-up Users and Roles, chosen to show the awkward cases: a long email, no name, no email and no Roles. Each
 // instance keeps its own copy of the Role memberships, so assigning and removing Roles shows on the next load without
-// leaking into another preview host.
+// leaking into another preview host. A successful Role change to the reload-fails User (ReloadFailsUserId) makes the
+// next Users load fail once as unreachable, so the page's "the list couldn't be refreshed" alert can be previewed too;
+// the load after that succeeds and shows the change.
 #pragma warning disable CA1812 // Created by dependency injection.
 internal sealed class PreviewManagementApi : IManagementApi
 #pragma warning restore CA1812
 {
 	public const string AdminId = "auth0|preview-admin";
 	public const string AdminName = "Preview Admin";
+
+	// A Role change to this User succeeds, and the Users load after it fails once with ManagementApi.Unavailable.
+	public const string ReloadFailsUserId = "auth0|reload-fails";
 
 	private static readonly UserSummary[] Users =
 	[
@@ -23,13 +28,14 @@ internal sealed class PreviewManagementApi : IManagementApi
 		new("auth0|noname", null, "no-name@tenant.example"),
 		new("auth0|noemail", "Grace Hopper", null),
 		new("auth0|noroles", "Alan Turing", "alan@tenant.example"),
+		new(ReloadFailsUserId, "Katherine Johnson", "katherine@tenant.example"),
 	];
 
 	private static readonly Dictionary<string, UserSummary[]> InitialMembers = new(StringComparer.Ordinal)
 	{
 		["rol_admin"] = [Users[0], Users[1]],
 		["rol_editor"] = [Users[1], Users[2], Users[4]],
-		["rol_viewer"] = [Users[1], Users[2], Users[3]],
+		["rol_viewer"] = [Users[1], Users[2], Users[3], Users[6]],
 	};
 
 	private static readonly RoleSummary[] Roles =
@@ -45,8 +51,22 @@ internal sealed class PreviewManagementApi : IManagementApi
 
 	private readonly Lock _lock = new();
 
+	// Guarded by _lock: armed by a successful Role change to the reload-fails User, spent by the next Users load.
+	private bool _failNextUsersLoad;
+
 	public Task<Result<IReadOnlyList<UserSummary>>> ListUsersAsync(CancellationToken cancellationToken)
 	{
+		lock (_lock)
+		{
+			if (_failNextUsersLoad)
+			{
+				_failNextUsersLoad = false;
+
+				return Task.FromResult(Result.Fail<IReadOnlyList<UserSummary>>(ManagementApiErrors.Unavailable,
+					ManagementApiErrors.UnavailableMessage));
+			}
+		}
+
 		return Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>(Users));
 	}
 
@@ -114,6 +134,7 @@ internal sealed class PreviewManagementApi : IManagementApi
 			}
 
 			change(members, user);
+			_failNextUsersLoad |= string.Equals(user.Id, ReloadFailsUserId, StringComparison.Ordinal);
 		}
 
 		return Result.Ok();
