@@ -119,12 +119,15 @@ public class RemoveRoleHandlerTests
 	public static TheoryData<string> NotAdminCallers =>
 		["signed out", "signed in without the Admin Role", "Admin without a NameIdentifier"];
 
-	public static TheoryData<string> AdminLossesInTenant => ["Admin Role removed", ManagementApiErrors.UserNotFound];
+	public static TheoryData<string> AdminLossesInTenant =>
+	[
+		"Admin Role removed", ManagementApiErrors.UserNotFound, ManagementApiErrors.Forbidden,
+	];
 
 	public static TheoryData<string> NoAdminRemovals =>
 	[
-		"still an Admin", ManagementApiErrors.RateLimited, ManagementApiErrors.Forbidden,
-		ManagementApiErrors.Unavailable, "signed in without the Admin Role",
+		"still an Admin", ManagementApiErrors.RateLimited, ManagementApiErrors.Unavailable,
+		"signed in without the Admin Role",
 	];
 
 	[Theory]
@@ -423,7 +426,7 @@ public class RemoveRoleHandlerTests
 	{
 		// Arrange
 		_managementApi.ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>())
-			.Returns(loss == ManagementApiErrors.UserNotFound
+			.Returns(loss is ManagementApiErrors.UserNotFound or ManagementApiErrors.Forbidden
 				? Result.Fail<IReadOnlyList<RoleSummary>>(loss, BoundaryMessage)
 				: Result.Ok<IReadOnlyList<RoleSummary>>([new RoleSummary(ViewerRoleId, "Viewer")]));
 
