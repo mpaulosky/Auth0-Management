@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.46](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.46) | 2026-12-08 | fix(users): Age the Users and Roles cache by elapsed time and log a failed load | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-275-fix-users-age-the-users-and-roles-cache-by-elapsed-time-and-log-a-failed-load.md) |
 | [v0.1.45](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.45) | 2026-12-08 | fix(users): End access when a Role change finds the caller's Admin Role gone | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-265-fix-users-end-access-when-a-role-change-finds-the-caller-s-admin-role-gone.md) |
 | [v0.1.44](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.44) | 2026-12-08 | feat(users): Refuse to remove the Admin Role from its last member | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-264-feat-users-refuse-to-remove-the-admin-role-from-its-last-member.md) |
 | [v0.1.43](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.43) | 2026-12-08 | test(auth): Tighten the header sign-in guard | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-257-test-auth-tighten-the-header-sign-in-guard.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.39](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.39) | 2026-12-08 | feat(users): Assign and remove Roles | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-241-feat-users-assign-and-remove-roles.md) |
 | [v0.1.38](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.38) | 2026-12-08 | test(auth): Check header sign-in on every mapped page and endpoint | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-242-test-auth-check-header-sign-in-on-every-mapped-page-and-endpoint.md) |
 | [v0.1.37](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.37) | 2026-12-08 | fix(workshop): Wait for the pushed head before merging, and keep an unfenced review | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-237-fix-workshop-wait-for-the-pushed-head-before-merging-and-keep-an-unfenced-review.md) |
-| [v0.1.36](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.36) | 2026-12-08 | fix(users): Refuse a sign-in issued before the Admin Role was removed | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-235-fix-users-refuse-a-sign-in-issued-before-the-admin-role-was-removed.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->

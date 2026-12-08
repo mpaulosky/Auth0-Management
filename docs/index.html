@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.46">v0.1.46</a></td>
+                <td>2026-12-08</td>
+                <td>fix(users): Age the Users and Roles cache by elapsed time and log a failed load</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-275-fix-users-age-the-users-and-roles-cache-by-elapsed-time-and-log-a-failed-load.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.45">v0.1.45</a></td>
                 <td>2026-12-08</td>
                 <td>fix(users): End access when a Role change finds the caller&#x27;s Admin Role gone</td>
@@ -282,12 +288,6 @@
                 <td>fix(workshop): Wait for the pushed head before merging, and keep an unfenced review</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-237-fix-workshop-wait-for-the-pushed-head-before-merging-and-keep-an-unfenced-review.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.36">v0.1.36</a></td>
-                <td>2026-12-08</td>
-                <td>fix(users): Refuse a sign-in issued before the Admin Role was removed</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-235-fix-users-refuse-a-sign-in-issued-before-the-admin-role-was-removed.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.46</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-275-fix-users-age-the-users-and-roles-cache-by-elapsed-time-and-log-a-failed-load.md">fix(users): Age the Users and Roles cache by elapsed time and log a failed load</a></h3>
+              <p class="post-excerpt">The Users and Roles cache now measures its age with TimeProvider.GetTimestamp/GetElapsedTime, so moving the clock backwards can&#x27;t keep the list longer than 30 seconds, and it logs a load that…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/275">PR #275</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.45</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-237-fix-workshop-wait-for-the-pushed-head-before-merging-and-keep-an-unfenced-review.md">fix(workshop): Wait for the pushed head before merging, and keep an unfenced review</a></h3>
               <p class="post-excerpt">Two things that each stopped a Workshop run to wait for a person.</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/237">PR #237</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.36</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-235-fix-users-refuse-a-sign-in-issued-before-the-admin-role-was-removed.md">fix(users): Refuse a sign-in issued before the Admin Role was removed</a></h3>
-              <p class="post-excerpt">AdminSessionValidator.SigningInAsync stamps a cookie session&#x27;s sign-in time (SignedInItemKey) and last check (LastCheckItemKey) from the server clock when the cookie scheme&#x27;s OnSigningIn runs. A…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/235">PR #235</a></p>
             </article>
           </li>
         </ul>
