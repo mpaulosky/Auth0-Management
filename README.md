@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.42](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.42) | 2026-12-08 | fix(workshop): Shoot the pages that use a changed component | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-254-fix-workshop-shoot-the-pages-that-use-a-changed-component.md) |
 | [v0.1.41](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.41) | 2026-12-08 | feat(users): Cache Users and Roles | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-251-feat-users-cache-users-and-roles.md) |
 | [v0.1.40](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.40) | 2026-12-08 | fix(users): Never remember a blank identifier from an open circuit | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-246-fix-users-never-remember-a-blank-identifier-from-an-open-circuit.md) |
 | [v0.1.39](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.39) | 2026-12-08 | feat(users): Assign and remove Roles | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-241-feat-users-assign-and-remove-roles.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.35](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.35) | 2026-12-08 | docs(users): Correct two comments in the Users slice | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-229-docs-users-correct-two-comments-in-the-users-slice.md) |
 | [v0.1.34](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.34) | 2026-12-08 | fix(auth): Tidy the comments, tests and blank-identifier guard of the Admin check | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-225-fix-auth-tidy-the-comments-tests-and-blank-identifier-guard-of-the-admin-check.md) |
 | [v0.1.33](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.33) | 2026-12-08 | test(users): Tighten the Users list tests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-226-test-users-tighten-the-users-list-tests.md) |
-| [v0.1.32](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.32) | 2026-12-08 | fix(workshop): Mark a job merged when a person merges its pull request | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-222-fix-workshop-mark-a-job-merged-when-a-person-merges-its-pull-request.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
