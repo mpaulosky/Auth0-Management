@@ -8,12 +8,14 @@
 // =============================================
 
 using System.Globalization;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 
 using Domain.Constants;
 
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.Extensions.Options;
 
 namespace UI.Components.Features.Users;
@@ -23,9 +25,12 @@ namespace UI.Components.Features.Users;
 ///   Role in the Tenant, and ends the cookie session when they don't. It asks <see cref="AdminRevalidationHandler" />
 ///   at most once per <see cref="AdminRevalidationOptions.Interval" /> for a session, though requests already in
 ///   flight when a check falls due may each ask, and refuses at once a session that signed in at or before the User's
-///   latest removal <see cref="AdminRemovals" /> remembers. A removal its own check finds is remembered there too, so
-///   an older copy of the cookie is refused at once, even after the User signs in again. The sign-out request skips
-///   the check, so it can still end the User's sessions. It never adds Roles: a newly granted Role still needs a fresh
+///   latest removal <see cref="AdminRemovals" /> remembers. A session's sign-in time is when Auth0 issued its ID token,
+///   not when the sign-in completed here, so a sign-in Auth0 issued before a removal is refused however late it
+///   completes. That compares Auth0's clock, in whole seconds, with the server's, so it's only as exact as the two
+///   clocks agree; the interval check covers the rest. A removal its own check finds is remembered there too, so an
+///   older copy of the cookie is refused at once, even after the User signs in again. The sign-out request skips the
+///   check, so it can still end the User's sessions. It never adds Roles: a newly granted Role still needs a fresh
 ///   sign-in.
 /// </summary>
 /// <param name="handler">Decides whether the session's User still holds the Admin Role.</param>
@@ -34,7 +39,7 @@ namespace UI.Components.Features.Users;
 ///   Maps the cookie principal's Auth0 role claim onto <see cref="ClaimTypes.Role" />, which the cookie principal
 ///   hasn't been through yet.
 /// </param>
-/// <param name="timeProvider">The clock the time of a check and of a sign-in come from.</param>
+/// <param name="timeProvider">The clock the time of a check comes from, and that caps the time of a sign-in.</param>
 /// <param name="options">The interval between two checks of one cookie session.</param>
 public sealed class AdminSessionValidator(
 	AdminRevalidationHandler handler,
@@ -51,10 +56,23 @@ public sealed class AdminSessionValidator(
 
 	/// <summary>
 	///   The authentication ticket's property item that holds the time the session signed in, in the round-trip
-	///   (<c>O</c>) format. Only sign-in writes it, and a renewal copies it unchanged, so a renewed session keeps the
-	///   time it first signed in.
+	///   (<c>O</c>) format: when Auth0 issued the sign-in's ID token, never later than the server's clock at sign-in.
+	///   Only sign-in writes it, and a renewal copies it unchanged, so a renewed session keeps the time it first signed
+	///   in. A sign-in whose ID token carried no readable issue time has none, so it counts as signed in before any
+	///   removal.
 	/// </summary>
 	public const string SignedInItemKey = ".AdminRevalidation.SignedIn";
+
+	/// <summary>
+	///   The authentication property item that carries the time Auth0 issued the sign-in's ID token (its <c>iat</c>),
+	///   in the round-trip (<c>O</c>) format, from the OpenID Connect scheme's <c>OnTokenValidated</c> event to the
+	///   cookie scheme's <c>OnSigningIn</c> event, which removes it. It holds only the time, never the token.
+	/// </summary>
+	public const string IdTokenIssuedItemKey = ".AdminRevalidation.IdTokenIssued";
+
+	// The iat values DateTimeOffset can hold; one outside them can't be read as a time.
+	private static readonly long UnixMinSeconds = DateTimeOffset.MinValue.ToUnixTimeSeconds();
+	private static readonly long UnixMaxSeconds = DateTimeOffset.MaxValue.ToUnixTimeSeconds();
 
 	/// <summary>
 	///   Runs from the cookie scheme's <c>OnValidatePrincipal</c> event: rejects the principal and signs the User out
@@ -122,9 +140,39 @@ public sealed class AdminSessionValidator(
 	}
 
 	/// <summary>
-	///   Runs from the cookie scheme's <c>OnSigningIn</c> event: Auth0 has just issued the User's Roles, so the sign-in
-	///   counts as the session's last check, and its time is recorded as the session's sign-in. Any removal remembered
-	///   for the User is kept, so an older copy of their cookie stays refused.
+	///   Runs from the Auth0 OpenID Connect scheme's <c>OnTokenValidated</c> event: records when Auth0 issued the
+	///   validated ID token, its <c>iat</c>, under <see cref="IdTokenIssuedItemKey" />, for <see cref="SigningInAsync" />
+	///   to read. It records nothing when there's no token or the token has no readable <c>iat</c>.
+	/// </summary>
+	/// <param name="context">The OpenID Connect scheme's context for the validated ID token.</param>
+	/// <returns>A completed task.</returns>
+	public Task TokenValidatedAsync(TokenValidatedContext context)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+
+		// The token, not the principal: the OIDC handler's default claim actions strip iat from the principal. The
+		// iat, not auth_time, which can be long before a fresh single-sign-on sign-in.
+		// SecurityToken is declared non-nullable but stays unset until the handler validates a token.
+		JwtSecurityToken? token = context.SecurityToken;
+		string? issuedAt = token?.Claims.FirstOrDefault(claim => claim.Type == JwtRegisteredClaimNames.Iat)?.Value;
+		if (context.Properties is { } properties &&
+			long.TryParse(issuedAt, NumberStyles.Integer, CultureInfo.InvariantCulture, out long seconds) &&
+			seconds >= UnixMinSeconds && seconds <= UnixMaxSeconds)
+		{
+			WriteTime(properties, IdTokenIssuedItemKey, DateTimeOffset.FromUnixTimeSeconds(seconds));
+		}
+
+		return Task.CompletedTask;
+	}
+
+	/// <summary>
+	///   Runs from the cookie scheme's <c>OnSigningIn</c> event: Auth0 issued the User's Roles with the ID token, so the
+	///   time it issued that token, never later than the clock's current time, is recorded as both the session's
+	///   sign-in and its last check. A sign-in Auth0 issued at or before a removal remembered for the User is then
+	///   refused at once, however late it completes, as far as Auth0's clock, in whole seconds, agrees with the
+	///   server's; the interval check covers the rest. Without a readable issue time it records neither, so the session
+	///   counts as signed in before any removal and its first request runs the check. Any removal remembered for the
+	///   User is kept, so an older copy of their cookie stays refused.
 	/// </summary>
 	/// <param name="context">The cookie scheme's context for the sign-in.</param>
 	/// <returns>A completed task.</returns>
@@ -132,9 +180,18 @@ public sealed class AdminSessionValidator(
 	{
 		ArgumentNullException.ThrowIfNull(context);
 
+		DateTimeOffset? issuedAt = ReadTime(context.Properties, IdTokenIssuedItemKey);
+		context.Properties.Items.Remove(IdTokenIssuedItemKey);
+		if (issuedAt is not { } issued)
+		{
+			return Task.CompletedTask;
+		}
+
+		// Auth0's clock may run ahead of the server's; a sign-in can't have happened after now.
 		DateTimeOffset now = timeProvider.GetUtcNow();
-		WriteTime(context.Properties, SignedInItemKey, now);
-		WriteLastCheck(context.Properties, now);
+		DateTimeOffset signedIn = issued < now ? issued : now;
+		WriteTime(context.Properties, SignedInItemKey, signedIn);
+		WriteLastCheck(context.Properties, signedIn);
 
 		return Task.CompletedTask;
 	}
