@@ -33,9 +33,9 @@ public static class UsersFeature
 	///   scoped <see cref="AdminSessionValidator" />, run from the cookie scheme's events for each request but the
 	///   sign-out request, which skips the check. Access ends when the Admin Role is removed from the Admin in the
 	///   Tenant, when the Admin is deleted from the Tenant, or when revalidation fails with
-	///   <c>ManagementApi.Forbidden</c>: in an open circuit at its next check, and for requests on the one that runs the
-	///   due check, within <c>AdminRevalidation:Interval</c>, or at once when a removal has already been found, which
-	///   ends the cookie session.
+	///   <c>ManagementApi.Forbidden</c>: in an open circuit at its next check, and for a cookie session on the request
+	///   that runs the due check, within <c>AdminRevalidation:Interval</c>, or at once when a removal has already been
+	///   found, which ends the cookie session.
 	/// </summary>
 	/// <param name="services">The service collection to add to.</param>
 	/// <param name="configuration">The app's configuration.</param>

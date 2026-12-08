@@ -21,11 +21,12 @@ namespace UI.Components.Features.Users;
 /// <summary>
 ///   Checks, on each request from a cookie session that carries the Admin Role, that the User still holds the Admin
 ///   Role in the Tenant, and ends the cookie session when they don't. It asks <see cref="AdminRevalidationHandler" />
-///   once per <see cref="AdminRevalidationOptions.Interval" /> for a session, though requests already in flight when
-///   a check falls due may each ask, and refuses at once a session that signed in at or before the User's latest
-///   removal <see cref="AdminRemovals" /> remembers. A removal its own check finds is remembered there too, so an older
-///   copy of the cookie is refused at once, even after the User signs in again. The sign-out request skips the check,
-///   so it can still end the User's sessions. It never adds Roles: a newly granted Role still needs a fresh sign-in.
+///   at most once per <see cref="AdminRevalidationOptions.Interval" /> for a session, though requests already in
+///   flight when a check falls due may each ask, and refuses at once a session that signed in at or before the User's
+///   latest removal <see cref="AdminRemovals" /> remembers. A removal its own check finds is remembered there too, so
+///   an older copy of the cookie is refused at once, even after the User signs in again. The sign-out request skips
+///   the check, so it can still end the User's sessions. It never adds Roles: a newly granted Role still needs a fresh
+///   sign-in.
 /// </summary>
 /// <param name="handler">Decides whether the session's User still holds the Admin Role.</param>
 /// <param name="removals">The removals open circuits and earlier requests have found.</param>
@@ -84,7 +85,8 @@ public sealed class AdminSessionValidator(
 		string? userId = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 		// The sign-in time, not the ticket's IssuedUtc: a renewal stamps a new IssuedUtc, so a session renewed after a
 		// removal would look newer than it.
-		if (!string.IsNullOrEmpty(userId) && removals.IsRemovedSince(userId, ReadTime(context.Properties, SignedInItemKey)))
+		if (!string.IsNullOrWhiteSpace(userId) &&
+			removals.IsRemovedSince(userId, ReadTime(context.Properties, SignedInItemKey)))
 		{
 			await EndSessionAsync(context).ConfigureAwait(false);
 
@@ -105,7 +107,7 @@ public sealed class AdminSessionValidator(
 			// Remembered so an older copy of the cookie, replayed or sent alongside this request, is refused at once
 			// rather than checked again, where a transient failure would keep access and renew the cookie. It stays
 			// refused after the User signs in again, since it signed in before this removal.
-			if (!string.IsNullOrEmpty(userId))
+			if (!string.IsNullOrWhiteSpace(userId))
 			{
 				removals.Remember(userId);
 			}

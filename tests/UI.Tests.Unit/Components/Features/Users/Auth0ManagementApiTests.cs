@@ -265,6 +265,7 @@ public class Auth0ManagementApiTests
 
 		// Assert
 		result.Success.Should().BeTrue();
+		// HttpClient sets RequestUri on every request it sends, so both RequestUri! below are never null.
 		List<HttpRequestMessage> pageRequests = [.. handler.ApiRequests.Where(request =>
 			request.RequestUri!.AbsolutePath == $"/api/v2/users/{Uri.EscapeDataString(UserId)}/roles")];
 		pageRequests.Should().HaveCount(2)
