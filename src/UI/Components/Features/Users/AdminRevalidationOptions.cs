@@ -26,9 +26,8 @@ public sealed class AdminRevalidationOptions
 	/// <summary>
 	///   The time between two checks of one circuit, from 1 to 30 minutes; 10 minutes when it's unset. It also limits
 	///   the request-time check to one Management API check per cookie session per Interval. Shorter ends a removed
-	///   Admin's access sooner, but each check of an open Admin circuit or an Admin's cookie session lists the Tenant's
-	///   Roles and the Admin Role's members: at least two Management API requests, more when either list spans several
-	///   pages.
+	///   Admin's access sooner, but each check of an open Admin circuit or an Admin's cookie session reads the Admin's own
+	///   Roles: one Management API request, more only when they hold over 100 Roles.
 	/// </summary>
 	[Range(typeof(TimeSpan), "00:01:00", "00:30:00",
 		ErrorMessage = "AdminRevalidation:Interval must be from 00:01:00 to 00:30:00 (1 to 30 minutes).")]

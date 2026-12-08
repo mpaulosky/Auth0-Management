@@ -16,15 +16,24 @@ namespace UI.Components.Features.Users;
 
 /// <summary>
 ///   Decides whether a signed-in User may keep the authentication state they have, for an open circuit's User and for
-///   a request's cookie session alike: an Admin keeps it only while they're still a member of the Tenant's Admin Role.
+///   a request's cookie session alike: an Admin keeps it only while their Roles in the Tenant include the Admin Role.
 /// </summary>
 /// <remarks>
-///   It reads the Admin Role's members rather than the User's Roles, so it needs only the <c>read:roles</c> and
-///   <c>read:role_members</c> scopes the app already has. A <c>ManagementApi.Forbidden</c> answer, which means the
-///   Machine to Machine application lost one of those scopes, removes the Admin's access and logs an Error, so losing
-///   a scope doesn't quietly turn the check off. Every other failed call, including a token request that fails (a
-///   refused or outdated client secret, say) and comes back as <c>ManagementApi.Unavailable</c>, keeps the access
-///   until the next check and logs only a Warning.
+///   <para>
+///     Each check reads the User's own Roles in one Management API call (more only when they hold over 100 Roles),
+///     rather than listing the Tenant's Roles to find the Admin Role and then its members, so every open circuit and
+///     every cookie session spends as few calls as it can. The call needs the <c>read:users</c>, <c>read:roles</c> and
+///     <c>read:role_members</c> scopes, which the app already has. It caches nothing, so a renamed or recreated Admin
+///     Role is seen at the next check. A User deleted from the Tenant, which the call answers with
+///     <c>User.NotFound</c>, loses access as one without the Admin Role does, and nothing is logged, since that's a
+///     removal rather than a failure.
+///   </para>
+///   <para>
+///     A <c>ManagementApi.Forbidden</c> answer, which means the Machine to Machine application lost one of those
+///     scopes, removes the Admin's access and logs an Error, so losing a scope doesn't quietly turn the check off.
+///     Every other failed call, including a token request that fails (a refused or outdated client secret, say) and
+///     comes back as <c>ManagementApi.Unavailable</c>, keeps the access until the next check and logs only a Warning.
+///   </para>
 /// </remarks>
 public sealed partial class AdminRevalidationHandler
 {
@@ -48,13 +57,15 @@ public sealed partial class AdminRevalidationHandler
 	/// <param name="user">
 	///   The circuit's User, or a request's cookie principal once its Auth0 role claim is mapped onto Roles.
 	/// </param>
-	/// <param name="cancellationToken">Cancels the Management API calls; a cancellation propagates.</param>
+	/// <param name="cancellationToken">Cancels the Management API call; a cancellation propagates.</param>
 	/// <returns>
-	///   <see langword="true" /> for a Visitor, a User without the Admin Role, an Admin who's still a member of the
-	///   Tenant's Admin Role, or when a Management API call failed with any code but
-	///   <see cref="ManagementApiErrors.Forbidden" />, which keeps the state until the next check.
-	///   <see langword="false" /> for an Admin with no identifier, one the Tenant's Admin Role no longer includes, or
-	///   when a Management API call failed with <see cref="ManagementApiErrors.Forbidden" />.
+	///   <see langword="true" /> for a Visitor, a User without the Admin Role, an Admin whose Roles in the Tenant
+	///   include the Admin Role, or when the Management API call failed with any code but
+	///   <see cref="ManagementApiErrors.Forbidden" /> or <see cref="ManagementApiErrors.UserNotFound" />, which keeps
+	///   the state until the next check.
+	///   <see langword="false" /> for an Admin with no identifier, one whose Roles in the Tenant no longer include the
+	///   Admin Role, a User the Tenant no longer has, or when the Management API call failed with
+	///   <see cref="ManagementApiErrors.Forbidden" />.
 	/// </returns>
 	public async Task<bool> IsStillValidAsync(ClaimsPrincipal user, CancellationToken cancellationToken)
 	{
@@ -72,33 +83,26 @@ public sealed partial class AdminRevalidationHandler
 		}
 
 		Result<IReadOnlyList<RoleSummary>> roles =
-			await _managementApi.ListRolesAsync(cancellationToken).ConfigureAwait(false);
+			await _managementApi.ListUserRolesAsync(userId, cancellationToken).ConfigureAwait(false);
 		if (roles.Failure)
 		{
 			return HandleFailure(roles);
 		}
 
-		RoleSummary? adminRole = (roles.Value ?? []).FirstOrDefault(role =>
+		return (roles.Value ?? []).Any(role =>
 			string.Equals(role.Name, ApplicationConstants.AdminRole, StringComparison.Ordinal));
-		if (adminRole is null)
-		{
-			return false;
-		}
-
-		Result<IReadOnlyList<UserSummary>> members =
-			await _managementApi.ListRoleMembersAsync(adminRole.Id, cancellationToken).ConfigureAwait(false);
-		if (members.Failure)
-		{
-			return HandleFailure(members);
-		}
-
-		return (members.Value ?? []).Any(member => string.Equals(member.Id, userId, StringComparison.Ordinal));
 	}
 
 	private bool HandleFailure(Result failed)
 	{
 		// Only called for a failed Result, and a failed Result always has an Error.
 		string code = failed.Error!.Code;
+		if (string.Equals(code, ManagementApiErrors.UserNotFound, StringComparison.Ordinal))
+		{
+			// The User was deleted from the Tenant: a removal, not a failure, so nothing is logged.
+			return false;
+		}
+
 		if (string.Equals(code, ManagementApiErrors.Forbidden, StringComparison.Ordinal))
 		{
 			LogRevalidationForbidden(code);

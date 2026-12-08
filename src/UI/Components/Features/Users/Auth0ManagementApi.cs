@@ -10,6 +10,7 @@
 using Auth0.ManagementApi;
 using Auth0.ManagementApi.Core;
 using Auth0.ManagementApi.Roles;
+using Auth0.ManagementApi.Users;
 
 using Domain.Abstractions;
 
@@ -34,6 +35,7 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 	private const int UsersPerPage = 100;
 	private const int RolesPerPage = 100;
 	private const int MembersPerPage = 100;
+	private const int UserRolesPerPage = 100;
 
 	// Auth0 serves only the first 1,000 Users of the list and answers 400 (invalid_paging) for a page that starts past
 	// them. The lists stop at a page shorter than the page size, which is the last; ten full pages of Users reach the
@@ -138,6 +140,31 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 	}
 
 	/// <inheritdoc />
+	public Task<Result<IReadOnlyList<RoleSummary>>> ListUserRolesAsync(string userId,
+		CancellationToken cancellationToken)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+
+		return CallAsync(nameof(ListUserRolesAsync), ManagementApiErrors.UserNotFound, async client =>
+		{
+			Pager<Role> pager = await client.Users.Roles.ListAsync(userId,
+				new ListUserRolesRequestParameters { PerPage = UserRolesPerPage, IncludeTotals = true },
+				cancellationToken: cancellationToken).ConfigureAwait(false);
+			List<RoleSummary> roles = [];
+			await foreach (Page<Role> page in pager.AsPagesAsync(cancellationToken).ConfigureAwait(false))
+			{
+				roles.AddRange(page.Items.Select(role => new RoleSummary(role.Id ?? string.Empty, role.Name ?? string.Empty)));
+				if (page.Items.Count < UserRolesPerPage)
+				{
+					break;
+				}
+			}
+
+			return roles;
+		}, cancellationToken);
+	}
+
+	/// <inheritdoc />
 	public void Dispose()
 	{
 		_tokenProvider.Dispose();
@@ -171,8 +198,7 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 				exception.Description ?? exception.Body?.ToString() ?? exception.Message);
 			return exception.StatusCode switch
 			{
-				404 when notFoundCode == ManagementApiErrors.RoleNotFound => Fail<T>(
-					ManagementApiErrors.RoleNotFound, ManagementApiErrors.RoleNotFoundMessage),
+				404 when notFoundCode is not null => Fail<T>(notFoundCode, NotFoundMessage(notFoundCode)),
 				429 => Fail<T>(ManagementApiErrors.RateLimited, ManagementApiErrors.RateLimitedMessage),
 				403 => Fail<T>(ManagementApiErrors.Forbidden, ManagementApiErrors.ForbiddenMessage),
 				_ => Unavailable<T>(),
@@ -194,6 +220,18 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 			LogUnreachable(exception, operation);
 			return Unavailable<T>();
 		}
+	}
+
+	// Each call that passes a not-found code passes one of these; another code is a bug in this class.
+	private static string NotFoundMessage(string notFoundCode)
+	{
+		return notFoundCode switch
+		{
+			ManagementApiErrors.RoleNotFound => ManagementApiErrors.RoleNotFoundMessage,
+			ManagementApiErrors.UserNotFound => ManagementApiErrors.UserNotFoundMessage,
+			_ => throw new ArgumentOutOfRangeException(nameof(notFoundCode), notFoundCode,
+				"A not-found code without a message."),
+		};
 	}
 
 	private static Result<IReadOnlyList<T>> Unavailable<T>()
