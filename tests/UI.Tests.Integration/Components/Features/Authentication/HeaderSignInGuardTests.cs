@@ -96,9 +96,10 @@ public partial class HeaderSignInGuardTests : IClassFixture<NoTestAuthWebApplica
 			"the enumeration must find the app's authorized pages");
 
 		// Act
-		// Assert
 		// The helper requests each endpoint in turn and checks its answer.
 		await ShouldBeChallengedLikeAVisitorAsync(_factory, endpoints, roleClaimValue, roleClaimType);
+
+		// Assert
 	}
 
 	[Theory]
@@ -115,10 +116,11 @@ public partial class HeaderSignInGuardTests : IClassFixture<NoTestAuthWebApplica
 			"the enumeration must fill the route parameter with a placeholder instead of dropping the endpoint");
 
 		// Act
-		// Assert
 		// The helper requests each endpoint in turn and checks its answer.
 		await ShouldBeChallengedLikeAVisitorAsync(_testOnlyEndpoints.Factory,
 			[.. endpoints.Where(endpoint => endpoint.Path == placeholderPath)], roleClaimValue, roleClaimType);
+
+		// Assert
 	}
 
 	[Theory]
@@ -138,11 +140,12 @@ public partial class HeaderSignInGuardTests : IClassFixture<NoTestAuthWebApplica
 			"an endpoint with AuthorizationPolicy metadata and no IAuthorizeData still requires authorization");
 
 		// Act
-		// Assert
 		// The helper requests each endpoint in turn and checks its answer.
 		await ShouldBeChallengedLikeAVisitorAsync(_testOnlyEndpoints.Factory,
 			[.. endpoints.Where(endpoint => endpoint.Path == TestOnlyEndpointsStartupFilter.PolicyPath)],
 			roleClaimValue, roleClaimType);
+
+		// Assert
 	}
 
 	[Theory]
