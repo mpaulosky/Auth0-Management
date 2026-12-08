@@ -10,7 +10,7 @@
 namespace UI.Components.Features.Users;
 
 /// <summary>
-///   One row of the Users page: a User of the Tenant and the names of the Roles they're a member of.
+///   One row of the Users page: a User of the Tenant and the names of the Roles they hold.
 /// </summary>
 /// <param name="Id">The User's Auth0 identifier, such as <c>auth0|123</c>.</param>
 /// <param name="Name">The User's name, when Auth0 has one.</param>
