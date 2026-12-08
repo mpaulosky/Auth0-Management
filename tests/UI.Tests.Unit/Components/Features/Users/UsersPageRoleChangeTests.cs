@@ -301,8 +301,32 @@ public class UsersPageRoleChangeTests : BunitContext
 		classes.Should().NotContain([
 			"aria-disabled:bg-accent-100", "aria-disabled:text-slate-700", "aria-disabled:hover:bg-accent-100",
 		])
-			.And.NotContain(cssClass => cssClass.StartsWith("dark:aria-disabled:", StringComparison.Ordinal))
+			.And.NotContain(cssClass => cssClass.StartsWith("dark:aria-disabled:", StringComparison.Ordinal)
+				&& cssClass != "dark:aria-disabled:hover:bg-transparent")
 			.And.NotContain(cssClass => cssClass.StartsWith("disabled:", StringComparison.Ordinal));
+		pending.SetResult(Result.Ok());
+	}
+
+	[Fact]
+	public void Render_DisabledAssignButton_KeepsUnfilledBackgroundOnHoverInBothThemes()
+	{
+		// Arrange
+		TaskCompletionSource<Result> pending = new();
+		_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+			.Returns(pending.Task);
+		IRenderedComponent<UsersPage> cut = RenderLoaded();
+
+		// Act
+		cut.Find("button[aria-label='Assign Editor to Grace Hopper']").Click();
+
+		// Assert
+		cut.WaitForAssertion(() => cut.Find("button[aria-label='Assign Auditor to Grace Hopper']")
+			.GetAttribute("aria-disabled").Should().Be("true"));
+		IElement button = cut.Find("button[aria-label='Assign Auditor to Grace Hopper']");
+		Classes(button).Should().Contain([
+			"hover:bg-accent-200", "dark:hover:bg-accent-800", "aria-disabled:hover:bg-transparent",
+			"dark:aria-disabled:hover:bg-transparent",
+		]);
 		pending.SetResult(Result.Ok());
 	}
 
