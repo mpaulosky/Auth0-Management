@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.32">v0.1.32</a></td>
+                <td>2026-12-08</td>
+                <td>fix(workshop): Mark a job merged when a person merges its pull request</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-222-fix-workshop-mark-a-job-merged-when-a-person-merges-its-pull-request.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.31">v0.1.31</a></td>
                 <td>2026-12-08</td>
                 <td>fix(users): Tidy the Users page and its list</td>
@@ -282,12 +288,6 @@
                 <td>fix(users): Load the Users page&#x27;s data once per visit</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-179-fix-users-load-the-users-page-s-data-once-per-visit.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.22">v0.1.22</a></td>
-                <td>2026-12-07</td>
-                <td>fix(auth): Revalidate Admin access in open interactive pages</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-180-fix-auth-revalidate-admin-access-in-open-interactive-pages.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.32</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-222-fix-workshop-mark-a-job-merged-when-a-person-merges-its-pull-request.md">fix(workshop): Mark a job merged when a person merges its pull request</a></h3>
+              <p class="post-excerpt">A job whose pull request you merge on GitHub stayed at Needs a person and kept a slot. The new job.cs sync ends it, and /workshop run calls it before picking jobs.</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/222">PR #222</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.31</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-179-fix-users-load-the-users-page-s-data-once-per-visit.md">fix(users): Load the Users page&#x27;s data once per visit</a></h3>
               <p class="post-excerpt">The Users page loaded its data twice per visit (once while prerendering, again when the live connection started), and the list calls asked for an extra, empty page. Together that is how an Admin hit…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/179">PR #179</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-07">7 Dec 2026</time><span class="post-tag">v0.1.22</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-07-pr-180-fix-auth-revalidate-admin-access-in-open-interactive-pages.md">fix(auth): Revalidate Admin access in open interactive pages</a></h3>
-              <p class="post-excerpt">An Admin who has the Admin Role removed in the Tenant keeps Admin access in any interactive page they already have open. The circuit&#x27;s authentication state comes from the cookie and nobody checks it…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/180">PR #180</a></p>
             </article>
           </li>
         </ul>

@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-08 | [fix(workshop): Mark a job merged when a person merges its pull request](2026-12-08-pr-222-fix-workshop-mark-a-job-merged-when-a-person-merges-its-pull-request.md) | release,automation |
 | 2026-12-08 | [fix(users): Tidy the Users page and its list](2026-12-08-pr-216-fix-users-tidy-the-users-page-and-its-list.md) | release,automation |
 | 2026-12-08 | [fix(auth): Still sign out of Auth0 when Sign out is the request that finds a removal](2026-12-08-pr-209-fix-auth-still-sign-out-of-auth0-when-sign-out-is-the-request-that-finds-a-removal.md) | release,automation |
 | 2026-12-08 | [fix(users): Refuse an old Admin cookie replayed after a new sign-in](2026-12-08-pr-208-fix-users-refuse-an-old-admin-cookie-replayed-after-a-new-sign-in.md) | release,automation |
