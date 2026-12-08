@@ -70,13 +70,18 @@ public class UsersPageRevalidationTests : BunitContext
 		cut.Find("[role='alert']").TextContent.Should().Contain("You no longer have Admin access");
 	}
 
-	public static TheoryData<string> LateLoadOutcomes => ["succeeds", "fails"];
+	public static TheoryData<Result<IReadOnlyList<UserSummary>>> LateLoadResults =>
+	[
+		Result.Ok<IReadOnlyList<UserSummary>>([new UserSummary("auth0|grace", "Grace Hopper", null)]),
+		Result.Fail<IReadOnlyList<UserSummary>>(ManagementApiErrors.RateLimited, "a late failure"),
+	];
 
 	// The Management API may not honor the cancellation in time, so the load can still finish after access ended. Either
 	// way, the access-lost message stays: a late failure doesn't replace it with a load-failure message.
 	[Theory]
-	[MemberData(nameof(LateLoadOutcomes))]
-	public void AuthenticationStateChanged_AdminAccessLostWhileLoading_CancelsTheLoadAndShowsNoUsers(string lateOutcome)
+	[MemberData(nameof(LateLoadResults))]
+	public void AuthenticationStateChanged_AdminAccessLostWhileLoading_CancelsTheLoadAndShowsNoUsers(
+		Result<IReadOnlyList<UserSummary>> lateResult)
 	{
 		// Arrange
 		TaskCompletionSource<Result<IReadOnlyList<UserSummary>>> pending = new();
@@ -91,9 +96,7 @@ public class UsersPageRevalidationTests : BunitContext
 
 		// Assert
 		cut.WaitForAssertion(() => loadToken.IsCancellationRequested.Should().BeTrue());
-		pending.SetResult(lateOutcome == "succeeds"
-			? Result.Ok<IReadOnlyList<UserSummary>>([new UserSummary("auth0|grace", "Grace Hopper", null)])
-			: Result.Fail<IReadOnlyList<UserSummary>>(ManagementApiErrors.RateLimited, "a late failure"));
+		pending.SetResult(lateResult);
 		cut.WaitForAssertion(() => cut.Find("[role='alert']").TextContent.Should()
 			.Contain("You no longer have Admin access"));
 		cut.FindAll("table").Should().BeEmpty();
