@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-08 | [feat(users): Record no ID token issue time when the Auth0 SDK rejects the token](2026-12-08-pr-347-feat-users-record-no-id-token-issue-time-when-the-auth0-sdk-rejects-the-token.md) | release,automation |
 | 2026-12-08 | [feat(preview): Fail the Users reload once after a Role change to a made-up User](2026-12-08-pr-349-feat-preview-fail-the-users-reload-once-after-a-role-change-to-a-made-up-user.md) | release,automation |
 | 2026-12-08 | [fix(users): Keep the User row stripes steady when the Role-change alert shows](2026-12-08-pr-343-fix-users-keep-the-user-row-stripes-steady-when-the-role-change-alert-shows.md) | release,automation |
 | 2026-12-08 | [fix(users): Keep the Role-change alert visible on a narrow screen](2026-12-08-pr-344-fix-users-keep-the-role-change-alert-visible-on-a-narrow-screen.md) | release,automation |

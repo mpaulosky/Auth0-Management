@@ -45,7 +45,8 @@ public static class UsersFeature
 	///   scoped <see cref="AdminSessionValidator" />, run from the cookie scheme's events for each request but the
 	///   sign-out request, which skips the check, and from the Auth0 OpenID Connect scheme's <c>OnTokenValidated</c>
 	///   event, which records when Auth0 issued the ID token, for the cookie scheme's sign-in event to record as the
-	///   session's sign-in time. Access ends when the Admin Role is removed from the Admin in the Tenant, when the Admin
+	///   session's sign-in time. It runs after the Auth0 SDK's own handler, and a token the SDK rejects records no issue
+	///   time. Access ends when the Admin Role is removed from the Admin in the Tenant, when the Admin
 	///   is deleted from the Tenant, or when revalidation fails with <c>ManagementApi.Forbidden</c>: in an open circuit
 	///   at its next check, and for a cookie session on the request that runs the due check, within
 	///   <c>AdminRevalidation:Interval</c>, or at once when a removal has already been found, which ends the cookie
@@ -127,13 +128,19 @@ public static class UsersFeature
 		});
 
 		// The Auth0 SDK sets its OpenID Connect events in its own Configure, registered by the Authentication feature
-		// before this one, so this wraps the SDK's handler, which validates the ID token first.
+		// before this one, so this wraps the SDK's handler, which validates the ID token first. A token the SDK rejects
+		// fails the context and records no issue time.
 		services.Configure<OpenIdConnectOptions>(Auth0Constants.AuthenticationScheme, options =>
 		{
 			Func<TokenValidatedContext, Task> tokenValidated = options.Events.OnTokenValidated;
 			options.Events.OnTokenValidated = async context =>
 			{
 				await tokenValidated(context).ConfigureAwait(false);
+				if (context.Result?.Failure is not null)
+				{
+					return;
+				}
+
 				AdminSessionValidator validator =
 					context.HttpContext.RequestServices.GetRequiredService<AdminSessionValidator>();
 				await validator.TokenValidatedAsync(context).ConfigureAwait(false);

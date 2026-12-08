@@ -90,27 +90,55 @@ public class AdminSessionRevalidationTests : IClassFixture<UiWebApplicationFacto
 		context.Properties.Items.Should().ContainKey(AdminSessionValidator.SignedInItemKey);
 	}
 
-	// The rejected case shows the handler already set on OnTokenValidated, the Auth0 SDK's, still runs: only the SDK's
-	// own ID token checks fail a token without a subject. The OIDC handler, not this event, checks the signature,
-	// issuer, audience and expiry.
-	[Theory]
-	[InlineData("token the SDK accepts", "auth0|token-validated", false)]
-	[InlineData("token the SDK rejects, without a subject", null, true)]
-	public async Task Auth0TokenValidated_IdTokenWithIssueTime_RecordsIssueTime(string scenario, string? subject,
-		bool rejectedBySdk)
+	// A token the SDK rejects shows the handler already set on OnTokenValidated, the Auth0 SDK's, runs first: only the
+	// SDK's own ID token checks fail a token without a subject, and the issue time is recorded only after they pass. The
+	// OIDC handler, not this event, checks the signature, issuer, audience and expiry.
+	[Fact]
+	public async Task Auth0TokenValidated_TokenSdkRejects_RecordsNoIssueTime()
 	{
 		// Arrange
+		await using AsyncServiceScope scope = _factory.Services.CreateAsyncScope();
+		(TokenValidatedContext context, OpenIdConnectOptions options, _) =
+			await TokenValidatedContextAsync(scope.ServiceProvider, null);
+
+		// Act
+		await options.Events.TokenValidated(context);
+
+		// Assert
+		(context.Result?.Failure).Should().NotBeNull();
+		context.Properties!.Items.Should().NotContainKey(AdminSessionValidator.IdTokenIssuedItemKey);
+	}
+
+	[Fact]
+	public async Task Auth0TokenValidated_TokenSdkAccepts_RecordsIssueTime()
+	{
+		// Arrange
+		await using AsyncServiceScope scope = _factory.Services.CreateAsyncScope();
+		(TokenValidatedContext context, OpenIdConnectOptions options, DateTimeOffset issuedAt) =
+			await TokenValidatedContextAsync(scope.ServiceProvider, "auth0|token-validated");
+
+		// Act
+		await options.Events.TokenValidated(context);
+
+		// Assert
+		(context.Result?.Failure).Should().BeNull();
+		context.Properties!.Items.Should().Contain(AdminSessionValidator.IdTokenIssuedItemKey,
+			issuedAt.ToString("O", CultureInfo.InvariantCulture));
+	}
+
+	// An ID token built from the factory's Auth0 settings, so only the subject decides whether the SDK's checks pass.
+	private async Task<(TokenValidatedContext Context, OpenIdConnectOptions Options, DateTimeOffset IssuedAt)>
+		TokenValidatedContextAsync(IServiceProvider requestServices, string? subject)
+	{
 		DateTimeOffset now = _factory.Services.GetRequiredService<TimeProvider>().GetUtcNow();
 		DateTimeOffset issuedAt = DateTimeOffset.FromUnixTimeSeconds(now.ToUnixTimeSeconds());
-		await using AsyncServiceScope scope = _factory.Services.CreateAsyncScope();
 		OpenIdConnectOptions options = _factory.Services
 			.GetRequiredService<IOptionsMonitor<OpenIdConnectOptions>>()
 			.Get(Auth0Constants.AuthenticationScheme);
 		AuthenticationScheme? scheme = await _factory.Services.GetRequiredService<IAuthenticationSchemeProvider>()
 			.GetSchemeAsync(Auth0Constants.AuthenticationScheme);
 		scheme.Should().NotBeNull();
-		DefaultHttpContext httpContext = new() { RequestServices = scope.ServiceProvider };
-		AuthenticationProperties properties = new();
+		DefaultHttpContext httpContext = new() { RequestServices = requestServices };
 		List<Claim> claims =
 		[
 			new Claim(JwtRegisteredClaimNames.Iat, issuedAt.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture),
@@ -122,9 +150,8 @@ public class AdminSessionRevalidationTests : IClassFixture<UiWebApplicationFacto
 		}
 
 		TokenValidatedContext context = new(httpContext, scheme!, options, // Asserted above.
-			CookieAdmin("auth0|token-validated"), properties)
+			CookieAdmin("auth0|token-validated"), new AuthenticationProperties())
 		{
-			// Built from the factory's Auth0 settings, so only the subject decides whether the SDK's checks pass.
 			SecurityToken = new JwtSecurityToken(
 				$"https://{UiWebApplicationFactory.PlaceholderDomain}/",
 				UiWebApplicationFactory.PlaceholderClientId,
@@ -132,13 +159,7 @@ public class AdminSessionRevalidationTests : IClassFixture<UiWebApplicationFacto
 				expires: now.UtcDateTime.AddHours(1)),
 		};
 
-		// Act
-		await options.Events.TokenValidated(context);
-
-		// Assert
-		(context.Result?.Failure is not null).Should().Be(rejectedBySdk, scenario);
-		properties.Items.Should().Contain(AdminSessionValidator.IdTokenIssuedItemKey,
-			issuedAt.ToString("O", CultureInfo.InvariantCulture), scenario);
+		return (context, options, issuedAt);
 	}
 
 	private static async Task<AuthenticationScheme> CookieSchemeAsync(WebApplicationFactory<Program> factory)
