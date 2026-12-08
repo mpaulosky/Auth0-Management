@@ -223,10 +223,11 @@ public partial class HeaderSignInGuardTests : IClassFixture<NoTestAuthWebApplica
 			"the enumeration must fill the constrained route parameter with a value the constraint accepts");
 
 		// Act
-		// Assert
 		// A placeholder the constraint rejects doesn't route to the endpoint, so it isn't challenged.
 		await ShouldBeChallengedLikeAVisitorAsync(_testOnlyEndpoints.Factory,
 			[.. endpoints.Where(endpoint => endpoint.Path == placeholderPath)], "Admin", null);
+
+		// Assert
 	}
 
 	[Fact]
