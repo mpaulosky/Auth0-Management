@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.78](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.78) | 2026-12-08 | docs(workshop): Split protected-path work into its own manual-run issue | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-364-docs-workshop-split-protected-path-work-into-its-own-manual-run-issue.md) |
 | [v0.1.77](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.77) | 2026-12-08 | fix(users): Log an Error when a Forbidden caller lookup ends an Admin's access | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-363-fix-users-log-an-error-when-a-forbidden-caller-lookup-ends-an-admin-s-access.md) |
 | [v0.1.76](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.76) | 2026-12-08 | fix(workshop): Let the UI reviewer find the shot report and see the changed feature's pages | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-359-fix-workshop-let-the-ui-reviewer-find-the-shot-report-and-see-the-changed-feature-s-pages.md) |
 | [v0.1.75](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.75) | 2026-12-08 | test(users): Say aria-disabled in the AssignButtonStates comment | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-360-test-users-say-aria-disabled-in-the-assignbuttonstates-comment.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.71](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.71) | 2026-12-08 | feat(preview): Fail the Users reload once after a Role change to a made-up User | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-349-feat-preview-fail-the-users-reload-once-after-a-role-change-to-a-made-up-user.md) |
 | [v0.1.70](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.70) | 2026-12-08 | fix(users): Keep the User row stripes steady when the Role-change alert shows | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-343-fix-users-keep-the-user-row-stripes-steady-when-the-role-change-alert-shows.md) |
 | [v0.1.69](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.69) | 2026-12-08 | fix(users): Keep the Role-change alert visible on a narrow screen | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-344-fix-users-keep-the-role-change-alert-visible-on-a-narrow-screen.md) |
-| [v0.1.68](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.68) | 2026-12-08 | feat(workshop): Skip issues that another open issue blocks | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-341-feat-workshop-skip-issues-that-another-open-issue-blocks.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
