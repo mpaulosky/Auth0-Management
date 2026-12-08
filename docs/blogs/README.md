@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-08 | [refactor(users): List the Forbidden caller lookup among the ways Admin access ends](2026-12-08-pr-368-refactor-users-list-the-forbidden-caller-lookup-among-the-ways-admin-access-ends.md) | release,automation |
 | 2026-12-08 | [docs(workshop): Split protected-path work into its own manual-run issue](2026-12-08-pr-364-docs-workshop-split-protected-path-work-into-its-own-manual-run-issue.md) | release,automation |
 | 2026-12-08 | [fix(users): Log an Error when a Forbidden caller lookup ends an Admin's access](2026-12-08-pr-363-fix-users-log-an-error-when-a-forbidden-caller-lookup-ends-an-admin-s-access.md) | release,automation |
 | 2026-12-08 | [fix(workshop): Let the UI reviewer find the shot report and see the changed feature's pages](2026-12-08-pr-359-fix-workshop-let-the-ui-reviewer-find-the-shot-report-and-see-the-changed-feature-s-pages.md) | release,automation |
