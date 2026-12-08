@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.44">v0.1.44</a></td>
+                <td>2026-12-08</td>
+                <td>feat(users): Refuse to remove the Admin Role from its last member</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-264-feat-users-refuse-to-remove-the-admin-role-from-its-last-member.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.43">v0.1.43</a></td>
                 <td>2026-12-08</td>
                 <td>test(auth): Tighten the header sign-in guard</td>
@@ -282,12 +288,6 @@
                 <td>docs(users): Correct two comments in the Users slice</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-229-docs-users-correct-two-comments-in-the-users-slice.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.34">v0.1.34</a></td>
-                <td>2026-12-08</td>
-                <td>fix(auth): Tidy the comments, tests and blank-identifier guard of the Admin check</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-225-fix-auth-tidy-the-comments-tests-and-blank-identifier-guard-of-the-admin-check.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.44</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-264-feat-users-refuse-to-remove-the-admin-role-from-its-last-member.md">feat(users): Refuse to remove the Admin Role from its last member</a></h3>
+              <p class="post-excerpt">Until now only removing your own Admin Role was refused. RemoveRoleHandler now also reads the Admin Role&#x27;s members before removing it from another User, and refuses with Role.LastAdminRemoval when…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/264">PR #264</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.43</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-229-docs-users-correct-two-comments-in-the-users-slice.md">docs(users): Correct two comments in the Users slice</a></h3>
               <p class="post-excerpt">Two comments in the Users slice say more or less than the code does. In UsersList, the comment in the load&#x27;s cancellation catch says the page was left, but the load is also cancelled when the…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/229">PR #229</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.34</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-225-fix-auth-tidy-the-comments-tests-and-blank-identifier-guard-of-the-admin-check.md">fix(auth): Tidy the comments, tests and blank-identifier guard of the Admin check</a></h3>
-              <p class="post-excerpt">The Admin&#x27;s revalidation has one bug. AdminRevalidationHandler.IsStillValidAsync checks the Admin&#x27;s identifier (ClaimTypes.NameIdentifier) with string.IsNullOrEmpty. A whitespace-only identifier…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/225">PR #225</a></p>
             </article>
           </li>
         </ul>
