@@ -229,6 +229,18 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.81">v0.1.81</a></td>
+                <td>2026-12-08</td>
+                <td>test(auth): Put the helper calls under Act in HeaderSignInGuardTests</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-371-test-auth-put-the-helper-calls-under-act-in-headersigninguardtests.md">Post</a></td>
+              </tr>
+              <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.80">v0.1.80</a></td>
+                <td>2026-12-08</td>
+                <td>feat(workshop): Screenshot the Users page after a failed reload</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-369-feat-workshop-screenshot-the-users-page-after-a-failed-reload.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.79">v0.1.79</a></td>
                 <td>2026-12-08</td>
                 <td>refactor(users): List the Forbidden caller lookup among the ways Admin access ends</td>
@@ -276,18 +288,6 @@
                 <td>feat(users): Record no ID token issue time when the Auth0 SDK rejects the token</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-347-feat-users-record-no-id-token-issue-time-when-the-auth0-sdk-rejects-the-token.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.71">v0.1.71</a></td>
-                <td>2026-12-08</td>
-                <td>feat(preview): Fail the Users reload once after a Role change to a made-up User</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-349-feat-preview-fail-the-users-reload-once-after-a-role-change-to-a-made-up-user.md">Post</a></td>
-              </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.70">v0.1.70</a></td>
-                <td>2026-12-08</td>
-                <td>fix(users): Keep the User row stripes steady when the Role-change alert shows</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-343-fix-users-keep-the-user-row-stripes-steady-when-the-role-change-alert-shows.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,22 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.81</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-371-test-auth-put-the-helper-calls-under-act-in-headersigninguardtests.md">test(auth): Put the helper calls under Act in HeaderSignInGuardTests</a></h3>
+              <p class="post-excerpt">In three HeaderSignInGuardTests tests, the ShouldBeChallengedLikeAVisitorAsync call now sits under // Act, with an empty // Assert after it. No behavior or test count change.</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/371">PR #371</a></p>
+            </article>
+          </li>
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.80</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-369-feat-workshop-screenshot-the-users-page-after-a-failed-reload.md">feat(workshop): Screenshot the Users page after a failed reload</a></h3>
+              <p class="post-excerpt">The UI reviewer&#x27;s instructions cover the new shots and widths; the UX reviewer&#x27;s name the made-up User.</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/369">PR #369</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.79</span></p>
@@ -360,22 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-347-feat-users-record-no-id-token-issue-time-when-the-auth0-sdk-rejects-the-token.md">feat(users): Record no ID token issue time when the Auth0 SDK rejects the token</a></h3>
               <p class="post-excerpt">The Users feature&#x27;s OnTokenValidated wrapper now skips AdminSessionValidator.TokenValidatedAsync when the Auth0 SDK&#x27;s handler has already failed the context. A token the SDK rejects records no issue…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/347">PR #347</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.71</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-349-feat-preview-fail-the-users-reload-once-after-a-role-change-to-a-made-up-user.md">feat(preview): Fail the Users reload once after a Role change to a made-up User</a></h3>
-              <p class="post-excerpt">The preview host gets a made-up User, auth0|reload-fails, whose Role change succeeds while the list load after it fails once, so a browser reviewer can reach the &quot;The Role was changed, but the list…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/349">PR #349</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.70</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-343-fix-users-keep-the-user-row-stripes-steady-when-the-role-change-alert-shows.md">fix(users): Keep the User row stripes steady when the Role-change alert shows</a></h3>
-              <p class="post-excerpt">The Users page&#x27;s list stripes its User rows with Tailwind&#x27;s even: variant, which counts every &lt;tr&gt; in the &lt;tbody&gt;. When a Role change fails, or the list can&#x27;t be reloaded after one, the alert row…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/343">PR #343</a></p>
             </article>
           </li>
         </ul>
