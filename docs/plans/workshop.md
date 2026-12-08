@@ -211,8 +211,8 @@ declaration). Baselines aren't protected, since real UI changes need new ones, b
 
 ## Browser
 
-- **UI reviewer:** `factory/bin/shoot.cs` starts the app on the job's port and captures each changed page in Light, Dark
-  and two Palettes, saving PNGs to the job folder. Deterministic, all .NET.
+- **UI reviewer:** `factory/bin/shoot.cs` starts the app on the job's port and captures each changed page, and each page
+  that uses a changed component, in Light, Dark and two Palettes, saving PNGs to the job folder. Deterministic, all .NET.
 - **UX reviewer:** [Playwright MCP](https://playwright.dev/dotnet/docs/getting-started-mcp) with `--isolated`, so jobs
   never share a browser, to click through flows.
 - **Ports:** the builder gets `5100 + 10n`, UX `5101 + 10n` and UI `5102 + 10n`, where `n` is the job number.
