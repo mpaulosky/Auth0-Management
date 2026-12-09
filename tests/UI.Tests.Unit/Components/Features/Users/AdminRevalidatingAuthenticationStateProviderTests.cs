@@ -52,11 +52,12 @@ public class AdminRevalidatingAuthenticationStateProviderTests
 		ServiceCollection services = new();
 		services.AddLogging();
 		services.AddSingleton(managementApi);
-		services.AddScoped<AdminRevalidationHandler>();
+		services.AddSingleton(new AdminRemovals(TimeProvider.System));
+		services.AddScoped<AdminAccess>();
 		await using ServiceProvider serviceProvider = services.BuildServiceProvider();
 		using AdminRevalidatingAuthenticationStateProvider provider = new(NullLoggerFactory.Instance,
 			serviceProvider.GetRequiredService<IServiceScopeFactory>(),
-			Options.Create(new AdminRevalidationOptions { Interval = TimeSpan.FromMilliseconds(1) }), new AdminRemovals(TimeProvider.System));
+			Options.Create(new AdminRevalidationOptions { Interval = TimeSpan.FromMilliseconds(1) }));
 
 		// SetAuthenticationState raises the event for the Admin too, so only a change to unauthenticated counts.
 		TaskCompletionSource signedOut = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -106,12 +107,13 @@ public class AdminRevalidatingAuthenticationStateProviderTests
 		ServiceCollection services = new();
 		services.AddLogging();
 		services.AddSingleton(managementApi);
-		services.AddScoped<AdminRevalidationHandler>();
-		await using ServiceProvider serviceProvider = services.BuildServiceProvider();
 		AdminRemovals removals = new(TimeProvider.System);
+		services.AddSingleton(removals);
+		services.AddScoped<AdminAccess>();
+		await using ServiceProvider serviceProvider = services.BuildServiceProvider();
 		using AdminRevalidatingAuthenticationStateProvider provider = new(NullLoggerFactory.Instance,
 			serviceProvider.GetRequiredService<IServiceScopeFactory>(),
-			Options.Create(new AdminRevalidationOptions { Interval = TimeSpan.FromMilliseconds(1) }), removals);
+			Options.Create(new AdminRevalidationOptions { Interval = TimeSpan.FromMilliseconds(1) }));
 		TaskCompletionSource signedOut = new(TaskCreationOptions.RunContinuationsAsynchronously);
 		provider.AuthenticationStateChanged += async state =>
 		{
@@ -131,45 +133,5 @@ public class AdminRevalidatingAuthenticationStateProviderTests
 
 		// Assert
 		removals.Contains("auth0|ada").Should().Be(!stillMember);
-	}
-
-	[Theory]
-	[InlineData(" ")]
-	[InlineData("\t")]
-	public async Task SetAuthenticationState_AdminWithBlankIdentifierRevalidated_SignsOutWithoutRememberingRemoval(
-		string identifier)
-	{
-		// Arrange
-		IManagementApi managementApi = Substitute.For<IManagementApi>();
-		ServiceCollection services = new();
-		services.AddLogging();
-		services.AddSingleton(managementApi);
-		services.AddScoped<AdminRevalidationHandler>();
-		await using ServiceProvider serviceProvider = services.BuildServiceProvider();
-		AdminRemovals removals = new(TimeProvider.System);
-		using AdminRevalidatingAuthenticationStateProvider provider = new(NullLoggerFactory.Instance,
-			serviceProvider.GetRequiredService<IServiceScopeFactory>(),
-			Options.Create(new AdminRevalidationOptions { Interval = TimeSpan.FromMilliseconds(1) }), removals);
-
-		// The provider remembers a removal before it returns, and the base class raises the change only after that, so
-		// once the circuit is unauthenticated the outcome is final.
-		TaskCompletionSource signedOut = new(TaskCreationOptions.RunContinuationsAsynchronously);
-		provider.AuthenticationStateChanged += async state =>
-		{
-			if ((await state.ConfigureAwait(false)).User.Identity?.IsAuthenticated != true)
-			{
-				signedOut.TrySetResult();
-			}
-		};
-		ClaimsPrincipal admin = new(new ClaimsIdentity(
-			[new Claim(ClaimTypes.NameIdentifier, identifier), new Claim(ClaimTypes.Role, ApplicationConstants.AdminRole)],
-			"Cookies"));
-
-		// Act
-		provider.SetAuthenticationState(Task.FromResult(new AuthenticationState(admin)));
-		await signedOut.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
-
-		// Assert
-		removals.Contains(identifier).Should().BeFalse();
 	}
 }

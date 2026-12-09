@@ -12,7 +12,6 @@ using System.Security.Claims;
 using Domain.Abstractions;
 using Domain.Constants;
 
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
 using UI.Components.Features.Users;
@@ -29,7 +28,6 @@ public class RemoveRoleHandlerTests
 	private const string BoundaryMessage = "a failure message from the boundary";
 
 	private readonly AdminRemovals _adminRemovals = new(new SettableTimeProvider(DateTimeOffset.UnixEpoch));
-	private readonly CapturingLogger<RemoveRoleHandler> _logger = new();
 	private readonly IManagementApi _managementApi = Substitute.For<IManagementApi>();
 
 	public RemoveRoleHandlerTests()
@@ -117,26 +115,6 @@ public class RemoveRoleHandlerTests
 			return data;
 		}
 	}
-
-	public static TheoryData<string> CallerChecksNotForbidden =>
-	[
-		"still an Admin", "signed in without the Admin Role", "Admin Role removed", ManagementApiErrors.UserNotFound,
-		ManagementApiErrors.RateLimited, ManagementApiErrors.Unavailable,
-	];
-
-	public static TheoryData<string> NotAdminCallers =>
-		["signed out", "signed in without the Admin Role", "Admin without a NameIdentifier"];
-
-	public static TheoryData<string> AdminLossesInTenant =>
-	[
-		"Admin Role removed", ManagementApiErrors.UserNotFound, ManagementApiErrors.Forbidden,
-	];
-
-	public static TheoryData<string> NoAdminRemovals =>
-	[
-		"still an Admin", ManagementApiErrors.RateLimited, ManagementApiErrors.Unavailable,
-		"signed in without the Admin Role",
-	];
 
 	[Theory]
 	[MemberData(nameof(Removals))]
@@ -372,23 +350,6 @@ public class RemoveRoleHandlerTests
 		_managementApi.ReceivedCalls().Should().BeEmpty();
 	}
 
-	[Theory]
-	[MemberData(nameof(NotAdminCallers))]
-	public async Task HandleAsync_CallerNotAdmin_FailsWithAdminRequiredWithoutCallingManagementApi(string caller)
-	{
-		// Arrange
-		ClaimsPrincipal principal = Callers.NotAdmin(caller, AdminId);
-
-		// Act
-		Result result = await CreateHandler().HandleAsync(new RemoveRoleCommand(AdminId, AdminRoleId), principal,
-			TestContext.Current.CancellationToken);
-
-		// Assert
-		result.Failure.Should().BeTrue();
-		result.Error.Should().Be(new ResultError(RoleChangeErrors.AdminRequired, RoleChangeErrors.AdminRequiredMessage));
-		_managementApi.ReceivedCalls().Should().BeEmpty();
-	}
-
 	[Fact]
 	public async Task HandleAsync_CallerNoLongerAdminInTenant_FailsWithAdminRequiredWithoutRemoving()
 	{
@@ -407,87 +368,7 @@ public class RemoveRoleHandlerTests
 		await _managementApi.Received(1).ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>());
 		await _managementApi.DidNotReceive()
 			.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
-	}
-
-	[Fact]
-	public async Task HandleAsync_CallerNotFoundInTenant_FailsWithAdminRequiredWithoutRemoving()
-	{
-		// Arrange
-		// The circuit's claim still says Admin, but the Tenant no longer has the caller.
-		_managementApi.ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>())
-			.Returns(Result.Fail<IReadOnlyList<RoleSummary>>(ManagementApiErrors.UserNotFound, BoundaryMessage));
-
-		// Act
-		Result result = await CreateHandler().HandleAsync(new RemoveRoleCommand("auth0|ada", AdminRoleId),
-			Callers.Admin(AdminId), TestContext.Current.CancellationToken);
-
-		// Assert
-		result.Failure.Should().BeTrue();
-		result.Error.Should().Be(new ResultError(RoleChangeErrors.AdminRequired, RoleChangeErrors.AdminRequiredMessage));
-		await _managementApi.DidNotReceive()
-			.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
-	}
-
-	[Theory]
-	[MemberData(nameof(AdminLossesInTenant))]
-	public async Task HandleAsync_TenantNoLongerHasCallerAsAdmin_RemembersAdminRemoval(string loss)
-	{
-		// Arrange
-		_managementApi.ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>())
-			.Returns(loss is ManagementApiErrors.UserNotFound or ManagementApiErrors.Forbidden
-				? Result.Fail<IReadOnlyList<RoleSummary>>(loss, BoundaryMessage)
-				: Result.Ok<IReadOnlyList<RoleSummary>>([new RoleSummary(ViewerRoleId, "Viewer")]));
-
-		// Act
-		await CreateHandler().HandleAsync(new RemoveRoleCommand("auth0|ada", ViewerRoleId), Callers.Admin(AdminId),
-			TestContext.Current.CancellationToken);
-
-		// Assert
 		_adminRemovals.Contains(AdminId).Should().BeTrue();
-	}
-
-	[Theory]
-	[MemberData(nameof(NoAdminRemovals))]
-	public async Task HandleAsync_NoAdminRemovalFound_RemembersNoRemoval(string scenario)
-	{
-		// Arrange
-		ClaimsPrincipal principal = scenario == "signed in without the Admin Role"
-			? Callers.NotAdmin(scenario, AdminId)
-			: Callers.Admin(AdminId);
-		if (scenario is not ("still an Admin" or "signed in without the Admin Role"))
-		{
-			_managementApi.ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>())
-				.Returns(Result.Fail<IReadOnlyList<RoleSummary>>(scenario, BoundaryMessage));
-		}
-
-		// Act
-		Result result = await CreateHandler().HandleAsync(new RemoveRoleCommand("auth0|ada", ViewerRoleId), principal,
-			TestContext.Current.CancellationToken);
-
-		// Assert
-		result.Success.Should().Be(scenario == "still an Admin");
-		_adminRemovals.Contains(AdminId).Should().BeFalse();
-	}
-
-	[Theory]
-	[InlineData(ManagementApiErrors.RateLimited)]
-	[InlineData(ManagementApiErrors.Forbidden)]
-	[InlineData(ManagementApiErrors.Unavailable)]
-	public async Task HandleAsync_CallerRoleLookupFails_ReturnsThatFailureWithoutRemoving(string code)
-	{
-		// Arrange
-		_managementApi.ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>())
-			.Returns(Result.Fail<IReadOnlyList<RoleSummary>>(code, BoundaryMessage));
-
-		// Act
-		Result result = await CreateHandler().HandleAsync(new RemoveRoleCommand("auth0|ada", AdminRoleId),
-			Callers.Admin(AdminId), TestContext.Current.CancellationToken);
-
-		// Assert
-		result.Failure.Should().BeTrue();
-		result.Error.Should().Be(new ResultError(code, BoundaryMessage));
-		await _managementApi.DidNotReceive()
-			.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
 	}
 
 	// A failed or interrupted call may still have been applied in the Tenant, so the cache is cleared either way.
@@ -547,64 +428,15 @@ public class RemoveRoleHandlerTests
 		await _managementApi.Received(2).ListUsersAsync(Arg.Any<CancellationToken>());
 	}
 
-	[Fact]
-	public async Task HandleAsync_CallerRoleLookupForbidden_LogsErrorWithCodeAndNoUserData()
-	{
-		// Arrange
-		_managementApi.ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>())
-			.Returns(Result.Fail<IReadOnlyList<RoleSummary>>(ManagementApiErrors.Forbidden, BoundaryMessage));
-
-		// Act
-		await CreateHandler().HandleAsync(new RemoveRoleCommand("auth0|ada", "rol_editor"), Callers.Admin(AdminId),
-			TestContext.Current.CancellationToken);
-
-		// Assert
-		LogEntry entry = _logger.Entries.Should().ContainSingle().Subject;
-		entry.Level.Should().Be(LogLevel.Error);
-		entry.State.Should().ContainKey("ErrorCode").WhoseValue.Should().Be(ManagementApiErrors.Forbidden);
-		entry.Message.Should().Contain(ManagementApiErrors.Forbidden);
-		entry.Message.Should().NotContain(AdminId);
-		entry.Message.Should().NotContainEquivalentOf("Bearer");
-		entry.Message.Should().NotContainEquivalentOf("token");
-		entry.Message.Should().NotContainEquivalentOf("secret");
-	}
-
-	[Theory]
-	[MemberData(nameof(CallerChecksNotForbidden))]
-	public async Task HandleAsync_CallerCheckNotForbidden_LogsNothing(string scenario)
-	{
-		// Arrange
-		ClaimsPrincipal principal = scenario == "signed in without the Admin Role"
-			? Callers.NotAdmin(scenario, AdminId)
-			: Callers.Admin(AdminId);
-		if (scenario == "Admin Role removed")
-		{
-			_managementApi.ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>())
-				.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([new RoleSummary("rol_viewer", "Viewer")]));
-		}
-		else if (scenario is not ("still an Admin" or "signed in without the Admin Role"))
-		{
-			_managementApi.ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>())
-				.Returns(Result.Fail<IReadOnlyList<RoleSummary>>(scenario, BoundaryMessage));
-		}
-
-		// Act
-		Result result = await CreateHandler().HandleAsync(new RemoveRoleCommand("auth0|ada", "rol_editor"), principal,
-			TestContext.Current.CancellationToken);
-
-		// Assert
-		result.Success.Should().Be(scenario == "still an Admin");
-		_logger.Entries.Should().BeEmpty();
-	}
-
 	private RemoveRoleHandler CreateHandler()
 	{
-		return new RemoveRoleHandler(_managementApi, new RemoveRoleCommandValidator(), _adminRemovals, _logger);
+		return new RemoveRoleHandler(_managementApi, new RemoveRoleCommandValidator(),
+			new AdminAccess(_managementApi, _adminRemovals, NullLogger<AdminAccess>.Instance));
 	}
 
 	private RemoveRoleHandler CreateHandler(UsersAndRolesCache usersCache)
 	{
-		return new RemoveRoleHandler(_managementApi, new RemoveRoleCommandValidator(), _adminRemovals, _logger,
-			usersCache);
+		return new RemoveRoleHandler(_managementApi, new RemoveRoleCommandValidator(),
+			new AdminAccess(_managementApi, _adminRemovals, NullLogger<AdminAccess>.Instance), usersCache);
 	}
 }

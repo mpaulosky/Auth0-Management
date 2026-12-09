@@ -41,6 +41,7 @@ public class UsersPageRevalidationTests : BunitContext
 		Services.AddScoped<AssignRoleHandler>();
 		Services.AddScoped<RemoveRoleHandler>();
 		Services.AddSingleton(new AdminRemovals(TimeProvider.System));
+		Services.AddScoped<AdminAccess>();
 		_authorization = AddAuthorization();
 		_authorization.SetAuthorized("Ada Lovelace").SetRoles(ApplicationConstants.AdminRole);
 

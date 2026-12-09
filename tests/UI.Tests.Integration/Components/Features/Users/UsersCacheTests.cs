@@ -66,7 +66,7 @@ public class UsersCacheTests : IClassFixture<UiWebApplicationFactory>
 		// Act
 		object outcome = check switch
 		{
-			"revalidation" => await scope.ServiceProvider.GetRequiredService<AdminRevalidationHandler>()
+			"revalidation" => await scope.ServiceProvider.GetRequiredService<AdminAccess>()
 				.IsStillValidAsync(caller, TestContext.Current.CancellationToken),
 			"assign" => await scope.ServiceProvider.GetRequiredService<AssignRoleHandler>()
 				.HandleAsync(new AssignRoleCommand("auth0|other", AdminRoleId), caller,
