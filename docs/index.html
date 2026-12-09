@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.99">v0.1.99</a></td>
+                <td>2026-12-09</td>
+                <td>test(users): Re-wrap the in-memory Tenant&#x27;s long lines and prove direct changes are never failed</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-429-test-users-re-wrap-the-in-memory-tenant-s-long-lines-and-prove-direct-changes-are-never-failed.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.98">v0.1.98</a></td>
                 <td>2026-12-09</td>
                 <td>test(users): Move the Role change and Users page unit tests onto the in-memory Tenant</td>
@@ -282,12 +288,6 @@
                 <td>refactor(users): Decide an Admin&#x27;s loss of access in one Admin access module</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-397-refactor-users-decide-an-admin-s-loss-of-access-in-one-admin-access-module.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.89">v0.1.89</a></td>
-                <td>2026-12-09</td>
-                <td>chore(deps): Move to .NET SDK 11.0.101 and regenerate the lock files</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-399-chore-deps-move-to-net-sdk-11-0-101-and-regenerate-the-lock-files.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-09">9 Dec 2026</time><span class="post-tag">v0.1.99</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-429-test-users-re-wrap-the-in-memory-tenant-s-long-lines-and-prove-direct-changes-are-never-failed.md">test(users): Re-wrap the in-memory Tenant&#x27;s long lines and prove direct changes are never failed</a></h3>
+              <p class="post-excerpt">No file under src/ changes, and InMemoryTenant itself doesn&#x27;t change.</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/429">PR #429</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-09">9 Dec 2026</time><span class="post-tag">v0.1.98</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-397-refactor-users-decide-an-admin-s-loss-of-access-in-one-admin-access-module.md">refactor(users): Decide an Admin&#x27;s loss of access in one Admin access module</a></h3>
               <p class="post-excerpt">One rule decides when an Admin&#x27;s access ends. The Tenant no longer has the User (User.NotFound), the lookup of their Roles is ManagementApi.Forbidden, or their Roles in the Tenant no longer include…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/397">PR #397</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-09">9 Dec 2026</time><span class="post-tag">v0.1.89</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-399-chore-deps-move-to-net-sdk-11-0-101-and-regenerate-the-lock-files.md">chore(deps): Move to .NET SDK 11.0.101 and regenerate the lock files</a></h3>
-              <p class="post-excerpt">CI&#x27;s setup-dotnet follows global.json (rollForward: latestMinor) up to SDK 11.0.101, which expects a newer ASP.NET Core assets package than the lock file records. Pin the SDK and regenerate the lock…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/399">PR #399</a></p>
             </article>
           </li>
         </ul>
