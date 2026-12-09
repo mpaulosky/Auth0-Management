@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-09 | [test(users): Share one in-memory Tenant fake between Preview and the tests](2026-12-09-pr-413-test-users-share-one-in-memory-tenant-fake-between-preview-and-the-tests.md) | release,automation |
 | 2026-12-09 | [chore(workshop): Write the Workshop's pull request bodies with the /pr template](2026-12-09-pr-410-chore-workshop-write-the-workshop-s-pull-request-bodies-with-the-pr-template.md) | release,automation |
 | 2026-12-09 | [refactor(users): Merge assigning and removing a Role into one Role change module](2026-12-09-pr-404-refactor-users-merge-assigning-and-removing-a-role-into-one-role-change-module.md) | release,automation |
 | 2026-12-09 | [refactor(users): Move the Admin session's sign-in and cookie events out of UsersFeature](2026-12-09-pr-403-refactor-users-move-the-admin-session-s-sign-in-and-cookie-events-out-of-usersfeature.md) | release,automation |

@@ -336,6 +336,12 @@
           "ServiceDefaults": "[1.0.0, )"
         }
       },
+      "ui.inmemory": {
+        "type": "Project",
+        "dependencies": {
+          "UI": "[1.0.0, )"
+        }
+      },
       "Auth0.AspNetCore.Authentication": {
         "type": "CentralTransitive",
         "requested": "[1.12.0, )",

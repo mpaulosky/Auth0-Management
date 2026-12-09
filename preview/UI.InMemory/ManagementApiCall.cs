@@ -1,0 +1,27 @@
+using UI.Components.Features.Users;
+
+namespace UI.InMemory;
+
+/// <summary>
+///   The <see cref="IManagementApi" /> calls an <see cref="InMemoryTenant" /> answers, records and can be made to fail.
+/// </summary>
+public enum ManagementApiCall
+{
+	/// <summary><see cref="IManagementApi.ListUsersAsync" />.</summary>
+	ListUsers,
+
+	/// <summary><see cref="IManagementApi.ListRolesAsync" />.</summary>
+	ListRoles,
+
+	/// <summary><see cref="IManagementApi.ListRoleMembersAsync" />.</summary>
+	ListRoleMembers,
+
+	/// <summary><see cref="IManagementApi.ListUserRolesAsync" />.</summary>
+	ListUserRoles,
+
+	/// <summary><see cref="IManagementApi.AssignRoleAsync" />.</summary>
+	AssignRole,
+
+	/// <summary><see cref="IManagementApi.RemoveRoleAsync" />.</summary>
+	RemoveRole,
+}

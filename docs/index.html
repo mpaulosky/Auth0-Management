@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.94">v0.1.94</a></td>
+                <td>2026-12-09</td>
+                <td>test(users): Share one in-memory Tenant fake between Preview and the tests</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-413-test-users-share-one-in-memory-tenant-fake-between-preview-and-the-tests.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.93">v0.1.93</a></td>
                 <td>2026-12-09</td>
                 <td>chore(workshop): Write the Workshop&#x27;s pull request bodies with the /pr template</td>
@@ -282,12 +288,6 @@
                 <td>test(users): Share one capturing logger in UI.Tests.Unit</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-380-test-users-share-one-capturing-logger-in-ui-tests-unit.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.84">v0.1.84</a></td>
-                <td>2026-12-08</td>
-                <td>refactor(users): Name the subject of the SDK-handler sentence in AddUsersFeature&#x27;s docs</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-378-refactor-users-name-the-subject-of-the-sdk-handler-sentence-in-addusersfeature-s-docs.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-09">9 Dec 2026</time><span class="post-tag">v0.1.94</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-413-test-users-share-one-in-memory-tenant-fake-between-preview-and-the-tests.md">test(users): Share one in-memory Tenant fake between Preview and the tests</a></h3>
+              <p class="post-excerpt">InMemoryTenant is one stateful adapter that follows Auth0&#x27;s not-found rules and messages. Preview and the integration tests both use it. Moving the unit tests off their NSubstitute stubs is left to…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/413">PR #413</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-09">9 Dec 2026</time><span class="post-tag">v0.1.93</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-380-test-users-share-one-capturing-logger-in-ui-tests-unit.md">test(users): Share one capturing logger in UI.Tests.Unit</a></h3>
               <p class="post-excerpt">One CapturingLogger&lt;T&gt; in tests/UI.Tests.Unit/CapturingLogger.cs replaces the four private copies in AssignRoleHandlerTests, RemoveRoleHandlerTests, AdminRevalidationHandlerTests and…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/380">PR #380</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.84</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-378-refactor-users-name-the-subject-of-the-sdk-handler-sentence-in-addusersfeature-s-docs.md">refactor(users): Name the subject of the SDK-handler sentence in AddUsersFeature&#x27;s docs</a></h3>
-              <p class="post-excerpt">The AddUsersFeature XML docs now say that the OnTokenValidated step, not &quot;It&quot;, runs after the Auth0 SDK&#x27;s own handler. Comment text only.</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/378">PR #378</a></p>
             </article>
           </li>
         </ul>
