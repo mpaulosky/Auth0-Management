@@ -10,8 +10,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
 
-using Domain.Abstractions;
-
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -21,6 +19,7 @@ using Microsoft.Extensions.Primitives;
 
 using UI.Components.Features.Authentication;
 using UI.Components.Features.Users;
+using UI.InMemory;
 using UI.Tests.Integration.Fixtures;
 
 namespace UI.Tests.Integration.Components.Features.Users;
@@ -42,8 +41,8 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 	public async Task GetUsers_Visitor_IsChallengedBackToUsers()
 	{
 		// Arrange
-		RecordingManagementApi managementApi = new();
-		using HttpClient client = CreateClient(managementApi, new WebApplicationFactoryClientOptions
+		InMemoryTenant tenant = SeededTenant();
+		using HttpClient client = CreateClient(tenant, new WebApplicationFactoryClientOptions
 		{
 			AllowAutoRedirect = false,
 		});
@@ -61,15 +60,15 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 		Dictionary<string, StringValues> query =
 			QueryHelpers.ParseQuery(locationText[locationText.IndexOf('?', StringComparison.Ordinal)..]);
 		query["returnUrl"].ToString().Should().Be(UsersPath);
-		managementApi.Calls.Should().Be(0);
+		tenant.Calls.Should().BeEmpty();
 	}
 
 	[Fact]
 	public async Task GetUsers_UserWithoutAdminRole_ReturnsForbiddenWithoutCallingManagementApi()
 	{
 		// Arrange
-		RecordingManagementApi managementApi = new();
-		using HttpClient client = CreateClient(managementApi);
+		InMemoryTenant tenant = SeededTenant();
+		using HttpClient client = CreateClient(tenant);
 		client.DefaultRequestHeaders.Add(TestAuthHandler.UserHeaderName, "a-user");
 		client.DefaultRequestHeaders.Add(TestAuthHandler.RoleClaimHeaderName, "User");
 
@@ -81,7 +80,7 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 		// Assert
 		response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
 		html.Should().Contain("Access denied");
-		managementApi.Calls.Should().Be(0);
+		tenant.Calls.Should().BeEmpty();
 	}
 
 	// The page's title and heading are server-rendered, but its Users list isn't prerendered: the first HTML holds only
@@ -91,8 +90,8 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 	public async Task GetUsers_Admin_ReturnsOkWithInteractivePageWithoutLoadingUsers()
 	{
 		// Arrange
-		RecordingManagementApi managementApi = new();
-		using HttpClient client = CreateClient(managementApi);
+		InMemoryTenant tenant = SeededTenant();
+		using HttpClient client = CreateClient(tenant);
 		AddAdminHeaders(client);
 
 		// Act
@@ -106,7 +105,7 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 		html.Should().MatchRegex(@"<h1[^>]*>\s*Manage Roles\s*</h1>");
 		html.Should().MatchRegex("<!--Blazor:[^>]*\"type\":\"server\"");
 		html.Should().NotContain("Ada Lovelace").And.NotContain("Grace Hopper");
-		managementApi.Calls.Should().Be(0);
+		tenant.Calls.Should().BeEmpty();
 	}
 
 	// The list isn't prerendered, so without the page's own message the Users card would hold only its title until the
@@ -115,8 +114,8 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 	public async Task GetUsers_Admin_FirstHtmlShowsLoadingMessageInUsersCard()
 	{
 		// Arrange
-		RecordingManagementApi managementApi = new();
-		using HttpClient client = CreateClient(managementApi);
+		InMemoryTenant tenant = SeededTenant();
+		using HttpClient client = CreateClient(tenant);
 		AddAdminHeaders(client);
 
 		// Act
@@ -138,15 +137,15 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 		usersCard[message..].Should().MatchRegex("<!--Blazor:[^>]*\"type\":\"server\"",
 			"the list's server marker follows the loading message");
 		decoded.Should().NotContain("Loading Users…");
-		managementApi.Calls.Should().Be(0);
+		tenant.Calls.Should().BeEmpty();
 	}
 
 	[Fact]
 	public async Task GetAdmin_Admin_ReturnsNotFound()
 	{
 		// Arrange
-		RecordingManagementApi managementApi = new();
-		using HttpClient client = CreateClient(managementApi);
+		InMemoryTenant tenant = SeededTenant();
+		using HttpClient client = CreateClient(tenant);
 		AddAdminHeaders(client);
 
 		// Act
@@ -165,9 +164,9 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 		using CancellationTokenSource timeout =
 			CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
 		timeout.CancelAfter(TimeSpan.FromSeconds(30));
-		RecordingManagementApi managementApi = new();
+		InMemoryTenant tenant = SeededTenant();
 		WebApplicationFactory<Program> factory = _factory.WithWebHostBuilder(builder =>
-			builder.ConfigureTestServices(services => services.AddSingleton<IManagementApi>(managementApi)));
+			builder.ConfigureTestServices(services => services.AddSingleton<IManagementApi>(tenant)));
 		using HttpClient client = factory.CreateClient();
 		AddAdminHeaders(client);
 		Uri pageUri = new(client.BaseAddress!, UsersPath); // CreateClient always sets BaseAddress.
@@ -185,8 +184,8 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 
 		// Assert
 		circuitId.Should().NotBeNullOrEmpty();
-		managementApi.UsersLoads.Should().Be(1, "the circuit lists the Users once per visit");
-		managementApi.RolesLoads.Should().Be(1, "the circuit lists the Roles once per visit");
+		tenant.Calls.Count(call => call.Call == ManagementApiCall.ListUsers).Should().Be(1, "the circuit lists the Users once per visit");
+		tenant.Calls.Count(call => call.Call == ManagementApiCall.ListRoles).Should().Be(1, "the circuit lists the Roles once per visit");
 	}
 
 	// Each circuit has its own DI scope, so only a cache shared across circuits saves the second visit's calls.
@@ -197,9 +196,9 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 		using CancellationTokenSource timeout =
 			CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
 		timeout.CancelAfter(TimeSpan.FromSeconds(30));
-		RecordingManagementApi managementApi = new();
+		InMemoryTenant tenant = SeededTenant();
 		WebApplicationFactory<Program> factory = _factory.WithWebHostBuilder(builder =>
-			builder.ConfigureTestServices(services => services.AddSingleton<IManagementApi>(managementApi)));
+			builder.ConfigureTestServices(services => services.AddSingleton<IManagementApi>(tenant)));
 		using HttpClient client = factory.CreateClient();
 		AddAdminHeaders(client);
 		Uri pageUri = new(client.BaseAddress!, UsersPath); // CreateClient always sets BaseAddress.
@@ -219,8 +218,8 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 		}
 
 		// Assert
-		managementApi.UsersLoads.Should().Be(1, "the second visit reads the Users from the cache");
-		managementApi.RolesLoads.Should().Be(1, "the second visit reads the Roles from the cache");
+		tenant.Calls.Count(call => call.Call == ManagementApiCall.ListUsers).Should().Be(1, "the second visit reads the Users from the cache");
+		tenant.Calls.Count(call => call.Call == ManagementApiCall.ListRoles).Should().Be(1, "the second visit reads the Roles from the cache");
 	}
 
 	private static void AddAdminHeaders(HttpClient client)
@@ -229,83 +228,25 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 		client.DefaultRequestHeaders.Add(TestAuthHandler.RoleClaimHeaderName, "Admin");
 	}
 
-	private HttpClient CreateClient(IManagementApi managementApi, WebApplicationFactoryClientOptions? options = null)
+	private HttpClient CreateClient(InMemoryTenant tenant, WebApplicationFactoryClientOptions? options = null)
 	{
 		WebApplicationFactory<Program> factory = _factory.WithWebHostBuilder(builder =>
-			builder.ConfigureTestServices(services => services.AddSingleton(managementApi)));
+			builder.ConfigureTestServices(services => services.AddSingleton<IManagementApi>(tenant)));
 
 		return factory.CreateClient(options ?? new WebApplicationFactoryClientOptions());
 	}
 
-	// This project has no mocking library, so the substitute is written by hand: it serves two Users and two Roles and
-	// counts every call, which lets a test prove that a refused request never reached the Management API, and how often
-	// a visit listed the Users and the Roles.
-	private sealed class RecordingManagementApi : IManagementApi
+	// Ada holds Admin and Viewer and Grace holds Viewer, so a visit renders both Users and a refused request has a Tenant
+	// it could have read.
+	private static InMemoryTenant SeededTenant()
 	{
-		private static readonly UserSummary s_ada = new("auth0|ada", "Ada Lovelace", "ada@example.com");
-		private static readonly UserSummary s_grace = new("auth0|grace", "Grace Hopper", "grace@example.com");
-
-		private int _calls;
-
-		private int _usersLoads;
-
-		private int _rolesLoads;
-
-		public int Calls => Volatile.Read(ref _calls);
-
-		public int UsersLoads => Volatile.Read(ref _usersLoads);
-
-		public int RolesLoads => Volatile.Read(ref _rolesLoads);
-
-		public Task<Result<IReadOnlyList<UserSummary>>> ListUsersAsync(CancellationToken cancellationToken)
-		{
-			Interlocked.Increment(ref _calls);
-			Interlocked.Increment(ref _usersLoads);
-
-			return Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>([s_ada, s_grace]));
-		}
-
-		public Task<Result<IReadOnlyList<RoleSummary>>> ListRolesAsync(CancellationToken cancellationToken)
-		{
-			Interlocked.Increment(ref _calls);
-			Interlocked.Increment(ref _rolesLoads);
-
-			return Task.FromResult(Result.Ok<IReadOnlyList<RoleSummary>>(
-				[new RoleSummary("rol_admin", "Admin"), new RoleSummary("rol_viewer", "Viewer")]));
-		}
-
-		public Task<Result<IReadOnlyList<UserSummary>>> ListRoleMembersAsync(string roleId,
-			CancellationToken cancellationToken)
-		{
-			Interlocked.Increment(ref _calls);
-			IReadOnlyList<UserSummary> members = roleId == "rol_admin" ? [s_ada] : [s_ada, s_grace];
-
-			return Task.FromResult(Result.Ok(members));
-		}
-
-		public Task<Result<IReadOnlyList<RoleSummary>>> ListUserRolesAsync(string userId,
-			CancellationToken cancellationToken)
-		{
-			Interlocked.Increment(ref _calls);
-			IReadOnlyList<RoleSummary> roles = userId == s_ada.Id
-				? [new RoleSummary("rol_admin", "Admin")]
-				: [new RoleSummary("rol_viewer", "Viewer")];
-
-			return Task.FromResult(Result.Ok(roles));
-		}
-
-		public Task<Result> AssignRoleAsync(string userId, string roleId, CancellationToken cancellationToken)
-		{
-			Interlocked.Increment(ref _calls);
-
-			throw new InvalidOperationException("This test doesn't change Roles.");
-		}
-
-		public Task<Result> RemoveRoleAsync(string userId, string roleId, CancellationToken cancellationToken)
-		{
-			Interlocked.Increment(ref _calls);
-
-			throw new InvalidOperationException("This test doesn't change Roles.");
-		}
+		return new InMemoryTenant()
+			.AddUser(new UserSummary("auth0|ada", "Ada Lovelace", "ada@example.com"))
+			.AddUser(new UserSummary("auth0|grace", "Grace Hopper", "grace@example.com"))
+			.AddRole(new RoleSummary("rol_admin", "Admin"))
+			.AddRole(new RoleSummary("rol_viewer", "Viewer"))
+			.AddMember("rol_admin", "auth0|ada")
+			.AddMember("rol_viewer", "auth0|ada")
+			.AddMember("rol_viewer", "auth0|grace");
 	}
 }

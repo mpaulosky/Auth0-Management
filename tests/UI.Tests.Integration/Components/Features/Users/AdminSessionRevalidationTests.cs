@@ -13,7 +13,6 @@ using System.Security.Claims;
 
 using Auth0.AspNetCore.Authentication;
 
-using Domain.Abstractions;
 using Domain.Constants;
 
 using Microsoft.AspNetCore.Authentication;
@@ -27,6 +26,7 @@ using Microsoft.Extensions.Options;
 
 using UI.Components.Features.Authentication;
 using UI.Components.Features.Users;
+using UI.InMemory;
 using UI.Tests.Integration.Fixtures;
 
 namespace UI.Tests.Integration.Components.Features.Users;
@@ -48,7 +48,7 @@ public class AdminSessionRevalidationTests : IClassFixture<UiWebApplicationFacto
 		// Arrange
 		await using WebApplicationFactory<Program> factory = _factory.WithWebHostBuilder(builder =>
 			builder.ConfigureTestServices(services =>
-				services.AddSingleton<IManagementApi>(new AdminRoleWithoutMembersManagementApi())));
+				services.AddSingleton<IManagementApi>(RemovedAdminTenant("auth0|removed"))));
 		await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
 		CookieAuthenticationOptions options = factory.Services
 			.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
@@ -182,41 +182,12 @@ public class AdminSessionRevalidationTests : IClassFixture<UiWebApplicationFacto
 			CookieAuthenticationDefaults.AuthenticationScheme));
 	}
 
-	// This project has no mocking library, so the substitute is written by hand: the Tenant's Admin Role exists but
-	// has no members, and the signed-in Admin holds no Roles, as after they were removed from it.
-	private sealed class AdminRoleWithoutMembersManagementApi : IManagementApi
+	// The Tenant's Admin Role exists but has no members, and the signed-in Admin holds no Roles, as after they were
+	// removed from it.
+	private static InMemoryTenant RemovedAdminTenant(string userId)
 	{
-		public Task<Result<IReadOnlyList<UserSummary>>> ListUsersAsync(CancellationToken cancellationToken)
-		{
-			return Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>([]));
-		}
-
-		public Task<Result<IReadOnlyList<RoleSummary>>> ListRolesAsync(CancellationToken cancellationToken)
-		{
-			return Task.FromResult(Result.Ok<IReadOnlyList<RoleSummary>>(
-				[new RoleSummary("rol_admin", ApplicationConstants.AdminRole)]));
-		}
-
-		public Task<Result<IReadOnlyList<UserSummary>>> ListRoleMembersAsync(string roleId,
-			CancellationToken cancellationToken)
-		{
-			return Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>([]));
-		}
-
-		public Task<Result<IReadOnlyList<RoleSummary>>> ListUserRolesAsync(string userId,
-			CancellationToken cancellationToken)
-		{
-			return Task.FromResult(Result.Ok<IReadOnlyList<RoleSummary>>([]));
-		}
-
-		public Task<Result> AssignRoleAsync(string userId, string roleId, CancellationToken cancellationToken)
-		{
-			throw new InvalidOperationException("This test doesn't change Roles.");
-		}
-
-		public Task<Result> RemoveRoleAsync(string userId, string roleId, CancellationToken cancellationToken)
-		{
-			throw new InvalidOperationException("This test doesn't change Roles.");
-		}
+		return new InMemoryTenant()
+			.AddUser(new UserSummary(userId, "Removed Admin", "removed@example.com"))
+			.AddRole(new RoleSummary("rol_admin", ApplicationConstants.AdminRole));
 	}
 }

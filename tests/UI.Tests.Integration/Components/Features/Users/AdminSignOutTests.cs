@@ -11,7 +11,6 @@ using System.Globalization;
 using System.Net;
 using System.Security.Claims;
 
-using Domain.Abstractions;
 using Domain.Constants;
 
 using Microsoft.AspNetCore.Antiforgery;
@@ -25,6 +24,7 @@ using Microsoft.Extensions.Options;
 
 using UI.Components.Features.Authentication;
 using UI.Components.Features.Users;
+using UI.InMemory;
 using UI.Tests.Integration.Fixtures;
 
 namespace UI.Tests.Integration.Components.Features.Users;
@@ -53,7 +53,7 @@ public class AdminSignOutTests : IClassFixture<NoTestAuthWebApplicationFactory>
 	{
 		// Arrange
 		string userId = removalRemembered ? "auth0|removal-remembered" : "auth0|removal-found-on-this-request";
-		await using WebApplicationFactory<Program> factory = WithRemovedAdminManagementApi();
+		await using WebApplicationFactory<Program> factory = WithRemovedAdminManagementApi(userId);
 		ClaimsPrincipal principal = CookieAdmin(userId);
 		AuthenticationProperties properties = new();
 		if (removalRemembered)
@@ -99,7 +99,7 @@ public class AdminSignOutTests : IClassFixture<NoTestAuthWebApplicationFactory>
 	{
 		// Arrange
 		const string userId = "auth0|removal-remembered";
-		await using WebApplicationFactory<Program> factory = WithRemovedAdminManagementApi();
+		await using WebApplicationFactory<Program> factory = WithRemovedAdminManagementApi(userId);
 		factory.Services.GetRequiredService<AdminRemovals>().Remember(userId);
 		AuthenticationProperties properties = new();
 		properties.Items[AdminSessionValidator.LastCheckItemKey] = factory.Services
@@ -115,11 +115,11 @@ public class AdminSignOutTests : IClassFixture<NoTestAuthWebApplicationFactory>
 		ShouldExpireTheCookie(response);
 	}
 
-	private WebApplicationFactory<Program> WithRemovedAdminManagementApi()
+	private WebApplicationFactory<Program> WithRemovedAdminManagementApi(string userId)
 	{
 		return _factory.WithWebHostBuilder(builder =>
 			builder.ConfigureTestServices(services =>
-				services.AddSingleton<IManagementApi>(new AdminRoleWithoutMembersManagementApi())));
+				services.AddSingleton<IManagementApi>(RemovedAdminTenant(userId))));
 	}
 
 	private static string ProtectTicket(WebApplicationFactory<Program> factory, ClaimsPrincipal principal,
@@ -151,41 +151,12 @@ public class AdminSignOutTests : IClassFixture<NoTestAuthWebApplicationFactory>
 			CookieAuthenticationDefaults.AuthenticationScheme));
 	}
 
-	// This project has no mocking library, so the substitute is written by hand: the Tenant's Admin Role exists but
-	// has no members, and the signed-in Admin holds no Roles, as after they were removed from it.
-	private sealed class AdminRoleWithoutMembersManagementApi : IManagementApi
+	// The Tenant's Admin Role exists but has no members, and the signed-in Admin holds no Roles, as after they were
+	// removed from it.
+	private static InMemoryTenant RemovedAdminTenant(string userId)
 	{
-		public Task<Result<IReadOnlyList<UserSummary>>> ListUsersAsync(CancellationToken cancellationToken)
-		{
-			return Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>([]));
-		}
-
-		public Task<Result<IReadOnlyList<RoleSummary>>> ListRolesAsync(CancellationToken cancellationToken)
-		{
-			return Task.FromResult(Result.Ok<IReadOnlyList<RoleSummary>>(
-				[new RoleSummary("rol_admin", ApplicationConstants.AdminRole)]));
-		}
-
-		public Task<Result<IReadOnlyList<UserSummary>>> ListRoleMembersAsync(string roleId,
-			CancellationToken cancellationToken)
-		{
-			return Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>([]));
-		}
-
-		public Task<Result<IReadOnlyList<RoleSummary>>> ListUserRolesAsync(string userId,
-			CancellationToken cancellationToken)
-		{
-			return Task.FromResult(Result.Ok<IReadOnlyList<RoleSummary>>([]));
-		}
-
-		public Task<Result> AssignRoleAsync(string userId, string roleId, CancellationToken cancellationToken)
-		{
-			throw new InvalidOperationException("This test doesn't change Roles.");
-		}
-
-		public Task<Result> RemoveRoleAsync(string userId, string roleId, CancellationToken cancellationToken)
-		{
-			throw new InvalidOperationException("This test doesn't change Roles.");
-		}
+		return new InMemoryTenant()
+			.AddUser(new UserSummary(userId, "Removed Admin", "removed@example.com"))
+			.AddRole(new RoleSummary("rol_admin", ApplicationConstants.AdminRole));
 	}
 }

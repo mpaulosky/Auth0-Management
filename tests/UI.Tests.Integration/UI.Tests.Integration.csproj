@@ -23,6 +23,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="../../preview/UI.InMemory/UI.InMemory.csproj" />
 		<ProjectReference Include="../../preview/UI.Preview/UI.Preview.csproj" />
 		<ProjectReference Include="../../src/UI/UI.csproj" />
 	</ItemGroup>
