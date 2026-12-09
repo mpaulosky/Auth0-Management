@@ -36,10 +36,8 @@ public class UsersPageRevalidationTests : BunitContext
 	{
 		Services.AddSingleton(_managementApi);
 		Services.AddScoped<GetUsersHandler>();
-		Services.AddSingleton<IValidator<AssignRoleCommand>, AssignRoleCommandValidator>();
-		Services.AddSingleton<IValidator<RemoveRoleCommand>, RemoveRoleCommandValidator>();
-		Services.AddScoped<AssignRoleHandler>();
-		Services.AddScoped<RemoveRoleHandler>();
+		Services.AddSingleton<IValidator<ChangeRoleCommand>, ChangeRoleCommandValidator>();
+		Services.AddScoped<ChangeRoleHandler>();
 		Services.AddSingleton(new AdminRemovals(TimeProvider.System));
 		Services.AddScoped<AdminAccess>();
 		_authorization = AddAuthorization();
