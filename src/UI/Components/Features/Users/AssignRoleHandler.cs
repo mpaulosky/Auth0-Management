@@ -21,19 +21,15 @@ namespace UI.Components.Features.Users;
 /// </summary>
 /// <param name="managementApi">The Management API boundary.</param>
 /// <param name="validator">Validates the <see cref="AssignRoleCommand" />.</param>
-/// <param name="adminRemovals">
-///   Where the caller check records a caller whom the Tenant no longer has as an Admin, or whose Roles lookup fails
-///   with <c>ManagementApi.Forbidden</c>, so their cookie session ends.
-/// </param>
-/// <param name="logger">
-///   Passed to the caller check, which logs an Error when the lookup of the caller's Roles fails with
-///   <c>ManagementApi.Forbidden</c>, so a scope the Machine to Machine application has lost doesn't go unnoticed.
+/// <param name="adminAccess">
+///   Confirms the caller is an Admin by their claims and in the Tenant now, and remembers a removal of their Admin
+///   access it finds, so their cookie session ends.
 /// </param>
 /// <param name="usersCache">
 ///   The Users page's cache, cleared once the Management API call is made, so the list shows what the Tenant now holds.
 /// </param>
 public sealed class AssignRoleHandler(IManagementApi managementApi, IValidator<AssignRoleCommand> validator,
-	AdminRemovals adminRemovals, ILogger<AssignRoleHandler> logger, UsersAndRolesCache? usersCache = null)
+	AdminAccess adminAccess, UsersAndRolesCache? usersCache = null)
 {
 	/// <summary>
 	///   Validates <paramref name="command" />, checks <paramref name="admin" /> is a signed-in Admin whom the Tenant
@@ -45,9 +41,9 @@ public sealed class AssignRoleHandler(IManagementApi managementApi, IValidator<A
 	/// <returns>
 	///   Success; or a failure with <c>User.IdRequired</c> or <c>Role.IdRequired</c> for an invalid command,
 	///   <see cref="RoleChangeErrors.AdminRequired" /> for a caller who isn't an Admin with a User identifier, by their
-	///   claims, or whom the Tenant no longer assigns the Admin Role or no longer has (these two Tenant cases are
-	///   recorded in <see cref="AdminRemovals" />), <c>ManagementApi.Forbidden</c> with its code and message when the
-	///   lookup of the caller's Roles is forbidden (also recorded in <see cref="AdminRemovals" />), or the failed
+	///   claims, or whom the Tenant no longer assigns the Admin Role or no longer has (<see cref="AdminAccess" />
+	///   records these two Tenant cases in <see cref="AdminRemovals" />), <c>ManagementApi.Forbidden</c> with its code
+	///   and message when the lookup of the caller's Roles is forbidden (also recorded there), or the failed
 	///   Management API call's failure, with its code and message.
 	/// </returns>
 	public async Task<Result> HandleAsync(AssignRoleCommand command, ClaimsPrincipal admin,
@@ -65,8 +61,7 @@ public sealed class AssignRoleHandler(IManagementApi managementApi, IValidator<A
 		}
 
 		// The page already requires the Admin policy, but its claim can be stale, so the Tenant has the last word.
-		Result caller = await AdminCaller.ConfirmAsync(managementApi, adminRemovals, logger,
-			admin, cancellationToken).ConfigureAwait(false);
+		Result caller = await adminAccess.ConfirmRoleChangeCallerAsync(admin, cancellationToken).ConfigureAwait(false);
 		if (caller.Failure)
 		{
 			return caller;

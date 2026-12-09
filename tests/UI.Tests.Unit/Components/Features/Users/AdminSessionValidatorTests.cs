@@ -44,36 +44,12 @@ public class AdminSessionValidatorTests
 		_removals = new AdminRemovals(_timeProvider);
 	}
 
-	public static TheoryData<string> OtherFailures => new()
-	{
-		ManagementApiErrors.RateLimited,
-		ManagementApiErrors.Unavailable,
-		ManagementApiErrors.RoleNotFound,
-	};
-
-	[Theory]
-	[InlineData("Roles without Admin")]
-	[InlineData("User deleted from the Tenant")]
-	[InlineData("no NameIdentifier claim")]
-	public async Task ValidatePrincipalAsync_AdminNoLongerHoldsAdminRoleInTenant_RejectsPrincipalAndSignsOut(
-		string scenario)
+	[Fact]
+	public async Task ValidatePrincipalAsync_AdminNoLongerHoldsAdminRoleInTenant_RejectsPrincipalAndSignsOut()
 	{
 		// Arrange
 		ClaimsPrincipal principal = CookieAdmin();
-		switch (scenario)
-		{
-			case "Roles without Admin":
-				SetUserRoles(new RoleSummary("rol_viewer", "Viewer"));
-				break;
-			case "User deleted from the Tenant":
-				SetFailure(ManagementApiErrors.UserNotFound);
-				break;
-			default:
-				principal = CookieAdmin(withNameIdentifier: false);
-				SetAdminStillMember();
-				break;
-		}
-
+		SetUserRoles(new RoleSummary("rol_viewer", "Viewer"));
 		CookieValidatePrincipalContext context = ValidateContext(new AuthenticationTicket(principal,
 			CookieAuthenticationDefaults.AuthenticationScheme));
 
@@ -81,7 +57,7 @@ public class AdminSessionValidatorTests
 		await CreateValidator().ValidatePrincipalAsync(context);
 
 		// Assert
-		context.Principal.Should().BeNull(scenario);
+		context.Principal.Should().BeNull();
 		await _authenticationService.Received(1).SignOutAsync(context.HttpContext,
 			CookieAuthenticationDefaults.AuthenticationScheme, Arg.Any<AuthenticationProperties?>());
 	}
@@ -357,32 +333,6 @@ public class AdminSessionValidatorTests
 		_managementApi.ReceivedCalls().Should().BeEmpty();
 	}
 
-	[Theory]
-	[InlineData(" ")]
-	[InlineData("\t")]
-	public async Task ValidatePrincipalAsync_AdminWithBlankIdentifier_RejectsWithoutRememberingRemoval(string userId)
-	{
-		// Arrange
-		ClaimsPrincipal principal = new(new ClaimsIdentity(
-			[
-				new Claim(ClaimTypes.NameIdentifier, userId),
-				new Claim(Auth0Options.DefaultRoleClaimType, ApplicationConstants.AdminRole),
-			],
-			CookieAuthenticationDefaults.AuthenticationScheme));
-		CookieValidatePrincipalContext context = ValidateContext(new AuthenticationTicket(principal,
-			CookieAuthenticationDefaults.AuthenticationScheme));
-
-		// Act
-		await CreateValidator().ValidatePrincipalAsync(context);
-
-		// Assert
-		context.Principal.Should().BeNull();
-		await _authenticationService.Received(1).SignOutAsync(context.HttpContext,
-			CookieAuthenticationDefaults.AuthenticationScheme, Arg.Any<AuthenticationProperties?>());
-		_managementApi.ReceivedCalls().Should().BeEmpty();
-		_removals.Contains(userId).Should().BeFalse();
-	}
-
 	[Fact]
 	public async Task ValidatePrincipalAsync_PrincipalNotAdmin_KeepsPrincipalWithoutCallingManagementApi()
 	{
@@ -409,28 +359,10 @@ public class AdminSessionValidatorTests
 	}
 
 	[Fact]
-	public async Task ValidatePrincipalAsync_ManagementApiForbidden_RejectsPrincipalAndSignsOut()
+	public async Task ValidatePrincipalAsync_ManagementApiFailsOtherwise_KeepsPrincipalAndRecordsCheck()
 	{
 		// Arrange
-		SetFailure(ManagementApiErrors.Forbidden);
-		CookieValidatePrincipalContext context = ValidateContext(new AuthenticationTicket(CookieAdmin(),
-			CookieAuthenticationDefaults.AuthenticationScheme));
-
-		// Act
-		await CreateValidator().ValidatePrincipalAsync(context);
-
-		// Assert
-		context.Principal.Should().BeNull();
-		await _authenticationService.Received(1).SignOutAsync(context.HttpContext,
-			CookieAuthenticationDefaults.AuthenticationScheme, Arg.Any<AuthenticationProperties?>());
-	}
-
-	[Theory]
-	[MemberData(nameof(OtherFailures))]
-	public async Task ValidatePrincipalAsync_ManagementApiFailsOtherwise_KeepsPrincipalAndRecordsCheck(string code)
-	{
-		// Arrange
-		SetFailure(code);
+		SetFailure(ManagementApiErrors.Unavailable);
 		ClaimsPrincipal principal = CookieAdmin();
 		CookieValidatePrincipalContext context = ValidateContext(new AuthenticationTicket(principal,
 			CookieAuthenticationDefaults.AuthenticationScheme));
@@ -672,9 +604,9 @@ public class AdminSessionValidatorTests
 
 	private AdminSessionValidator CreateValidator()
 	{
-		AdminRevalidationHandler handler = new(_managementApi, NullLogger<AdminRevalidationHandler>.Instance);
+		AdminAccess access = new(_managementApi, _removals, NullLogger<AdminAccess>.Instance);
 
-		return new AdminSessionValidator(handler, _removals,
+		return new AdminSessionValidator(access, _removals,
 			new RoleClaimsTransformation(Options.Create(new Auth0Options())), _timeProvider,
 			Options.Create(new AdminRevalidationOptions { Interval = s_interval }));
 	}

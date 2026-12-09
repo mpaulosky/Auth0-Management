@@ -58,6 +58,7 @@ public class UsersPageRoleChangeTests : BunitContext
 		Services.AddScoped<AssignRoleHandler>();
 		Services.AddScoped<RemoveRoleHandler>();
 		Services.AddSingleton(new AdminRemovals(TimeProvider.System));
+		Services.AddScoped<AdminAccess>();
 		AddAuthorization()
 			.SetAuthorized(s_admin.Name!)
 			.SetRoles(ApplicationConstants.AdminRole)

@@ -13,10 +13,10 @@ namespace UI.Components.Features.Users;
 
 /// <summary>
 ///   When each User's Admin access was last found removed, so a cookie session that signed in at or before that removal
-///   ends at once on its next request, without another Management API call. Revalidation records a removal when the
-///   Admin Role is no longer theirs in the Tenant or the check failed with <c>ManagementApi.Forbidden</c>; the caller
-///   check of a Role change records one when the Tenant no longer assigns them the Admin Role, no longer has them, or
-///   the lookup of their Roles failed with <c>ManagementApi.Forbidden</c>.
+///   ends at once on its next request, without another Management API call. <see cref="AdminAccess" /> is what records
+///   a removal, for revalidation and for the caller check of a Role change alike: when the Tenant no longer assigns
+///   the User the Admin Role, no longer has them, or the lookup of their Roles failed with
+///   <c>ManagementApi.Forbidden</c>.
 /// </summary>
 /// <remarks>
 ///   A deliberate app-wide singleton: an open circuit's revalidation, the request-time check and a Role change's
@@ -31,9 +31,9 @@ public sealed class AdminRemovals(TimeProvider timeProvider)
 	private readonly ConcurrentDictionary<string, DateTimeOffset> _removedAt = new(StringComparer.Ordinal);
 
 	/// <summary>
-	///   Remembers that revalidation, or the caller check of a Role change, found the User's Admin access removed now,
-	///   or its lookup of their Roles failed with <c>ManagementApi.Forbidden</c>, keeping the later of this and any
-	///   earlier removal.
+	///   Remembers that <see cref="AdminAccess" />, revalidating or checking the caller of a Role change, found the
+	///   User's Admin access removed now, or its lookup of their Roles failed with <c>ManagementApi.Forbidden</c>,
+	///   keeping the later of this and any earlier removal.
 	/// </summary>
 	/// <param name="userId">The User's identifier.</param>
 	public void Remember(string userId)
