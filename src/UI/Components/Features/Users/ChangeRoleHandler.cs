@@ -105,6 +105,8 @@ public sealed class ChangeRoleHandler(IManagementApi managementApi, IValidator<C
 					.AssignRoleAsync(command.UserId, command.RoleId, cancellationToken).ConfigureAwait(false),
 				RoleChange.Remove => await managementApi
 					.RemoveRoleAsync(command.UserId, command.RoleId, cancellationToken).ConfigureAwait(false),
+				// Only here because a switch over an enum must be exhaustive: the up-front Enum.IsDefined check has
+				// already rejected an undefined Role change, before any Management API call, so this arm never runs.
 				_ => throw new ArgumentOutOfRangeException(nameof(command), command.Change,
 					"The Role change isn't defined."),
 			};
