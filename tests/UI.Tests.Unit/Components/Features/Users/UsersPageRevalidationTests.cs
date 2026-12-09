@@ -8,6 +8,7 @@
 // =============================================
 
 using System.Diagnostics.CodeAnalysis;
+using System.Security.Claims;
 
 using Bunit.TestDoubles;
 
@@ -29,7 +30,16 @@ namespace UI.Tests.Unit.Components.Features.Users;
 /// </summary>
 public class UsersPageRevalidationTests : BunitContext
 {
-	private readonly InMemoryTenant _tenant = new();
+	private static readonly UserSummary s_admin = new("auth0|ada", "Ada Lovelace", "ada@example.com");
+	private static readonly UserSummary s_grace = new("auth0|grace", "Grace Hopper", "grace@example.com");
+
+	private static readonly RoleSummary s_adminRole = new("rol_admin", ApplicationConstants.AdminRole);
+
+	// The signed-in Admin holds the Admin Role through the Tenant's memberships, which the handlers confirm.
+	private readonly InMemoryTenant _tenant = new InMemoryTenant()
+		.AddUser(s_admin)
+		.AddRole(s_adminRole)
+		.AddMember(s_adminRole.Id, s_admin.Id);
 
 	private readonly BunitAuthorizationContext _authorization;
 
@@ -46,7 +56,10 @@ public class UsersPageRevalidationTests : BunitContext
 		Services.AddSingleton(new AdminRemovals(TimeProvider.System));
 		Services.AddScoped<AdminAccess>();
 		_authorization = AddAuthorization();
-		_authorization.SetAuthorized("Ada Lovelace").SetRoles(ApplicationConstants.AdminRole);
+		_authorization
+			.SetAuthorized(s_admin.Name!)
+			.SetRoles(ApplicationConstants.AdminRole)
+			.SetClaims(new Claim(ClaimTypes.NameIdentifier, s_admin.Id));
 
 		// The renderer comes last: bUnit takes no more services once it's resolved.
 		SetRendererInfo(new RendererInfo("Server", isInteractive: true));
@@ -69,16 +82,17 @@ public class UsersPageRevalidationTests : BunitContext
 	public void AuthenticationStateChanged_AdminAccessLost_HidesTheLoadedUsers(LostAdminState newState)
 	{
 		// Arrange
-		_tenant.AddUser(new UserSummary("auth0|grace", "Grace Hopper", "grace@example.com"));
+		_tenant.AddUser(s_grace);
 		IRenderedComponent<UsersPage> cut = Render<UsersPage>();
-		cut.WaitForAssertion(() => cut.FindAll("tbody tr").Should().ContainSingle());
+		cut.WaitForAssertion(() => cut.FindAll("tbody tr").Should().HaveCount(2));
 
 		// Act
 		LoseAdminAccess(newState);
 
 		// Assert
 		cut.WaitForAssertion(() => cut.FindAll("table").Should().BeEmpty());
-		cut.Markup.Should().NotContain("Grace Hopper").And.NotContain("grace@example.com");
+		cut.Markup.Should().NotContain(s_grace.Name!).And.NotContain(s_grace.Email!)
+			.And.NotContain(s_admin.Name!).And.NotContain(s_admin.Email!);
 		cut.Find("[role='alert']").TextContent.Should().Contain("You no longer have Admin access");
 	}
 
@@ -122,15 +136,20 @@ public class UsersPageRevalidationTests : BunitContext
 	public void AuthenticationStateChanged_StillAdmin_KeepsTheUsers()
 	{
 		// Arrange
-		_tenant.AddUser(new UserSummary("auth0|grace", "Grace Hopper", "grace@example.com"));
+		_tenant.AddUser(s_grace);
 		IRenderedComponent<UsersPage> cut = Render<UsersPage>();
-		cut.WaitForAssertion(() => cut.FindAll("tbody tr").Should().ContainSingle());
+		cut.WaitForAssertion(() => cut.FindAll("tbody tr").Should().HaveCount(2));
 
 		// Act
-		_authorization.SetAuthorized("Ada Lovelace").SetRoles(ApplicationConstants.AdminRole);
+		_authorization
+			.SetAuthorized(s_admin.Name!)
+			.SetRoles(ApplicationConstants.AdminRole)
+			.SetClaims(new Claim(ClaimTypes.NameIdentifier, s_admin.Id));
 
 		// Assert
-		cut.FindAll("tbody tr").Should().ContainSingle();
+		cut.FindAll("tbody tr").Should().HaveCount(2)
+			.And.ContainSingle(row => row.TextContent.Contains(s_admin.Email!, StringComparison.Ordinal))
+			.And.ContainSingle(row => row.TextContent.Contains(s_grace.Email!, StringComparison.Ordinal));
 		cut.FindAll("[role='alert']").Should().BeEmpty();
 	}
 
@@ -143,7 +162,10 @@ public class UsersPageRevalidationTests : BunitContext
 
 				break;
 			case LostAdminState.SignedInWithoutAdminRole:
-				_authorization.SetAuthorized("Ada Lovelace").SetRoles("Viewer");
+				_authorization
+					.SetAuthorized(s_admin.Name!)
+					.SetRoles("Viewer")
+					.SetClaims(new Claim(ClaimTypes.NameIdentifier, s_admin.Id));
 
 				break;
 			default:

@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.103](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.103) | 2026-12-09 | test(users): Put the signed-in Admin in the Admin Role in UsersPageRevalidationTests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-441-test-users-put-the-signed-in-admin-in-the-admin-role-in-userspagerevalidationtests.md) |
 | [v0.1.102](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.102) | 2026-12-09 | test(users): Give FixedErrors its own file and one source for its messages | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-436-test-users-give-fixederrors-its-own-file-and-one-source-for-its-messages.md) |
 | [v0.1.101](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.101) | 2026-12-09 | refactor(users): Explain each part of the Admin session policy in one summary | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-435-refactor-users-explain-each-part-of-the-admin-session-policy-in-one-summary.md) |
 | [v0.1.100](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.100) | 2026-12-09 | test(users): Move the Admin session unit tests onto the in-memory Tenant | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-431-test-users-move-the-admin-session-unit-tests-onto-the-in-memory-tenant.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.96](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.96) | 2026-12-09 | refactor(users): Say why ChangeRoleHandler's write switch has a default arm | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-419-refactor-users-say-why-changerolehandler-s-write-switch-has-a-default-arm.md) |
 | [v0.1.95](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.95) | 2026-12-09 | docs(rules): Use ChangeRoleCommand as the architecture rule's example | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-412-docs-rules-use-changerolecommand-as-the-architecture-rule-s-example.md) |
 | [v0.1.94](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.94) | 2026-12-09 | test(users): Share one in-memory Tenant fake between Preview and the tests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-413-test-users-share-one-in-memory-tenant-fake-between-preview-and-the-tests.md) |
-| [v0.1.93](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.93) | 2026-12-09 | chore(workshop): Write the Workshop's pull request bodies with the /pr template | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-410-chore-workshop-write-the-workshop-s-pull-request-bodies-with-the-pr-template.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
