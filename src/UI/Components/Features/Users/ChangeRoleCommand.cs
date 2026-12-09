@@ -1,6 +1,6 @@
 // ============================================
 // Copyright (c) 2026. All rights reserved.
-// File Name :     AssignRoleCommand.cs
+// File Name :     ChangeRoleCommand.cs
 // Company :       mpaulosky
 // Author :        Teqslamer
 // Solution Name : Blazor-Server
@@ -10,8 +10,9 @@
 namespace UI.Components.Features.Users;
 
 /// <summary>
-///   Asks to assign a Role to a User.
+///   Asks to assign a Role to a User or to remove it from them.
 /// </summary>
 /// <param name="UserId">The User's Auth0 identifier, such as <c>auth0|123</c>.</param>
 /// <param name="RoleId">The Role's Auth0 identifier, such as <c>rol_123</c>.</param>
-public sealed record AssignRoleCommand(string UserId, string RoleId);
+/// <param name="Change">Whether the Role is assigned or removed.</param>
+public sealed record ChangeRoleCommand(string UserId, string RoleId, RoleChange Change);

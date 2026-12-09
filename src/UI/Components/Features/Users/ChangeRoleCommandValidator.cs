@@ -1,6 +1,6 @@
 // ============================================
 // Copyright (c) 2026. All rights reserved.
-// File Name :     AssignRoleCommandValidator.cs
+// File Name :     ChangeRoleCommandValidator.cs
 // Company :       mpaulosky
 // Author :        Teqslamer
 // Solution Name : Blazor-Server
@@ -12,14 +12,15 @@ using FluentValidation;
 namespace UI.Components.Features.Users;
 
 /// <summary>
-///   Validates that a <see cref="AssignRoleCommand" /> names the User and the Role, to assign a Role to a User.
+///   Validates that a <see cref="ChangeRoleCommand" /> names the User and the Role, to assign a Role to a User or to
+///   remove it from them.
 /// </summary>
-public sealed class AssignRoleCommandValidator : AbstractValidator<AssignRoleCommand>
+public sealed class ChangeRoleCommandValidator : AbstractValidator<ChangeRoleCommand>
 {
 	/// <summary>
-	///   Initializes a new instance of <see cref="AssignRoleCommandValidator" />.
+	///   Initializes a new instance of <see cref="ChangeRoleCommandValidator" />.
 	/// </summary>
-	public AssignRoleCommandValidator()
+	public ChangeRoleCommandValidator()
 	{
 		RuleFor(command => command.UserId)
 			.Must(id => !string.IsNullOrWhiteSpace(id))

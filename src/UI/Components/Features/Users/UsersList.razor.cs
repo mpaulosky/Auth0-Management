@@ -45,7 +45,7 @@ public sealed partial class UsersList
 
 	private IReadOnlyList<RoleSummary> _roles = [];
 
-	// The signed-in Admin, passed to the Role change handlers; anonymous until the authentication state is read.
+	// The signed-in Admin, passed to the Role change handler; anonymous until the authentication state is read.
 	private ClaimsPrincipal _admin = new(new ClaimsIdentity());
 
 	private bool _changing;
@@ -148,11 +148,8 @@ public sealed partial class UsersList
 		_reloadFailed = false;
 		try
 		{
-			Result result = holds
-				? await RemoveHandler.HandleAsync(new RemoveRoleCommand(user.Id, role.Id), _admin, _loading.Token)
-					.ConfigureAwait(true)
-				: await AssignHandler.HandleAsync(new AssignRoleCommand(user.Id, role.Id), _admin, _loading.Token)
-					.ConfigureAwait(true);
+			ChangeRoleCommand command = new(user.Id, role.Id, holds ? RoleChange.Remove : RoleChange.Assign);
+			Result result = await ChangeHandler.HandleAsync(command, _admin, _loading.Token).ConfigureAwait(true);
 			// The page was left or Admin access ended while the change ran, and the handler finished anyway. After Dispose
 			// the token source is gone, so there's no reload; IsCancellationRequested is still safe to read.
 			if (_adminAccessLost || _loading.IsCancellationRequested)

@@ -29,20 +29,20 @@ namespace UI.Components.Features.Users;
 ///   been found. It also ends when the caller check of a Role change (assigning or removing a Role) fails its lookup of
 ///   the Admin's Roles with <c>ManagementApi.Forbidden</c>. <see cref="AdminAccess" /> makes both checks and records
 ///   each removal it finds in <see cref="AdminRemovals" />, so the cookie session ends on its next request, while an
-///   open circuit still ends at its next revalidation check. A cookie session counts as signed in when Auth0 issued its ID token, so a sign-in issued before a found removal is
-///   refused at once, as far as Auth0's clock agrees with the server's. The sign-out request skips the check, so it can
-///   still end the Admin's sessions.
+///   open circuit still ends at its next revalidation check. A cookie session counts as signed in when Auth0 issued its
+///   ID token, so a sign-in issued before a found removal is refused at once, as far as Auth0's clock agrees with the
+///   server's. The sign-out request skips the check, so it can still end the Admin's sessions.
 /// </summary>
 public static class UsersFeature
 {
 	/// <summary>
 	///   Adds the Users feature's options, its HTTP client, the <see cref="IManagementApi" /> singleton, the
 	///   <see cref="UsersAndRolesCache" /> singleton, which keeps the Users page's list for every Admin and circuit and
-	///   which the Admin checks never read, the scoped <see cref="GetUsersHandler" />, <see cref="AssignRoleHandler" />
-	///   and <see cref="RemoveRoleHandler" />, the singleton validators of <see cref="AssignRoleCommand" /> and
-	///   <see cref="RemoveRoleCommand" />, the scoped <see cref="AdminAccess" />, which decides for the Role change
-	///   handlers and the Admin revalidation alike whether an Admin keeps their access and records each removal it finds
-	///   in the <see cref="AdminRemovals" /> singleton, and the Admin revalidation: its options,
+	///   which the Admin checks never read, the scoped <see cref="GetUsersHandler" /> and
+	///   <see cref="ChangeRoleHandler" />, the singleton validator of <see cref="ChangeRoleCommand" />, the scoped
+	///   <see cref="AdminAccess" />, which decides for the Role change handler and the Admin revalidation alike whether
+	///   an Admin keeps their access and records each removal it finds in the <see cref="AdminRemovals" /> singleton,
+	///   and the Admin revalidation: its options,
 	///   <see cref="AdminRevalidatingAuthenticationStateProvider" /> as the <see cref="AuthenticationStateProvider" />
 	///   for open circuits, and the scoped <see cref="AdminSessionValidator" />,
 	///   run from the cookie scheme's events for each request but the sign-out request, which skips the check, and from
@@ -76,12 +76,10 @@ public static class UsersFeature
 		// A singleton, so every circuit and every Admin shares the one list it keeps.
 		services.AddSingleton<UsersAndRolesCache>();
 		services.AddScoped<GetUsersHandler>();
-		services.AddSingleton<IValidator<AssignRoleCommand>, AssignRoleCommandValidator>();
-		services.AddSingleton<IValidator<RemoveRoleCommand>, RemoveRoleCommandValidator>();
-		services.AddScoped<AssignRoleHandler>();
-		services.AddScoped<RemoveRoleHandler>();
+		services.AddSingleton<IValidator<ChangeRoleCommand>, ChangeRoleCommandValidator>();
+		services.AddScoped<ChangeRoleHandler>();
 
-		// Scoped, like the Role change handlers and the revalidation checks that ask it.
+		// Scoped, like the Role change handler and the revalidation checks that ask it.
 		services.AddScoped<AdminAccess>();
 
 		services.AddOptions<AdminRevalidationOptions>()
