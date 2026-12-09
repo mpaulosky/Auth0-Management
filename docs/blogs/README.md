@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-09 | [test(users): Move the Role change and Users page unit tests onto the in-memory Tenant](2026-12-09-pr-424-test-users-move-the-role-change-and-users-page-unit-tests-onto-the-in-memory-tenant.md) | release,automation |
 | 2026-12-09 | [test(users): Assert the token-failure test's Result before its Failure](2026-12-09-pr-420-test-users-assert-the-token-failure-test-s-result-before-its-failure.md) | release,automation |
 | 2026-12-09 | [refactor(users): Say why ChangeRoleHandler's write switch has a default arm](2026-12-09-pr-419-refactor-users-say-why-changerolehandler-s-write-switch-has-a-default-arm.md) | release,automation |
 | 2026-12-09 | [docs(rules): Use ChangeRoleCommand as the architecture rule's example](2026-12-09-pr-412-docs-rules-use-changerolecommand-as-the-architecture-rule-s-example.md) | release,automation |
