@@ -15,6 +15,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="../../src/UI/UI.csproj" />
+		<ProjectReference Include="../UI.InMemory/UI.InMemory.csproj" />
 	</ItemGroup>
 
 	<!-- The preview never reads the developer's user secrets. -->

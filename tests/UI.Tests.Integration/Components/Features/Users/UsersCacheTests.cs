@@ -17,6 +17,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 
 using UI.Components.Features.Users;
+using UI.InMemory;
 using UI.Tests.Integration.Fixtures;
 
 namespace UI.Tests.Integration.Components.Features.Users;
@@ -44,9 +45,12 @@ public class UsersCacheTests : IClassFixture<UiWebApplicationFactory>
 	public async Task AdminCheck_UsersCacheWarm_ReadsTenant(string check)
 	{
 		// Arrange
-		RecordingManagementApi managementApi = new();
+		InMemoryTenant tenant = new InMemoryTenant()
+			.AddUser(new UserSummary(CallerId, "The Caller", "caller@example.com"))
+			.AddRole(new RoleSummary(AdminRoleId, ApplicationConstants.AdminRole))
+			.AddMember(AdminRoleId, CallerId);
 		await using WebApplicationFactory<Program> factory = _factory.WithWebHostBuilder(builder =>
-			builder.ConfigureTestServices(services => services.AddSingleton<IManagementApi>(managementApi)));
+			builder.ConfigureTestServices(services => services.AddSingleton<IManagementApi>(tenant)));
 		await using (AsyncServiceScope warming = factory.Services.CreateAsyncScope())
 		{
 			GetUsersHandler getUsers = warming.ServiceProvider.GetRequiredService<GetUsersHandler>();
@@ -57,7 +61,10 @@ public class UsersCacheTests : IClassFixture<UiWebApplicationFactory>
 				.Which.Roles.Should().Equal([ApplicationConstants.AdminRole], "the cache still lists the caller as an Admin");
 		}
 
-		managementApi.UsersLoads.Should().Be(1, "the second read came from the warm cache");
+		tenant.Calls.Count(call => call.Call == ManagementApiCall.ListUsers).Should()
+			.Be(1, "the second read came from the warm cache");
+		// In the Tenant only, so the warm cache still lists the caller as an Admin.
+		tenant.RemoveMember(AdminRoleId, CallerId);
 		ClaimsPrincipal caller = new(new ClaimsIdentity(
 			[new Claim(ClaimTypes.NameIdentifier, CallerId), new Claim(ClaimTypes.Role, ApplicationConstants.AdminRole)],
 			"Test"));
@@ -77,8 +84,10 @@ public class UsersCacheTests : IClassFixture<UiWebApplicationFactory>
 		};
 
 		// Assert
-		managementApi.CallerRoleLookups.Should().Be(1);
-		managementApi.RoleChanges.Should().Be(0);
+		tenant.Calls.Should().ContainSingle(call =>
+			call.Call == ManagementApiCall.ListUserRoles && call.UserId == CallerId);
+		tenant.Calls.Should().NotContain(call =>
+			call.Call == ManagementApiCall.AssignRole || call.Call == ManagementApiCall.RemoveRole);
 		if (outcome is Result result)
 		{
 			result.Error.Should().Be(
@@ -87,69 +96,6 @@ public class UsersCacheTests : IClassFixture<UiWebApplicationFactory>
 		else
 		{
 			outcome.Should().Be(false);
-		}
-	}
-
-	// This project has no mocking library, so the substitute is written by hand: the Users list shows the caller in
-	// the Admin Role, but the caller's own Roles in the Tenant no longer include it.
-	private sealed class RecordingManagementApi : IManagementApi
-	{
-		private static readonly UserSummary s_caller = new(CallerId, "The Caller", "caller@example.com");
-
-		private int _usersLoads;
-
-		private int _callerRoleLookups;
-
-		private int _roleChanges;
-
-		public int UsersLoads => Volatile.Read(ref _usersLoads);
-
-		public int CallerRoleLookups => Volatile.Read(ref _callerRoleLookups);
-
-		public int RoleChanges => Volatile.Read(ref _roleChanges);
-
-		public Task<Result<IReadOnlyList<UserSummary>>> ListUsersAsync(CancellationToken cancellationToken)
-		{
-			Interlocked.Increment(ref _usersLoads);
-
-			return Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>([s_caller]));
-		}
-
-		public Task<Result<IReadOnlyList<RoleSummary>>> ListRolesAsync(CancellationToken cancellationToken)
-		{
-			return Task.FromResult(Result.Ok<IReadOnlyList<RoleSummary>>(
-				[new RoleSummary(AdminRoleId, ApplicationConstants.AdminRole)]));
-		}
-
-		public Task<Result<IReadOnlyList<UserSummary>>> ListRoleMembersAsync(string roleId,
-			CancellationToken cancellationToken)
-		{
-			return Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>([s_caller]));
-		}
-
-		public Task<Result<IReadOnlyList<RoleSummary>>> ListUserRolesAsync(string userId,
-			CancellationToken cancellationToken)
-		{
-			if (userId == CallerId)
-			{
-				Interlocked.Increment(ref _callerRoleLookups);
-			}
-
-			return Task.FromResult(Result.Ok<IReadOnlyList<RoleSummary>>([]));
-		}
-
-		public Task<Result> AssignRoleAsync(string userId, string roleId, CancellationToken cancellationToken)
-		{
-			Interlocked.Increment(ref _roleChanges);
-
-			return Task.FromResult(Result.Ok());
-		}
-
-		public Task<Result> RemoveRoleAsync(string userId, string roleId, CancellationToken cancellationToken)
-		{
-			Interlocked.Increment(ref _roleChanges);
-
-			return Task.FromResult(Result.Ok());
 		}
 	}
 }

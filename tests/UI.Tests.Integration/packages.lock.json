@@ -487,11 +487,18 @@
           "ServiceDefaults": "[1.0.0, )"
         }
       },
+      "ui.inmemory": {
+        "type": "Project",
+        "dependencies": {
+          "UI": "[1.0.0, )"
+        }
+      },
       "ui.preview": {
         "type": "Project",
         "dependencies": {
           "Microsoft.AspNetCore.Mvc.Testing": "[11.0.0, )",
-          "UI": "[1.0.0, )"
+          "UI": "[1.0.0, )",
+          "UI.InMemory": "[1.0.0, )"
         }
       },
       "Auth0.AspNetCore.Authentication": {

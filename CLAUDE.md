@@ -81,7 +81,8 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
   Chromium), pointed at the job's app on its UX port; the UI reviewer reads `shoot.cs`'s screenshots.
 - Both browser reviews run `preview/UI.Preview`, not the app: the app with a made-up Admin and made-up Users, so Admin
   pages show without an Auth0 Tenant. It signs in whoever asks, so it listens only on loopback and nothing publishes it.
-  A new `IManagementApi` member needs a made-up answer in `PreviewManagementApi`.
+  Preview and the integration tests share one in-memory Tenant, `InMemoryTenant` (`preview/UI.InMemory`), so a new
+  `IManagementApi` member needs an answer there.
 - `.claude/skills/workshop/SKILL.md` is the orchestrator. Only a person starts it (`disable-model-invocation`): it
   spawns the agents, runs the scripts and saves the agents' answers, and never edits code or `job.json` itself.
 - `UI.Tests.E2E` starts the app through the AppHost and drives Chromium in Playwright's Docker image
