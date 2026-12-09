@@ -12,6 +12,7 @@ using Domain.Abstractions;
 using Microsoft.Extensions.Logging.Abstractions;
 
 using UI.Components.Features.Users;
+using UI.InMemory;
 
 using TestContext = Xunit.TestContext;
 
@@ -19,9 +20,8 @@ namespace UI.Tests.Unit.Components.Features.Users;
 
 public class GetUsersHandlerTests
 {
-	private const string Auth0Message = "a failure message from the boundary";
-
 	private readonly IManagementApi _managementApi = Substitute.For<IManagementApi>();
+	private readonly InMemoryTenant _tenant = new();
 
 	public static TheoryData<string, string> BoundaryFailures
 	{
@@ -48,15 +48,15 @@ public class GetUsersHandlerTests
 		UserSummary ada = new("auth0|ada", "Ada Lovelace", "ada@example.com");
 		UserSummary grace = new("auth0|grace", "Grace Hopper", "grace@example.com");
 		UserSummary alan = new("auth0|alan", null, null);
-		SetUsers(ada, grace, alan);
-		SetRoles(new RoleSummary("rol_viewer", "Viewer"), new RoleSummary("rol_admin", "Admin"),
-			new RoleSummary("rol_editor", "Editor"));
-		SetMembers("rol_viewer", ada, grace);
-		SetMembers("rol_admin", ada);
-		SetMembers("rol_editor", ada);
+		_tenant.AddUser(ada).AddUser(grace).AddUser(alan)
+			.AddRole(new RoleSummary("rol_viewer", "Viewer")).AddRole(new RoleSummary("rol_admin", "Admin"))
+			.AddRole(new RoleSummary("rol_editor", "Editor"))
+			.AddMember("rol_viewer", ada.Id).AddMember("rol_viewer", grace.Id)
+			.AddMember("rol_admin", ada.Id)
+			.AddMember("rol_editor", ada.Id);
 
 		// Act
-		Result<UsersAndRoles> result = await CreateHandler()
+		Result<UsersAndRoles> result = await CreateHandler(_tenant)
 			.HandleAsync(new GetUsersQuery(), TestContext.Current.CancellationToken);
 
 		// Assert
@@ -81,15 +81,15 @@ public class GetUsersHandlerTests
 	{
 		// Arrange
 		UserSummary ada = new("auth0|ada", "Ada Lovelace", "ada@example.com");
-		SetUsers(ada);
-		SetRoles(new RoleSummary("rol_beta", "beta"), new RoleSummary("rol_alpha", "Alpha"),
-			new RoleSummary("rol_zeta", "Zeta"));
-		SetMembers("rol_beta", ada);
-		SetMembers("rol_alpha", ada);
-		SetMembers("rol_zeta", ada);
+		_tenant.AddUser(ada)
+			.AddRole(new RoleSummary("rol_beta", "beta")).AddRole(new RoleSummary("rol_alpha", "Alpha"))
+			.AddRole(new RoleSummary("rol_zeta", "Zeta"))
+			.AddMember("rol_beta", ada.Id)
+			.AddMember("rol_alpha", ada.Id)
+			.AddMember("rol_zeta", ada.Id);
 
 		// Act
-		Result<UsersAndRoles> result = await CreateHandler()
+		Result<UsersAndRoles> result = await CreateHandler(_tenant)
 			.HandleAsync(new GetUsersQuery(), TestContext.Current.CancellationToken);
 
 		// Assert
@@ -104,24 +104,34 @@ public class GetUsersHandlerTests
 		// Arrange
 		UserSummary[] users =
 			[.. Enumerable.Range(1, 10).Select(i => new UserSummary($"auth0|{i}", $"User {i}", $"user{i}@example.com"))];
-		SetUsers(users);
-		SetRoles(new RoleSummary("rol_a", "A"), new RoleSummary("rol_b", "B"), new RoleSummary("rol_c", "C"));
-		SetMembers("rol_a", users);
-		SetMembers("rol_b", users[0]);
-		SetMembers("rol_c");
+		foreach (UserSummary user in users)
+		{
+			_tenant.AddUser(user);
+		}
+
+		_tenant.AddRole(new RoleSummary("rol_a", "A")).AddRole(new RoleSummary("rol_b", "B"))
+			.AddRole(new RoleSummary("rol_c", "C"));
+		foreach (UserSummary user in users)
+		{
+			_tenant.AddMember("rol_a", user.Id);
+		}
+
+		_tenant.AddMember("rol_b", users[0].Id);
 
 		// Act
-		Result<UsersAndRoles> result = await CreateHandler()
+		Result<UsersAndRoles> result = await CreateHandler(_tenant)
 			.HandleAsync(new GetUsersQuery(), TestContext.Current.CancellationToken);
 
 		// Assert
 		result.Success.Should().BeTrue();
-		await _managementApi.Received(1).ListUsersAsync(Arg.Any<CancellationToken>());
-		await _managementApi.Received(1).ListRolesAsync(Arg.Any<CancellationToken>());
-		await _managementApi.Received(3).ListRoleMembersAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
-		await _managementApi.Received(1).ListRoleMembersAsync("rol_a", Arg.Any<CancellationToken>());
-		await _managementApi.Received(1).ListRoleMembersAsync("rol_b", Arg.Any<CancellationToken>());
-		await _managementApi.Received(1).ListRoleMembersAsync("rol_c", Arg.Any<CancellationToken>());
+		_tenant.Calls.Should().BeEquivalentTo(
+		[
+			new RecordedCall(ManagementApiCall.ListUsers),
+			new RecordedCall(ManagementApiCall.ListRoles),
+			new RecordedCall(ManagementApiCall.ListRoleMembers, RoleId: "rol_a"),
+			new RecordedCall(ManagementApiCall.ListRoleMembers, RoleId: "rol_b"),
+			new RecordedCall(ManagementApiCall.ListRoleMembers, RoleId: "rol_c"),
+		]);
 	}
 
 	[Fact]
@@ -150,16 +160,15 @@ public class GetUsersHandlerTests
 	{
 		// Arrange
 		UserSummary ada = new("auth0|ada", "Ada Lovelace", "ada@example.com");
-		SetUsers(ada);
-		SetRoles(new RoleSummary("rol_beta", "beta"), new RoleSummary("rol_zeta", "Zeta"),
-			new RoleSummary("rol_alpha", "Alpha"), new RoleSummary("rol_unused", "Unused"));
-		SetMembers("rol_beta", ada);
-		SetMembers("rol_zeta", ada);
-		SetMembers("rol_alpha", ada);
-		SetMembers("rol_unused");
+		_tenant.AddUser(ada)
+			.AddRole(new RoleSummary("rol_beta", "beta")).AddRole(new RoleSummary("rol_zeta", "Zeta"))
+			.AddRole(new RoleSummary("rol_alpha", "Alpha")).AddRole(new RoleSummary("rol_unused", "Unused"))
+			.AddMember("rol_beta", ada.Id)
+			.AddMember("rol_zeta", ada.Id)
+			.AddMember("rol_alpha", ada.Id);
 
 		// Act
-		Result<UsersAndRoles> result = await CreateHandler()
+		Result<UsersAndRoles> result = await CreateHandler(_tenant)
 			.HandleAsync(new GetUsersQuery(), TestContext.Current.CancellationToken);
 
 		// Assert
@@ -169,7 +178,6 @@ public class GetUsersHandlerTests
 			new RoleSummary("rol_unused", "Unused"),
 			new RoleSummary("rol_zeta", "Zeta"),
 			new RoleSummary("rol_beta", "beta"));
-		await _managementApi.Received(1).ListRolesAsync(Arg.Any<CancellationToken>());
 	}
 
 	[Theory]
@@ -178,34 +186,25 @@ public class GetUsersHandlerTests
 	{
 		// Arrange
 		UserSummary ada = new("auth0|ada", "Ada Lovelace", "ada@example.com");
-		SetUsers(ada);
-		SetRoles(new RoleSummary("rol_admin", "Admin"), new RoleSummary("rol_editor", "Editor"));
-		SetMembers("rol_admin", ada);
-		SetMembers("rol_editor", ada);
-		switch (failingCall)
+		_tenant.AddUser(ada)
+			.AddRole(new RoleSummary("rol_admin", "Admin")).AddRole(new RoleSummary("rol_editor", "Editor"))
+			.AddMember("rol_admin", ada.Id)
+			.AddMember("rol_editor", ada.Id);
+		_tenant.Fail(failingCall switch
 		{
-			case "users":
-				_managementApi.ListUsersAsync(Arg.Any<CancellationToken>())
-					.Returns(Result.Fail<IReadOnlyList<UserSummary>>(code, Auth0Message));
-				break;
-			case "roles":
-				_managementApi.ListRolesAsync(Arg.Any<CancellationToken>())
-					.Returns(Result.Fail<IReadOnlyList<RoleSummary>>(code, Auth0Message));
-				break;
-			default:
-				_managementApi.ListRoleMembersAsync("rol_editor", Arg.Any<CancellationToken>())
-					.Returns(Result.Fail<IReadOnlyList<UserSummary>>(code, Auth0Message));
-				break;
-		}
+			"users" => ManagementApiCall.ListUsers,
+			"roles" => ManagementApiCall.ListRoles,
+			_ => ManagementApiCall.ListRoleMembers,
+		}, code);
 
 		// Act
-		Result<UsersAndRoles> result = await CreateHandler()
+		Result<UsersAndRoles> result = await CreateHandler(_tenant)
 			.HandleAsync(new GetUsersQuery(), TestContext.Current.CancellationToken);
 
 		// Assert
 		result.Failure.Should().BeTrue();
 		result.Value.Should().BeNull();
-		result.Error.Should().Be(new ResultError(code, Auth0Message));
+		result.Error.Should().Be(FixedErrors.For(code));
 	}
 
 	[Fact]
@@ -213,12 +212,13 @@ public class GetUsersHandlerTests
 	{
 		// Arrange
 		UserSummary ada = new("auth0|ada", "Ada Lovelace", "ada@example.com");
-		SetUsers(ada);
-		SetRoles(new RoleSummary("rol_admin", "Admin"));
-		SetMembers("rol_admin", ada);
+		_tenant.AddUser(ada)
+			.AddRole(new RoleSummary("rol_admin", "Admin"))
+			.AddMember("rol_admin", ada.Id);
 		DateTimeOffset now = new(2026, 12, 7, 9, 0, 0, TimeSpan.Zero);
 		SettableTimeProvider timeProvider = new(now);
-		GetUsersHandler handler = CreateHandler(new UsersAndRolesCache(timeProvider, NullLogger<UsersAndRolesCache>.Instance));
+		GetUsersHandler handler = new(_tenant,
+			new UsersAndRolesCache(timeProvider, NullLogger<UsersAndRolesCache>.Instance));
 		Result<UsersAndRoles> first =
 			await handler.HandleAsync(new GetUsersQuery(), TestContext.Current.CancellationToken);
 		timeProvider.Advance(UsersAndRolesCache.Duration - TimeSpan.FromMilliseconds(1));
@@ -232,9 +232,12 @@ public class GetUsersHandlerTests
 		second.Value.Should().BeEquivalentTo(first.Value);
 		second.Value!.Users.Should().ContainSingle()
 			.Which.Should().BeEquivalentTo(new UserWithRoles("auth0|ada", "Ada Lovelace", "ada@example.com", ["Admin"]));
-		await _managementApi.Received(1).ListUsersAsync(Arg.Any<CancellationToken>());
-		await _managementApi.Received(1).ListRolesAsync(Arg.Any<CancellationToken>());
-		await _managementApi.Received(1).ListRoleMembersAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+		_tenant.Calls.Should().BeEquivalentTo(
+		[
+			new RecordedCall(ManagementApiCall.ListUsers),
+			new RecordedCall(ManagementApiCall.ListRoles),
+			new RecordedCall(ManagementApiCall.ListRoleMembers, RoleId: "rol_admin"),
+		]);
 	}
 
 	private GetUsersHandler CreateHandler()
@@ -242,9 +245,9 @@ public class GetUsersHandlerTests
 		return new GetUsersHandler(_managementApi);
 	}
 
-	private GetUsersHandler CreateHandler(UsersAndRolesCache usersCache)
+	private static GetUsersHandler CreateHandler(InMemoryTenant tenant)
 	{
-		return new GetUsersHandler(_managementApi, usersCache);
+		return new GetUsersHandler(tenant);
 	}
 
 	private void SetUsers(params UserSummary[] users)

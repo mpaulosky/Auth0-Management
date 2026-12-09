@@ -21,12 +21,13 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 
 using UI.Components.Features.Users;
+using UI.InMemory;
 
 namespace UI.Tests.Unit.Components.Features.Users;
 
 /// <summary>
 ///   Assigning and removing Roles from the Users page, as a signed-in Admin, with the real handlers and validators over
-///   a substitute Management API.
+///   an in-memory Tenant, or a substitute Management API where the Tenant can't stand in.
 /// </summary>
 public class UsersPageRoleChangeTests : BunitContext
 {
@@ -47,11 +48,21 @@ public class UsersPageRoleChangeTests : BunitContext
 
 	private static readonly string[] StripeClassNames = ["bg-accent-50", "dark:bg-accent-950/30"];
 
-	private readonly IManagementApi _managementApi = Substitute.For<IManagementApi>();
+	// The signed-in Admin holds the Admin Role through the Tenant's memberships, which the handlers confirm.
+	private readonly InMemoryTenant _tenant = new InMemoryTenant()
+		.AddUser(s_admin).AddUser(s_grace).AddUser(s_noName).AddUser(s_bare)
+		.AddRole(s_viewer).AddRole(s_adminRole).AddRole(s_editor).AddRole(s_auditor)
+		.AddMember(s_adminRole.Id, s_admin.Id).AddMember(s_adminRole.Id, s_grace.Id)
+		.AddMember(s_editor.Id, s_admin.Id)
+		.AddMember(s_viewer.Id, s_grace.Id);
+
+	// The page's Management API: the Tenant, unless a test points it at its own stub before it renders.
+	private IManagementApi _managementApi;
 
 	public UsersPageRoleChangeTests()
 	{
-		Services.AddSingleton(_managementApi);
+		_managementApi = _tenant;
+		Services.AddSingleton<IManagementApi>(_ => _managementApi);
 		Services.AddScoped<GetUsersHandler>();
 		Services.AddSingleton<IValidator<ChangeRoleCommand>, ChangeRoleCommandValidator>();
 		Services.AddScoped<ChangeRoleHandler>();
@@ -61,22 +72,6 @@ public class UsersPageRoleChangeTests : BunitContext
 			.SetAuthorized(s_admin.Name!)
 			.SetRoles(ApplicationConstants.AdminRole)
 			.SetClaims(new Claim(ClaimTypes.NameIdentifier, s_admin.Id));
-
-		_managementApi.ListUsersAsync(Arg.Any<CancellationToken>())
-			.Returns(Result.Ok<IReadOnlyList<UserSummary>>([s_admin, s_grace, s_noName, s_bare]));
-		_managementApi.ListRolesAsync(Arg.Any<CancellationToken>())
-			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([s_viewer, s_adminRole, s_editor, s_auditor]));
-		SetMembers(s_adminRole, s_admin, s_grace);
-		SetMembers(s_editor, s_admin);
-		SetMembers(s_viewer, s_grace);
-		SetMembers(s_auditor);
-		// The handlers confirm the signed-in Admin still holds the Admin Role in the Tenant.
-		_managementApi.ListUserRolesAsync(s_admin.Id, Arg.Any<CancellationToken>())
-			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([s_adminRole, s_editor]));
-		_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
-			.Returns(Result.Ok());
-		_managementApi.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
-			.Returns(Result.Ok());
 
 		// The renderer comes last: bUnit takes no more services once it's resolved.
 		SetRendererInfo(new RendererInfo("Server", isInteractive: true));
@@ -141,15 +136,6 @@ public class UsersPageRoleChangeTests : BunitContext
 	public async Task ClickRoleButton_ChangeSucceeds_ReloadsListShowingTheChange(string change)
 	{
 		// Arrange
-		if (change == "assign")
-		{
-			SetMembersThen(s_editor, [s_admin], [s_admin, s_grace]);
-		}
-		else
-		{
-			SetMembersThen(s_viewer, [s_grace], []);
-		}
-
 		IRenderedComponent<UsersPage> cut = RenderLoaded();
 		string label = change == "assign" ? "Assign Editor to Grace Hopper" : "Remove Viewer from Grace Hopper";
 
@@ -159,16 +145,7 @@ public class UsersPageRoleChangeTests : BunitContext
 		// Assert
 		string[] expectedBadges = change == "assign" ? ["Admin", "Editor", "Viewer"] : ["Admin"];
 		cut.WaitForAssertion(() => Badges(cut, 1).Should().Equal(expectedBadges));
-		if (change == "assign")
-		{
-			await _managementApi.Received(1).AssignRoleAsync(s_grace.Id, s_editor.Id, Arg.Any<CancellationToken>());
-		}
-		else
-		{
-			await _managementApi.Received(1).RemoveRoleAsync(s_grace.Id, s_viewer.Id, Arg.Any<CancellationToken>());
-		}
-
-		await _managementApi.Received(2).ListUsersAsync(Arg.Any<CancellationToken>());
+		AssertGraceChanged(change);
 		cut.FindAll("[role='alert']").Should().BeEmpty();
 	}
 
@@ -177,8 +154,8 @@ public class UsersPageRoleChangeTests : BunitContext
 	public async Task ClickRoleButton_ChangeSucceedsButReloadFails_KeepsListAndShowsRoleChangedMessage(string change)
 	{
 		// Arrange
-		SetUsersThen(UsersLoaded(), UsersFailed());
 		IRenderedComponent<UsersPage> cut = RenderLoaded();
+		_tenant.Fail(ManagementApiCall.ListUsers, ManagementApiErrors.Unavailable);
 		string label = change == "assign" ? "Assign Editor to Grace Hopper" : "Remove Viewer from Grace Hopper";
 
 		// Act
@@ -188,15 +165,16 @@ public class UsersPageRoleChangeTests : BunitContext
 		cut.WaitForAssertion(() => cut.FindAll("[role='alert']").Should().ContainSingle());
 		cut.Find("[role='alert']").TextContent.Trim().Should().Be(RoleChangedListNotRefreshedMessage);
 		UserRows(cut).Should().HaveCount(4);
-		cut.Markup.Should().NotContain(BoundaryText);
+		cut.Markup.Should().NotContain(ManagementApiErrors.UnavailableMessage);
+		AssertGraceChanged(change);
 	}
 
 	[Fact]
 	public async Task ClickRoleButton_AfterReloadFailedThenChangeAndReloadSucceed_ClearsRoleChangedMessage()
 	{
 		// Arrange
-		SetUsersThen(UsersLoaded(), UsersFailed(), UsersLoaded());
 		IRenderedComponent<UsersPage> cut = RenderLoaded();
+		_tenant.FailOnce(ManagementApiCall.ListUsers, ManagementApiErrors.Unavailable);
 		await cut.Find("button[aria-label='Assign Editor to Grace Hopper']").ClickAsync(new MouseEventArgs());
 		cut.WaitForAssertion(() => cut.Find("[role='alert']").TextContent.Should()
 			.Contain(RoleChangedListNotRefreshedMessage));
@@ -207,7 +185,9 @@ public class UsersPageRoleChangeTests : BunitContext
 		// Assert
 		cut.WaitForAssertion(() => cut.FindAll("[role='alert']").Should().BeEmpty());
 		cut.FindAll("tbody tr").Should().HaveCount(4);
-		await _managementApi.Received(3).ListUsersAsync(Arg.Any<CancellationToken>());
+		_tenant.Memberships.Should().Contain([
+			new Membership(s_editor.Id, s_grace.Id), new Membership(s_auditor.Id, s_grace.Id),
+		]);
 	}
 
 	[Fact]
@@ -271,6 +251,7 @@ public class UsersPageRoleChangeTests : BunitContext
 	public void Render_AssignButton_KeepsOutlineClassesWithDimmedDisabledState(bool changeRuns)
 	{
 		// Arrange
+		_managementApi = StubbedTenant();
 		TaskCompletionSource<Result> pending = new();
 		_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
 			.Returns(pending.Task);
@@ -305,6 +286,7 @@ public class UsersPageRoleChangeTests : BunitContext
 	public void Render_DisabledAssignButton_KeepsUnfilledBackgroundOnHoverInBothThemes()
 	{
 		// Arrange
+		_managementApi = StubbedTenant();
 		TaskCompletionSource<Result> pending = new();
 		_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
 			.Returns(pending.Task);
@@ -329,6 +311,7 @@ public class UsersPageRoleChangeTests : BunitContext
 	public void ClickRoleButton_ChangeFails_ShowsCodeAndFixedMessageAndKeepsList(string code)
 	{
 		// Arrange
+		_managementApi = StubbedTenant();
 		_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
 			.Returns(Result.Fail(code, BoundaryText));
 		IRenderedComponent<UsersPage> cut = RenderLoaded();
@@ -348,6 +331,7 @@ public class UsersPageRoleChangeTests : BunitContext
 	public async Task ClickRoleButton_RemoveLastAdminRoleMember_ShowsLastAdminRemovalMessageAndKeepsList()
 	{
 		// Arrange
+		_managementApi = StubbedTenant();
 		// The page's list shows Grace as an Admin, but by the time the handler looks, she is the Role's only member.
 		SetMembersThen(s_adminRole, [s_admin, s_grace], [s_grace]);
 		IRenderedComponent<UsersPage> cut = RenderLoaded();
@@ -370,6 +354,7 @@ public class UsersPageRoleChangeTests : BunitContext
 	public void ClickRoleButton_WhileChangeRuns_DisablesRoleButtons()
 	{
 		// Arrange
+		_managementApi = StubbedTenant();
 		TaskCompletionSource<Result> pending = new();
 		_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
 			.Returns(pending.Task);
@@ -391,6 +376,7 @@ public class UsersPageRoleChangeTests : BunitContext
 	public async Task ClickRoleButton_AriaDisabledWhileChangeRuns_StartsNoSecondChange()
 	{
 		// Arrange
+		_managementApi = StubbedTenant();
 		TaskCompletionSource<Result> pending = new();
 		_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
 			.Returns(pending.Task);
@@ -418,16 +404,16 @@ public class UsersPageRoleChangeTests : BunitContext
 	{
 		// Arrange
 		IRenderedComponent<UsersPage> cut = RenderLoaded();
-		_managementApi.ClearReceivedCalls();
+		int callsBefore = _tenant.Calls.Count;
 
 		// Act
 		await cut.Find("button[aria-label='Remove Admin from Ada Admin']").ClickAsync(new MouseEventArgs());
 
 		// Assert
-		await _managementApi.DidNotReceive()
-			.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
-		await _managementApi.DidNotReceive().ListUserRolesAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+		_tenant.Calls.Skip(callsBefore).Should().NotContain(call =>
+			call.Call == ManagementApiCall.RemoveRole || call.Call == ManagementApiCall.ListUserRoles);
 		cut.FindAll("[role='alert']").Should().BeEmpty();
+		_tenant.Memberships.Should().Contain(new Membership(s_adminRole.Id, s_admin.Id));
 	}
 
 	[Theory]
@@ -435,17 +421,8 @@ public class UsersPageRoleChangeTests : BunitContext
 	public async Task ClickRoleButton_ChangeOrReloadFails_ShowsAlertInRowUnderClickedUser(string outcome)
 	{
 		// Arrange
-		if (outcome == "change fails")
-		{
-			_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
-				.Returns(Result.Fail(ManagementApiErrors.Unavailable, BoundaryText));
-		}
-		else
-		{
-			SetUsersThen(UsersLoaded(), UsersFailed());
-		}
-
 		IRenderedComponent<UsersPage> cut = RenderLoaded();
+		FailAfterLoad(outcome);
 
 		// Act
 		await cut.Find("button[aria-label='Assign Editor to noname@example.com']").ClickAsync(new MouseEventArgs());
@@ -471,17 +448,11 @@ public class UsersPageRoleChangeTests : BunitContext
 	public async Task Render_AlertShownOrNot_StripesUserRowsByTheirPositionInTheList(string alertCase)
 	{
 		// Arrange
-		if (alertCase == "change fails")
-		{
-			_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
-				.Returns(Result.Fail(ManagementApiErrors.Unavailable, BoundaryText));
-		}
-		else if (alertCase == "reload fails")
-		{
-			SetUsersThen(UsersLoaded(), UsersFailed());
-		}
-
 		IRenderedComponent<UsersPage> cut = RenderLoaded();
+		if (alertCase != "no alert")
+		{
+			FailAfterLoad(alertCase);
+		}
 
 		// Act
 		if (alertCase != "no alert")
@@ -508,8 +479,7 @@ public class UsersPageRoleChangeTests : BunitContext
 	public async Task ClickRoleButton_ChangeFails_AlertRowMatchesItsUserRowsStripe(string who, bool striped)
 	{
 		// Arrange
-		_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
-			.Returns(Result.Fail(ManagementApiErrors.Unavailable, BoundaryText));
+		_tenant.Fail(ManagementApiCall.AssignRole, ManagementApiErrors.Unavailable);
 		IRenderedComponent<UsersPage> cut = RenderLoaded();
 
 		// Act
@@ -528,17 +498,8 @@ public class UsersPageRoleChangeTests : BunitContext
 	public async Task ClickRoleButton_ChangeOrReloadFails_KeepsAlertStickyWithinScrollRegionWidth(string outcome)
 	{
 		// Arrange
-		if (outcome == "change fails")
-		{
-			_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
-				.Returns(Result.Fail(ManagementApiErrors.Unavailable, BoundaryText));
-		}
-		else
-		{
-			SetUsersThen(UsersLoaded(), UsersFailed());
-		}
-
 		IRenderedComponent<UsersPage> cut = RenderLoaded();
+		FailAfterLoad(outcome);
 
 		// Act
 		await cut.Find("button[aria-label='Assign Editor to noname@example.com']").ClickAsync(new MouseEventArgs());
@@ -562,6 +523,7 @@ public class UsersPageRoleChangeTests : BunitContext
 	public async Task Dispose_WhileChangeRunsThenChangeSucceeds_StopsWithoutReloadingOrThrowing()
 	{
 		// Arrange
+		_managementApi = StubbedTenant();
 		TaskCompletionSource<Result> pending = new();
 		_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
 			.Returns(pending.Task);
@@ -629,22 +591,33 @@ public class UsersPageRoleChangeTests : BunitContext
 		_ => ManagementApiErrors.UnavailableMessage,
 	};
 
-	private static Result<IReadOnlyList<UserSummary>> UsersLoaded() =>
-		Result.Ok<IReadOnlyList<UserSummary>>([s_admin, s_grace, s_noName, s_bare]);
-
-	private static Result<IReadOnlyList<UserSummary>> UsersFailed() =>
-		Result.Fail<IReadOnlyList<UserSummary>>(ManagementApiErrors.Unavailable, BoundaryText);
-
-	// ListUsersAsync answers each call with the next result in turn, repeating the last.
-	private void SetUsersThen(
-		Result<IReadOnlyList<UserSummary>> first, params Result<IReadOnlyList<UserSummary>>[] then)
+	// A Tenant's answers from a stub, for a test the in-memory Tenant can't stand in for: the same Users, Roles and
+	// memberships, every Role change succeeding unless the test says otherwise.
+	private static IManagementApi StubbedTenant()
 	{
-		_managementApi.ListUsersAsync(Arg.Any<CancellationToken>()).Returns(first, then);
+		IManagementApi managementApi = Substitute.For<IManagementApi>();
+		managementApi.ListUsersAsync(Arg.Any<CancellationToken>())
+			.Returns(Result.Ok<IReadOnlyList<UserSummary>>([s_admin, s_grace, s_noName, s_bare]));
+		managementApi.ListRolesAsync(Arg.Any<CancellationToken>())
+			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([s_viewer, s_adminRole, s_editor, s_auditor]));
+		SetMembers(managementApi, s_adminRole, s_admin, s_grace);
+		SetMembers(managementApi, s_editor, s_admin);
+		SetMembers(managementApi, s_viewer, s_grace);
+		SetMembers(managementApi, s_auditor);
+		// The handlers confirm the signed-in Admin still holds the Admin Role in the Tenant.
+		managementApi.ListUserRolesAsync(s_admin.Id, Arg.Any<CancellationToken>())
+			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([s_adminRole, s_editor]));
+		managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+			.Returns(Result.Ok());
+		managementApi.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+			.Returns(Result.Ok());
+
+		return managementApi;
 	}
 
-	private void SetMembers(RoleSummary role, params UserSummary[] members)
+	private static void SetMembers(IManagementApi managementApi, RoleSummary role, params UserSummary[] members)
 	{
-		_managementApi.ListRoleMembersAsync(role.Id, Arg.Any<CancellationToken>())
+		managementApi.ListRoleMembersAsync(role.Id, Arg.Any<CancellationToken>())
 			.Returns(Result.Ok<IReadOnlyList<UserSummary>>(members));
 	}
 
@@ -652,5 +625,32 @@ public class UsersPageRoleChangeTests : BunitContext
 	{
 		_managementApi.ListRoleMembersAsync(role.Id, Arg.Any<CancellationToken>())
 			.Returns(Result.Ok<IReadOnlyList<UserSummary>>(first), Result.Ok<IReadOnlyList<UserSummary>>(then));
+	}
+
+	// Once the page has loaded, makes the next Role change fail, or the reload after it.
+	private void FailAfterLoad(string outcome)
+	{
+		_tenant.Fail(outcome == "change fails" ? ManagementApiCall.AssignRole : ManagementApiCall.ListUsers,
+			ManagementApiErrors.Unavailable);
+	}
+
+	// Grace gained the Editor Role (assign) or lost the Viewer Role (remove) in the Tenant, and nothing else changed.
+	private void AssertGraceChanged(string change)
+	{
+		List<Membership> expected =
+		[
+			new(s_adminRole.Id, s_admin.Id), new(s_adminRole.Id, s_grace.Id), new(s_editor.Id, s_admin.Id),
+			new(s_viewer.Id, s_grace.Id),
+		];
+		if (change == "assign")
+		{
+			expected.Add(new Membership(s_editor.Id, s_grace.Id));
+		}
+		else
+		{
+			expected.Remove(new Membership(s_viewer.Id, s_grace.Id));
+		}
+
+		_tenant.Memberships.Should().BeEquivalentTo(expected);
 	}
 }

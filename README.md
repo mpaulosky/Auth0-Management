@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.98](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.98) | 2026-12-09 | test(users): Move the Role change and Users page unit tests onto the in-memory Tenant | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-424-test-users-move-the-role-change-and-users-page-unit-tests-onto-the-in-memory-tenant.md) |
 | [v0.1.97](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.97) | 2026-12-09 | test(users): Assert the token-failure test's Result before its Failure | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-420-test-users-assert-the-token-failure-test-s-result-before-its-failure.md) |
 | [v0.1.96](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.96) | 2026-12-09 | refactor(users): Say why ChangeRoleHandler's write switch has a default arm | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-419-refactor-users-say-why-changerolehandler-s-write-switch-has-a-default-arm.md) |
 | [v0.1.95](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.95) | 2026-12-09 | docs(rules): Use ChangeRoleCommand as the architecture rule's example | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-412-docs-rules-use-changerolecommand-as-the-architecture-rule-s-example.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.91](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.91) | 2026-12-09 | refactor(users): Move the Admin session's sign-in and cookie events out of UsersFeature | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-403-refactor-users-move-the-admin-session-s-sign-in-and-cookie-events-out-of-usersfeature.md) |
 | [v0.1.90](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.90) | 2026-12-09 | refactor(users): Decide an Admin's loss of access in one Admin access module | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-397-refactor-users-decide-an-admin-s-loss-of-access-in-one-admin-access-module.md) |
 | [v0.1.89](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.89) | 2026-12-09 | chore(deps): Move to .NET SDK 11.0.101 and regenerate the lock files | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-399-chore-deps-move-to-net-sdk-11-0-101-and-regenerate-the-lock-files.md) |
-| [v0.1.88](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.88) | 2026-12-08 | feat(workshop): Add a skill that triages issues before they're queued | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-391-feat-workshop-add-a-skill-that-triages-issues-before-they-re-queued.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->

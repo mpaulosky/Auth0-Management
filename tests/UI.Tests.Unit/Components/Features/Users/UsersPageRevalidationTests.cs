@@ -20,6 +20,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 
 using UI.Components.Features.Users;
+using UI.InMemory;
 
 namespace UI.Tests.Unit.Components.Features.Users;
 
@@ -28,13 +29,17 @@ namespace UI.Tests.Unit.Components.Features.Users;
 /// </summary>
 public class UsersPageRevalidationTests : BunitContext
 {
-	private readonly IManagementApi _managementApi = Substitute.For<IManagementApi>();
+	private readonly InMemoryTenant _tenant = new();
 
 	private readonly BunitAuthorizationContext _authorization;
 
+	// The page's Management API: the Tenant, unless a test points it at its own stub before it renders.
+	private IManagementApi _managementApi;
+
 	public UsersPageRevalidationTests()
 	{
-		Services.AddSingleton(_managementApi);
+		_managementApi = _tenant;
+		Services.AddSingleton<IManagementApi>(_ => _managementApi);
 		Services.AddScoped<GetUsersHandler>();
 		Services.AddSingleton<IValidator<ChangeRoleCommand>, ChangeRoleCommandValidator>();
 		Services.AddScoped<ChangeRoleHandler>();
@@ -64,11 +69,7 @@ public class UsersPageRevalidationTests : BunitContext
 	public void AuthenticationStateChanged_AdminAccessLost_HidesTheLoadedUsers(LostAdminState newState)
 	{
 		// Arrange
-		UserSummary grace = new("auth0|grace", "Grace Hopper", "grace@example.com");
-		_managementApi.ListUsersAsync(Arg.Any<CancellationToken>())
-			.Returns(Result.Ok<IReadOnlyList<UserSummary>>([grace]));
-		_managementApi.ListRolesAsync(Arg.Any<CancellationToken>())
-			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([]));
+		_tenant.AddUser(new UserSummary("auth0|grace", "Grace Hopper", "grace@example.com"));
 		IRenderedComponent<UsersPage> cut = Render<UsersPage>();
 		cut.WaitForAssertion(() => cut.FindAll("tbody tr").Should().ContainSingle());
 
@@ -95,6 +96,7 @@ public class UsersPageRevalidationTests : BunitContext
 		Result<IReadOnlyList<UserSummary>> lateResult)
 	{
 		// Arrange
+		_managementApi = Substitute.For<IManagementApi>();
 		TaskCompletionSource<Result<IReadOnlyList<UserSummary>>> pending = new();
 		CancellationToken loadToken = CancellationToken.None;
 		_managementApi.ListUsersAsync(Arg.Do<CancellationToken>(token => loadToken = token)).Returns(pending.Task);
@@ -120,11 +122,7 @@ public class UsersPageRevalidationTests : BunitContext
 	public void AuthenticationStateChanged_StillAdmin_KeepsTheUsers()
 	{
 		// Arrange
-		UserSummary grace = new("auth0|grace", "Grace Hopper", "grace@example.com");
-		_managementApi.ListUsersAsync(Arg.Any<CancellationToken>())
-			.Returns(Result.Ok<IReadOnlyList<UserSummary>>([grace]));
-		_managementApi.ListRolesAsync(Arg.Any<CancellationToken>())
-			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([]));
+		_tenant.AddUser(new UserSummary("auth0|grace", "Grace Hopper", "grace@example.com"));
 		IRenderedComponent<UsersPage> cut = Render<UsersPage>();
 		cut.WaitForAssertion(() => cut.FindAll("tbody tr").Should().ContainSingle());
 
