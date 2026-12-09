@@ -30,7 +30,8 @@ namespace UI.Components.Features.Users;
 ///   completes. That compares Auth0's clock, in whole seconds, with the server's, so it's only as exact as the two
 ///   clocks agree; the interval check covers the rest. A removal its own check finds is remembered there too, by
 ///   <see cref="AdminAccess" />, so an older copy of the cookie is refused at once, even after the User signs in again.
-///   <see cref="AdminSessionEvents" /> runs it from the authentication schemes' events, and skips the sign-out request.
+///   <see cref="AdminSessionEvents" /> runs it from the authentication schemes' events, except on the sign-out request
+///   (see <see cref="AdminSessionEvents.WrapCookieEvents(CookieAuthenticationEvents)" />).
 ///   It never adds Roles: a newly granted Role still needs a fresh sign-in.
 /// </summary>
 /// <param name="adminAccess">
