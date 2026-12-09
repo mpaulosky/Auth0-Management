@@ -184,8 +184,8 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 
 		// Assert
 		circuitId.Should().NotBeNullOrEmpty();
-		tenant.Calls.Count(call => call.Call == ManagementApiCall.ListUsers).Should().Be(1, "the circuit lists the Users once per visit");
-		tenant.Calls.Count(call => call.Call == ManagementApiCall.ListRoles).Should().Be(1, "the circuit lists the Roles once per visit");
+		CountOf(tenant, ManagementApiCall.ListUsers).Should().Be(1, "the circuit lists the Users once per visit");
+		CountOf(tenant, ManagementApiCall.ListRoles).Should().Be(1, "the circuit lists the Roles once per visit");
 	}
 
 	// Each circuit has its own DI scope, so only a cache shared across circuits saves the second visit's calls.
@@ -218,14 +218,19 @@ public class UsersPageTests : IClassFixture<UiWebApplicationFactory>
 		}
 
 		// Assert
-		tenant.Calls.Count(call => call.Call == ManagementApiCall.ListUsers).Should().Be(1, "the second visit reads the Users from the cache");
-		tenant.Calls.Count(call => call.Call == ManagementApiCall.ListRoles).Should().Be(1, "the second visit reads the Roles from the cache");
+		CountOf(tenant, ManagementApiCall.ListUsers).Should().Be(1, "the second visit reads the Users from the cache");
+		CountOf(tenant, ManagementApiCall.ListRoles).Should().Be(1, "the second visit reads the Roles from the cache");
 	}
 
 	private static void AddAdminHeaders(HttpClient client)
 	{
 		client.DefaultRequestHeaders.Add(TestAuthHandler.UserHeaderName, "an-admin");
 		client.DefaultRequestHeaders.Add(TestAuthHandler.RoleClaimHeaderName, "Admin");
+	}
+
+	private static int CountOf(InMemoryTenant tenant, ManagementApiCall call)
+	{
+		return tenant.Calls.Count(recorded => recorded.Call == call);
 	}
 
 	private HttpClient CreateClient(InMemoryTenant tenant, WebApplicationFactoryClientOptions? options = null)

@@ -6,11 +6,12 @@ using UI.InMemory;
 namespace UI.Preview;
 
 // Made-up Users and Roles, chosen to show the awkward cases: a long email, no name, no email and no Roles, held in an
-// InMemoryTenant that answers as Auth0 does. Each instance keeps its own Tenant, so assigning and removing Roles shows on the next load without
-// leaking into another preview host. A successful Role change to the reload-fails User (ReloadFailsUserId) makes the
-// next Users load fail once as unreachable, so the page's "the list couldn't be refreshed" alert can be previewed too;
-// the load after that succeeds and shows the change. A Role change to the change-fails User (ChangeFailsUserId) is
-// refused as rate limited, so the page's failed-change alert can be previewed too.
+// InMemoryTenant that answers as Auth0 does. Each instance keeps its own Tenant, so assigning and removing Roles shows
+// on the next load without leaking into another preview host. A successful Role change to the reload-fails User
+// (ReloadFailsUserId) makes the next Users load fail once as unreachable, so the page's "the list couldn't be
+// refreshed" alert can be previewed too; the load after that succeeds and shows the change. A Role change to the
+// change-fails User (ChangeFailsUserId) is refused as rate limited, so the page's failed-change alert can be previewed
+// too.
 #pragma warning disable CA1812 // Created by dependency injection.
 internal sealed class PreviewManagementApi : IManagementApi
 #pragma warning restore CA1812
@@ -66,7 +67,8 @@ internal sealed class PreviewManagementApi : IManagementApi
 		return _tenant.ListRolesAsync(cancellationToken);
 	}
 
-	public Task<Result<IReadOnlyList<UserSummary>>> ListRoleMembersAsync(string roleId, CancellationToken cancellationToken)
+	public Task<Result<IReadOnlyList<UserSummary>>> ListRoleMembersAsync(string roleId,
+		CancellationToken cancellationToken)
 	{
 		return _tenant.ListRoleMembersAsync(roleId, cancellationToken);
 	}
