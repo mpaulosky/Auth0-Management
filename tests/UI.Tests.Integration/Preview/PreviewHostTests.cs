@@ -112,13 +112,20 @@ public class PreviewHostTests
 			.Be(change == "remove", "each instance keeps its own copy of the made-up memberships");
 	}
 
-	[Fact]
-	public async Task AssignRoleHandler_PreviewAdmin_PassesTheTenantAdminCheckAndAssigns()
+	// Alan holds no Role and Ada holds Viewer, so assigning Editor to Alan and removing Viewer from Ada both change
+	// something.
+	[Theory]
+	[InlineData("assign")]
+	[InlineData("remove")]
+	public async Task ChangeRoleHandler_PreviewAdmin_PassesTheTenantAdminCheckAndChanges(string change)
 	{
 		// Arrange
 		await using PreviewHost host = PreviewHost.Start(0);
 		await using AsyncServiceScope scope = host.Services.CreateAsyncScope();
-		AssignRoleHandler handler = scope.ServiceProvider.GetRequiredService<AssignRoleHandler>();
+		ChangeRoleHandler handler = scope.ServiceProvider.GetRequiredService<ChangeRoleHandler>();
+		ChangeRoleCommand command = change == "assign"
+			? new ChangeRoleCommand("auth0|noroles", "rol_editor", RoleChange.Assign)
+			: new ChangeRoleCommand("auth0|ada", "rol_viewer", RoleChange.Remove);
 		// The made-up Admin as the app sees them once the role claim is mapped to ClaimTypes.Role.
 		ClaimsPrincipal admin = new(new ClaimsIdentity(
 		[
@@ -127,8 +134,7 @@ public class PreviewHostTests
 		], PreviewAuthenticationHandler.SchemeName));
 
 		// Act
-		Result result = await handler.HandleAsync(new AssignRoleCommand("auth0|noroles", "rol_editor"), admin,
-			TestContext.Current.CancellationToken);
+		Result result = await handler.HandleAsync(command, admin, TestContext.Current.CancellationToken);
 
 		// Assert
 		result.Success.Should().BeTrue();
@@ -319,10 +325,9 @@ public class PreviewHostTests
 			new Claim(ClaimTypes.Role, ApplicationConstants.AdminRole),
 		], PreviewAuthenticationHandler.SchemeName));
 
-		return change == "assign"
-			? services.GetRequiredService<AssignRoleHandler>()
-				.HandleAsync(new AssignRoleCommand(userId, roleId), admin, cancellationToken)
-			: services.GetRequiredService<RemoveRoleHandler>()
-				.HandleAsync(new RemoveRoleCommand(userId, roleId), admin, cancellationToken);
+		RoleChange roleChange = change == "assign" ? RoleChange.Assign : RoleChange.Remove;
+
+		return services.GetRequiredService<ChangeRoleHandler>()
+			.HandleAsync(new ChangeRoleCommand(userId, roleId, roleChange), admin, cancellationToken);
 	}
 }

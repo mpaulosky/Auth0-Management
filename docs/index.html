@@ -229,6 +229,18 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.92">v0.1.92</a></td>
+                <td>2026-12-09</td>
+                <td>refactor(users): Merge assigning and removing a Role into one Role change module</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-404-refactor-users-merge-assigning-and-removing-a-role-into-one-role-change-module.md">Post</a></td>
+              </tr>
+              <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.91">v0.1.91</a></td>
+                <td>2026-12-09</td>
+                <td>refactor(users): Move the Admin session&#x27;s sign-in and cookie events out of UsersFeature</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-403-refactor-users-move-the-admin-session-s-sign-in-and-cookie-events-out-of-usersfeature.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.90">v0.1.90</a></td>
                 <td>2026-12-09</td>
                 <td>refactor(users): Decide an Admin&#x27;s loss of access in one Admin access module</td>
@@ -276,18 +288,6 @@
                 <td>docs(preview): Say that removing an unheld Role still arms the failed reload</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-376-docs-preview-say-that-removing-an-unheld-role-still-arms-the-failed-reload.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.82">v0.1.82</a></td>
-                <td>2026-12-08</td>
-                <td>test(users): Compare the reload-failure alert&#x27;s whole text</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-374-test-users-compare-the-reload-failure-alert-s-whole-text.md">Post</a></td>
-              </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.81">v0.1.81</a></td>
-                <td>2026-12-08</td>
-                <td>test(auth): Put the helper calls under Act in HeaderSignInGuardTests</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-371-test-auth-put-the-helper-calls-under-act-in-headersigninguardtests.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,22 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-09">9 Dec 2026</time><span class="post-tag">v0.1.92</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-404-refactor-users-merge-assigning-and-removing-a-role-into-one-role-change-module.md">refactor(users): Merge assigning and removing a Role into one Role change module</a></h3>
+              <p class="post-excerpt">Assigning and removing a Role become one Role change module. Its only branch is the Admin-Role guard on removal.</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/404">PR #404</a></p>
+            </article>
+          </li>
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-09">9 Dec 2026</time><span class="post-tag">v0.1.91</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-403-refactor-users-move-the-admin-session-s-sign-in-and-cookie-events-out-of-usersfeature.md">refactor(users): Move the Admin session&#x27;s sign-in and cookie events out of UsersFeature</a></h3>
+              <p class="post-excerpt">The Admin session&#x27;s event closures move out of UsersFeature into a new AdminSessionEvents, so unit tests can reach their guards. Behaviour doesn&#x27;t change.</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/403">PR #403</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-09">9 Dec 2026</time><span class="post-tag">v0.1.90</span></p>
@@ -360,22 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-376-docs-preview-say-that-removing-an-unheld-role-still-arms-the-failed-reload.md">docs(preview): Say that removing an unheld Role still arms the failed reload</a></h3>
               <p class="post-excerpt">The preview&#x27;s comment now says that removing a Role the auth0|reload-fails User doesn&#x27;t hold still succeeds and arms the failed reload, and a new test in PreviewHostTests pins it. No behavior changes.</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/376">PR #376</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.82</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-374-test-users-compare-the-reload-failure-alert-s-whole-text.md">test(users): Compare the reload-failure alert&#x27;s whole text</a></h3>
-              <p class="post-excerpt">ClickRoleButton_ChangeSucceedsButReloadFails_KeepsListAndShowsRoleChangedMessage now compares the alert&#x27;s whole trimmed text with the message, so extra words fail it.</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/374">PR #374</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.81</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-371-test-auth-put-the-helper-calls-under-act-in-headersigninguardtests.md">test(auth): Put the helper calls under Act in HeaderSignInGuardTests</a></h3>
-              <p class="post-excerpt">In three HeaderSignInGuardTests tests, the ShouldBeChallengedLikeAVisitorAsync call now sits under // Act, with an empty // Assert after it. No behavior or test count change.</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/371">PR #371</a></p>
             </article>
           </li>
         </ul>
