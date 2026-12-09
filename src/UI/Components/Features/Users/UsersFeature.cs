@@ -27,9 +27,9 @@ namespace UI.Components.Features.Users;
 ///   unauthenticated, which the open Users page reacts to by hiding its Users, and the cookie session ends on the
 ///   request that runs the due check, within <c>AdminRevalidation:Interval</c>, or at once when a removal has already
 ///   been found. It also ends when the caller check of a Role change (assigning or removing a Role) fails its lookup of
-///   the Admin's Roles with <c>ManagementApi.Forbidden</c>: that records the removal in <see cref="AdminRemovals" />,
-///   so the cookie session ends on its next request, while an open circuit still ends at its next revalidation check. A
-///   cookie session counts as signed in when Auth0 issued its ID token, so a sign-in issued before a found removal is
+///   the Admin's Roles with <c>ManagementApi.Forbidden</c>. <see cref="AdminAccess" /> makes both checks and records
+///   each removal it finds in <see cref="AdminRemovals" />, so the cookie session ends on its next request, while an
+///   open circuit still ends at its next revalidation check. A cookie session counts as signed in when Auth0 issued its ID token, so a sign-in issued before a found removal is
 ///   refused at once, as far as Auth0's clock agrees with the server's. The sign-out request skips the check, so it can
 ///   still end the Admin's sessions.
 /// </summary>
@@ -40,10 +40,11 @@ public static class UsersFeature
 	///   <see cref="UsersAndRolesCache" /> singleton, which keeps the Users page's list for every Admin and circuit and
 	///   which the Admin checks never read, the scoped <see cref="GetUsersHandler" />, <see cref="AssignRoleHandler" />
 	///   and <see cref="RemoveRoleHandler" />, the singleton validators of <see cref="AssignRoleCommand" /> and
-	///   <see cref="RemoveRoleCommand" />, and the Admin revalidation: its options, the scoped
-	///   <see cref="AdminRevalidationHandler" />, <see cref="AdminRevalidatingAuthenticationStateProvider" /> as the
-	///   <see cref="AuthenticationStateProvider" /> for open circuits, the <see cref="AdminRemovals" /> singleton,
-	///   which the Role change handlers also record a removal in, and the scoped <see cref="AdminSessionValidator" />,
+	///   <see cref="RemoveRoleCommand" />, the scoped <see cref="AdminAccess" />, which decides for the Role change
+	///   handlers and the Admin revalidation alike whether an Admin keeps their access and records each removal it finds
+	///   in the <see cref="AdminRemovals" /> singleton, and the Admin revalidation: its options,
+	///   <see cref="AdminRevalidatingAuthenticationStateProvider" /> as the <see cref="AuthenticationStateProvider" />
+	///   for open circuits, and the scoped <see cref="AdminSessionValidator" />,
 	///   run from the cookie scheme's events for each request but the sign-out request, which skips the check, and from
 	///   the Auth0 OpenID Connect scheme's <c>OnTokenValidated</c> event, which records when Auth0 issued the ID token,
 	///   for the cookie scheme's sign-in event to record as the session's sign-in time. The <c>OnTokenValidated</c> step
@@ -80,12 +81,13 @@ public static class UsersFeature
 		services.AddScoped<AssignRoleHandler>();
 		services.AddScoped<RemoveRoleHandler>();
 
+		// Scoped, like the Role change handlers and the revalidation checks that ask it.
+		services.AddScoped<AdminAccess>();
+
 		services.AddOptions<AdminRevalidationOptions>()
 			.BindConfiguration(AdminRevalidationOptions.SectionName)
 			.ValidateDataAnnotations()
 			.ValidateOnStart();
-
-		services.AddScoped<AdminRevalidationHandler>();
 
 		// AddScoped, not TryAdd: AddRazorComponents, called first, already registered its own provider, and the last
 		// registration wins.
