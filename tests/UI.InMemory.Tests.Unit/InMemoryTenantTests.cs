@@ -253,6 +253,27 @@ public class InMemoryTenantTests
 			new RecordedCall(ManagementApiCall.RemoveRole, s_ada.Id, s_admin.Id));
 	}
 
+	[Fact]
+	public void AddMemberAndRemoveMember_FailureSetForRoleChanges_ChangeMembershipsAndRecordNoCall()
+	{
+		// Arrange
+		InMemoryTenant tenant = SeededTenant();
+		tenant.Fail(ManagementApiCall.AssignRole, ManagementApiErrors.Unavailable);
+		tenant.Fail(ManagementApiCall.RemoveRole, ManagementApiErrors.Unavailable);
+		Membership alanEditor = new(s_editor.Id, s_alan.Id);
+
+		// Act
+		Action add = () => tenant.AddMember(s_editor.Id, s_alan.Id);
+		Action remove = () => tenant.RemoveMember(s_editor.Id, s_alan.Id);
+
+		// Assert
+		add.Should().NotThrow();
+		tenant.Memberships.Should().Contain(alanEditor, "seeding isn't a Management API call, so no failure applies");
+		remove.Should().NotThrow();
+		tenant.Memberships.Should().NotContain(alanEditor);
+		tenant.Calls.Should().BeEmpty("direct changes seed the Tenant and aren't recorded");
+	}
+
 	// Ada holds Admin and Viewer, Grace holds Viewer, and Alan holds nothing; nobody holds Editor.
 	private static InMemoryTenant SeededTenant()
 	{
