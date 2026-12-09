@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.101">v0.1.101</a></td>
+                <td>2026-12-09</td>
+                <td>refactor(users): Explain each part of the Admin session policy in one summary</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-435-refactor-users-explain-each-part-of-the-admin-session-policy-in-one-summary.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.100">v0.1.100</a></td>
                 <td>2026-12-09</td>
                 <td>test(users): Move the Admin session unit tests onto the in-memory Tenant</td>
@@ -282,12 +288,6 @@
                 <td>refactor(users): Merge assigning and removing a Role into one Role change module</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-404-refactor-users-merge-assigning-and-removing-a-role-into-one-role-change-module.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.91">v0.1.91</a></td>
-                <td>2026-12-09</td>
-                <td>refactor(users): Move the Admin session&#x27;s sign-in and cookie events out of UsersFeature</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-403-refactor-users-move-the-admin-session-s-sign-in-and-cookie-events-out-of-usersfeature.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-09">9 Dec 2026</time><span class="post-tag">v0.1.101</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-435-refactor-users-explain-each-part-of-the-admin-session-policy-in-one-summary.md">refactor(users): Explain each part of the Admin session policy in one summary</a></h3>
+              <p class="post-excerpt">Each part of the Admin session policy is now explained in one XML summary, and the other summaries point to it with &lt;see cref&gt;. Only /// lines change.</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/435">PR #435</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-09">9 Dec 2026</time><span class="post-tag">v0.1.100</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-404-refactor-users-merge-assigning-and-removing-a-role-into-one-role-change-module.md">refactor(users): Merge assigning and removing a Role into one Role change module</a></h3>
               <p class="post-excerpt">Assigning and removing a Role become one Role change module. Its only branch is the Admin-Role guard on removal.</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/404">PR #404</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-09">9 Dec 2026</time><span class="post-tag">v0.1.91</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-403-refactor-users-move-the-admin-session-s-sign-in-and-cookie-events-out-of-usersfeature.md">refactor(users): Move the Admin session&#x27;s sign-in and cookie events out of UsersFeature</a></h3>
-              <p class="post-excerpt">The Admin session&#x27;s event closures move out of UsersFeature into a new AdminSessionEvents, so unit tests can reach their guards. Behaviour doesn&#x27;t change.</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/403">PR #403</a></p>
             </article>
           </li>
         </ul>

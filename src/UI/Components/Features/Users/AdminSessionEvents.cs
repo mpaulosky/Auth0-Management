@@ -19,16 +19,19 @@ namespace UI.Components.Features.Users;
 ///   authentication schemes' events. Each wrapper first awaits the handler already set, so the Authentication
 ///   feature's and the Auth0 SDK's handlers keep running, and then resolves the request's scoped
 ///   <see cref="AdminSessionValidator" />. The cookie scheme's <c>OnValidatePrincipal</c> checks each request's session
-///   but the sign-out request's, so the sign-out request can still end the Admin's sessions; its
+///   but the sign-out request's (see <see cref="WrapCookieEvents(CookieAuthenticationEvents)" />), and its
 ///   <c>OnSigningIn</c> records the session's sign-in time. The Auth0 OpenID Connect scheme's <c>OnTokenValidated</c>
-///   records when Auth0 issued the ID token, for that sign-in time, unless the handler already set rejected the token.
+///   records the ID token's issue time for the validator, unless the handler already set rejected the token;
+///   <see cref="AdminSessionValidator" /> says what that time means.
 /// </summary>
 public static class AdminSessionEvents
 {
 	/// <summary>
 	///   Wraps the cookie scheme's <c>OnValidatePrincipal</c> and <c>OnSigningIn</c> handlers already set in
 	///   <paramref name="events" />, so each then runs <see cref="AdminSessionValidator" />. A request whose principal the
-	///   handler already set rejected, or the sign-out request, isn't checked.
+	///   handler already set rejected isn't checked, and neither is the sign-out request: signing out needs no Admin
+	///   Role, and rejecting its principal would leave the sign-out endpoint an anonymous caller whose antiforgery token
+	///   fails, so the Admin's sessions, Auth0's included, would never end.
 	/// </summary>
 	/// <param name="events">The cookie scheme's events, whose handlers are replaced by the wrapped ones.</param>
 	public static void WrapCookieEvents(CookieAuthenticationEvents events)
