@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-09 | [test(users): Give FixedErrors its own file and one source for its messages](2026-12-09-pr-436-test-users-give-fixederrors-its-own-file-and-one-source-for-its-messages.md) | release,automation |
 | 2026-12-09 | [refactor(users): Explain each part of the Admin session policy in one summary](2026-12-09-pr-435-refactor-users-explain-each-part-of-the-admin-session-policy-in-one-summary.md) | release,automation |
 | 2026-12-09 | [test(users): Move the Admin session unit tests onto the in-memory Tenant](2026-12-09-pr-431-test-users-move-the-admin-session-unit-tests-onto-the-in-memory-tenant.md) | release,automation |
 | 2026-12-09 | [test(users): Re-wrap the in-memory Tenant's long lines and prove direct changes are never failed](2026-12-09-pr-429-test-users-re-wrap-the-in-memory-tenant-s-long-lines-and-prove-direct-changes-are-never-failed.md) | release,automation |
