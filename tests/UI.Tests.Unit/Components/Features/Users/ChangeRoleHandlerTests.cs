@@ -537,26 +537,6 @@ public enum RoleCallOutcome
 	ThrownCancellation,
 }
 
-/// <summary>
-///   The error an <see cref="InMemoryTenant" /> fails a call with: each code with its fixed
-///   <see cref="ManagementApiErrors" /> message.
-/// </summary>
-internal static class FixedErrors
-{
-	public static ResultError For(string code)
-	{
-		return code switch
-		{
-			ManagementApiErrors.RoleNotFound => new ResultError(code, ManagementApiErrors.RoleNotFoundMessage),
-			ManagementApiErrors.UserNotFound => new ResultError(code, ManagementApiErrors.UserNotFoundMessage),
-			ManagementApiErrors.RateLimited => new ResultError(code, ManagementApiErrors.RateLimitedMessage),
-			ManagementApiErrors.Forbidden => new ResultError(code, ManagementApiErrors.ForbiddenMessage),
-			ManagementApiErrors.Unavailable => new ResultError(code, ManagementApiErrors.UnavailableMessage),
-			_ => throw new ArgumentOutOfRangeException(nameof(code), code, "A code without a ManagementApiErrors message."),
-		};
-	}
-}
-
 /// <summary>The callers a Role change handler is tested with.</summary>
 internal static class Callers
 {
