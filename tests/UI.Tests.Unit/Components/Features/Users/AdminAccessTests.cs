@@ -539,6 +539,7 @@ public class AdminAccessTests
 	{
 		if (scenario == ManagementApiErrors.UserNotFound)
 		{
+			// With no Ada in the Tenant, the Management API's lookup of her Roles answers User.NotFound.
 			return;
 		}
 
