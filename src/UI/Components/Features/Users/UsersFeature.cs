@@ -28,11 +28,11 @@ public static class UsersFeature
 	/// <summary>
 	///   Adds the Users feature's options, its HTTP client, the <see cref="IManagementApi" /> singleton, the
 	///   <see cref="UsersAndRolesCache" /> singleton, which keeps the Users page's list for every Admin and circuit and
-	///   which the Admin checks never read, the scoped <see cref="GetUsersHandler" />, <see cref="AssignRoleHandler" />
-	///   and <see cref="RemoveRoleHandler" />, the singleton validators of <see cref="AssignRoleCommand" /> and
-	///   <see cref="RemoveRoleCommand" />, the scoped <see cref="AdminAccess" />, which decides for the Role change
-	///   handlers and the Admin revalidation alike whether an Admin keeps their access and records each removal it finds
-	///   in the <see cref="AdminRemovals" /> singleton, and the Admin revalidation: its options,
+	///   which the Admin checks never read, the scoped <see cref="GetUsersHandler" /> and
+	///   <see cref="ChangeRoleHandler" />, the singleton validator of <see cref="ChangeRoleCommand" />, the scoped
+	///   <see cref="AdminAccess" />, which decides for the Role change handler and the Admin revalidation alike whether
+	///   an Admin keeps their access and records each removal it finds in the <see cref="AdminRemovals" /> singleton,
+	///   and the Admin revalidation: its options,
 	///   <see cref="AdminRevalidatingAuthenticationStateProvider" /> as the <see cref="AuthenticationStateProvider" />
 	///   for open circuits, and the scoped <see cref="AdminSessionValidator" />,
 	///   which <see cref="AdminSessionEvents" /> runs from the cookie and Auth0 OpenID Connect schemes' events.
@@ -57,12 +57,10 @@ public static class UsersFeature
 		// A singleton, so every circuit and every Admin shares the one list it keeps.
 		services.AddSingleton<UsersAndRolesCache>();
 		services.AddScoped<GetUsersHandler>();
-		services.AddSingleton<IValidator<AssignRoleCommand>, AssignRoleCommandValidator>();
-		services.AddSingleton<IValidator<RemoveRoleCommand>, RemoveRoleCommandValidator>();
-		services.AddScoped<AssignRoleHandler>();
-		services.AddScoped<RemoveRoleHandler>();
+		services.AddSingleton<IValidator<ChangeRoleCommand>, ChangeRoleCommandValidator>();
+		services.AddScoped<ChangeRoleHandler>();
 
-		// Scoped, like the Role change handlers and the revalidation checks that ask it.
+		// Scoped, like the Role change handler and the revalidation checks that ask it.
 		services.AddScoped<AdminAccess>();
 
 		services.AddOptions<AdminRevalidationOptions>()

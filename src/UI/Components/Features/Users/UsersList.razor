@@ -1,7 +1,6 @@
 @implements IDisposable
 @inject GetUsersHandler Handler
-@inject AssignRoleHandler AssignHandler
-@inject RemoveRoleHandler RemoveHandler
+@inject ChangeRoleHandler ChangeHandler
 
 @* The Users page's live list. The page hosts it without prerendering, so it loads the Users once, in the circuit, and
    again after each Role change. *@

@@ -68,11 +68,11 @@ public class UsersCacheTests : IClassFixture<UiWebApplicationFactory>
 		{
 			"revalidation" => await scope.ServiceProvider.GetRequiredService<AdminAccess>()
 				.IsStillValidAsync(caller, TestContext.Current.CancellationToken),
-			"assign" => await scope.ServiceProvider.GetRequiredService<AssignRoleHandler>()
-				.HandleAsync(new AssignRoleCommand("auth0|other", AdminRoleId), caller,
+			"assign" => await scope.ServiceProvider.GetRequiredService<ChangeRoleHandler>()
+				.HandleAsync(new ChangeRoleCommand("auth0|other", AdminRoleId, RoleChange.Assign), caller,
 					TestContext.Current.CancellationToken),
-			_ => await scope.ServiceProvider.GetRequiredService<RemoveRoleHandler>()
-				.HandleAsync(new RemoveRoleCommand("auth0|other", AdminRoleId), caller,
+			_ => await scope.ServiceProvider.GetRequiredService<ChangeRoleHandler>()
+				.HandleAsync(new ChangeRoleCommand("auth0|other", AdminRoleId, RoleChange.Remove), caller,
 					TestContext.Current.CancellationToken),
 		};
 
