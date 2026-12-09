@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.89](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.89) | 2026-12-09 | chore(deps): Move to .NET SDK 11.0.101 and regenerate the lock files | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-399-chore-deps-move-to-net-sdk-11-0-101-and-regenerate-the-lock-files.md) |
 | [v0.1.88](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.88) | 2026-12-08 | feat(workshop): Add a skill that triages issues before they're queued | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-391-feat-workshop-add-a-skill-that-triages-issues-before-they-re-queued.md) |
 | [v0.1.87](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.87) | 2026-12-08 | docs(workshop): Record the Aspire telemetry research | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-387-docs-workshop-record-the-aspire-telemetry-research.md) |
 | [v0.1.86](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.86) | 2026-12-08 | feat(workshop): Screenshot the Users page's failed-Role-change alert | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-385-feat-workshop-screenshot-the-users-page-s-failed-role-change-alert.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.82](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.82) | 2026-12-08 | test(users): Compare the reload-failure alert's whole text | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-374-test-users-compare-the-reload-failure-alert-s-whole-text.md) |
 | [v0.1.81](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.81) | 2026-12-08 | test(auth): Put the helper calls under Act in HeaderSignInGuardTests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-371-test-auth-put-the-helper-calls-under-act-in-headersigninguardtests.md) |
 | [v0.1.80](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.80) | 2026-12-08 | feat(workshop): Screenshot the Users page after a failed reload | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-369-feat-workshop-screenshot-the-users-page-after-a-failed-reload.md) |
-| [v0.1.79](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.79) | 2026-12-08 | refactor(users): List the Forbidden caller lookup among the ways Admin access ends | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-368-refactor-users-list-the-forbidden-caller-lookup-among-the-ways-admin-access-ends.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
