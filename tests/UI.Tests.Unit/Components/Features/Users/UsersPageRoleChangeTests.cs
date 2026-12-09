@@ -46,15 +46,22 @@ public class UsersPageRoleChangeTests : BunitContext
 	private static readonly RoleSummary s_editor = new("rol_editor", "Editor");
 	private static readonly RoleSummary s_viewer = new("rol_viewer", "Viewer");
 
+	// The one seed both stand-ins for the Tenant share: its Users and Roles in list order, and who holds which Role.
+	// It follows the fields it reads, since static initializers run in textual order.
+	private static readonly UserSummary[] SeedUsers = [s_admin, s_grace, s_noName, s_bare];
+	private static readonly RoleSummary[] SeedRoles = [s_viewer, s_adminRole, s_editor, s_auditor];
+
+	private static readonly Membership[] SeedMemberships =
+	[
+		new(s_adminRole.Id, s_admin.Id), new(s_adminRole.Id, s_grace.Id), new(s_editor.Id, s_admin.Id),
+		new(s_viewer.Id, s_grace.Id),
+	];
+
 	private static readonly string[] StripeClassNames = ["bg-accent-50", "dark:bg-accent-950/30"];
 
-	// The signed-in Admin holds the Admin Role through the Tenant's memberships, which the handlers confirm.
-	private readonly InMemoryTenant _tenant = new InMemoryTenant()
-		.AddUser(s_admin).AddUser(s_grace).AddUser(s_noName).AddUser(s_bare)
-		.AddRole(s_viewer).AddRole(s_adminRole).AddRole(s_editor).AddRole(s_auditor)
-		.AddMember(s_adminRole.Id, s_admin.Id).AddMember(s_adminRole.Id, s_grace.Id)
-		.AddMember(s_editor.Id, s_admin.Id)
-		.AddMember(s_viewer.Id, s_grace.Id);
+	// The in-memory Tenant, built from the seed it shares with StubbedTenant(). The signed-in Admin holds the Admin Role
+	// through its memberships, which the handlers confirm.
+	private readonly InMemoryTenant _tenant = SeededTenant();
 
 	// The page's Management API: the Tenant, unless a test points it at its own stub before it renders.
 	private IManagementApi _managementApi;
@@ -591,22 +598,45 @@ public class UsersPageRoleChangeTests : BunitContext
 		_ => ManagementApiErrors.UnavailableMessage,
 	};
 
-	// A Tenant's answers from a stub, for a test the in-memory Tenant can't stand in for: the same Users, Roles and
-	// memberships, every Role change succeeding unless the test says otherwise.
+	// Each seeded User, then each Role, then each membership, in the seed's order.
+	private static InMemoryTenant SeededTenant()
+	{
+		InMemoryTenant tenant = new();
+		foreach (UserSummary user in SeedUsers)
+		{
+			tenant.AddUser(user);
+		}
+
+		foreach (RoleSummary role in SeedRoles)
+		{
+			tenant.AddRole(role);
+		}
+
+		foreach (Membership membership in SeedMemberships)
+		{
+			tenant.AddMember(membership.RoleId, membership.UserId);
+		}
+
+		return tenant;
+	}
+
+	// A Tenant's answers from a stub, for a test the in-memory Tenant can't stand in for: built from the seed it shares
+	// with _tenant, every Role change succeeding unless the test says otherwise.
 	private static IManagementApi StubbedTenant()
 	{
 		IManagementApi managementApi = Substitute.For<IManagementApi>();
 		managementApi.ListUsersAsync(Arg.Any<CancellationToken>())
-			.Returns(Result.Ok<IReadOnlyList<UserSummary>>([s_admin, s_grace, s_noName, s_bare]));
+			.Returns(Result.Ok<IReadOnlyList<UserSummary>>([.. SeedUsers]));
 		managementApi.ListRolesAsync(Arg.Any<CancellationToken>())
-			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([s_viewer, s_adminRole, s_editor, s_auditor]));
-		SetMembers(managementApi, s_adminRole, s_admin, s_grace);
-		SetMembers(managementApi, s_editor, s_admin);
-		SetMembers(managementApi, s_viewer, s_grace);
-		SetMembers(managementApi, s_auditor);
+			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([.. SeedRoles]));
+		foreach (RoleSummary role in SeedRoles)
+		{
+			SetMembers(managementApi, role);
+		}
+
 		// The handlers confirm the signed-in Admin still holds the Admin Role in the Tenant.
 		managementApi.ListUserRolesAsync(s_admin.Id, Arg.Any<CancellationToken>())
-			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([s_adminRole, s_editor]));
+			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([.. SeededRolesOf(s_admin)]));
 		managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
 			.Returns(Result.Ok());
 		managementApi.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
@@ -615,10 +645,22 @@ public class UsersPageRoleChangeTests : BunitContext
 		return managementApi;
 	}
 
-	private static void SetMembers(IManagementApi managementApi, RoleSummary role, params UserSummary[] members)
+	// The Role's members as the seed's memberships give them, in membership order.
+	private static void SetMembers(IManagementApi managementApi, RoleSummary role)
 	{
+		UserSummary[] members =
+		[
+			.. SeedMemberships.Where(membership => membership.RoleId == role.Id)
+				.Select(membership => SeedUsers.Single(user => user.Id == membership.UserId)),
+		];
 		managementApi.ListRoleMembersAsync(role.Id, Arg.Any<CancellationToken>())
 			.Returns(Result.Ok<IReadOnlyList<UserSummary>>(members));
+	}
+
+	// The seeded Roles the seed's memberships give the User, in Role order.
+	private static IEnumerable<RoleSummary> SeededRolesOf(UserSummary user)
+	{
+		return SeedRoles.Where(role => SeedMemberships.Contains(new Membership(role.Id, user.Id)));
 	}
 
 	private void SetMembersThen(RoleSummary role, UserSummary[] first, UserSummary[] then)
@@ -637,11 +679,7 @@ public class UsersPageRoleChangeTests : BunitContext
 	// Grace gained the Editor Role (assign) or lost the Viewer Role (remove) in the Tenant, and nothing else changed.
 	private void AssertGraceChanged(string change)
 	{
-		List<Membership> expected =
-		[
-			new(s_adminRole.Id, s_admin.Id), new(s_adminRole.Id, s_grace.Id), new(s_editor.Id, s_admin.Id),
-			new(s_viewer.Id, s_grace.Id),
-		];
+		List<Membership> expected = [.. SeedMemberships];
 		if (change == "assign")
 		{
 			expected.Add(new Membership(s_editor.Id, s_grace.Id));
