@@ -98,11 +98,16 @@ public sealed class ChangeRoleHandler(IManagementApi managementApi, IValidator<C
 
 		try
 		{
-			return command.Change == RoleChange.Assign
-				? await managementApi.AssignRoleAsync(command.UserId, command.RoleId, cancellationToken)
-					.ConfigureAwait(false)
-				: await managementApi.RemoveRoleAsync(command.UserId, command.RoleId, cancellationToken)
-					.ConfigureAwait(false);
+			// Each value names its own call, so only a guarded removal ever reaches RemoveRoleAsync.
+			return command.Change switch
+			{
+				RoleChange.Assign => await managementApi
+					.AssignRoleAsync(command.UserId, command.RoleId, cancellationToken).ConfigureAwait(false),
+				RoleChange.Remove => await managementApi
+					.RemoveRoleAsync(command.UserId, command.RoleId, cancellationToken).ConfigureAwait(false),
+				_ => throw new ArgumentOutOfRangeException(nameof(command), command.Change,
+					"The Role change isn't defined."),
+			};
 		}
 		finally
 		{
