@@ -1,0 +1,9 @@
+namespace UI.InMemory;
+
+/// <summary>
+///   One call an <see cref="InMemoryTenant" /> received, with the arguments that name a User or a Role.
+/// </summary>
+/// <param name="Call">Which call it was.</param>
+/// <param name="UserId">The User's identifier, for a call that takes one.</param>
+/// <param name="RoleId">The Role's identifier, for a call that takes one.</param>
+public sealed record RecordedCall(ManagementApiCall Call, string? UserId = null, string? RoleId = null);

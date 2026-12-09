@@ -1,11 +1,12 @@
 using Domain.Abstractions;
 
 using UI.Components.Features.Users;
+using UI.InMemory;
 
 namespace UI.Preview;
 
-// Made-up Users and Roles, chosen to show the awkward cases: a long email, no name, no email and no Roles. Each
-// instance keeps its own copy of the Role memberships, so assigning and removing Roles shows on the next load without
+// Made-up Users and Roles, chosen to show the awkward cases: a long email, no name, no email and no Roles, held in an
+// InMemoryTenant that answers as Auth0 does. Each instance keeps its own Tenant, so assigning and removing Roles shows on the next load without
 // leaking into another preview host. A successful Role change to the reload-fails User (ReloadFailsUserId) makes the
 // next Users load fail once as unreachable, so the page's "the list couldn't be refreshed" alert can be previewed too;
 // the load after that succeeds and shows the change. A Role change to the change-fails User (ChangeFailsUserId) is
@@ -52,103 +53,79 @@ internal sealed class PreviewManagementApi : IManagementApi
 		new("rol_viewer", "Viewer"),
 	];
 
-	// Guarded by _lock: circuits call the singleton from several threads.
-	private readonly Dictionary<string, List<UserSummary>> _members =
-		InitialMembers.ToDictionary(pair => pair.Key, pair => pair.Value.ToList(), StringComparer.Ordinal);
-
-	private readonly Lock _lock = new();
-
-	// Guarded by _lock: armed by a successful Role change to the reload-fails User, spent by the next Users load.
-	private bool _failNextUsersLoad;
+	// Each instance seeds its own Tenant, so one preview host's changes never show in another.
+	private readonly InMemoryTenant _tenant = Seed();
 
 	public Task<Result<IReadOnlyList<UserSummary>>> ListUsersAsync(CancellationToken cancellationToken)
 	{
-		lock (_lock)
-		{
-			if (_failNextUsersLoad)
-			{
-				_failNextUsersLoad = false;
-
-				return Task.FromResult(Result.Fail<IReadOnlyList<UserSummary>>(ManagementApiErrors.Unavailable,
-					ManagementApiErrors.UnavailableMessage));
-			}
-		}
-
-		return Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>(Users));
+		return _tenant.ListUsersAsync(cancellationToken);
 	}
 
 	public Task<Result<IReadOnlyList<RoleSummary>>> ListRolesAsync(CancellationToken cancellationToken)
 	{
-		return Task.FromResult(Result.Ok<IReadOnlyList<RoleSummary>>(Roles));
+		return _tenant.ListRolesAsync(cancellationToken);
 	}
 
 	public Task<Result<IReadOnlyList<UserSummary>>> ListRoleMembersAsync(string roleId, CancellationToken cancellationToken)
 	{
-		lock (_lock)
-		{
-			return Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>([.. _members.GetValueOrDefault(roleId) ?? []]));
-		}
+		return _tenant.ListRoleMembersAsync(roleId, cancellationToken);
 	}
 
 	public Task<Result<IReadOnlyList<RoleSummary>>> ListUserRolesAsync(string userId, CancellationToken cancellationToken)
 	{
-		lock (_lock)
-		{
-			RoleSummary[] roles = [.. Roles.Where(role => (_members.GetValueOrDefault(role.Id) ?? [])
-				.Any(member => string.Equals(member.Id, userId, StringComparison.Ordinal)))];
-
-			return Task.FromResult(Result.Ok<IReadOnlyList<RoleSummary>>(roles));
-		}
+		return _tenant.ListUserRolesAsync(userId, cancellationToken);
 	}
 
 	public Task<Result> AssignRoleAsync(string userId, string roleId, CancellationToken cancellationToken)
 	{
-		return Task.FromResult(Change(userId, roleId, (members, user) =>
-		{
-			if (!members.Any(member => string.Equals(member.Id, user.Id, StringComparison.Ordinal)))
-			{
-				members.Add(user);
-			}
-		}));
+		return ChangeAsync(userId, roleId, () => _tenant.AssignRoleAsync(userId, roleId, cancellationToken));
 	}
 
 	public Task<Result> RemoveRoleAsync(string userId, string roleId, CancellationToken cancellationToken)
 	{
-		return Task.FromResult(Change(userId, roleId,
-			(members, user) => members.RemoveAll(member => string.Equals(member.Id, user.Id, StringComparison.Ordinal))));
+		return ChangeAsync(userId, roleId, () => _tenant.RemoveRoleAsync(userId, roleId, cancellationToken));
 	}
 
-	// Answers as Auth0 does for an unknown Role or User, so the page's failure alert can be previewed too.
-	private Result Change(string userId, string roleId, Action<List<UserSummary>, UserSummary> change)
+	private static InMemoryTenant Seed()
 	{
-		UserSummary? user = Users.FirstOrDefault(candidate => string.Equals(candidate.Id, userId, StringComparison.Ordinal));
-		if (!Roles.Any(role => string.Equals(role.Id, roleId, StringComparison.Ordinal)))
+		InMemoryTenant tenant = new();
+		foreach (UserSummary user in Users)
 		{
-			return Result.Fail(ManagementApiErrors.RoleNotFound, ManagementApiErrors.RoleNotFoundMessage);
+			tenant.AddUser(user);
 		}
 
-		if (user is null)
+		foreach (RoleSummary role in Roles)
 		{
-			return Result.Fail(ManagementApiErrors.UserNotFound, ManagementApiErrors.UserNotFoundMessage);
+			tenant.AddRole(role);
 		}
 
-		if (string.Equals(user.Id, ChangeFailsUserId, StringComparison.Ordinal))
+		foreach ((string roleId, UserSummary[] members) in InitialMembers)
+		{
+			foreach (UserSummary member in members)
+			{
+				tenant.AddMember(roleId, member.Id);
+			}
+		}
+
+		return tenant;
+	}
+
+	// The Tenant answers an unknown Role or User as Auth0 does, so the page's failure alert can be previewed too. The
+	// change-fails User exists, so only an unknown Role comes before their rate limit, as it would in Auth0.
+	private async Task<Result> ChangeAsync(string userId, string roleId, Func<Task<Result>> change)
+	{
+		if (string.Equals(userId, ChangeFailsUserId, StringComparison.Ordinal) &&
+			_tenant.Roles.Any(role => string.Equals(role.Id, roleId, StringComparison.Ordinal)))
 		{
 			return Result.Fail(ManagementApiErrors.RateLimited, ManagementApiErrors.RateLimitedMessage);
 		}
 
-		lock (_lock)
+		Result result = await change().ConfigureAwait(false);
+		if (result.Success && string.Equals(userId, ReloadFailsUserId, StringComparison.Ordinal))
 		{
-			if (!_members.TryGetValue(roleId, out List<UserSummary>? members))
-			{
-				members = [];
-				_members[roleId] = members;
-			}
-
-			change(members, user);
-			_failNextUsersLoad |= string.Equals(user.Id, ReloadFailsUserId, StringComparison.Ordinal);
+			_tenant.FailOnce(ManagementApiCall.ListUsers, ManagementApiErrors.Unavailable);
 		}
 
-		return Result.Ok();
+		return result;
 	}
 }

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- One in-memory Tenant behind IManagementApi, for the preview and the tests. The app never references it, so it
+	     never ships. Its name has no ".Tests" (Directory.Build.props would make it a test project), and it lives outside
+	     tests/, where checks.sh runs every project as tests. -->
+	<PropertyGroup>
+		<IsPackable>false</IsPackable>
+		<IsPublishable>false</IsPublishable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="../../src/UI/UI.csproj" />
+	</ItemGroup>
+
+</Project>
