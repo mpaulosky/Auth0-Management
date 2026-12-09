@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.101](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.101) | 2026-12-09 | refactor(users): Explain each part of the Admin session policy in one summary | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-435-refactor-users-explain-each-part-of-the-admin-session-policy-in-one-summary.md) |
 | [v0.1.100](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.100) | 2026-12-09 | test(users): Move the Admin session unit tests onto the in-memory Tenant | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-431-test-users-move-the-admin-session-unit-tests-onto-the-in-memory-tenant.md) |
 | [v0.1.99](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.99) | 2026-12-09 | test(users): Re-wrap the in-memory Tenant's long lines and prove direct changes are never failed | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-429-test-users-re-wrap-the-in-memory-tenant-s-long-lines-and-prove-direct-changes-are-never-failed.md) |
 | [v0.1.98](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.98) | 2026-12-09 | test(users): Move the Role change and Users page unit tests onto the in-memory Tenant | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-424-test-users-move-the-role-change-and-users-page-unit-tests-onto-the-in-memory-tenant.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.94](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.94) | 2026-12-09 | test(users): Share one in-memory Tenant fake between Preview and the tests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-413-test-users-share-one-in-memory-tenant-fake-between-preview-and-the-tests.md) |
 | [v0.1.93](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.93) | 2026-12-09 | chore(workshop): Write the Workshop's pull request bodies with the /pr template | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-410-chore-workshop-write-the-workshop-s-pull-request-bodies-with-the-pr-template.md) |
 | [v0.1.92](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.92) | 2026-12-09 | refactor(users): Merge assigning and removing a Role into one Role change module | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-404-refactor-users-merge-assigning-and-removing-a-role-into-one-role-change-module.md) |
-| [v0.1.91](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.91) | 2026-12-09 | refactor(users): Move the Admin session's sign-in and cookie events out of UsersFeature | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-403-refactor-users-move-the-admin-session-s-sign-in-and-cookie-events-out-of-usersfeature.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
