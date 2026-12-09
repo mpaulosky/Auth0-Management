@@ -16,6 +16,7 @@ using Domain.Constants;
 using Microsoft.Extensions.Logging.Abstractions;
 
 using UI.Components.Features.Users;
+using UI.InMemory;
 
 using TestContext = Xunit.TestContext;
 
@@ -31,6 +32,16 @@ public class ChangeRoleHandlerTests
 
 	private readonly AdminRemovals _adminRemovals = new(new SettableTimeProvider(DateTimeOffset.UnixEpoch));
 	private readonly IManagementApi _managementApi = Substitute.For<IManagementApi>();
+
+	// The Tenant the moved tests run against: the caller and Ada hold the Admin Role, and no one holds Viewer, unless a
+	// test says otherwise. The stub below answers the same way for the tests that keep it.
+	private readonly InMemoryTenant _tenant = new InMemoryTenant()
+		.AddUser(new UserSummary(AdminId, "Ada Admin", "admin@example.com"))
+		.AddUser(new UserSummary(AdaId, "Ada Lovelace", "ada@example.com"))
+		.AddRole(new RoleSummary(AdminRoleId, ApplicationConstants.AdminRole))
+		.AddRole(new RoleSummary(ViewerRoleId, "Viewer"))
+		.AddMember(AdminRoleId, AdminId)
+		.AddMember(AdminRoleId, AdaId);
 
 	public ChangeRoleHandlerTests()
 	{
@@ -171,30 +182,30 @@ public class ChangeRoleHandlerTests
 		string userId, string roleId)
 	{
 		// Arrange
+		if (change == RoleChange.Remove)
+		{
+			_tenant.AddMember(roleId, userId);
+		}
+
 		ChangeRoleCommand command = new(userId, roleId, change);
+		List<Membership> expected = [.. _tenant.Memberships];
+		Membership changed = new(roleId, userId);
+		if (change == RoleChange.Assign)
+		{
+			expected.Add(changed);
+		}
+		else
+		{
+			expected.Remove(changed);
+		}
 
 		// Act
-		Result result = await CreateHandler().HandleAsync(command, Callers.Admin(AdminId),
+		Result result = await CreateHandler(_tenant).HandleAsync(command, Callers.Admin(AdminId),
 			TestContext.Current.CancellationToken);
 
 		// Assert
 		result.Success.Should().BeTrue();
-		if (change == RoleChange.Assign)
-		{
-			await _managementApi.Received(1)
-				.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
-			await _managementApi.Received(1).AssignRoleAsync(userId, roleId, Arg.Any<CancellationToken>());
-			await _managementApi.DidNotReceive()
-				.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
-		}
-		else
-		{
-			await _managementApi.Received(1)
-				.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
-			await _managementApi.Received(1).RemoveRoleAsync(userId, roleId, Arg.Any<CancellationToken>());
-			await _managementApi.DidNotReceive()
-				.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
-		}
+		_tenant.Memberships.Should().BeEquivalentTo(expected);
 	}
 
 	[Theory]
@@ -206,13 +217,13 @@ public class ChangeRoleHandlerTests
 		ChangeRoleCommand command = new(userId, roleId, change);
 
 		// Act
-		Result result = await CreateHandler().HandleAsync(command,
+		Result result = await CreateHandler(_tenant).HandleAsync(command,
 			Callers.Admin(AdminId), TestContext.Current.CancellationToken);
 
 		// Assert
 		result.Failure.Should().BeTrue();
 		result.Error!.Code.Should().Be(expectedCode);
-		_managementApi.ReceivedCalls().Should().BeEmpty();
+		_tenant.Calls.Should().BeEmpty();
 	}
 
 	[Theory]
@@ -225,8 +236,7 @@ public class ChangeRoleHandlerTests
 		if (caller == "tenant")
 		{
 			// The circuit's claim still says Admin, but the Tenant has since removed the Role.
-			_managementApi.ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>())
-				.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([new RoleSummary(ViewerRoleId, "Viewer")]));
+			_tenant.RemoveMember(AdminRoleId, AdminId).AddMember(ViewerRoleId, AdminId);
 			admin = Callers.Admin(AdminId);
 		}
 		else
@@ -234,20 +244,24 @@ public class ChangeRoleHandlerTests
 			admin = Callers.NotAdmin(caller, AdminId);
 		}
 
+		if (change == RoleChange.Remove)
+		{
+			_tenant.AddMember(ViewerRoleId, AdaId);
+		}
+
+		List<Membership> before = [.. _tenant.Memberships];
+
 		// Act
-		Result result = await CreateHandler().HandleAsync(new ChangeRoleCommand(AdaId, ViewerRoleId, change), admin,
-			TestContext.Current.CancellationToken);
+		Result result = await CreateHandler(_tenant).HandleAsync(new ChangeRoleCommand(AdaId, ViewerRoleId, change),
+			admin, TestContext.Current.CancellationToken);
 
 		// Assert
 		result.Failure.Should().BeTrue();
 		result.Error.Should().Be(new ResultError(RoleChangeErrors.AdminRequired, RoleChangeErrors.AdminRequiredMessage));
-		await _managementApi.DidNotReceive()
-			.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
-		await _managementApi.DidNotReceive()
-			.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+		_tenant.Memberships.Should().BeEquivalentTo(before);
 		if (caller == "tenant")
 		{
-			await _managementApi.Received(1).ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>());
+			_tenant.Calls.Should().Contain(new RecordedCall(ManagementApiCall.ListUserRoles, UserId: AdminId));
 		}
 
 		_adminRemovals.Contains(AdminId).Should().Be(caller == "tenant");
@@ -258,18 +272,25 @@ public class ChangeRoleHandlerTests
 	public async Task HandleAsync_WriteFails_ReturnsThatFailure(RoleChange change, string code)
 	{
 		// Arrange
-		_managementApi.AssignRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
-			.Returns(Result.Fail(code, BoundaryMessage));
-		_managementApi.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
-			.Returns(Result.Fail(code, BoundaryMessage));
+		if (change == RoleChange.Assign)
+		{
+			_tenant.Fail(ManagementApiCall.AssignRole, code);
+		}
+		else
+		{
+			_tenant.AddMember(ViewerRoleId, AdaId).Fail(ManagementApiCall.RemoveRole, code);
+		}
+
+		List<Membership> before = [.. _tenant.Memberships];
 
 		// Act
-		Result result = await CreateHandler().HandleAsync(new ChangeRoleCommand(AdaId, ViewerRoleId, change),
+		Result result = await CreateHandler(_tenant).HandleAsync(new ChangeRoleCommand(AdaId, ViewerRoleId, change),
 			Callers.Admin(AdminId), TestContext.Current.CancellationToken);
 
 		// Assert
 		result.Failure.Should().BeTrue();
-		result.Error.Should().Be(new ResultError(code, BoundaryMessage));
+		result.Error.Should().Be(FixedErrors.For(code));
+		_tenant.Memberships.Should().BeEquivalentTo(before);
 	}
 
 	// A failed or interrupted call may still have been applied in the Tenant, so the cache is cleared either way.
@@ -344,30 +365,30 @@ public class ChangeRoleHandlerTests
 		ChangeRoleCommand command = new(AdaId, ViewerRoleId, (RoleChange)42);
 
 		// Act
-		Func<Task> act = () => CreateHandler().HandleAsync(command, Callers.Admin(AdminId),
+		Func<Task> act = () => CreateHandler(_tenant).HandleAsync(command, Callers.Admin(AdminId),
 			TestContext.Current.CancellationToken);
 
 		// Assert
 		await act.Should().ThrowAsync<ArgumentOutOfRangeException>();
-		_managementApi.ReceivedCalls().Should().BeEmpty();
+		_tenant.Calls.Should().BeEmpty();
 	}
 
 	[Fact]
 	public async Task HandleAsync_AssignAdminRole_AssignsWithoutAdminRoleGuard()
 	{
 		// Arrange
-		_managementApi.ListRolesAsync(Arg.Any<CancellationToken>())
-			.Returns(Result.Fail<IReadOnlyList<RoleSummary>>(ManagementApiErrors.Unavailable, BoundaryMessage));
-		_managementApi.ListRoleMembersAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-			.Returns(Result.Fail<IReadOnlyList<UserSummary>>(ManagementApiErrors.Unavailable, BoundaryMessage));
+		_tenant.RemoveMember(AdminRoleId, AdaId)
+			.Fail(ManagementApiCall.ListRoles, ManagementApiErrors.Unavailable)
+			.Fail(ManagementApiCall.ListRoleMembers, ManagementApiErrors.Unavailable);
 
 		// Act
-		Result result = await CreateHandler().HandleAsync(new ChangeRoleCommand(AdaId, AdminRoleId, RoleChange.Assign),
-			Callers.Admin(AdminId), TestContext.Current.CancellationToken);
+		Result result = await CreateHandler(_tenant).HandleAsync(
+			new ChangeRoleCommand(AdaId, AdminRoleId, RoleChange.Assign), Callers.Admin(AdminId),
+			TestContext.Current.CancellationToken);
 
 		// Assert
 		result.Success.Should().BeTrue();
-		await _managementApi.Received(1).AssignRoleAsync(AdaId, AdminRoleId, Arg.Any<CancellationToken>());
+		_tenant.Memberships.Should().Contain(new Membership(AdminRoleId, AdaId));
 	}
 
 	[Fact]
@@ -377,7 +398,7 @@ public class ChangeRoleHandlerTests
 		ChangeRoleCommand command = new(AdminId, AdminRoleId, RoleChange.Remove);
 
 		// Act
-		Result result = await CreateHandler().HandleAsync(command, Callers.Admin(AdminId),
+		Result result = await CreateHandler(_tenant).HandleAsync(command, Callers.Admin(AdminId),
 			TestContext.Current.CancellationToken);
 
 		// Assert
@@ -386,8 +407,7 @@ public class ChangeRoleHandlerTests
 			new ResultError(RoleChangeErrors.OwnAdminRemoval, RoleChangeErrors.OwnAdminRemovalMessage));
 		result.Error!.Code.Should().Be("Role.OwnAdminRemoval");
 		result.Error.Message.Should().Be("You can't remove your own Admin Role.");
-		await _managementApi.DidNotReceive()
-			.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+		_tenant.Memberships.Should().Contain(new Membership(AdminRoleId, AdminId));
 	}
 
 	[Theory]
@@ -456,17 +476,17 @@ public class ChangeRoleHandlerTests
 	public async Task HandleAsync_RemoveRoleThatIsNotAdminRole_RemovesWithoutReadingRoleUsers(string userId)
 	{
 		// Arrange
+		_tenant.AddMember(ViewerRoleId, userId);
 		ChangeRoleCommand command = new(userId, ViewerRoleId, RoleChange.Remove);
 
 		// Act
-		Result result = await CreateHandler().HandleAsync(command, Callers.Admin(AdminId),
+		Result result = await CreateHandler(_tenant).HandleAsync(command, Callers.Admin(AdminId),
 			TestContext.Current.CancellationToken);
 
 		// Assert
 		result.Success.Should().BeTrue();
-		await _managementApi.DidNotReceive()
-			.ListRoleMembersAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
-		await _managementApi.Received(1).RemoveRoleAsync(userId, ViewerRoleId, Arg.Any<CancellationToken>());
+		_tenant.Memberships.Should().NotContain(new Membership(ViewerRoleId, userId));
+		_tenant.Calls.Should().NotContain(call => call.Call == ManagementApiCall.ListRoleMembers);
 	}
 
 	[Theory]
@@ -475,32 +495,29 @@ public class ChangeRoleHandlerTests
 		string code)
 	{
 		// Arrange
-		if (failingLookup == "roles")
-		{
-			_managementApi.ListRolesAsync(Arg.Any<CancellationToken>())
-				.Returns(Result.Fail<IReadOnlyList<RoleSummary>>(code, BoundaryMessage));
-		}
-		else
-		{
-			_managementApi.ListRoleMembersAsync(AdminRoleId, Arg.Any<CancellationToken>())
-				.Returns(Result.Fail<IReadOnlyList<UserSummary>>(code, BoundaryMessage));
-		}
+		_tenant.Fail(failingLookup == "roles" ? ManagementApiCall.ListRoles : ManagementApiCall.ListRoleMembers, code);
 
 		// Act
-		Result result = await CreateHandler().HandleAsync(new ChangeRoleCommand(AdaId, AdminRoleId, RoleChange.Remove),
-			Callers.Admin(AdminId), TestContext.Current.CancellationToken);
+		Result result = await CreateHandler(_tenant).HandleAsync(
+			new ChangeRoleCommand(AdaId, AdminRoleId, RoleChange.Remove), Callers.Admin(AdminId),
+			TestContext.Current.CancellationToken);
 
 		// Assert
 		result.Failure.Should().BeTrue();
-		result.Error.Should().Be(new ResultError(code, BoundaryMessage));
-		await _managementApi.DidNotReceive()
-			.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+		result.Error.Should().Be(FixedErrors.For(code));
+		_tenant.Memberships.Should().Contain(new Membership(AdminRoleId, AdaId));
 	}
 
 	private ChangeRoleHandler CreateHandler()
 	{
 		return new ChangeRoleHandler(_managementApi, new ChangeRoleCommandValidator(),
 			new AdminAccess(_managementApi, _adminRemovals, NullLogger<AdminAccess>.Instance));
+	}
+
+	private ChangeRoleHandler CreateHandler(InMemoryTenant tenant)
+	{
+		return new ChangeRoleHandler(tenant, new ChangeRoleCommandValidator(),
+			new AdminAccess(tenant, _adminRemovals, NullLogger<AdminAccess>.Instance));
 	}
 
 	private ChangeRoleHandler CreateHandler(UsersAndRolesCache usersCache)
@@ -518,6 +535,26 @@ public enum RoleCallOutcome
 	Success,
 	FailedResult,
 	ThrownCancellation,
+}
+
+/// <summary>
+///   The error an <see cref="InMemoryTenant" /> fails a call with: each code with its fixed
+///   <see cref="ManagementApiErrors" /> message.
+/// </summary>
+internal static class FixedErrors
+{
+	public static ResultError For(string code)
+	{
+		return code switch
+		{
+			ManagementApiErrors.RoleNotFound => new ResultError(code, ManagementApiErrors.RoleNotFoundMessage),
+			ManagementApiErrors.UserNotFound => new ResultError(code, ManagementApiErrors.UserNotFoundMessage),
+			ManagementApiErrors.RateLimited => new ResultError(code, ManagementApiErrors.RateLimitedMessage),
+			ManagementApiErrors.Forbidden => new ResultError(code, ManagementApiErrors.ForbiddenMessage),
+			ManagementApiErrors.Unavailable => new ResultError(code, ManagementApiErrors.UnavailableMessage),
+			_ => throw new ArgumentOutOfRangeException(nameof(code), code, "A code without a ManagementApiErrors message."),
+		};
+	}
 }
 
 /// <summary>The callers a Role change handler is tested with.</summary>

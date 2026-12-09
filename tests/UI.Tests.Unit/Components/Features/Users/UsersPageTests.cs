@@ -17,6 +17,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 
 using UI.Components.Features.Users;
+using UI.InMemory;
 
 namespace UI.Tests.Unit.Components.Features.Users;
 
@@ -24,11 +25,15 @@ public class UsersPageTests : BunitContext
 {
 	private const string NotSet = "Not set";
 
-	private readonly IManagementApi _managementApi = Substitute.For<IManagementApi>();
+	private readonly InMemoryTenant _tenant = new();
+
+	// The page's Management API: the Tenant, unless a test points it at its own stub before it renders.
+	private IManagementApi _managementApi;
 
 	public UsersPageTests()
 	{
-		Services.AddSingleton(_managementApi);
+		_managementApi = _tenant;
+		Services.AddSingleton<IManagementApi>(_ => _managementApi);
 		Services.AddScoped<GetUsersHandler>();
 		Services.AddSingleton<IValidator<ChangeRoleCommand>, ChangeRoleCommandValidator>();
 		Services.AddScoped<ChangeRoleHandler>();
@@ -53,6 +58,7 @@ public class UsersPageTests : BunitContext
 	public void Render_WhileLoading_ShowsLoadingState()
 	{
 		// Arrange
+		_managementApi = Substitute.For<IManagementApi>();
 		TaskCompletionSource<Result<IReadOnlyList<UserSummary>>> pending = new();
 		_managementApi.ListUsersAsync(Arg.Any<CancellationToken>()).Returns(pending.Task);
 
@@ -68,6 +74,7 @@ public class UsersPageTests : BunitContext
 	public async Task Dispose_WhileLoading_CancelsTheLoad()
 	{
 		// Arrange
+		_managementApi = Substitute.For<IManagementApi>();
 		TaskCompletionSource<Result<IReadOnlyList<UserSummary>>> pending = new();
 		CancellationToken loadToken = CancellationToken.None;
 		_managementApi.ListUsersAsync(Arg.Do<CancellationToken>(token => loadToken = token)).Returns(pending.Task);
@@ -85,8 +92,7 @@ public class UsersPageTests : BunitContext
 	public void Render_NoUsers_ShowsEmptyState()
 	{
 		// Arrange
-		SetUsers();
-		SetRoles();
+		// The Tenant has no Users.
 
 		// Act
 		IRenderedComponent<UsersPage> cut = Render<UsersPage>();
@@ -103,10 +109,10 @@ public class UsersPageTests : BunitContext
 		// Arrange
 		UserSummary ada = new("auth0|ada", "Ada Lovelace", "ada@example.com");
 		UserSummary grace = new("auth0|grace", "Grace Hopper", "grace@example.com");
-		SetUsers(ada, grace);
-		SetRoles(new RoleSummary("rol_viewer", "Viewer"), new RoleSummary("rol_admin", "Admin"));
-		SetMembers("rol_viewer", ada, grace);
-		SetMembers("rol_admin", ada);
+		AddUsers(ada, grace);
+		AddRoles(new RoleSummary("rol_viewer", "Viewer"), new RoleSummary("rol_admin", "Admin"));
+		AddMembers("rol_viewer", ada, grace);
+		AddMembers("rol_admin", ada);
 
 		// Act
 		IRenderedComponent<UsersPage> cut = Render<UsersPage>();
@@ -125,8 +131,7 @@ public class UsersPageTests : BunitContext
 	public void Render_UserMissingField_ShowsNotSet(string? name, string? email)
 	{
 		// Arrange
-		SetUsers(new UserSummary("auth0|ada", name, email));
-		SetRoles();
+		AddUsers(new UserSummary("auth0|ada", name, email));
 
 		// Act
 		IRenderedComponent<UsersPage> cut = Render<UsersPage>();
@@ -143,6 +148,7 @@ public class UsersPageTests : BunitContext
 	public void Render_KnownFailureCode_ShowsReadableMessageForThatCode(string code, string expectedMessage)
 	{
 		// Arrange
+		_managementApi = Substitute.For<IManagementApi>();
 		_managementApi.ListUsersAsync(Arg.Any<CancellationToken>())
 			.Returns(Result.Fail<IReadOnlyList<UserSummary>>(code, "auth0-own-error-text-5d1a"));
 
@@ -159,6 +165,7 @@ public class UsersPageTests : BunitContext
 	public void Render_UnknownFailureCode_ShowsGenericMessageNotFailureText()
 	{
 		// Arrange
+		_managementApi = Substitute.For<IManagementApi>();
 		_managementApi.ListUsersAsync(Arg.Any<CancellationToken>())
 			.Returns(Result.Fail<IReadOnlyList<UserSummary>>("Something.Unexpected", "auth0-own-error-text-7f3b"));
 
@@ -176,8 +183,7 @@ public class UsersPageTests : BunitContext
 	public void Render_UserWithoutRoles_ShowsNoneInRolesCell()
 	{
 		// Arrange
-		SetUsers(new UserSummary("auth0|ada", "Ada Lovelace", "ada@example.com"));
-		SetRoles();
+		AddUsers(new UserSummary("auth0|ada", "Ada Lovelace", "ada@example.com"));
 
 		// Act
 		IRenderedComponent<UsersPage> cut = Render<UsersPage>();
@@ -194,8 +200,7 @@ public class UsersPageTests : BunitContext
 	public void Render_UsersLoaded_TableHasVisuallyHiddenCaption()
 	{
 		// Arrange
-		SetUsers(new UserSummary("auth0|ada", "Ada Lovelace", "ada@example.com"));
-		SetRoles();
+		AddUsers(new UserSummary("auth0|ada", "Ada Lovelace", "ada@example.com"));
 
 		// Act
 		IRenderedComponent<UsersPage> cut = Render<UsersPage>();
@@ -211,8 +216,7 @@ public class UsersPageTests : BunitContext
 	public void Render_UsersLoaded_TableWrapperIsFocusableRegionNamedByCaption()
 	{
 		// Arrange
-		SetUsers(new UserSummary("auth0|ada", "Ada Lovelace", "ada@example.com"));
-		SetRoles();
+		AddUsers(new UserSummary("auth0|ada", "Ada Lovelace", "ada@example.com"));
 
 		// Act
 		IRenderedComponent<UsersPage> cut = Render<UsersPage>();
@@ -233,8 +237,7 @@ public class UsersPageTests : BunitContext
 	public void Render_Always_LeadNamesTheTenantsUsersAndTheirLimit()
 	{
 		// Arrange
-		TaskCompletionSource<Result<IReadOnlyList<UserSummary>>> pending = new();
-		_managementApi.ListUsersAsync(Arg.Any<CancellationToken>()).Returns(pending.Task);
+		// The Tenant is empty: the lead doesn't depend on what loads.
 
 		// Act
 		IRenderedComponent<UsersPage> cut = Render<UsersPage>();
@@ -249,8 +252,7 @@ public class UsersPageTests : BunitContext
 	public void Render_UsersLoaded_PageLoadingMessageIsSiblingHiddenUnlessOnlyChild()
 	{
 		// Arrange
-		SetUsers(new UserSummary("auth0|ada", "Ada Lovelace", "ada@example.com"));
-		SetRoles();
+		AddUsers(new UserSummary("auth0|ada", "Ada Lovelace", "ada@example.com"));
 
 		// Act
 		IRenderedComponent<UsersPage> cut = Render<UsersPage>();
@@ -272,21 +274,27 @@ public class UsersPageTests : BunitContext
 		cells[2].QuerySelectorAll("span").Select(badge => badge.TextContent.Trim()).Should().Equal(roles);
 	}
 
-	private void SetUsers(params UserSummary[] users)
+	private void AddUsers(params UserSummary[] users)
 	{
-		_managementApi.ListUsersAsync(Arg.Any<CancellationToken>())
-			.Returns(Result.Ok<IReadOnlyList<UserSummary>>(users));
+		foreach (UserSummary user in users)
+		{
+			_tenant.AddUser(user);
+		}
 	}
 
-	private void SetRoles(params RoleSummary[] roles)
+	private void AddRoles(params RoleSummary[] roles)
 	{
-		_managementApi.ListRolesAsync(Arg.Any<CancellationToken>())
-			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>(roles));
+		foreach (RoleSummary role in roles)
+		{
+			_tenant.AddRole(role);
+		}
 	}
 
-	private void SetMembers(string roleId, params UserSummary[] members)
+	private void AddMembers(string roleId, params UserSummary[] members)
 	{
-		_managementApi.ListRoleMembersAsync(roleId, Arg.Any<CancellationToken>())
-			.Returns(Result.Ok<IReadOnlyList<UserSummary>>(members));
+		foreach (UserSummary member in members)
+		{
+			_tenant.AddMember(roleId, member.Id);
+		}
 	}
 }
