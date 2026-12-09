@@ -24,17 +24,25 @@ using Microsoft.Extensions.Options;
 
 using UI.Components.Features.Authentication;
 using UI.Components.Features.Users;
+using UI.InMemory;
 
 namespace UI.Tests.Unit.Components.Features.Users;
 
 public class AdminSessionValidatorTests
 {
 	private const string AdminUserId = "auth0|ada";
+	private const string AdminRoleId = "rol_admin";
+	private const string ViewerRoleId = "rol_viewer";
 
 	private static readonly TimeSpan s_interval = TimeSpan.FromMinutes(10);
 	private static readonly DateTimeOffset s_now = new(2026, 12, 7, 9, 0, 0, TimeSpan.Zero);
 
-	private readonly IManagementApi _managementApi = Substitute.For<IManagementApi>();
+	// The Admin is in the Tenant, and holds whichever Roles a test gives them.
+	private readonly InMemoryTenant _tenant = new InMemoryTenant()
+		.AddUser(new UserSummary(AdminUserId, "Ada Lovelace", "ada@example.com"))
+		.AddRole(new RoleSummary(AdminRoleId, ApplicationConstants.AdminRole))
+		.AddRole(new RoleSummary(ViewerRoleId, "Viewer"));
+
 	private readonly IAuthenticationService _authenticationService = Substitute.For<IAuthenticationService>();
 	private readonly SettableTimeProvider _timeProvider = new(s_now);
 	private readonly AdminRemovals _removals;
@@ -49,7 +57,7 @@ public class AdminSessionValidatorTests
 	{
 		// Arrange
 		ClaimsPrincipal principal = CookieAdmin();
-		SetUserRoles(new RoleSummary("rol_viewer", "Viewer"));
+		SetAdminOnlyViewer();
 		CookieValidatePrincipalContext context = ValidateContext(new AuthenticationTicket(principal,
 			CookieAuthenticationDefaults.AuthenticationScheme));
 
@@ -88,7 +96,8 @@ public class AdminSessionValidatorTests
 		principal.Claims.Should().NotContain(claim => claim.Type == ClaimTypes.Role);
 		context.ShouldRenew.Should().BeTrue();
 		RecordedCheck(context.Properties).Should().Be(s_now);
-		await _managementApi.Received(1).ListUserRolesAsync(AdminUserId, Arg.Any<CancellationToken>());
+		_tenant.Calls.Should().ContainSingle(scenario).Which.Should()
+			.Be(new RecordedCall(ManagementApiCall.ListUserRoles, AdminUserId));
 		await _authenticationService.DidNotReceiveWithAnyArgs()
 			.SignOutAsync(default!, default, default);
 	}
@@ -113,8 +122,8 @@ public class AdminSessionValidatorTests
 
 		// Assert
 		second.Principal.Should().BeSameAs(principal);
-		await _managementApi.Received(expectedChecks)
-			.ListUserRolesAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+		_tenant.Calls.Should().Equal(
+			Enumerable.Repeat(new RecordedCall(ManagementApiCall.ListUserRoles, AdminUserId), expectedChecks));
 		await _authenticationService.DidNotReceiveWithAnyArgs()
 			.SignOutAsync(default!, default, default);
 	}
@@ -145,7 +154,7 @@ public class AdminSessionValidatorTests
 		replay.Principal.Should().BeNull();
 		await _authenticationService.Received(1).SignOutAsync(replay.HttpContext,
 			CookieAuthenticationDefaults.AuthenticationScheme, Arg.Any<AuthenticationProperties?>());
-		_managementApi.ReceivedCalls().Should().BeEmpty();
+		_tenant.Calls.Should().BeEmpty();
 	}
 
 	[Theory]
@@ -195,7 +204,7 @@ public class AdminSessionValidatorTests
 		context.Principal.Should().BeNull(scenario);
 		await _authenticationService.Received(1).SignOutAsync(context.HttpContext,
 			CookieAuthenticationDefaults.AuthenticationScheme, Arg.Any<AuthenticationProperties?>());
-		_managementApi.ReceivedCalls().Should().BeEmpty(scenario);
+		_tenant.Calls.Should().BeEmpty(scenario);
 	}
 
 	[Theory]
@@ -226,7 +235,7 @@ public class AdminSessionValidatorTests
 		context.Principal.Should().BeNull(scenario);
 		await _authenticationService.Received(1).SignOutAsync(context.HttpContext,
 			CookieAuthenticationDefaults.AuthenticationScheme, Arg.Any<AuthenticationProperties?>());
-		_managementApi.ReceivedCalls().Should().BeEmpty(scenario);
+		_tenant.Calls.Should().BeEmpty(scenario);
 	}
 
 	[Theory]
@@ -262,7 +271,7 @@ public class AdminSessionValidatorTests
 
 		// Assert
 		context.Principal.Should().BeSameAs(principal, scenario);
-		_managementApi.ReceivedCalls().Should().BeEmpty(scenario);
+		_tenant.Calls.Should().BeEmpty(scenario);
 		await _authenticationService.DidNotReceiveWithAnyArgs()
 			.SignOutAsync(default!, default, default);
 	}
@@ -272,21 +281,25 @@ public class AdminSessionValidatorTests
 	{
 		// Arrange
 		SetAdminStillMember();
-		_managementApi.When(api => api.ListUserRolesAsync(AdminUserId, Arg.Any<CancellationToken>())).Do(_ =>
+
+		// The Tenant answers the lookup; the substitute only runs the removal while the lookup is in progress.
+		IManagementApi managementApi = Substitute.For<IManagementApi>();
+		managementApi.ListUserRolesAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns(call =>
 		{
 			// An open circuit or another request removes the User while this check waits on the Management API.
 			RememberRemovalAt(s_now + TimeSpan.FromMinutes(1));
+
+			return _tenant.ListUserRolesAsync(call.ArgAt<string>(0), call.ArgAt<CancellationToken>(1));
 		});
 		AuthenticationProperties properties = new() { IssuedUtc = s_now - TimeSpan.FromHours(1) };
 		RecordSignIn(properties, s_now - TimeSpan.FromHours(1));
 		properties.Items[AdminSessionValidator.LastCheckItemKey] =
 			(s_now - s_interval).ToString("O", CultureInfo.InvariantCulture);
 		ClaimsPrincipal principal = CookieAdmin();
-		AdminSessionValidator validator = CreateValidator();
+		AdminSessionValidator validator = CreateValidator(managementApi);
 		CookieValidatePrincipalContext first = ValidateContext(new AuthenticationTicket(principal, properties,
 			CookieAuthenticationDefaults.AuthenticationScheme));
 		await validator.ValidatePrincipalAsync(first);
-		_managementApi.ClearReceivedCalls();
 
 		// As the cookie handler renews the first request's ticket: a new IssuedUtc, and the Items copied unchanged.
 		AuthenticationProperties renewed = new(new Dictionary<string, string?>(first.Properties.Items))
@@ -306,21 +319,23 @@ public class AdminSessionValidatorTests
 		replay.Principal.Should().BeNull();
 		await _authenticationService.Received(1).SignOutAsync(replay.HttpContext,
 			CookieAuthenticationDefaults.AuthenticationScheme, Arg.Any<AuthenticationProperties?>());
-		_managementApi.ReceivedCalls().Should().BeEmpty();
+
+		// The Tenant's calls can't be cleared, so the one lookup is the first request's and the replay made none.
+		_tenant.Calls.Should().ContainSingle().Which.Should()
+			.Be(new RecordedCall(ManagementApiCall.ListUserRoles, AdminUserId));
 	}
 
 	[Fact]
 	public async Task ValidatePrincipalAsync_SameTicketAfterRequestTimeRemoval_RejectsWithoutCallingManagementApi()
 	{
 		// Arrange
-		SetUserRoles(new RoleSummary("rol_viewer", "Viewer"));
+		SetAdminOnlyViewer();
 		AuthenticationProperties properties = new();
 		properties.Items[AdminSessionValidator.LastCheckItemKey] =
 			(s_now - s_interval).ToString("O", CultureInfo.InvariantCulture);
 		AuthenticationTicket ticket = new(CookieAdmin(), properties, CookieAuthenticationDefaults.AuthenticationScheme);
 		AdminSessionValidator validator = CreateValidator();
 		await validator.ValidatePrincipalAsync(ValidateContext(ticket));
-		_managementApi.ClearReceivedCalls();
 		CookieValidatePrincipalContext replay = ValidateContext(ticket);
 
 		// Act
@@ -330,7 +345,10 @@ public class AdminSessionValidatorTests
 		replay.Principal.Should().BeNull();
 		await _authenticationService.Received(1).SignOutAsync(replay.HttpContext,
 			CookieAuthenticationDefaults.AuthenticationScheme, Arg.Any<AuthenticationProperties?>());
-		_managementApi.ReceivedCalls().Should().BeEmpty();
+
+		// The Tenant's calls can't be cleared, so the one lookup is the first request's and the replay made none.
+		_tenant.Calls.Should().ContainSingle().Which.Should()
+			.Be(new RecordedCall(ManagementApiCall.ListUserRoles, AdminUserId));
 	}
 
 	[Fact]
@@ -353,7 +371,7 @@ public class AdminSessionValidatorTests
 		context.Principal.Should().BeSameAs(principal);
 		context.ShouldRenew.Should().BeFalse();
 		context.Properties.Items.Should().NotContainKey(AdminSessionValidator.LastCheckItemKey);
-		_managementApi.ReceivedCalls().Should().BeEmpty();
+		_tenant.Calls.Should().BeEmpty();
 		await _authenticationService.DidNotReceiveWithAnyArgs()
 			.SignOutAsync(default!, default, default);
 	}
@@ -362,7 +380,8 @@ public class AdminSessionValidatorTests
 	public async Task ValidatePrincipalAsync_ManagementApiFailsOtherwise_KeepsPrincipalAndRecordsCheck()
 	{
 		// Arrange
-		SetFailure(ManagementApiErrors.Unavailable);
+		SetAdminOnlyViewer();
+		_tenant.Fail(ManagementApiCall.ListUserRoles, ManagementApiErrors.Unavailable);
 		ClaimsPrincipal principal = CookieAdmin();
 		CookieValidatePrincipalContext context = ValidateContext(new AuthenticationTicket(principal,
 			CookieAuthenticationDefaults.AuthenticationScheme));
@@ -602,9 +621,10 @@ public class AdminSessionValidatorTests
 		return new DefaultHttpContext { RequestServices = services.BuildServiceProvider() };
 	}
 
-	private AdminSessionValidator CreateValidator()
+	// Built on the seeded Tenant unless a test needs code to run while a Management API call is in progress.
+	private AdminSessionValidator CreateValidator(IManagementApi? managementApi = null)
 	{
-		AdminAccess access = new(_managementApi, _removals, NullLogger<AdminAccess>.Instance);
+		AdminAccess access = new(managementApi ?? _tenant, _removals, NullLogger<AdminAccess>.Instance);
 
 		return new AdminSessionValidator(access, _removals,
 			new RoleClaimsTransformation(Options.Create(new Auth0Options())), _timeProvider,
@@ -613,19 +633,12 @@ public class AdminSessionValidatorTests
 
 	private void SetAdminStillMember()
 	{
-		SetUserRoles(new RoleSummary("rol_admin", ApplicationConstants.AdminRole));
+		_tenant.AddMember(AdminRoleId, AdminUserId);
 	}
 
-	private void SetUserRoles(params RoleSummary[] roles)
+	private void SetAdminOnlyViewer()
 	{
-		_managementApi.ListUserRolesAsync(AdminUserId, Arg.Any<CancellationToken>())
-			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>(roles));
-	}
-
-	private void SetFailure(string code)
-	{
-		_managementApi.ListUserRolesAsync(AdminUserId, Arg.Any<CancellationToken>())
-			.Returns(Result.Fail<IReadOnlyList<RoleSummary>>(code, "a failure message from the boundary"));
+		_tenant.AddMember(ViewerRoleId, AdminUserId);
 	}
 
 	// The repo has no FakeTimeProvider package, so the clock is a TimeProvider whose time a test sets.

@@ -24,6 +24,7 @@ using Microsoft.Extensions.Options;
 
 using UI.Components.Features.Authentication;
 using UI.Components.Features.Users;
+using UI.InMemory;
 using UI.Security;
 
 namespace UI.Tests.Unit.Components.Features.Users;
@@ -34,7 +35,13 @@ public class AdminSessionEventsTests
 
 	private static readonly DateTimeOffset s_now = new(2026, 12, 7, 9, 0, 0, TimeSpan.Zero);
 
-	private readonly IManagementApi _managementApi = Substitute.For<IManagementApi>();
+	// Ada holds only Viewer in the Tenant.
+	private readonly InMemoryTenant _tenant = new InMemoryTenant()
+		.AddUser(new UserSummary(AdminUserId, "Ada Lovelace", "ada@example.com"))
+		.AddRole(new RoleSummary("rol_admin", ApplicationConstants.AdminRole))
+		.AddRole(new RoleSummary("rol_viewer", "Viewer"))
+		.AddMember("rol_viewer", AdminUserId);
+
 	private readonly IAuthenticationService _authenticationService = Substitute.For<IAuthenticationService>();
 	private readonly FixedTimeProvider _timeProvider = new(s_now);
 
@@ -42,10 +49,8 @@ public class AdminSessionEventsTests
 	public async Task WrapCookieEvents_SignOutEndpointRequest_SkipsAdminCheck()
 	{
 		// Arrange
-		// The Admin no longer holds the Admin Role, and the cookie has no recorded check, so the check is due and would
-		// end the session if it ran.
-		_managementApi.ListUserRolesAsync(AdminUserId, Arg.Any<CancellationToken>())
-			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([new RoleSummary("rol_viewer", "Viewer")]));
+		// The Admin no longer holds the Admin Role in the Tenant, and the cookie has no recorded check, so the check is
+		// due and would end the session if it ran.
 		bool earlierHandlerRan = false;
 		CookieAuthenticationEvents events = new()
 		{
@@ -70,7 +75,7 @@ public class AdminSessionEventsTests
 		// Assert
 		earlierHandlerRan.Should().BeTrue();
 		context.Principal.Should().BeSameAs(principal);
-		_managementApi.ReceivedCalls().Should().BeEmpty();
+		_tenant.Calls.Should().BeEmpty();
 		await _authenticationService.DidNotReceiveWithAnyArgs().SignOutAsync(default!, default, default);
 	}
 
@@ -103,7 +108,7 @@ public class AdminSessionEventsTests
 		await act.Should().NotThrowAsync();
 		earlierHandlerRan.Should().BeTrue();
 		context.Principal.Should().BeNull();
-		_managementApi.ReceivedCalls().Should().BeEmpty();
+		_tenant.Calls.Should().BeEmpty();
 	}
 
 	[Fact]
@@ -183,7 +188,7 @@ public class AdminSessionEventsTests
 	private AdminSessionValidator CreateValidator()
 	{
 		AdminRemovals removals = new(_timeProvider);
-		AdminAccess access = new(_managementApi, removals, NullLogger<AdminAccess>.Instance);
+		AdminAccess access = new(_tenant, removals, NullLogger<AdminAccess>.Instance);
 
 		return new AdminSessionValidator(access, removals,
 			new RoleClaimsTransformation(Options.Create(new Auth0Options())), _timeProvider,

@@ -15,6 +15,7 @@ using Domain.Constants;
 using Microsoft.Extensions.Logging;
 
 using UI.Components.Features.Users;
+using UI.InMemory;
 
 using TestContext = Xunit.TestContext;
 
@@ -25,7 +26,10 @@ public class AdminAccessTests
 	private const string AdminUserId = "auth0|ada";
 	private const string UserName = "Ada Lovelace";
 	private const string UserEmail = "ada@example.com";
-	private const string Auth0Message = "a failure message from the boundary";
+	private const string AdminRoleId = "rol_admin";
+	private const string ViewerRoleId = "rol_viewer";
+	private const string AdminsRoleId = "rol_admins";
+	private const string LowerAdminRoleId = "rol_lower";
 
 	private const string RoleChangeForbiddenTemplate =
 		"Confirming a Role change's Admin caller failed with {ErrorCode}; their access is removed because the Machine " +
@@ -55,7 +59,13 @@ public class AdminAccessTests
 	private const string AdminRoleOnly = "the Admin Role only";
 	private const string ViewerAndAdminRoles = "Viewer and the Admin Role";
 
-	private readonly IManagementApi _managementApi = Substitute.For<IManagementApi>();
+	// The Tenant's Roles. Which of them the Admin holds, and whether the Admin is in the Tenant at all, is up to a test.
+	private readonly InMemoryTenant _tenant = new InMemoryTenant()
+		.AddRole(new RoleSummary(AdminRoleId, ApplicationConstants.AdminRole))
+		.AddRole(new RoleSummary(ViewerRoleId, "Viewer"))
+		.AddRole(new RoleSummary(AdminsRoleId, "Admins"))
+		.AddRole(new RoleSummary(LowerAdminRoleId, "admin"));
+
 	private readonly AdminRemovals _removals = new(new SettableTimeProvider(DateTimeOffset.UnixEpoch));
 	private readonly CapturingLogger<AdminAccess> _logger = new();
 
@@ -136,7 +146,7 @@ public class AdminAccessTests
 		// Assert
 		result.Failure.Should().BeTrue(caller);
 		result.Error.Should().Be(new ResultError(RoleChangeErrors.AdminRequired, RoleChangeErrors.AdminRequiredMessage));
-		_managementApi.ReceivedCalls().Should().BeEmpty();
+		_tenant.Calls.Should().BeEmpty();
 	}
 
 	[Theory]
@@ -168,7 +178,7 @@ public class AdminAccessTests
 
 		// Assert
 		result.Failure.Should().BeTrue();
-		result.Error.Should().Be(new ResultError(code, Auth0Message));
+		result.Error.Should().Be(FixedErrors.For(code));
 	}
 
 	[Theory]
@@ -184,8 +194,8 @@ public class AdminAccessTests
 
 		// Assert
 		result.Success.Should().BeTrue(tenant);
-		_managementApi.ReceivedCalls().Should().ContainSingle();
-		await _managementApi.Received(1).ListUserRolesAsync(AdminUserId, Arg.Any<CancellationToken>());
+		_tenant.Calls.Should().ContainSingle(tenant).Which.Should()
+			.Be(new RecordedCall(ManagementApiCall.ListUserRoles, AdminUserId));
 	}
 
 	[Theory]
@@ -259,10 +269,10 @@ public class AdminAccessTests
 		// Arrange
 		using CancellationTokenSource cancellation = new();
 		await cancellation.CancelAsync();
-		SetCancelledLookup();
+		IManagementApi managementApi = CancelledLookup();
 
 		// Act
-		Func<Task> act = () => CreateAccess().ConfirmRoleChangeCallerAsync(Admin(), cancellation.Token);
+		Func<Task> act = () => CreateAccess(managementApi).ConfirmRoleChangeCallerAsync(Admin(), cancellation.Token);
 
 		// Assert
 		await act.Should().ThrowAsync<OperationCanceledException>();
@@ -282,7 +292,7 @@ public class AdminAccessTests
 
 		// Assert
 		valid.Should().BeTrue(scenario);
-		_managementApi.ReceivedCalls().Should().BeEmpty();
+		_tenant.Calls.Should().BeEmpty();
 	}
 
 	[Theory]
@@ -298,7 +308,7 @@ public class AdminAccessTests
 
 		// Assert
 		valid.Should().BeFalse(scenario);
-		_managementApi.ReceivedCalls().Should().BeEmpty();
+		_tenant.Calls.Should().BeEmpty();
 	}
 
 	[Theory]
@@ -341,10 +351,8 @@ public class AdminAccessTests
 
 		// Assert
 		valid.Should().BeTrue(tenant);
-		_managementApi.ReceivedCalls().Should().ContainSingle();
-		await _managementApi.Received(1).ListUserRolesAsync(AdminUserId, Arg.Any<CancellationToken>());
-		await _managementApi.DidNotReceive().ListRolesAsync(Arg.Any<CancellationToken>());
-		await _managementApi.DidNotReceive().ListRoleMembersAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+		_tenant.Calls.Should().ContainSingle(tenant).Which.Should()
+			.Be(new RecordedCall(ManagementApiCall.ListUserRoles, AdminUserId));
 	}
 
 	[Theory]
@@ -434,10 +442,10 @@ public class AdminAccessTests
 		// Arrange
 		using CancellationTokenSource cancellation = new();
 		await cancellation.CancelAsync();
-		SetCancelledLookup();
+		IManagementApi managementApi = CancelledLookup();
 
 		// Act
-		Func<Task> act = () => CreateAccess().IsStillValidAsync(Admin(), cancellation.Token);
+		Func<Task> act = () => CreateAccess(managementApi).IsStillValidAsync(Admin(), cancellation.Token);
 
 		// Assert
 		await act.Should().ThrowAsync<OperationCanceledException>();
@@ -518,38 +526,52 @@ public class AdminAccessTests
 		}
 	}
 
-	private AdminAccess CreateAccess()
+	// Built on the seeded Tenant unless a test needs a Management API call to do what the Tenant can't.
+	private AdminAccess CreateAccess(IManagementApi? managementApi = null)
 	{
-		return new AdminAccess(_managementApi, _removals, _logger);
+		return new AdminAccess(managementApi ?? _tenant, _removals, _logger);
 	}
 
-	// Answers the lookup of the Admin's Roles with the Roles a scenario names, or fails it with the code it names. A
-	// scenario about the principal still gets an Admin answer, so a call that shouldn't happen would succeed.
+	// Seeds the Admin in the Tenant with the Roles a scenario names, leaves them out for User.NotFound, or fails the
+	// lookup of their Roles with any other code it names. A scenario about the principal still gets an Admin in the
+	// Tenant, so a call that shouldn't happen would succeed.
 	private void SetTenant(string scenario)
 	{
-		RoleSummary admin = new("rol_admin", ApplicationConstants.AdminRole);
-		RoleSummary viewer = new("rol_viewer", "Viewer");
-		RoleSummary[]? roles = scenario switch
+		if (scenario == ManagementApiErrors.UserNotFound)
 		{
-			OnlyViewerRole => [viewer],
-			RolesNamedLikeAdmin => [new RoleSummary("rol_admins", "Admins"), new RoleSummary("rol_lower", "admin")],
-			NoRoles => [],
-			AdminRoleOnly => [admin],
-			ViewerAndAdminRoles => [viewer, admin],
-			_ when scenario.Contains('.', StringComparison.Ordinal) => null,
-			_ => [admin],
-		};
+			return;
+		}
 
-		_managementApi.ListUserRolesAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-			.Returns(roles is null
-				? Result.Fail<IReadOnlyList<RoleSummary>>(scenario, Auth0Message)
-				: Result.Ok<IReadOnlyList<RoleSummary>>(roles));
+		_tenant.AddUser(new UserSummary(AdminUserId, UserName, UserEmail));
+		string[] roleIds = scenario switch
+		{
+			OnlyViewerRole => [ViewerRoleId],
+			RolesNamedLikeAdmin => [AdminsRoleId, LowerAdminRoleId],
+			NoRoles => [],
+			AdminRoleOnly => [AdminRoleId],
+			ViewerAndAdminRoles => [ViewerRoleId, AdminRoleId],
+			_ => [AdminRoleId],
+		};
+		foreach (string roleId in roleIds)
+		{
+			_tenant.AddMember(roleId, AdminUserId);
+		}
+
+		if (scenario is ManagementApiErrors.Forbidden or ManagementApiErrors.RateLimited or ManagementApiErrors.Unavailable
+			or ManagementApiErrors.RoleNotFound)
+		{
+			_tenant.Fail(ManagementApiCall.ListUserRoles, scenario);
+		}
 	}
 
-	private void SetCancelledLookup()
+	// A cancelled lookup is something the Tenant can't answer with, so only these tests stub the Management API.
+	private static IManagementApi CancelledLookup()
 	{
-		_managementApi.ListUserRolesAsync(AdminUserId, Arg.Any<CancellationToken>())
+		IManagementApi managementApi = Substitute.For<IManagementApi>();
+		managementApi.ListUserRolesAsync(AdminUserId, Arg.Any<CancellationToken>())
 			.Returns<Task<Result<IReadOnlyList<RoleSummary>>>>(call =>
 				Task.FromCanceled<Result<IReadOnlyList<RoleSummary>>>(call.Arg<CancellationToken>()));
+
+		return managementApi;
 	}
 }

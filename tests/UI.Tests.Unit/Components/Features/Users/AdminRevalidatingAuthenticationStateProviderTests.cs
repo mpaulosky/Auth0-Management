@@ -18,6 +18,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
 using UI.Components.Features.Users;
+using UI.InMemory;
 
 using TestContext = Xunit.TestContext;
 
@@ -34,21 +35,11 @@ public class AdminRevalidatingAuthenticationStateProviderTests
 	public async Task SetAuthenticationState_AdminRevalidated_StaysAuthenticatedOnlyWhileStillAdmin(bool stillMember)
 	{
 		// Arrange
-		IManagementApi managementApi = Substitute.For<IManagementApi>();
-		managementApi.ListUserRolesAsync("auth0|ada", Arg.Any<CancellationToken>())
-			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>(
-				stillMember ? [new RoleSummary("rol_admin", ApplicationConstants.AdminRole)] : []));
+		InMemoryTenant tenant = Tenant(stillMember);
 
 		// A valid state raises no event, so a second check is what shows the first one kept the state.
 		TaskCompletionSource secondCheck = new(TaskCreationOptions.RunContinuationsAsynchronously);
-		int checks = 0;
-		managementApi.When(api => api.ListUserRolesAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())).Do(_ =>
-		{
-			if (Interlocked.Increment(ref checks) >= 2)
-			{
-				secondCheck.TrySetResult();
-			}
-		});
+		IManagementApi managementApi = SignalingSecondCheck(tenant, secondCheck);
 		ServiceCollection services = new();
 		services.AddLogging();
 		services.AddSingleton(managementApi);
@@ -89,21 +80,11 @@ public class AdminRevalidatingAuthenticationStateProviderTests
 	public async Task SetAuthenticationState_AdminRevalidated_RemembersRemovalOnlyWhenNoLongerAdmin(bool stillMember)
 	{
 		// Arrange
-		IManagementApi managementApi = Substitute.For<IManagementApi>();
-		managementApi.ListUserRolesAsync("auth0|ada", Arg.Any<CancellationToken>())
-			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>(
-				stillMember ? [new RoleSummary("rol_admin", ApplicationConstants.AdminRole)] : []));
+		InMemoryTenant tenant = Tenant(stillMember);
 
 		// The second check starts only after the first one has finished, so by then the first one's outcome is final.
 		TaskCompletionSource secondCheck = new(TaskCreationOptions.RunContinuationsAsynchronously);
-		int checks = 0;
-		managementApi.When(api => api.ListUserRolesAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())).Do(_ =>
-		{
-			if (Interlocked.Increment(ref checks) >= 2)
-			{
-				secondCheck.TrySetResult();
-			}
-		});
+		IManagementApi managementApi = SignalingSecondCheck(tenant, secondCheck);
 		ServiceCollection services = new();
 		services.AddLogging();
 		services.AddSingleton(managementApi);
@@ -133,5 +114,33 @@ public class AdminRevalidatingAuthenticationStateProviderTests
 
 		// Assert
 		removals.Contains("auth0|ada").Should().Be(!stillMember);
+	}
+
+	// Ada holds the Admin Role while still a member, and no Role otherwise.
+	private static InMemoryTenant Tenant(bool stillMember)
+	{
+		InMemoryTenant tenant = new InMemoryTenant()
+			.AddUser(new UserSummary("auth0|ada", "Ada Lovelace", "ada@example.com"))
+			.AddRole(new RoleSummary("rol_admin", ApplicationConstants.AdminRole));
+
+		return stillMember ? tenant.AddMember("rol_admin", "auth0|ada") : tenant;
+	}
+
+	// The Tenant answers each lookup; the substitute only counts them, to signal the second check.
+	private static IManagementApi SignalingSecondCheck(InMemoryTenant tenant, TaskCompletionSource secondCheck)
+	{
+		int checks = 0;
+		IManagementApi managementApi = Substitute.For<IManagementApi>();
+		managementApi.ListUserRolesAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns(call =>
+		{
+			if (Interlocked.Increment(ref checks) >= 2)
+			{
+				secondCheck.TrySetResult();
+			}
+
+			return tenant.ListUserRolesAsync(call.ArgAt<string>(0), call.ArgAt<CancellationToken>(1));
+		});
+
+		return managementApi;
 	}
 }
