@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.89">v0.1.89</a></td>
+                <td>2026-12-09</td>
+                <td>chore(deps): Move to .NET SDK 11.0.101 and regenerate the lock files</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-399-chore-deps-move-to-net-sdk-11-0-101-and-regenerate-the-lock-files.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.88">v0.1.88</a></td>
                 <td>2026-12-08</td>
                 <td>feat(workshop): Add a skill that triages issues before they&#x27;re queued</td>
@@ -282,12 +288,6 @@
                 <td>feat(workshop): Screenshot the Users page after a failed reload</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-369-feat-workshop-screenshot-the-users-page-after-a-failed-reload.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.79">v0.1.79</a></td>
-                <td>2026-12-08</td>
-                <td>refactor(users): List the Forbidden caller lookup among the ways Admin access ends</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-368-refactor-users-list-the-forbidden-caller-lookup-among-the-ways-admin-access-ends.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-09">9 Dec 2026</time><span class="post-tag">v0.1.89</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-399-chore-deps-move-to-net-sdk-11-0-101-and-regenerate-the-lock-files.md">chore(deps): Move to .NET SDK 11.0.101 and regenerate the lock files</a></h3>
+              <p class="post-excerpt">CI&#x27;s setup-dotnet follows global.json (rollForward: latestMinor) up to SDK 11.0.101, which expects a newer ASP.NET Core assets package than the lock file records. Pin the SDK and regenerate the lock…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/399">PR #399</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.88</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-369-feat-workshop-screenshot-the-users-page-after-a-failed-reload.md">feat(workshop): Screenshot the Users page after a failed reload</a></h3>
               <p class="post-excerpt">The UI reviewer&#x27;s instructions cover the new shots and widths; the UX reviewer&#x27;s name the made-up User.</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/369">PR #369</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-08">8 Dec 2026</time><span class="post-tag">v0.1.79</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-08-pr-368-refactor-users-list-the-forbidden-caller-lookup-among-the-ways-admin-access-ends.md">refactor(users): List the Forbidden caller lookup among the ways Admin access ends</a></h3>
-              <p class="post-excerpt">The XML docs on UsersFeature and AddUsersFeature now say that a ManagementApi.Forbidden caller lookup during a Role change also ends an Admin&#x27;s access. Comments only.</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/368">PR #368</a></p>
             </article>
           </li>
         </ul>

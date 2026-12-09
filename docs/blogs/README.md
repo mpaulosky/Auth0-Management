@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-09 | [chore(deps): Move to .NET SDK 11.0.101 and regenerate the lock files](2026-12-09-pr-399-chore-deps-move-to-net-sdk-11-0-101-and-regenerate-the-lock-files.md) | release,automation |
 | 2026-12-08 | [feat(workshop): Add a skill that triages issues before they're queued](2026-12-08-pr-391-feat-workshop-add-a-skill-that-triages-issues-before-they-re-queued.md) | release,automation |
 | 2026-12-08 | [docs(workshop): Record the Aspire telemetry research](2026-12-08-pr-387-docs-workshop-record-the-aspire-telemetry-research.md) | release,automation |
 | 2026-12-08 | [feat(workshop): Screenshot the Users page's failed-Role-change alert](2026-12-08-pr-385-feat-workshop-screenshot-the-users-page-s-failed-role-change-alert.md) | release,automation |
