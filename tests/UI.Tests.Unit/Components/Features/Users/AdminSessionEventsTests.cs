@@ -135,7 +135,8 @@ public class AdminSessionEventsTests
 
 		// Assert
 		earlierHandlerRan.Should().BeTrue();
-		context.Result?.Failure.Should().NotBeNull();
+		context.Result.Should().NotBeNull();
+		context.Result.Failure.Should().NotBeNull();
 		properties.Items.Should().NotContainKey(AdminSessionValidator.IdTokenIssuedItemKey);
 	}
 
