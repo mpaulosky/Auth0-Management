@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.104">v0.1.104</a></td>
+                <td>2026-12-09</td>
+                <td>test(users): Seed UsersPageRoleChangeTests&#x27; Tenant and stub from one seed</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-440-test-users-seed-userspagerolechangetests-tenant-and-stub-from-one-seed.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.103">v0.1.103</a></td>
                 <td>2026-12-09</td>
                 <td>test(users): Put the signed-in Admin in the Admin Role in UsersPageRevalidationTests</td>
@@ -282,12 +288,6 @@
                 <td>docs(rules): Use ChangeRoleCommand as the architecture rule&#x27;s example</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-412-docs-rules-use-changerolecommand-as-the-architecture-rule-s-example.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.94">v0.1.94</a></td>
-                <td>2026-12-09</td>
-                <td>test(users): Share one in-memory Tenant fake between Preview and the tests</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-413-test-users-share-one-in-memory-tenant-fake-between-preview-and-the-tests.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-09">9 Dec 2026</time><span class="post-tag">v0.1.104</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-440-test-users-seed-userspagerolechangetests-tenant-and-stub-from-one-seed.md">test(users): Seed UsersPageRoleChangeTests&#x27; Tenant and stub from one seed</a></h3>
+              <p class="post-excerpt">UsersPageRoleChangeTests now lists its Users, Roles and memberships once. The in-memory Tenant, the NSubstitute stub and the expected memberships are all built from that one seed, so they can&#x27;t…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/440">PR #440</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-09">9 Dec 2026</time><span class="post-tag">v0.1.103</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-412-docs-rules-use-changerolecommand-as-the-architecture-rule-s-example.md">docs(rules): Use ChangeRoleCommand as the architecture rule&#x27;s example</a></h3>
               <p class="post-excerpt">Before: AssignRoleCommand appears in .claude/rules/architecture.md and nowhere in src/. After: ChangeRoleCommand and ChangeRoleHandler both exist in src/UI/Components/Features/Users/. Every line is…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/412">PR #412</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-09">9 Dec 2026</time><span class="post-tag">v0.1.94</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-413-test-users-share-one-in-memory-tenant-fake-between-preview-and-the-tests.md">test(users): Share one in-memory Tenant fake between Preview and the tests</a></h3>
-              <p class="post-excerpt">InMemoryTenant is one stateful adapter that follows Auth0&#x27;s not-found rules and messages. Preview and the integration tests both use it. Moving the unit tests off their NSubstitute stubs is left to…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/413">PR #413</a></p>
             </article>
           </li>
         </ul>
