@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.120](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.120) | 2026-12-10 | refactor(workshop): Let clean.cs ask GitHub through IPullRequests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-488-refactor-workshop-let-clean-cs-ask-github-through-ipullrequests.md) |
 | [v0.1.119](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.119) | 2026-12-10 | refactor(workshop): Let a Pipeline module make every decision behind job.cs | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-486-refactor-workshop-let-a-pipeline-module-make-every-decision-behind-job-cs.md) |
 | [v0.1.118](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.118) | 2026-12-10 | refactor(workshop): Let one Job folder module own every file of a Job | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-484-refactor-workshop-let-one-job-folder-module-own-every-file-of-a-job.md) |
 | [v0.1.117](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.117) | 2026-12-10 | refactor(users): Let Admin access decide each session's verdict | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-482-refactor-users-let-admin-access-decide-each-session-s-verdict.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.113](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.113) | 2026-12-10 | docs(workshop): Define the Workshop's terms in CONTEXT.md | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-468-docs-workshop-define-the-workshop-s-terms-in-context-md.md) |
 | [v0.1.112](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.112) | 2026-12-10 | chore(style): Enforce file-scoped namespaces and a file header in every C# file | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-463-chore-style-enforce-file-scoped-namespaces-and-a-file-header-in-every-c-file.md) |
 | [v0.1.111](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.111) | 2026-12-10 | feat(workshop): Keep each gate run's checks summary with the job | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-457-feat-workshop-keep-each-gate-run-s-checks-summary-with-the-job.md) |
-| [v0.1.110](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.110) | 2026-12-10 | fix(deps): Pin Microsoft.Bcl.Cryptography to 11.0.1 for GHSA-jhxf-6qff-p2jg | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-459-fix-deps-pin-microsoft-bcl-cryptography-to-11-0-1-for-ghsa-jhxf-6qff-p2jg.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
