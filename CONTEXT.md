@@ -68,6 +68,11 @@ It's kept in a cookie, like the Theme, and is one fixed hue until they pick one,
 from. Palette decides the hue and Theme decides light or dark; neither affects the other.
 _Avoid_: Theme, color scheme, skin
 
+**Display Preference**:
+A choice of how the app looks, picked by a Visitor or User: a Theme or a Palette. It's kept in a cookie the server
+reads while prerendering, so the first paint already shows it, and needs no consent, since it's only about display.
+_Avoid_: Setting, option
+
 **Shared Kernel**:
 The building blocks every feature needs, whatever it does or where it stores data: operation outcomes (success or
 failure, with a failure category) and the names the app relies on (authorization policy, Role, cookie names).

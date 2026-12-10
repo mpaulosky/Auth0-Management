@@ -7,7 +7,6 @@
    Project Name :  UI
    ============================================= *@
 
-@using Domain.Constants
 
 @inject NavigationManager Navigation
 
@@ -51,7 +50,7 @@
 	private string ReturnUrl => new Uri(Navigation.Uri).PathAndQuery;
 
 	private Theme CurrentTheme =>
-		Theme.FromCookie(HttpContext?.Request.Cookies[ApplicationConstants.ThemeCookie]);
+		Theme.FromCookie(ThemeEndpoints.Preference.Read(HttpContext));
 
 	private RenderFragment Button(Theme theme, string value, string name, RenderFragment icon)
 	{
@@ -61,7 +60,7 @@
 		return
 			@<button
 				type="submit"
-				name="theme"
+				name="@ThemeEndpoints.Preference.FormField"
 				value="@value"
 				aria-pressed="@(isCurrent ? "true" : "false")"
 				title="@(Mobile ? null : name)"
