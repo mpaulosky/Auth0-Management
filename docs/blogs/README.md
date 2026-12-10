@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-10 | [fix(deps): Pin Microsoft.Bcl.Cryptography to 11.0.1 for GHSA-jhxf-6qff-p2jg](2026-12-10-pr-459-fix-deps-pin-microsoft-bcl-cryptography-to-11-0-1-for-ghsa-jhxf-6qff-p2jg.md) | release,automation |
 | 2026-12-10 | [feat(ci): Show each check and test project's result in the CI run's summary](2026-12-10-pr-455-feat-ci-show-each-check-and-test-project-s-result-in-the-ci-run-s-summary.md) | release,automation |
 | 2026-12-10 | [test(users): Hold the Admin's id in one const in the revalidating provider tests](2026-12-10-pr-451-test-users-hold-the-admin-s-id-in-one-const-in-the-revalidating-provider-tests.md) | release,automation |
 | 2026-12-10 | [refactor(users): Reword the sign-out exception in AdminSessionEvents' class summary](2026-12-10-pr-449-refactor-users-reword-the-sign-out-exception-in-adminsessionevents-class-summary.md) | release,automation |
