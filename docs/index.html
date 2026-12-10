@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.116">v0.1.116</a></td>
+                <td>2026-12-10</td>
+                <td>refactor(users): Let the Users and Roles cache load and refresh itself</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-480-refactor-users-let-the-users-and-roles-cache-load-and-refresh-itself.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.115">v0.1.115</a></td>
                 <td>2026-12-10</td>
                 <td>feat(workshop): Report a queued issue that already has a Job</td>
@@ -282,12 +288,6 @@
                 <td>refactor(users): Reword the sign-out exception in AdminSessionEvents&#x27; class summary</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-449-refactor-users-reword-the-sign-out-exception-in-adminsessionevents-class-summary.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.106">v0.1.106</a></td>
-                <td>2026-12-10</td>
-                <td>test(users): Pass only the Admin&#x27;s Role lookups through the revalidating provider tests&#x27; substitute</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-445-test-users-pass-only-the-admin-s-role-lookups-through-the-revalidating-provider-tests-substitute.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-10">10 Dec 2026</time><span class="post-tag">v0.1.116</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-480-refactor-users-let-the-users-and-roles-cache-load-and-refresh-itself.md">refactor(users): Let the Users and Roles cache load and refresh itself</a></h3>
+              <p class="post-excerpt">The Users and Roles cache now loads the list itself and is told when a Role changed. Neither handler takes an optional cache, so the tests run with the same cache as production.</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/480">PR #480</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-10">10 Dec 2026</time><span class="post-tag">v0.1.115</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-449-refactor-users-reword-the-sign-out-exception-in-adminsessionevents-class-summary.md">refactor(users): Reword the sign-out exception in AdminSessionEvents&#x27; class summary</a></h3>
               <p class="post-excerpt">The AdminSessionEvents class summary&#x27;s sign-out exception now reads as a sentence.</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/449">PR #449</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-10">10 Dec 2026</time><span class="post-tag">v0.1.106</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-445-test-users-pass-only-the-admin-s-role-lookups-through-the-revalidating-provider-tests-substitute.md">test(users): Pass only the Admin&#x27;s Role lookups through the revalidating provider tests&#x27; substitute</a></h3>
-              <p class="post-excerpt">The revalidating provider tests&#x27; SignalingSecondCheck substitute now passes on, and counts, only Ada&#x27;s Role lookups, as the stub it replaced did.</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/445">PR #445</a></p>
             </article>
           </li>
         </ul>
