@@ -204,7 +204,7 @@ public class GetUsersHandlerTests
 		// Assert
 		result.Failure.Should().BeTrue();
 		result.Value.Should().BeNull();
-		result.Error.Should().Be(FixedErrors.For(code));
+		result.Error.Should().Be(ManagementApiErrors.For(code));
 	}
 
 	[Fact]

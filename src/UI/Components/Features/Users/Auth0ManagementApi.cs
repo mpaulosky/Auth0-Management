@@ -252,9 +252,10 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 				exception.Description ?? exception.Body?.ToString() ?? exception.Message);
 			return exception.StatusCode switch
 			{
-				404 when notFoundCode is not null => NotFound<T>(notFoundCode(exception.ErrorCode)),
-				429 => Fail<T>(ManagementApiErrors.RateLimited, ManagementApiErrors.RateLimitedMessage),
-				403 => Fail<T>(ManagementApiErrors.Forbidden, ManagementApiErrors.ForbiddenMessage),
+				// Each call that passes a not-found code passes one of ManagementApiErrors' codes; another is a bug here.
+				404 when notFoundCode is not null => Fail<T>(notFoundCode(exception.ErrorCode)),
+				429 => Fail<T>(ManagementApiErrors.RateLimited),
+				403 => Fail<T>(ManagementApiErrors.Forbidden),
 				_ => Unavailable<T>(),
 			};
 		}
@@ -276,26 +277,15 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 		}
 	}
 
-	// Each call that passes a not-found code passes one of these; another code is a bug in this class.
-	private static Result<T> NotFound<T>(string notFoundCode)
-	{
-		return notFoundCode switch
-		{
-			ManagementApiErrors.RoleNotFound => Fail<T>(notFoundCode, ManagementApiErrors.RoleNotFoundMessage),
-			ManagementApiErrors.UserNotFound => Fail<T>(notFoundCode, ManagementApiErrors.UserNotFoundMessage),
-			_ => throw new ArgumentOutOfRangeException(nameof(notFoundCode), notFoundCode,
-				"A not-found code without a message."),
-		};
-	}
-
 	private static Result<T> Unavailable<T>()
 	{
-		return Fail<T>(ManagementApiErrors.Unavailable, ManagementApiErrors.UnavailableMessage);
+		return Fail<T>(ManagementApiErrors.Unavailable);
 	}
 
-	private static Result<T> Fail<T>(string code, string message)
+	private static Result<T> Fail<T>(string code)
 	{
-		return Result.Fail<T>(code, message);
+		ResultError error = ManagementApiErrors.For(code);
+		return Result.Fail<T>(error.Code, error.Message);
 	}
 
 	[LoggerMessage(Level = LogLevel.Warning,

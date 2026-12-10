@@ -231,7 +231,7 @@ public sealed class InMemoryTenant : IManagementApi
 		lock (_lock)
 		{
 			ResultError? failure = Receive(new RecordedCall(ManagementApiCall.ListRoleMembers, RoleId: roleId)) ??
-				(FindRole(roleId) is null ? ErrorFor(ManagementApiErrors.RoleNotFound) : null);
+				(FindRole(roleId) is null ? ManagementApiErrors.For(ManagementApiErrors.RoleNotFound) : null);
 			if (failure is not null)
 			{
 				return Task.FromResult(Result.Fail<IReadOnlyList<UserSummary>>(failure.Code, failure.Message));
@@ -255,7 +255,7 @@ public sealed class InMemoryTenant : IManagementApi
 		lock (_lock)
 		{
 			ResultError? failure = Receive(new RecordedCall(ManagementApiCall.ListUserRoles, UserId: userId)) ??
-				(FindUser(userId) is null ? ErrorFor(ManagementApiErrors.UserNotFound) : null);
+				(FindUser(userId) is null ? ManagementApiErrors.For(ManagementApiErrors.UserNotFound) : null);
 			if (failure is not null)
 			{
 				return Task.FromResult(Result.Fail<IReadOnlyList<RoleSummary>>(failure.Code, failure.Message));
@@ -279,33 +279,10 @@ public sealed class InMemoryTenant : IManagementApi
 		return Task.FromResult(Change(new RecordedCall(ManagementApiCall.RemoveRole, userId, roleId), Leave));
 	}
 
-	/// <summary>
-	///   The error this Tenant fails a Management API call with: <paramref name="code" /> with its fixed
-	///   <see cref="ManagementApiErrors" /> message, as <c>Auth0ManagementApi</c> returns it.
-	/// </summary>
-	/// <param name="code">A <see cref="ManagementApiErrors" /> code that has a fixed message.</param>
-	/// <returns>The code with its fixed message.</returns>
-	/// <exception cref="ArgumentOutOfRangeException">
-	///   <paramref name="code" /> has no <see cref="ManagementApiErrors" /> message. That's a bug in the caller, as an
-	///   unknown not-found code is in <c>Auth0ManagementApi</c>.
-	/// </exception>
-	public static ResultError ErrorFor(string code)
-	{
-		return code switch
-		{
-			ManagementApiErrors.RoleNotFound => new ResultError(code, ManagementApiErrors.RoleNotFoundMessage),
-			ManagementApiErrors.UserNotFound => new ResultError(code, ManagementApiErrors.UserNotFoundMessage),
-			ManagementApiErrors.RateLimited => new ResultError(code, ManagementApiErrors.RateLimitedMessage),
-			ManagementApiErrors.Forbidden => new ResultError(code, ManagementApiErrors.ForbiddenMessage),
-			ManagementApiErrors.Unavailable => new ResultError(code, ManagementApiErrors.UnavailableMessage),
-			_ => throw new ArgumentOutOfRangeException(nameof(code), code, "A code without a ManagementApiErrors message."),
-		};
-	}
-
 	private InMemoryTenant SetFailure(ManagementApiCall call, string code, bool once)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(code);
-		ResultError error = ErrorFor(code);
+		ResultError error = ManagementApiErrors.For(code);
 
 		lock (_lock)
 		{
@@ -345,8 +322,8 @@ public sealed class InMemoryTenant : IManagementApi
 		lock (_lock)
 		{
 			ResultError? failure = Receive(call) ??
-				(FindRole(roleId) is null ? ErrorFor(ManagementApiErrors.RoleNotFound) : null) ??
-				(FindUser(userId) is null ? ErrorFor(ManagementApiErrors.UserNotFound) : null);
+				(FindRole(roleId) is null ? ManagementApiErrors.For(ManagementApiErrors.RoleNotFound) : null) ??
+				(FindUser(userId) is null ? ManagementApiErrors.For(ManagementApiErrors.UserNotFound) : null);
 			if (failure is not null)
 			{
 				return Result.Fail(failure.Code, failure.Message);
