@@ -7,7 +7,6 @@
 // Project Name :  UI.Tests.Integration
 // =============================================
 
-using System.Security.Claims;
 using System.Text.Encodings.Web;
 
 using Microsoft.AspNetCore.Authentication;
@@ -16,16 +15,17 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
 
 using UI.Components.Features.Authentication;
+using UI.InMemory;
 
 namespace UI.Tests.Integration.Fixtures;
 
 /// <summary>
 ///   Authenticates test requests from the <see cref="UserHeaderName" />, <see cref="RoleClaimHeaderName" /> and
 ///   optional <see cref="RoleClaimTypeHeaderName" /> headers, standing in for an Auth0 cookie session so integration
-///   tests can drive every caller shape without a real tenant. Never adds <see cref="ClaimTypes.Role" /> itself: that
-///   mapping is the app's own <see cref="RoleClaimsTransformation" />'s job.
+///   tests can drive every caller shape without a real tenant. <see cref="InMemorySignInHandler" /> builds the principal, as
+///   preview's sign-in does, and leaves mapping the role claim to the app's own <see cref="RoleClaimsTransformation" />.
 /// </summary>
-internal sealed class TestAuthHandler : AuthenticationHandler<AuthenticationSchemeOptions>
+internal sealed class TestAuthHandler : InMemorySignInHandler
 {
 	/// <summary>
 	///   The scheme name this handler registers under.
@@ -59,40 +59,19 @@ internal sealed class TestAuthHandler : AuthenticationHandler<AuthenticationSche
 	}
 
 	/// <inheritdoc />
-	protected override Task<AuthenticateResult> HandleAuthenticateAsync()
+	protected override InMemoryUser? FindUser()
 	{
 		if (!Request.Headers.TryGetValue(UserHeaderName, out StringValues userName) || string.IsNullOrEmpty(userName))
 		{
-			return Task.FromResult(AuthenticateResult.NoResult());
+			return null;
 		}
-
-		List<Claim> claims =
-		[
-			new Claim(ClaimTypes.NameIdentifier, userName.ToString()),
-			new Claim(ClaimTypes.Name, userName.ToString()),
-
-			// Auth0's ID token carries the OIDC standard "name" claim under that literal type, not ClaimTypes.Name,
-			// so the nav bar's greeting (which reads "name"/"nickname"/"email") has something to find.
-			new Claim("name", userName.ToString()),
-		];
 
 		string roleClaimType = Request.Headers.TryGetValue(RoleClaimTypeHeaderName, out StringValues claimType) &&
 			!string.IsNullOrEmpty(claimType)
 				? claimType.ToString()
 				: Auth0Options.DefaultRoleClaimType;
 
-		foreach (string? roleClaimValue in Request.Headers[RoleClaimHeaderName])
-		{
-			if (!string.IsNullOrEmpty(roleClaimValue))
-			{
-				claims.Add(new Claim(roleClaimType, roleClaimValue));
-			}
-		}
-
-		ClaimsIdentity identity = new(claims, SchemeName);
-		ClaimsPrincipal principal = new(identity);
-		AuthenticationTicket ticket = new(principal, SchemeName);
-
-		return Task.FromResult(AuthenticateResult.Success(ticket));
+		return new InMemoryUser(userName.ToString(), userName.ToString(), roleClaimType,
+			[.. Request.Headers[RoleClaimHeaderName].OfType<string>()]);
 	}
 }

@@ -16,6 +16,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
 using UI.Components.Features.Authentication;
+using UI.InMemory;
 using UI.Tests.Integration.Fixtures;
 
 namespace UI.Tests.Integration.Components.Features.Authentication;
@@ -78,7 +79,7 @@ public class OptionsValidationTests
 	public async Task ValidateOnStart_EveryAuth0SettingValid_DoesNotThrow()
 	{
 		// Arrange
-		using ServiceProvider provider = ServicesWith("Auth0:Domain", UiWebApplicationFactory.PlaceholderDomain);
+		using ServiceProvider provider = ServicesWith("Auth0:Domain", InMemoryHost.Domain);
 		IAsyncStartupValidator validator = provider.GetRequiredService<IAsyncStartupValidator>();
 
 		// Act
@@ -127,9 +128,9 @@ public class OptionsValidationTests
 	{
 		Dictionary<string, string?> settings = new()
 		{
-			["Auth0:Domain"] = UiWebApplicationFactory.PlaceholderDomain,
-			["Auth0:ClientId"] = UiWebApplicationFactory.PlaceholderClientId,
-			["Auth0:ClientSecret"] = UiWebApplicationFactory.PlaceholderClientSecret,
+			["Auth0:Domain"] = InMemoryHost.Domain,
+			["Auth0:ClientId"] = InMemoryHost.ClientId,
+			["Auth0:ClientSecret"] = InMemoryHost.ClientSecret,
 			[key] = value,
 		};
 		if (value is null)

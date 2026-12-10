@@ -25,6 +25,7 @@ using Microsoft.Extensions.Primitives;
 using UI.Components.Features.Authentication;
 using UI.Components.Features.Palettes;
 using UI.Components.Features.Themes;
+using UI.InMemory;
 using UI.Tests.Integration.Fixtures;
 
 namespace UI.Tests.Integration.Components.Features.Authentication;
@@ -381,7 +382,7 @@ public partial class HeaderSignInGuardTests : IClassFixture<NoTestAuthWebApplica
 			case AuthenticationEndpoints.LogoutPath:
 				response.StatusCode.Should().Be(HttpStatusCode.Found, "{0} must sign out", endpoint);
 				WithoutQuery(response.Headers.Location).Should().Be(
-					$"https://{UiWebApplicationFactory.PlaceholderDomain}/v2/logout",
+					$"https://{InMemoryHost.Domain}/v2/logout",
 					"{0} must reach the endpoint and redirect to Auth0's end-session endpoint, not home", endpoint);
 				break;
 			default:

@@ -12,6 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
 using UI.Components.Features.Users;
+using UI.InMemory;
 using UI.Tests.Integration.Fixtures;
 
 namespace UI.Tests.Integration.Components.Features.Users;
@@ -59,9 +60,9 @@ public class AdminRevalidationOptionsValidationTests
 	{
 		Dictionary<string, string?> settings = new()
 		{
-			["Auth0:Management:Domain"] = UiWebApplicationFactory.PlaceholderManagementDomain,
-			["Auth0:Management:ClientId"] = UiWebApplicationFactory.PlaceholderManagementClientId,
-			["Auth0:Management:ClientSecret"] = UiWebApplicationFactory.PlaceholderManagementClientSecret,
+			["Auth0:Management:Domain"] = InMemoryHost.ManagementDomain,
+			["Auth0:Management:ClientId"] = InMemoryHost.ManagementClientId,
+			["Auth0:Management:ClientSecret"] = InMemoryHost.ManagementClientSecret,
 		};
 		if (interval is not null)
 		{

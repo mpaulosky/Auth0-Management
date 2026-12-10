@@ -18,6 +18,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
 
 using UI.Components.Features.Authentication;
+using UI.InMemory;
 using UI.Tests.Integration.Fixtures;
 
 namespace UI.Tests.Integration.Components.Features.Authentication;
@@ -50,9 +51,9 @@ public class LoginEndpointTests : IClassFixture<UiWebApplicationFactory>
 		Uri? location = response.Headers.Location;
 		location.Should().NotBeNull();
 		location!.ToString().Should()
-			.StartWith($"https://{UiWebApplicationFactory.PlaceholderDomain}/authorize");
+			.StartWith($"https://{InMemoryHost.Domain}/authorize");
 		Dictionary<string, StringValues> query = QueryHelpers.ParseQuery(location.Query);
-		query["client_id"].ToString().Should().Be(UiWebApplicationFactory.PlaceholderClientId);
+		query["client_id"].ToString().Should().Be(InMemoryHost.ClientId);
 	}
 
 	[Fact]

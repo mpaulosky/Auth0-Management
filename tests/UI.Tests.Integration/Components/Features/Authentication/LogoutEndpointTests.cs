@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 using UI.Components.Features.Authentication;
+using UI.InMemory;
 using UI.Tests.Integration.Fixtures;
 
 namespace UI.Tests.Integration.Components.Features.Authentication;
@@ -83,8 +84,8 @@ public partial class LogoutEndpointTests : IClassFixture<UiWebApplicationFactory
 		// Assert
 		response.StatusCode.Should().Be(HttpStatusCode.Found);
 		response.Headers.Location.Should().Be(new Uri(
-			$"https://{UiWebApplicationFactory.PlaceholderDomain}/v2/logout" +
-			$"?client_id={UiWebApplicationFactory.PlaceholderClientId}&returnTo=http%3A%2F%2Flocalhost%2F"));
+			$"https://{InMemoryHost.Domain}/v2/logout" +
+			$"?client_id={InMemoryHost.ClientId}&returnTo=http%3A%2F%2Flocalhost%2F"));
 		response.Headers.GetValues("Set-Cookie").Should()
 			.Contain(cookie => cookie.StartsWith(".AspNetCore.Cookies=;", StringComparison.Ordinal) &&
 				cookie.Contains("expires=Thu, 01 Jan 1970", StringComparison.OrdinalIgnoreCase));
