@@ -1,3 +1,12 @@
+// =============================================
+// Copyright (c) 2026. All rights reserved.
+// File Name :     ApplicationConstants.cs
+// Company :       mpaulosky
+// Author :        mpaulosky
+// Solution Name : Auth0Management
+// Project Name :  Domain
+// =============================================
+
 namespace Domain.Constants;
 
 /// <summary>

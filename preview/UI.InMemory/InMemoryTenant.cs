@@ -1,3 +1,12 @@
+// =============================================
+// Copyright (c) 2026. All rights reserved.
+// File Name :     InMemoryTenant.cs
+// Company :       mpaulosky
+// Author :        mpaulosky
+// Solution Name : Auth0Management
+// Project Name :  UI.InMemory
+// =============================================
+
 using Domain.Abstractions;
 
 using UI.Components.Features.Users;

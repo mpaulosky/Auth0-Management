@@ -1,3 +1,12 @@
+// =============================================
+// Copyright (c) 2026. All rights reserved.
+// File Name :     AppHost.cs
+// Company :       mpaulosky
+// Author :        mpaulosky
+// Solution Name : Auth0Management
+// Project Name :  AppHost
+// =============================================
+
 using Aspire.Hosting.Dotnet;
 
 using Domain.Constants;

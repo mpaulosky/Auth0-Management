@@ -1,3 +1,12 @@
+// =============================================
+// Copyright (c) 2026. All rights reserved.
+// File Name :     SliceDependencyTests.cs
+// Company :       mpaulosky
+// Author :        mpaulosky
+// Solution Name : Auth0Management
+// Project Name :  Architecture.Tests
+// =============================================
+
 namespace Architecture.Tests;
 
 public class SliceDependencyTests

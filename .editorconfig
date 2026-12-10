@@ -56,7 +56,10 @@ tab_width = 2
 # Organize usings
 dotnet_separate_import_directive_groups = true
 dotnet_sort_system_directives_first = true
+# Each project folder sets its own file_header_template in its section at the end of this file. The build fails
+# on a missing or different header (IDE0073); dotnet format style --diagnostics IDE0073 writes it.
 file_header_template = unset
+dotnet_diagnostic.IDE0073.severity = warning
 
 # this. and Me. preferences
 dotnet_style_qualification_for_event = false:silent
@@ -148,6 +151,10 @@ csharp_style_unused_value_expression_statement_preference = discard_variable:sil
 
 # 'using' directive preferences
 csharp_using_directive_placement = outside_namespace:silent
+
+# Namespace preferences: file-scoped only, and a block-scoped namespace fails the build
+csharp_style_namespace_declarations = file_scoped:warning
+dotnet_diagnostic.IDE0161.severity = warning
 
 #############################
 # C# Formatting Rules
@@ -386,3 +393,55 @@ dotnet_naming_style.s_camelcase.required_prefix = s_
 dotnet_naming_style.s_camelcase.required_suffix =
 dotnet_naming_style.s_camelcase.word_separator =
 dotnet_naming_style.s_camelcase.capitalization = camel_case
+
+#############################
+# File headers, one section per project folder (Architecture.Tests checks each project has one).
+# factory/bin and .github/scripts have none: a file-based app's #: directives must come first.
+
+[factory/src/Workshop/**.cs]
+file_header_template = =============================================\nCopyright (c) 2026. All rights reserved.\nFile Name :     {fileName}\nCompany :       mpaulosky\nAuthor :        mpaulosky\nSolution Name : Auth0Management\nProject Name :  Workshop\n=============================================
+
+[factory/tests/Workshop.Tests.Unit/**.cs]
+file_header_template = =============================================\nCopyright (c) 2026. All rights reserved.\nFile Name :     {fileName}\nCompany :       mpaulosky\nAuthor :        mpaulosky\nSolution Name : Auth0Management\nProject Name :  Workshop.Tests.Unit\n=============================================
+
+[preview/UI.InMemory/**.cs]
+file_header_template = =============================================\nCopyright (c) 2026. All rights reserved.\nFile Name :     {fileName}\nCompany :       mpaulosky\nAuthor :        mpaulosky\nSolution Name : Auth0Management\nProject Name :  UI.InMemory\n=============================================
+
+[preview/UI.Preview/**.cs]
+file_header_template = =============================================\nCopyright (c) 2026. All rights reserved.\nFile Name :     {fileName}\nCompany :       mpaulosky\nAuthor :        mpaulosky\nSolution Name : Auth0Management\nProject Name :  UI.Preview\n=============================================
+
+[src/AppHost/**.cs]
+file_header_template = =============================================\nCopyright (c) 2026. All rights reserved.\nFile Name :     {fileName}\nCompany :       mpaulosky\nAuthor :        mpaulosky\nSolution Name : Auth0Management\nProject Name :  AppHost\n=============================================
+
+[src/Domain/**.cs]
+file_header_template = =============================================\nCopyright (c) 2026. All rights reserved.\nFile Name :     {fileName}\nCompany :       mpaulosky\nAuthor :        mpaulosky\nSolution Name : Auth0Management\nProject Name :  Domain\n=============================================
+
+[src/ServiceDefaults/**.cs]
+file_header_template = =============================================\nCopyright (c) 2026. All rights reserved.\nFile Name :     {fileName}\nCompany :       mpaulosky\nAuthor :        mpaulosky\nSolution Name : Auth0Management\nProject Name :  ServiceDefaults\n=============================================
+
+[src/UI/**.cs]
+file_header_template = =============================================\nCopyright (c) 2026. All rights reserved.\nFile Name :     {fileName}\nCompany :       mpaulosky\nAuthor :        mpaulosky\nSolution Name : Auth0Management\nProject Name :  UI\n=============================================
+
+[tests/AppHost.Tests.Integration/**.cs]
+file_header_template = =============================================\nCopyright (c) 2026. All rights reserved.\nFile Name :     {fileName}\nCompany :       mpaulosky\nAuthor :        mpaulosky\nSolution Name : Auth0Management\nProject Name :  AppHost.Tests.Integration\n=============================================
+
+[tests/Architecture.Tests/**.cs]
+file_header_template = =============================================\nCopyright (c) 2026. All rights reserved.\nFile Name :     {fileName}\nCompany :       mpaulosky\nAuthor :        mpaulosky\nSolution Name : Auth0Management\nProject Name :  Architecture.Tests\n=============================================
+
+[tests/Domain.Tests.Unit/**.cs]
+file_header_template = =============================================\nCopyright (c) 2026. All rights reserved.\nFile Name :     {fileName}\nCompany :       mpaulosky\nAuthor :        mpaulosky\nSolution Name : Auth0Management\nProject Name :  Domain.Tests.Unit\n=============================================
+
+[tests/Shared/**.cs]
+file_header_template = =============================================\nCopyright (c) 2026. All rights reserved.\nFile Name :     {fileName}\nCompany :       mpaulosky\nAuthor :        mpaulosky\nSolution Name : Auth0Management\nProject Name :  Shared\n=============================================
+
+[tests/UI.InMemory.Tests.Unit/**.cs]
+file_header_template = =============================================\nCopyright (c) 2026. All rights reserved.\nFile Name :     {fileName}\nCompany :       mpaulosky\nAuthor :        mpaulosky\nSolution Name : Auth0Management\nProject Name :  UI.InMemory.Tests.Unit\n=============================================
+
+[tests/UI.Tests.E2E/**.cs]
+file_header_template = =============================================\nCopyright (c) 2026. All rights reserved.\nFile Name :     {fileName}\nCompany :       mpaulosky\nAuthor :        mpaulosky\nSolution Name : Auth0Management\nProject Name :  UI.Tests.E2E\n=============================================
+
+[tests/UI.Tests.Integration/**.cs]
+file_header_template = =============================================\nCopyright (c) 2026. All rights reserved.\nFile Name :     {fileName}\nCompany :       mpaulosky\nAuthor :        mpaulosky\nSolution Name : Auth0Management\nProject Name :  UI.Tests.Integration\n=============================================
+
+[tests/UI.Tests.Unit/**.cs]
+file_header_template = =============================================\nCopyright (c) 2026. All rights reserved.\nFile Name :     {fileName}\nCompany :       mpaulosky\nAuthor :        mpaulosky\nSolution Name : Auth0Management\nProject Name :  UI.Tests.Unit\n=============================================

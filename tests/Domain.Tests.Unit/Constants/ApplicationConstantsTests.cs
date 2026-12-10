@@ -1,3 +1,12 @@
+// =============================================
+// Copyright (c) 2026. All rights reserved.
+// File Name :     ApplicationConstantsTests.cs
+// Company :       mpaulosky
+// Author :        mpaulosky
+// Solution Name : Auth0Management
+// Project Name :  Domain.Tests.Unit
+// =============================================
+
 using Domain.Constants;
 
 namespace Domain.Tests.Unit.Constants;

@@ -1,3 +1,12 @@
+// =============================================
+// Copyright (c) 2026. All rights reserved.
+// File Name :     PreviewAddress.cs
+// Company :       mpaulosky
+// Author :        mpaulosky
+// Solution Name : Auth0Management
+// Project Name :  UI.Preview
+// =============================================
+
 namespace UI.Preview;
 
 // Whoever reaches the preview is signed in as an Admin, so it refuses to be told to listen anywhere but loopback.

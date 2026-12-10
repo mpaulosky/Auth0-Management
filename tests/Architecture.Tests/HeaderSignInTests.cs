@@ -1,3 +1,12 @@
+// =============================================
+// Copyright (c) 2026. All rights reserved.
+// File Name :     HeaderSignInTests.cs
+// Company :       mpaulosky
+// Author :        mpaulosky
+// Solution Name : Auth0Management
+// Project Name :  Architecture.Tests
+// =============================================
+
 using System.Reflection;
 using System.Security.Claims;
 using System.Text;
