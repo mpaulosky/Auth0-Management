@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.127](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.127) | 2026-12-10 | refactor(workshop): Read the board's Jobs through JobFolder and keep its tab rule apart | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-510-refactor-workshop-read-the-board-s-jobs-through-jobfolder-and-keep-its-tab-rule-apart.md) |
 | [v0.1.126](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.126) | 2026-12-10 | refactor(workshop): Keep shoot's shots and their list in JobFolder | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-508-refactor-workshop-keep-shoot-s-shots-and-their-list-in-jobfolder.md) |
 | [v0.1.125](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.125) | 2026-12-10 | refactor(workshop): Gate a Job through one Gate module | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-506-refactor-workshop-gate-a-job-through-one-gate-module.md) |
 | [v0.1.124](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.124) | 2026-12-10 | refactor(workshop): Read a branch's changes once for the Gate's rules and shoot | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-504-refactor-workshop-read-a-branch-s-changes-once-for-the-gate-s-rules-and-shoot.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.120](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.120) | 2026-12-10 | refactor(workshop): Let clean.cs ask GitHub through IPullRequests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-488-refactor-workshop-let-clean-cs-ask-github-through-ipullrequests.md) |
 | [v0.1.119](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.119) | 2026-12-10 | refactor(workshop): Let a Pipeline module make every decision behind job.cs | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-486-refactor-workshop-let-a-pipeline-module-make-every-decision-behind-job-cs.md) |
 | [v0.1.118](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.118) | 2026-12-10 | refactor(workshop): Let one Job folder module own every file of a Job | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-484-refactor-workshop-let-one-job-folder-module-own-every-file-of-a-job.md) |
-| [v0.1.117](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.117) | 2026-12-10 | refactor(users): Let Admin access decide each session's verdict | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-482-refactor-users-let-admin-access-decide-each-session-s-verdict.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
