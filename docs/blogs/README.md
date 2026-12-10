@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-10 | [test(users): Say why the Admin access tests' Tenant leaves Ada out for User.NotFound](2026-12-10-pr-444-test-users-say-why-the-admin-access-tests-tenant-leaves-ada-out-for-user-notfound.md) | release,automation |
 | 2026-12-09 | [test(users): Seed UsersPageRoleChangeTests' Tenant and stub from one seed](2026-12-09-pr-440-test-users-seed-userspagerolechangetests-tenant-and-stub-from-one-seed.md) | release,automation |
 | 2026-12-09 | [test(users): Put the signed-in Admin in the Admin Role in UsersPageRevalidationTests](2026-12-09-pr-441-test-users-put-the-signed-in-admin-in-the-admin-role-in-userspagerevalidationtests.md) | release,automation |
 | 2026-12-09 | [test(users): Give FixedErrors its own file and one source for its messages](2026-12-09-pr-436-test-users-give-fixederrors-its-own-file-and-one-source-for-its-messages.md) | release,automation |
