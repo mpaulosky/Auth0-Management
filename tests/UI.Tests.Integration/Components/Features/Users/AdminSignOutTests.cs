@@ -58,7 +58,7 @@ public class AdminSignOutTests : IClassFixture<NoTestAuthWebApplicationFactory>
 		AuthenticationProperties properties = new();
 		if (removalRemembered)
 		{
-			factory.Services.GetRequiredService<AdminRemovals>().Remember(userId);
+			await RememberRemovalAsync(factory, userId);
 			properties.Items[AdminSessionValidator.LastCheckItemKey] = factory.Services
 				.GetRequiredService<TimeProvider>().GetUtcNow().ToString("O", CultureInfo.InvariantCulture);
 		}
@@ -100,7 +100,7 @@ public class AdminSignOutTests : IClassFixture<NoTestAuthWebApplicationFactory>
 		// Arrange
 		const string userId = "auth0|removal-remembered";
 		await using WebApplicationFactory<Program> factory = WithRemovedAdminManagementApi(userId);
-		factory.Services.GetRequiredService<AdminRemovals>().Remember(userId);
+		await RememberRemovalAsync(factory, userId);
 		AuthenticationProperties properties = new();
 		properties.Items[AdminSessionValidator.LastCheckItemKey] = factory.Services
 			.GetRequiredService<TimeProvider>().GetUtcNow().ToString("O", CultureInfo.InvariantCulture);
@@ -153,6 +153,18 @@ public class AdminSignOutTests : IClassFixture<NoTestAuthWebApplicationFactory>
 
 	// The Tenant's Admin Role exists but has no members, and the signed-in Admin holds no Roles, as after they were
 	// removed from it.
+	// Records a removal as the app does: an open circuit's check finds the User no longer holds the Admin Role in the
+	// factory's Tenant.
+	private static async Task RememberRemovalAsync(WebApplicationFactory<Program> factory, string userId)
+	{
+		ClaimsPrincipal circuitAdmin = new(new ClaimsIdentity(
+			[new Claim(ClaimTypes.NameIdentifier, userId), new Claim(ClaimTypes.Role, ApplicationConstants.AdminRole)],
+			"Test"));
+		AdminSessionVerdict verdict = await factory.Services.GetRequiredService<AdminAccess>()
+			.CheckSessionAsync(circuitAdmin, cookie: null, TestContext.Current.CancellationToken);
+		verdict.Should().Be(AdminSessionVerdict.Ended);
+	}
+
 	private static InMemoryTenant RemovedAdminTenant(string userId)
 	{
 		return new InMemoryTenant()

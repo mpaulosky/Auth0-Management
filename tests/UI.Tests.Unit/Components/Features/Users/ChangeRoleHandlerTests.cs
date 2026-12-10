@@ -14,6 +14,7 @@ using Domain.Abstractions;
 using Domain.Constants;
 
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 
 using UI.Components.Features.Users;
 using UI.InMemory;
@@ -30,7 +31,7 @@ public class ChangeRoleHandlerTests
 	private const string ViewerRoleId = "rol_viewer";
 	private const string BoundaryMessage = "a failure message from the boundary";
 
-	private readonly AdminRemovals _adminRemovals = new(new SettableTimeProvider(DateTimeOffset.UnixEpoch));
+	private readonly SettableTimeProvider _timeProvider = new(DateTimeOffset.UnixEpoch);
 	private readonly IManagementApi _managementApi = Substitute.For<IManagementApi>();
 
 	// The Tenant the moved tests run against: the caller and Ada hold the Admin Role, and no one holds Viewer, unless a
@@ -264,7 +265,7 @@ public class ChangeRoleHandlerTests
 			_tenant.Calls.Should().Contain(new RecordedCall(ManagementApiCall.ListUserRoles, UserId: AdminId));
 		}
 
-		_adminRemovals.Contains(AdminId).Should().Be(caller == "tenant");
+		(await IsRemovalRememberedAsync()).Should().Be(caller == "tenant");
 	}
 
 	[Theory]
@@ -511,13 +512,34 @@ public class ChangeRoleHandlerTests
 	private ChangeRoleHandler CreateHandler()
 	{
 		return new ChangeRoleHandler(_managementApi, new ChangeRoleCommandValidator(),
-			new AdminAccess(_managementApi, _adminRemovals, NullLogger<AdminAccess>.Instance), CreateCache(_managementApi));
+			CreateAccess(_managementApi), CreateCache(_managementApi));
 	}
 
 	private ChangeRoleHandler CreateHandler(InMemoryTenant tenant)
 	{
 		return new ChangeRoleHandler(tenant, new ChangeRoleCommandValidator(),
-			new AdminAccess(tenant, _adminRemovals, NullLogger<AdminAccess>.Instance), CreateCache(tenant));
+			CreateAccess(tenant), CreateCache(tenant));
+	}
+
+	// The module CreateAccess built last, whose remembered removals a test reads back.
+	private AdminAccess? _adminAccess;
+
+	private AdminAccess CreateAccess(IManagementApi managementApi)
+	{
+		_adminAccess = new AdminAccess(managementApi, _timeProvider, Options.Create(new AdminRevalidationOptions()),
+			NullLogger<AdminAccess>.Instance);
+
+		return _adminAccess;
+	}
+
+	// A cookie session checked just now and signed in at an unknown time: only a remembered removal ends it, and
+	// neither answer asks the Tenant.
+	private async Task<bool> IsRemovalRememberedAsync()
+	{
+		AdminSessionVerdict verdict = await _adminAccess!.CheckSessionAsync(Callers.Admin(AdminId),
+			new CookieSessionTimes(SignedInAt: null, LastCheck: _timeProvider.Now), TestContext.Current.CancellationToken);
+
+		return verdict == AdminSessionVerdict.Ended;
 	}
 
 	private static UsersAndRolesCache CreateCache(IManagementApi managementApi)
@@ -528,7 +550,7 @@ public class ChangeRoleHandlerTests
 	private ChangeRoleHandler CreateHandler(UsersAndRolesCache usersCache)
 	{
 		return new ChangeRoleHandler(_managementApi, new ChangeRoleCommandValidator(),
-			new AdminAccess(_managementApi, _adminRemovals, NullLogger<AdminAccess>.Instance), usersCache);
+			CreateAccess(_managementApi), usersCache);
 	}
 }
 

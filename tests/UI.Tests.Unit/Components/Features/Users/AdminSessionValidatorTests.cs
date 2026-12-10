@@ -26,6 +26,8 @@ using UI.Components.Features.Authentication;
 using UI.Components.Features.Users;
 using UI.InMemory;
 
+using TestContext = Xunit.TestContext;
+
 namespace UI.Tests.Unit.Components.Features.Users;
 
 public class AdminSessionValidatorTests
@@ -45,11 +47,25 @@ public class AdminSessionValidatorTests
 
 	private readonly IAuthenticationService _authenticationService = Substitute.For<IAuthenticationService>();
 	private readonly SettableTimeProvider _timeProvider = new(s_now);
-	private readonly AdminRemovals _removals;
+	private readonly AdminAccess _access;
+
+	// The Management API the validator's checks reach: the Tenant, unless a test needs code to run during a lookup.
+	private IManagementApi _managementApi;
+
+	// While set, a Roles lookup answers User.NotFound without reaching the Tenant, so seeding a removal leaves the
+	// Tenant's calls to the validator.
+	private bool _seedingRemoval;
 
 	public AdminSessionValidatorTests()
 	{
-		_removals = new AdminRemovals(_timeProvider);
+		_managementApi = _tenant;
+		IManagementApi routed = Substitute.For<IManagementApi>();
+		routed.ListUserRolesAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns(call => _seedingRemoval
+			? Task.FromResult(Result.Fail<IReadOnlyList<RoleSummary>>(ManagementApiErrors.UserNotFound,
+				ManagementApiErrors.UserNotFoundMessage))
+			: _managementApi.ListUserRolesAsync(call.ArgAt<string>(0), call.ArgAt<CancellationToken>(1)));
+		_access = new AdminAccess(routed, _timeProvider,
+			Options.Create(new AdminRevalidationOptions { Interval = s_interval }), NullLogger<AdminAccess>.Instance);
 	}
 
 	[Fact]
@@ -411,7 +427,7 @@ public class AdminSessionValidatorTests
 		await CreateValidator().SigningInAsync(context);
 
 		// Assert
-		_removals.Contains(AdminUserId).Should().BeTrue();
+		(await IsRemovalRememberedAsync()).Should().BeTrue();
 		RecordedSignIn(properties).Should().Be(s_now);
 		RecordedCheck(properties).Should().Be(s_now);
 	}
@@ -564,11 +580,45 @@ public class AdminSessionValidatorTests
 		return context;
 	}
 
-	// Moves the clock to the time of the removal, as the removal is recorded at the clock's current time.
+	// Has an open circuit find the Admin's removal at a time, as the removal is recorded at the clock's current time.
+	// The clock stays there.
 	private void RememberRemovalAt(DateTimeOffset time)
 	{
 		_timeProvider.Now = time;
-		_removals.Remember(AdminUserId);
+		_seedingRemoval = true;
+		try
+		{
+			ClaimsPrincipal circuitAdmin = new(new ClaimsIdentity(
+				[
+					new Claim(ClaimTypes.NameIdentifier, AdminUserId),
+					new Claim(ClaimTypes.Role, ApplicationConstants.AdminRole),
+				],
+				CookieAuthenticationDefaults.AuthenticationScheme));
+
+			// The routed lookup answers at once, so the check, and the removal it remembers, have finished when it returns.
+			Task<AdminSessionVerdict> check = _access.CheckSessionAsync(circuitAdmin, cookie: null, CancellationToken.None);
+			check.IsCompletedSuccessfully.Should().BeTrue();
+		}
+		finally
+		{
+			_seedingRemoval = false;
+		}
+	}
+
+	// A cookie session checked just now and signed in at an unknown time: only a remembered removal ends it, and neither
+	// answer asks the Tenant.
+	private async Task<bool> IsRemovalRememberedAsync()
+	{
+		ClaimsPrincipal circuitAdmin = new(new ClaimsIdentity(
+			[
+				new Claim(ClaimTypes.NameIdentifier, AdminUserId),
+				new Claim(ClaimTypes.Role, ApplicationConstants.AdminRole),
+			],
+			CookieAuthenticationDefaults.AuthenticationScheme));
+		AdminSessionVerdict verdict = await _access.CheckSessionAsync(circuitAdmin,
+			new CookieSessionTimes(SignedInAt: null, LastCheck: _timeProvider.Now), TestContext.Current.CancellationToken);
+
+		return verdict == AdminSessionVerdict.Ended;
 	}
 
 	// A cookie's principal carries its Roles under the Auth0 role claim type, as the sign-in stored them, not under
@@ -621,14 +671,14 @@ public class AdminSessionValidatorTests
 		return new DefaultHttpContext { RequestServices = services.BuildServiceProvider() };
 	}
 
-	// Built on the seeded Tenant unless a test needs code to run while a Management API call is in progress.
+	// Checks through the seeded Tenant unless a test needs code to run while a Management API call is in progress. Every
+	// validator shares the one Admin access, as the app's singleton does, so a removal one finds ends the others' sessions.
 	private AdminSessionValidator CreateValidator(IManagementApi? managementApi = null)
 	{
-		AdminAccess access = new(managementApi ?? _tenant, _removals, NullLogger<AdminAccess>.Instance);
+		_managementApi = managementApi ?? _tenant;
 
-		return new AdminSessionValidator(access, _removals,
-			new RoleClaimsTransformation(Options.Create(new Auth0Options())), _timeProvider,
-			Options.Create(new AdminRevalidationOptions { Interval = s_interval }));
+		return new AdminSessionValidator(_access, new RoleClaimsTransformation(Options.Create(new Auth0Options())),
+			_timeProvider);
 	}
 
 	private void SetAdminStillMember()

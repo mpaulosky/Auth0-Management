@@ -74,7 +74,7 @@ public class UsersCacheTests : IClassFixture<UiWebApplicationFactory>
 		object outcome = check switch
 		{
 			"revalidation" => await scope.ServiceProvider.GetRequiredService<AdminAccess>()
-				.IsStillValidAsync(caller, TestContext.Current.CancellationToken),
+				.CheckSessionAsync(caller, cookie: null, TestContext.Current.CancellationToken),
 			"assign" => await scope.ServiceProvider.GetRequiredService<ChangeRoleHandler>()
 				.HandleAsync(new ChangeRoleCommand("auth0|other", AdminRoleId, RoleChange.Assign), caller,
 					TestContext.Current.CancellationToken),
@@ -95,7 +95,7 @@ public class UsersCacheTests : IClassFixture<UiWebApplicationFactory>
 		}
 		else
 		{
-			outcome.Should().Be(false);
+			outcome.Should().Be(AdminSessionVerdict.Ended);
 		}
 	}
 }

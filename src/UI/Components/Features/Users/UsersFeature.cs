@@ -29,10 +29,9 @@ public static class UsersFeature
 	///   Adds the Users feature's options, its HTTP client, the <see cref="IManagementApi" /> singleton, the
 	///   <see cref="UsersAndRolesCache" /> singleton, which keeps the Users page's list for every Admin and circuit and
 	///   which the Admin checks never read, the scoped <see cref="GetUsersHandler" /> and
-	///   <see cref="ChangeRoleHandler" />, the singleton validator of <see cref="ChangeRoleCommand" />, the scoped
+	///   <see cref="ChangeRoleHandler" />, the singleton validator of <see cref="ChangeRoleCommand" />, the singleton
 	///   <see cref="AdminAccess" />, which decides for the Role change handler and the Admin revalidation alike whether
-	///   an Admin keeps their access and records each removal it finds in the <see cref="AdminRemovals" /> singleton,
-	///   and the Admin revalidation: its options,
+	///   an Admin keeps their access and remembers each removal it finds, and the Admin revalidation: its options,
 	///   <see cref="AdminRevalidatingAuthenticationStateProvider" /> as the <see cref="AuthenticationStateProvider" />
 	///   for open circuits, and the scoped <see cref="AdminSessionValidator" />,
 	///   which <see cref="AdminSessionEvents" /> runs from the cookie and Auth0 OpenID Connect schemes' events.
@@ -60,8 +59,9 @@ public static class UsersFeature
 		services.AddSingleton<IValidator<ChangeRoleCommand>, ChangeRoleCommandValidator>();
 		services.AddScoped<ChangeRoleHandler>();
 
-		// Scoped, like the Role change handler and the revalidation checks that ask it.
-		services.AddScoped<AdminAccess>();
+		// A singleton, so the removals it finds in one circuit, request or Role change end the cookie sessions of every
+		// other.
+		services.AddSingleton<AdminAccess>();
 
 		services.AddOptions<AdminRevalidationOptions>()
 			.BindConfiguration(AdminRevalidationOptions.SectionName)
@@ -72,7 +72,6 @@ public static class UsersFeature
 		// registration wins.
 		services.AddScoped<AuthenticationStateProvider, AdminRevalidatingAuthenticationStateProvider>();
 
-		services.AddSingleton<AdminRemovals>();
 		services.AddScoped<AdminSessionValidator>();
 
 		// These must stay here, registered after the Authentication feature's, which Program.cs adds first: the
