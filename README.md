@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.115](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.115) | 2026-12-10 | feat(workshop): Report a queued issue that already has a Job | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-472-feat-workshop-report-a-queued-issue-that-already-has-a-job.md) |
 | [v0.1.114](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.114) | 2026-12-10 | docs(workshop): Say active Job instead of slot | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-470-docs-workshop-say-active-job-instead-of-slot.md) |
 | [v0.1.113](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.113) | 2026-12-10 | docs(workshop): Define the Workshop's terms in CONTEXT.md | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-468-docs-workshop-define-the-workshop-s-terms-in-context-md.md) |
 | [v0.1.112](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.112) | 2026-12-10 | chore(style): Enforce file-scoped namespaces and a file header in every C# file | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-463-chore-style-enforce-file-scoped-namespaces-and-a-file-header-in-every-c-file.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.108](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.108) | 2026-12-10 | test(users): Hold the Admin's id in one const in the revalidating provider tests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-451-test-users-hold-the-admin-s-id-in-one-const-in-the-revalidating-provider-tests.md) |
 | [v0.1.107](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.107) | 2026-12-10 | refactor(users): Reword the sign-out exception in AdminSessionEvents' class summary | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-449-refactor-users-reword-the-sign-out-exception-in-adminsessionevents-class-summary.md) |
 | [v0.1.106](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.106) | 2026-12-10 | test(users): Pass only the Admin's Role lookups through the revalidating provider tests' substitute | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-445-test-users-pass-only-the-admin-s-role-lookups-through-the-revalidating-provider-tests-substitute.md) |
-| [v0.1.105](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.105) | 2026-12-10 | test(users): Say why the Admin access tests' Tenant leaves Ada out for User.NotFound | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-444-test-users-say-why-the-admin-access-tests-tenant-leaves-ada-out-for-user-notfound.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
