@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-10 | [refactor(workshop): Keep shoot's shots and their list in JobFolder](2026-12-10-pr-508-refactor-workshop-keep-shoot-s-shots-and-their-list-in-jobfolder.md) | release,automation |
 | 2026-12-10 | [refactor(workshop): Gate a Job through one Gate module](2026-12-10-pr-506-refactor-workshop-gate-a-job-through-one-gate-module.md) | release,automation |
 | 2026-12-10 | [refactor(workshop): Read a branch's changes once for the Gate's rules and shoot](2026-12-10-pr-504-refactor-workshop-read-a-branch-s-changes-once-for-the-gate-s-rules-and-shoot.md) | release,automation |
 | 2026-12-10 | [refactor(users): Move the Users page's state and rules into UsersListModel](2026-12-10-pr-502-refactor-users-move-the-users-page-s-state-and-rules-into-userslistmodel.md) | release,automation |
