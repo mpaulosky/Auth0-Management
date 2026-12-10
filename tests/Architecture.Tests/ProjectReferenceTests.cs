@@ -1,3 +1,12 @@
+// =============================================
+// Copyright (c) 2026. All rights reserved.
+// File Name :     ProjectReferenceTests.cs
+// Company :       mpaulosky
+// Author :        mpaulosky
+// Solution Name : Auth0Management
+// Project Name :  Architecture.Tests
+// =============================================
+
 using System.Xml.Linq;
 
 namespace Architecture.Tests;

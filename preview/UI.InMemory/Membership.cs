@@ -1,3 +1,12 @@
+// =============================================
+// Copyright (c) 2026. All rights reserved.
+// File Name :     Membership.cs
+// Company :       mpaulosky
+// Author :        mpaulosky
+// Solution Name : Auth0Management
+// Project Name :  UI.InMemory
+// =============================================
+
 namespace UI.InMemory;
 
 /// <summary>

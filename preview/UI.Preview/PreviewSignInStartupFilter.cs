@@ -1,3 +1,12 @@
+// =============================================
+// Copyright (c) 2026. All rights reserved.
+// File Name :     PreviewSignInStartupFilter.cs
+// Company :       mpaulosky
+// Author :        mpaulosky
+// Solution Name : Auth0Management
+// Project Name :  UI.Preview
+// =============================================
+
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;

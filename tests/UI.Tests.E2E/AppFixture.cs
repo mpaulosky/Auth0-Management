@@ -1,3 +1,12 @@
+// =============================================
+// Copyright (c) 2026. All rights reserved.
+// File Name :     AppFixture.cs
+// Company :       mpaulosky
+// Author :        mpaulosky
+// Solution Name : Auth0Management
+// Project Name :  UI.Tests.E2E
+// =============================================
+
 using System.Diagnostics.CodeAnalysis;
 
 using Aspire.Hosting;

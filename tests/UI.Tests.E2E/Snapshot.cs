@@ -1,3 +1,12 @@
+// =============================================
+// Copyright (c) 2026. All rights reserved.
+// File Name :     Snapshot.cs
+// Company :       mpaulosky
+// Author :        mpaulosky
+// Solution Name : Auth0Management
+// Project Name :  UI.Tests.E2E
+// =============================================
+
 namespace UI.Tests.E2E;
 
 /// <summary>

@@ -1,3 +1,12 @@
+// =============================================
+// Copyright (c) 2026. All rights reserved.
+// File Name :     PreviewHostTests.cs
+// Company :       mpaulosky
+// Author :        mpaulosky
+// Solution Name : Auth0Management
+// Project Name :  UI.Tests.Integration
+// =============================================
+
 using System.Net;
 using System.Security.Claims;
 

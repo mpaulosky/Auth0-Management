@@ -1,3 +1,12 @@
+// =============================================
+// Copyright (c) 2026. All rights reserved.
+// File Name :     BrowserServer.cs
+// Company :       mpaulosky
+// Author :        mpaulosky
+// Solution Name : Auth0Management
+// Project Name :  UI.Tests.E2E
+// =============================================
+
 using System.Diagnostics;
 using System.Globalization;
 using System.Net;

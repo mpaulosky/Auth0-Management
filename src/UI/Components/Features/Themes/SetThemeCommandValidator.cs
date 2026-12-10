@@ -1,9 +1,9 @@
-// ============================================
+// =============================================
 // Copyright (c) 2026. All rights reserved.
 // File Name :     SetThemeCommandValidator.cs
 // Company :       mpaulosky
-// Author :        Teqslamer
-// Solution Name : Blazor-Server
+// Author :        mpaulosky
+// Solution Name : Auth0Management
 // Project Name :  UI
 // =============================================
 

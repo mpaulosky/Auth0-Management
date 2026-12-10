@@ -1,3 +1,12 @@
+// =============================================
+// Copyright (c) 2026. All rights reserved.
+// File Name :     PreviewManagementApi.cs
+// Company :       mpaulosky
+// Author :        mpaulosky
+// Solution Name : Auth0Management
+// Project Name :  UI.Preview
+// =============================================
+
 using Domain.Abstractions;
 
 using UI.Components.Features.Users;

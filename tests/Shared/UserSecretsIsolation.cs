@@ -1,3 +1,12 @@
+// =============================================
+// Copyright (c) 2026. All rights reserved.
+// File Name :     UserSecretsIsolation.cs
+// Company :       mpaulosky
+// Author :        mpaulosky
+// Solution Name : Auth0Management
+// Project Name :  Shared
+// =============================================
+
 using System.Runtime.CompilerServices;
 
 namespace Tests.Shared;
