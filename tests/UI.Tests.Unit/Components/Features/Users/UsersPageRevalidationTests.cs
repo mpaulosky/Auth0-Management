@@ -104,18 +104,18 @@ public class UsersPageRevalidationTests : BunitContext
 		Result.Fail<IReadOnlyList<UserSummary>>(ManagementApiErrors.RateLimited, "a late failure"),
 	];
 
-	// The Management API may not honor the cancellation in time, so the load can still finish after access ended. Either
-	// way, the access-lost message stays: a late failure doesn't replace it with a load-failure message.
+	// The page stops waiting, but the load is shared with other Admins, so it isn't cancelled and can still finish after
+	// access ended. Either way, the access-lost message stays: a late failure doesn't replace it with a load-failure
+	// message.
 	[Theory]
 	[MemberData(nameof(LateLoadResults))]
-	public void AuthenticationStateChanged_AdminAccessLostWhileLoading_CancelsTheLoadAndShowsNoUsers(
+	public void AuthenticationStateChanged_AdminAccessLostWhileLoading_StopsWaitingAndShowsNoUsers(
 		Result<IReadOnlyList<UserSummary>> lateResult)
 	{
 		// Arrange
 		_managementApi = Substitute.For<IManagementApi>();
 		TaskCompletionSource<Result<IReadOnlyList<UserSummary>>> pending = new();
-		CancellationToken loadToken = CancellationToken.None;
-		_managementApi.ListUsersAsync(Arg.Do<CancellationToken>(token => loadToken = token)).Returns(pending.Task);
+		_managementApi.ListUsersAsync(Arg.Any<CancellationToken>()).Returns(pending.Task);
 		_managementApi.ListRolesAsync(Arg.Any<CancellationToken>())
 			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([]));
 		IRenderedComponent<UsersPage> cut = Render<UsersPage>();
@@ -124,7 +124,8 @@ public class UsersPageRevalidationTests : BunitContext
 		_authorization.SetNotAuthorized();
 
 		// Assert
-		cut.WaitForAssertion(() => loadToken.IsCancellationRequested.Should().BeTrue());
+		cut.WaitForAssertion(() => cut.Find("[role='alert']").TextContent.Should()
+			.Contain("You no longer have Admin access"));
 		pending.SetResult(lateResult);
 		cut.WaitForAssertion(() => cut.Find("[role='alert']").TextContent.Should()
 			.Contain("You no longer have Admin access"));
