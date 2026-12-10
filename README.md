@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.122](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.122) | 2026-12-10 | refactor(users): Register the Users page's handlers in one AddUsersPage step | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-500-refactor-users-register-the-users-page-s-handlers-in-one-adduserspage-step.md) |
 | [v0.1.121](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.121) | 2026-12-10 | refactor(users): Build each Management API error from its code in ManagementApiErrors | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-490-refactor-users-build-each-management-api-error-from-its-code-in-managementapierrors.md) |
 | [v0.1.120](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.120) | 2026-12-10 | refactor(workshop): Let clean.cs ask GitHub through IPullRequests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-488-refactor-workshop-let-clean-cs-ask-github-through-ipullrequests.md) |
 | [v0.1.119](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.119) | 2026-12-10 | refactor(workshop): Let a Pipeline module make every decision behind job.cs | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-486-refactor-workshop-let-a-pipeline-module-make-every-decision-behind-job-cs.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.115](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.115) | 2026-12-10 | feat(workshop): Report a queued issue that already has a Job | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-472-feat-workshop-report-a-queued-issue-that-already-has-a-job.md) |
 | [v0.1.114](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.114) | 2026-12-10 | docs(workshop): Say active Job instead of slot | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-470-docs-workshop-say-active-job-instead-of-slot.md) |
 | [v0.1.113](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.113) | 2026-12-10 | docs(workshop): Define the Workshop's terms in CONTEXT.md | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-468-docs-workshop-define-the-workshop-s-terms-in-context-md.md) |
-| [v0.1.112](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.112) | 2026-12-10 | chore(style): Enforce file-scoped namespaces and a file header in every C# file | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-463-chore-style-enforce-file-scoped-namespaces-and-a-file-header-in-every-c-file.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
