@@ -185,7 +185,7 @@ public class AdminAccessTests
 
 		// Assert
 		result.Failure.Should().BeTrue();
-		result.Error.Should().Be(FixedErrors.For(code));
+		result.Error.Should().Be(ManagementApiErrors.For(code));
 	}
 
 	[Theory]

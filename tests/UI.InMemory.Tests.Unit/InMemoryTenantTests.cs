@@ -225,37 +225,6 @@ public class InMemoryTenantTests
 		fail.Should().Throw<ArgumentOutOfRangeException>();
 	}
 
-	[Theory]
-	[InlineData(ManagementApiErrors.RoleNotFound)]
-	[InlineData(ManagementApiErrors.UserNotFound)]
-	[InlineData(ManagementApiErrors.RateLimited)]
-	[InlineData(ManagementApiErrors.Forbidden)]
-	[InlineData(ManagementApiErrors.Unavailable)]
-	public void ErrorFor_CodeWithMessage_ReturnsCodeWithItsFixedMessage(string code)
-	{
-		// Arrange
-		ResultError expected = new(code, MessageOf(code));
-
-		// Act
-		ResultError error = InMemoryTenant.ErrorFor(code);
-
-		// Assert
-		error.Should().Be(expected);
-	}
-
-	[Fact]
-	public void ErrorFor_CodeWithoutMessage_ThrowsArgumentOutOfRangeException()
-	{
-		// Arrange
-		const string code = "Tenant.Unknown";
-
-		// Act
-		Func<ResultError> errorFor = () => InMemoryTenant.ErrorFor(code);
-
-		// Assert
-		errorFor.Should().Throw<ArgumentOutOfRangeException>();
-	}
-
 	[Fact]
 	public async Task Calls_AnyCall_AreRecordedInOrderWithArguments()
 	{

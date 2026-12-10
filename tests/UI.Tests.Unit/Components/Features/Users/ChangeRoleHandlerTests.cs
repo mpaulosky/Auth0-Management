@@ -290,7 +290,7 @@ public class ChangeRoleHandlerTests
 
 		// Assert
 		result.Failure.Should().BeTrue();
-		result.Error.Should().Be(FixedErrors.For(code));
+		result.Error.Should().Be(ManagementApiErrors.For(code));
 		_tenant.Memberships.Should().BeEquivalentTo(before);
 	}
 
@@ -505,7 +505,7 @@ public class ChangeRoleHandlerTests
 
 		// Assert
 		result.Failure.Should().BeTrue();
-		result.Error.Should().Be(FixedErrors.For(code));
+		result.Error.Should().Be(ManagementApiErrors.For(code));
 		_tenant.Memberships.Should().Contain(new Membership(AdminRoleId, AdaId));
 	}
 
