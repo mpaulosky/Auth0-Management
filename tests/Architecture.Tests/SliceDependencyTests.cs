@@ -14,6 +14,7 @@ public class SliceDependencyTests
 	[Theory]
 	[InlineData("UI.Components.Features.Users", "UI.Components.Features.Authentication")]
 	[InlineData("UI.Security", "UI.Components.Features")]
+	[InlineData("UI.DisplayPreferences", "UI.Components.Features")]
 	public void UiTypes_ForbiddenSliceDependency_HaveNoDependencyOnIt(string sourceNamespace, string forbiddenNamespace)
 	{
 		// Arrange
