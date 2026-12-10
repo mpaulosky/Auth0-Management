@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.129">v0.1.129</a></td>
+                <td>2026-12-10</td>
+                <td>refactor(preview): Share the setup for running the app without a real Tenant</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-514-refactor-preview-share-the-setup-for-running-the-app-without-a-real-tenant.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.128">v0.1.128</a></td>
                 <td>2026-12-10</td>
                 <td>refactor(ui): Share Theme and Palette&#x27;s HTTP and cookie side as a Display Preference</td>
@@ -282,12 +288,6 @@
                 <td>refactor(workshop): Let clean.cs ask GitHub through IPullRequests</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-488-refactor-workshop-let-clean-cs-ask-github-through-ipullrequests.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.119">v0.1.119</a></td>
-                <td>2026-12-10</td>
-                <td>refactor(workshop): Let a Pipeline module make every decision behind job.cs</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-486-refactor-workshop-let-a-pipeline-module-make-every-decision-behind-job-cs.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-10">10 Dec 2026</time><span class="post-tag">v0.1.129</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-514-refactor-preview-share-the-setup-for-running-the-app-without-a-real-tenant.md">refactor(preview): Share the setup for running the app without a real Tenant</a></h3>
+              <p class="post-excerpt">Preview and the integration tests each set up &quot;the app without a real Tenant&quot; themselves. They now share it from preview/UI.InMemory, next to InMemoryTenant:</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/514">PR #514</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-10">10 Dec 2026</time><span class="post-tag">v0.1.128</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-488-refactor-workshop-let-clean-cs-ask-github-through-ipullrequests.md">refactor(workshop): Let clean.cs ask GitHub through IPullRequests</a></h3>
               <p class="post-excerpt">clean.cs stops calling gh itself and asks for a branch&#x27;s pull requests through IPullRequests, and the two gh adapters share one mapping from a failed call to an Outcome.</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/488">PR #488</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-10">10 Dec 2026</time><span class="post-tag">v0.1.119</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-486-refactor-workshop-let-a-pipeline-module-make-every-decision-behind-job-cs.md">refactor(workshop): Let a Pipeline module make every decision behind job.cs</a></h3>
-              <p class="post-excerpt">Every decision behind job.cs moves out of JobCli into a Pipeline module that answers with an Outcome and its stable code. JobCli now only parses the arguments and prints.</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/486">PR #486</a></p>
             </article>
           </li>
         </ul>
