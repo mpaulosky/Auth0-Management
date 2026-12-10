@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.113](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.113) | 2026-12-10 | docs(workshop): Define the Workshop's terms in CONTEXT.md | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-468-docs-workshop-define-the-workshop-s-terms-in-context-md.md) |
 | [v0.1.112](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.112) | 2026-12-10 | chore(style): Enforce file-scoped namespaces and a file header in every C# file | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-463-chore-style-enforce-file-scoped-namespaces-and-a-file-header-in-every-c-file.md) |
 | [v0.1.111](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.111) | 2026-12-10 | feat(workshop): Keep each gate run's checks summary with the job | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-457-feat-workshop-keep-each-gate-run-s-checks-summary-with-the-job.md) |
 | [v0.1.110](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.110) | 2026-12-10 | fix(deps): Pin Microsoft.Bcl.Cryptography to 11.0.1 for GHSA-jhxf-6qff-p2jg | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-459-fix-deps-pin-microsoft-bcl-cryptography-to-11-0-1-for-ghsa-jhxf-6qff-p2jg.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.106](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.106) | 2026-12-10 | test(users): Pass only the Admin's Role lookups through the revalidating provider tests' substitute | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-445-test-users-pass-only-the-admin-s-role-lookups-through-the-revalidating-provider-tests-substitute.md) |
 | [v0.1.105](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.105) | 2026-12-10 | test(users): Say why the Admin access tests' Tenant leaves Ada out for User.NotFound | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-444-test-users-say-why-the-admin-access-tests-tenant-leaves-ada-out-for-user-notfound.md) |
 | [v0.1.104](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.104) | 2026-12-09 | test(users): Seed UsersPageRoleChangeTests' Tenant and stub from one seed | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-440-test-users-seed-userspagerolechangetests-tenant-and-stub-from-one-seed.md) |
-| [v0.1.103](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.103) | 2026-12-09 | test(users): Put the signed-in Admin in the Admin Role in UsersPageRevalidationTests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-441-test-users-put-the-signed-in-admin-in-the-admin-role-in-userspagerevalidationtests.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
