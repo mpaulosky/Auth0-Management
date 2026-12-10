@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.105](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.105) | 2026-12-10 | test(users): Say why the Admin access tests' Tenant leaves Ada out for User.NotFound | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-444-test-users-say-why-the-admin-access-tests-tenant-leaves-ada-out-for-user-notfound.md) |
 | [v0.1.104](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.104) | 2026-12-09 | test(users): Seed UsersPageRoleChangeTests' Tenant and stub from one seed | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-440-test-users-seed-userspagerolechangetests-tenant-and-stub-from-one-seed.md) |
 | [v0.1.103](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.103) | 2026-12-09 | test(users): Put the signed-in Admin in the Admin Role in UsersPageRevalidationTests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-441-test-users-put-the-signed-in-admin-in-the-admin-role-in-userspagerevalidationtests.md) |
 | [v0.1.102](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.102) | 2026-12-09 | test(users): Give FixedErrors its own file and one source for its messages | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-436-test-users-give-fixederrors-its-own-file-and-one-source-for-its-messages.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.98](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.98) | 2026-12-09 | test(users): Move the Role change and Users page unit tests onto the in-memory Tenant | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-424-test-users-move-the-role-change-and-users-page-unit-tests-onto-the-in-memory-tenant.md) |
 | [v0.1.97](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.97) | 2026-12-09 | test(users): Assert the token-failure test's Result before its Failure | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-420-test-users-assert-the-token-failure-test-s-result-before-its-failure.md) |
 | [v0.1.96](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.96) | 2026-12-09 | refactor(users): Say why ChangeRoleHandler's write switch has a default arm | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-419-refactor-users-say-why-changerolehandler-s-write-switch-has-a-default-arm.md) |
-| [v0.1.95](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.95) | 2026-12-09 | docs(rules): Use ChangeRoleCommand as the architecture rule's example | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-412-docs-rules-use-changerolecommand-as-the-architecture-rule-s-example.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
