@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.110](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.110) | 2026-12-10 | fix(deps): Pin Microsoft.Bcl.Cryptography to 11.0.1 for GHSA-jhxf-6qff-p2jg | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-459-fix-deps-pin-microsoft-bcl-cryptography-to-11-0-1-for-ghsa-jhxf-6qff-p2jg.md) |
 | [v0.1.109](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.109) | 2026-12-10 | feat(ci): Show each check and test project's result in the CI run's summary | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-455-feat-ci-show-each-check-and-test-project-s-result-in-the-ci-run-s-summary.md) |
 | [v0.1.108](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.108) | 2026-12-10 | test(users): Hold the Admin's id in one const in the revalidating provider tests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-451-test-users-hold-the-admin-s-id-in-one-const-in-the-revalidating-provider-tests.md) |
 | [v0.1.107](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.107) | 2026-12-10 | refactor(users): Reword the sign-out exception in AdminSessionEvents' class summary | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-449-refactor-users-reword-the-sign-out-exception-in-adminsessionevents-class-summary.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.103](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.103) | 2026-12-09 | test(users): Put the signed-in Admin in the Admin Role in UsersPageRevalidationTests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-441-test-users-put-the-signed-in-admin-in-the-admin-role-in-userspagerevalidationtests.md) |
 | [v0.1.102](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.102) | 2026-12-09 | test(users): Give FixedErrors its own file and one source for its messages | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-436-test-users-give-fixederrors-its-own-file-and-one-source-for-its-messages.md) |
 | [v0.1.101](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.101) | 2026-12-09 | refactor(users): Explain each part of the Admin session policy in one summary | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-435-refactor-users-explain-each-part-of-the-admin-session-policy-in-one-summary.md) |
-| [v0.1.100](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.100) | 2026-12-09 | test(users): Move the Admin session unit tests onto the in-memory Tenant | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-431-test-users-move-the-admin-session-unit-tests-onto-the-in-memory-tenant.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
