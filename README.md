@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.117](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.117) | 2026-12-10 | refactor(users): Let Admin access decide each session's verdict | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-482-refactor-users-let-admin-access-decide-each-session-s-verdict.md) |
 | [v0.1.116](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.116) | 2026-12-10 | refactor(users): Let the Users and Roles cache load and refresh itself | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-480-refactor-users-let-the-users-and-roles-cache-load-and-refresh-itself.md) |
 | [v0.1.115](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.115) | 2026-12-10 | feat(workshop): Report a queued issue that already has a Job | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-472-feat-workshop-report-a-queued-issue-that-already-has-a-job.md) |
 | [v0.1.114](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.114) | 2026-12-10 | docs(workshop): Say active Job instead of slot | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-470-docs-workshop-say-active-job-instead-of-slot.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.110](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.110) | 2026-12-10 | fix(deps): Pin Microsoft.Bcl.Cryptography to 11.0.1 for GHSA-jhxf-6qff-p2jg | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-459-fix-deps-pin-microsoft-bcl-cryptography-to-11-0-1-for-ghsa-jhxf-6qff-p2jg.md) |
 | [v0.1.109](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.109) | 2026-12-10 | feat(ci): Show each check and test project's result in the CI run's summary | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-455-feat-ci-show-each-check-and-test-project-s-result-in-the-ci-run-s-summary.md) |
 | [v0.1.108](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.108) | 2026-12-10 | test(users): Hold the Admin's id in one const in the revalidating provider tests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-451-test-users-hold-the-admin-s-id-in-one-const-in-the-revalidating-provider-tests.md) |
-| [v0.1.107](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.107) | 2026-12-10 | refactor(users): Reword the sign-out exception in AdminSessionEvents' class summary | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-449-refactor-users-reword-the-sign-out-exception-in-adminsessionevents-class-summary.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->

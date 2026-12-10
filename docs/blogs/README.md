@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-10 | [refactor(users): Let Admin access decide each session's verdict](2026-12-10-pr-482-refactor-users-let-admin-access-decide-each-session-s-verdict.md) | release,automation |
 | 2026-12-10 | [refactor(users): Let the Users and Roles cache load and refresh itself](2026-12-10-pr-480-refactor-users-let-the-users-and-roles-cache-load-and-refresh-itself.md) | release,automation |
 | 2026-12-10 | [feat(workshop): Report a queued issue that already has a Job](2026-12-10-pr-472-feat-workshop-report-a-queued-issue-that-already-has-a-job.md) | release,automation |
 | 2026-12-10 | [docs(workshop): Say active Job instead of slot](2026-12-10-pr-470-docs-workshop-say-active-job-instead-of-slot.md) | release,automation |
