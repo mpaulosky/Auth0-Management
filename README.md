@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.125](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.125) | 2026-12-10 | refactor(workshop): Gate a Job through one Gate module | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-506-refactor-workshop-gate-a-job-through-one-gate-module.md) |
 | [v0.1.124](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.124) | 2026-12-10 | refactor(workshop): Read a branch's changes once for the Gate's rules and shoot | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-504-refactor-workshop-read-a-branch-s-changes-once-for-the-gate-s-rules-and-shoot.md) |
 | [v0.1.123](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.123) | 2026-12-10 | refactor(users): Move the Users page's state and rules into UsersListModel | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-502-refactor-users-move-the-users-page-s-state-and-rules-into-userslistmodel.md) |
 | [v0.1.122](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.122) | 2026-12-10 | refactor(users): Register the Users page's handlers in one AddUsersPage step | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-500-refactor-users-register-the-users-page-s-handlers-in-one-adduserspage-step.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.118](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.118) | 2026-12-10 | refactor(workshop): Let one Job folder module own every file of a Job | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-484-refactor-workshop-let-one-job-folder-module-own-every-file-of-a-job.md) |
 | [v0.1.117](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.117) | 2026-12-10 | refactor(users): Let Admin access decide each session's verdict | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-482-refactor-users-let-admin-access-decide-each-session-s-verdict.md) |
 | [v0.1.116](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.116) | 2026-12-10 | refactor(users): Let the Users and Roles cache load and refresh itself | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-480-refactor-users-let-the-users-and-roles-cache-load-and-refresh-itself.md) |
-| [v0.1.115](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.115) | 2026-12-10 | feat(workshop): Report a queued issue that already has a Job | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-472-feat-workshop-report-a-queued-issue-that-already-has-a-job.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->

@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.125">v0.1.125</a></td>
+                <td>2026-12-10</td>
+                <td>refactor(workshop): Gate a Job through one Gate module</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-506-refactor-workshop-gate-a-job-through-one-gate-module.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.124">v0.1.124</a></td>
                 <td>2026-12-10</td>
                 <td>refactor(workshop): Read a branch&#x27;s changes once for the Gate&#x27;s rules and shoot</td>
@@ -282,12 +288,6 @@
                 <td>refactor(users): Let the Users and Roles cache load and refresh itself</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-480-refactor-users-let-the-users-and-roles-cache-load-and-refresh-itself.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.115">v0.1.115</a></td>
-                <td>2026-12-10</td>
-                <td>feat(workshop): Report a queued issue that already has a Job</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-472-feat-workshop-report-a-queued-issue-that-already-has-a-job.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-10">10 Dec 2026</time><span class="post-tag">v0.1.125</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-506-refactor-workshop-gate-a-job-through-one-gate-module.md">refactor(workshop): Gate a Job through one Gate module</a></h3>
+              <p class="post-excerpt">Every decision behind gate.cs now lives in the Gate module, the same shape job.cs got from Pipeline in #486. GateCli only parses the arguments and prints.</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/506">PR #506</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-10">10 Dec 2026</time><span class="post-tag">v0.1.124</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-480-refactor-users-let-the-users-and-roles-cache-load-and-refresh-itself.md">refactor(users): Let the Users and Roles cache load and refresh itself</a></h3>
               <p class="post-excerpt">The Users and Roles cache now loads the list itself and is told when a Role changed. Neither handler takes an optional cache, so the tests run with the same cache as production.</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/480">PR #480</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-10">10 Dec 2026</time><span class="post-tag">v0.1.115</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-472-feat-workshop-report-a-queued-issue-that-already-has-a-job.md">feat(workshop): Report a queued issue that already has a Job</a></h3>
-              <p class="post-excerpt">job.cs next used to skip a queued issue that already had a Job without saying so. Now Queue.Empty names those issues.</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/472">PR #472</a></p>
             </article>
           </li>
         </ul>
