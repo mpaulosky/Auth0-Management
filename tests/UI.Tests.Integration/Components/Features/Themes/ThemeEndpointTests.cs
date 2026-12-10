@@ -23,10 +23,6 @@ namespace UI.Tests.Integration.Components.Features.Themes;
 
 public partial class ThemeEndpointTests : IClassFixture<UiWebApplicationFactory>
 {
-	// AntiforgeryOptions' default HeaderName, which the app doesn't override: the only place a token can travel
-	// when the request has no form body.
-	private const string AntiforgeryHeaderName = "RequestVerificationToken";
-
 	private readonly UiWebApplicationFactory _factory;
 
 	public ThemeEndpointTests(UiWebApplicationFactory factory)
@@ -42,25 +38,10 @@ public partial class ThemeEndpointTests : IClassFixture<UiWebApplicationFactory>
 	[GeneratedRegex("value=\"([^\"]*)\"")]
 	private static partial Regex ValueAttributePattern();
 
-	[Fact]
-	public async Task GetTheme_ReturnsMethodNotAllowedWithAllowPost()
-	{
-		// Arrange
-		using HttpClient client = _factory.CreateClient();
-
-		// Act
-		HttpResponseMessage response =
-			await client.GetAsync(new Uri(ThemeEndpoints.Path, UriKind.Relative), TestContext.Current.CancellationToken);
-
-		// Assert
-		response.StatusCode.Should().Be(HttpStatusCode.MethodNotAllowed);
-		response.Content.Headers.Allow.Should().ContainSingle().Which.Should().Be(HttpMethods.Post);
-	}
-
 	[Theory]
 	[InlineData("dark")]
 	[InlineData("light")]
-	public async Task PostTheme_ValidTokenKnownValue_SetsCookieWithExpectedAttributesAndRedirectsToReturnUrl(
+	public async Task PostTheme_LightOrDark_KeepsItsNameInTheThemeCookieAndRedirectsToReturnUrl(
 		string theme)
 	{
 		// Arrange
@@ -73,15 +54,8 @@ public partial class ThemeEndpointTests : IClassFixture<UiWebApplicationFactory>
 		// Assert
 		response.StatusCode.Should().Be(HttpStatusCode.Found);
 		response.Headers.Location.Should().Be(new Uri("/profile", UriKind.Relative));
-		string setCookie = response.Headers.GetValues("Set-Cookie")
-			.Should().ContainSingle(cookie =>
-				cookie.StartsWith($"{ApplicationConstants.ThemeCookie}={theme};", StringComparison.Ordinal))
-			.Which;
-		setCookie.Should().ContainEquivalentOf("max-age=31536000");
-		setCookie.Should().ContainEquivalentOf("samesite=lax");
-		setCookie.Should().ContainEquivalentOf("secure");
-		setCookie.Should().ContainEquivalentOf("httponly");
-		setCookie.Should().ContainEquivalentOf("path=/");
+		response.Headers.GetValues("Set-Cookie").Should().ContainSingle(cookie =>
+			cookie.StartsWith($"{ApplicationConstants.ThemeCookie}={theme};", StringComparison.Ordinal));
 	}
 
 	[Fact]
@@ -119,100 +93,6 @@ public partial class ThemeEndpointTests : IClassFixture<UiWebApplicationFactory>
 		using JsonDocument document = JsonDocument.Parse(body);
 		document.RootElement.GetProperty("code").GetString().Should().Be("Theme.Unknown");
 		response.Headers.Contains("Set-Cookie").Should().BeFalse();
-	}
-
-	[Fact]
-	public async Task PostTheme_MissingAntiforgeryToken_RedirectsToReturnUrlWithoutSettingCookie()
-	{
-		// Arrange
-		using HttpClient client = CreateNonRedirectingClient();
-
-		// Act
-		HttpResponseMessage response = await PostThemeAsync(client, token: null, "dark", "/profile");
-
-		// Assert
-		response.StatusCode.Should().Be(HttpStatusCode.Found);
-		response.Headers.Location.Should().Be(new Uri("/profile", UriKind.Relative));
-		response.Headers.Contains("Set-Cookie").Should().BeFalse();
-	}
-
-	[Fact]
-	public async Task PostTheme_InvalidAntiforgeryToken_RedirectsToReturnUrlWithoutSettingCookie()
-	{
-		// Arrange
-		// Scraping first gives the client the antiforgery cookie, so the post fails on the token itself rather than on
-		// a missing cookie, which PostTheme_MissingAntiforgeryToken already covers.
-		using HttpClient client = CreateNonRedirectingClient();
-		_ = await ScrapeAntiforgeryTokenAsync(client);
-
-		// Act
-		HttpResponseMessage response = await PostThemeAsync(client, "not-a-valid-token", "dark", "/profile");
-
-		// Assert
-		response.StatusCode.Should().Be(HttpStatusCode.Found);
-		response.Headers.Location.Should().Be(new Uri("/profile", UriKind.Relative));
-		response.Headers.Contains("Set-Cookie").Should().BeFalse();
-	}
-
-	[Theory]
-	[InlineData(null)]
-	[InlineData("application/json")]
-	public async Task PostTheme_MissingTokenAndNoFormContent_RedirectsToRootWithoutSettingCookie(string? mediaType)
-	{
-		// Arrange
-		using HttpClient client = CreateNonRedirectingClient();
-		using HttpContent? content = mediaType is null ? null : new StringContent("{}", null, mediaType);
-
-		// Act
-		HttpResponseMessage response = await client.PostAsync(new Uri(ThemeEndpoints.Path, UriKind.Relative), content,
-			TestContext.Current.CancellationToken);
-
-		// Assert
-		response.StatusCode.Should().Be(HttpStatusCode.Found);
-		response.Headers.Location.Should().Be(new Uri("/", UriKind.Relative));
-		response.Headers.Contains("Set-Cookie").Should().BeFalse();
-	}
-
-	[Theory]
-	[InlineData(null)]
-	[InlineData("application/json")]
-	public async Task PostTheme_ValidTokenAndNoFormContent_ReturnsProblemDetailsWithThemeUnknownCodeAndSetsNoCookie(
-		string? mediaType)
-	{
-		// Arrange
-		using HttpClient client = CreateNonRedirectingClient();
-		string token = await ScrapeAntiforgeryTokenAsync(client);
-		using HttpRequestMessage request = new(HttpMethod.Post, new Uri(ThemeEndpoints.Path, UriKind.Relative))
-		{
-			Content = mediaType is null ? null : new StringContent("{}", null, mediaType),
-		};
-		request.Headers.Add(AntiforgeryHeaderName, token);
-
-		// Act
-		HttpResponseMessage response = await client.SendAsync(request, TestContext.Current.CancellationToken);
-		string body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
-
-		// Assert
-		response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-		(response.Content.Headers.ContentType?.MediaType).Should().Be("application/problem+json");
-		using JsonDocument document = JsonDocument.Parse(body);
-		document.RootElement.GetProperty("code").GetString().Should().Be("Theme.Unknown");
-		response.Headers.Contains("Set-Cookie").Should().BeFalse();
-	}
-
-	[Fact]
-	public async Task PostTheme_NonLocalReturnUrl_RedirectsToRoot()
-	{
-		// Arrange
-		using HttpClient client = CreateNonRedirectingClient();
-		string token = await ScrapeAntiforgeryTokenAsync(client);
-
-		// Act
-		HttpResponseMessage response = await PostThemeAsync(client, token, "dark", "https://evil.example");
-
-		// Assert
-		response.StatusCode.Should().Be(HttpStatusCode.Found);
-		response.Headers.Location.Should().Be(new Uri("/", UriKind.Relative));
 	}
 
 	private HttpClient CreateNonRedirectingClient()

@@ -1,4 +1,3 @@
-@using Domain.Constants
 @using UI.Components.Features.Palettes
 @using UI.Components.Features.Themes
 <!DOCTYPE html>
@@ -34,8 +33,7 @@
 
 	protected override void OnInitialized()
 	{
-		IRequestCookieCollection? cookies = HttpContext?.Request.Cookies;
-		DataTheme = Theme.FromCookie(cookies?[ApplicationConstants.ThemeCookie]).ToDataTheme();
-		DataPalette = Palette.FromCookie(cookies?[ApplicationConstants.PaletteCookie]).ToDataPalette();
+		DataTheme = Theme.FromCookie(ThemeEndpoints.Preference.Read(HttpContext)).ToDataTheme();
+		DataPalette = Palette.FromCookie(PaletteEndpoints.Preference.Read(HttpContext)).ToDataPalette();
 	}
 }

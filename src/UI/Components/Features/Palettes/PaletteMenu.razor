@@ -7,7 +7,6 @@
    Project Name :  UI
    ============================================= *@
 
-@using Domain.Constants
 
 @inject NavigationManager Navigation
 
@@ -64,7 +63,7 @@ else
 	private string ReturnUrl => new Uri(Navigation.Uri).PathAndQuery;
 
 	private Palette CurrentPalette =>
-		Palette.FromCookie(HttpContext?.Request.Cookies[ApplicationConstants.PaletteCookie]);
+		Palette.FromCookie(PaletteEndpoints.Preference.Read(HttpContext));
 
 	private string SummaryLabel => $"Palette: {CurrentPalette}";
 
@@ -90,7 +89,7 @@ else
 		return
 			@<button
 				type="submit"
-				name="palette"
+				name="@PaletteEndpoints.Preference.FormField"
 				value="@hue.ToCookieValue()"
 				aria-pressed="@(isCurrent ? "true" : "false")"
 				class="@TileClass @(isCurrent ? CurrentTileClass : OtherTileClass)">
