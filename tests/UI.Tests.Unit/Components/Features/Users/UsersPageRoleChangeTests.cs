@@ -70,6 +70,8 @@ public class UsersPageRoleChangeTests : BunitContext
 	{
 		_managementApi = _tenant;
 		Services.AddSingleton<IManagementApi>(_ => _managementApi);
+		Services.AddSingleton(TimeProvider.System);
+		Services.AddSingleton<UsersAndRolesCache>();
 		Services.AddScoped<GetUsersHandler>();
 		Services.AddSingleton<IValidator<ChangeRoleCommand>, ChangeRoleCommandValidator>();
 		Services.AddScoped<ChangeRoleHandler>();

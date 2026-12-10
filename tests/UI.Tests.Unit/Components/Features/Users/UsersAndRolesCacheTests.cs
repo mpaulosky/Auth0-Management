@@ -15,6 +15,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
 using UI.Components.Features.Users;
+using UI.InMemory;
 
 using TestContext = Xunit.TestContext;
 
@@ -40,45 +41,44 @@ public class UsersAndRolesCacheTests
 	[InlineData(29.999, 1)]
 	[InlineData(30, 2)]
 	[InlineData(60, 2)]
-	public async Task GetOrLoadAsync_SecondCallAfterElapsedTime_LoadsAgainOnlyOnceCacheTimePassed(
+	public async Task GetAsync_SecondCallAfterElapsedTime_LoadsAgainOnlyOnceCacheTimePassed(
 		double elapsedSeconds, int expectedLoads)
 	{
 		// Arrange
-		UsersAndRolesCache cache = new(_timeProvider, NullLogger<UsersAndRolesCache>.Instance);
-		CountingLoad load = new(_ => Task.FromResult(Ok("auth0|ada")));
-		await cache.GetOrLoadAsync(load.RunAsync, TestContext.Current.CancellationToken);
+		CountingTenant tenant = new(_ => Users("auth0|ada"));
+		UsersAndRolesCache cache = CreateCache(tenant);
+		await cache.GetAsync(TestContext.Current.CancellationToken);
 		_timeProvider.Advance(TimeSpan.FromSeconds(elapsedSeconds));
 
 		// Act
-		Result<UsersAndRoles> result = await cache.GetOrLoadAsync(load.RunAsync, TestContext.Current.CancellationToken);
+		Result<UsersAndRoles> result = await cache.GetAsync(TestContext.Current.CancellationToken);
 
 		// Assert
 		UsersAndRolesCache.Duration.Should().Be(TimeSpan.FromSeconds(30));
 		result.Success.Should().BeTrue();
 		result.Value!.Users.Should().ContainSingle().Which.Id.Should().Be("auth0|ada");
-		load.Count.Should().Be(expectedLoads);
+		tenant.Loads.Should().Be(expectedLoads);
 	}
 
 	[Theory]
 	[InlineData(LoadFailure.FailedResult)]
 	[InlineData(LoadFailure.ThrownException)]
-	public async Task GetOrLoadAsync_LoadFails_NextCallLoadsAgain(LoadFailure failure)
+	public async Task GetAsync_LoadFails_NextCallLoadsAgain(LoadFailure failure)
 	{
 		// Arrange
-		UsersAndRolesCache cache = new(_timeProvider, NullLogger<UsersAndRolesCache>.Instance);
 		InvalidOperationException thrown = new("the load failed");
-		CountingLoad load = new(_ => Task.FromResult(Ok("auth0|ada")));
-		CountingLoad failingLoad = new(_ => failure switch
+		CountingTenant tenant = new(count => (count, failure) switch
 		{
-			LoadFailure.FailedResult =>
-				Task.FromResult(Result.Fail<UsersAndRoles>(ManagementApiErrors.Unavailable, "Auth0 is unavailable.")),
-			LoadFailure.ThrownException => Task.FromException<Result<UsersAndRoles>>(thrown),
+			( > 1, _) => Users("auth0|ada"),
+			(_, LoadFailure.FailedResult) => Task.FromResult(
+				Result.Fail<IReadOnlyList<UserSummary>>(ManagementApiErrors.Unavailable, "Auth0 is unavailable.")),
+			(_, LoadFailure.ThrownException) => Task.FromException<Result<IReadOnlyList<UserSummary>>>(thrown),
 			_ => throw new ArgumentOutOfRangeException(nameof(failure), failure, null),
 		});
+		UsersAndRolesCache cache = CreateCache(tenant);
 
 		// Act
-		Func<Task<Result<UsersAndRoles>>> first = () =>
-			cache.GetOrLoadAsync(failingLoad.RunAsync, TestContext.Current.CancellationToken);
+		Func<Task<Result<UsersAndRoles>>> first = () => cache.GetAsync(TestContext.Current.CancellationToken);
 		if (failure == LoadFailure.ThrownException)
 		{
 			(await first.Should().ThrowAsync<InvalidOperationException>()).Which.Should().BeSameAs(thrown);
@@ -89,48 +89,46 @@ public class UsersAndRolesCacheTests
 			failed.Error.Should().Be(new ResultError(ManagementApiErrors.Unavailable, "Auth0 is unavailable."));
 		}
 
-		Result<UsersAndRoles> next = await cache.GetOrLoadAsync(load.RunAsync, TestContext.Current.CancellationToken);
+		Result<UsersAndRoles> next = await cache.GetAsync(TestContext.Current.CancellationToken);
 
 		// Assert
 		next.Success.Should().BeTrue();
-		failingLoad.Count.Should().Be(1);
-		load.Count.Should().Be(1);
+		tenant.Loads.Should().Be(2);
 	}
 
 	// The age comes from elapsed time, so moving the wall clock neither keeps the list too long nor drops it early.
 	[Theory]
 	[InlineData(-3600, 30, 2)]
 	[InlineData(3600, 0, 1)]
-	public async Task GetOrLoadAsync_WallClockMoved_LoadsAgainOnlyOnceCacheTimeElapsed(double wallClockShiftSeconds,
+	public async Task GetAsync_WallClockMoved_LoadsAgainOnlyOnceCacheTimeElapsed(double wallClockShiftSeconds,
 		double elapsedSeconds, int expectedLoads)
 	{
 		// Arrange
-		UsersAndRolesCache cache = new(_timeProvider, NullLogger<UsersAndRolesCache>.Instance);
-		CountingLoad load = new(_ => Task.FromResult(Ok("auth0|ada")));
-		await cache.GetOrLoadAsync(load.RunAsync, TestContext.Current.CancellationToken);
+		CountingTenant tenant = new(_ => Users("auth0|ada"));
+		UsersAndRolesCache cache = CreateCache(tenant);
+		await cache.GetAsync(TestContext.Current.CancellationToken);
 		_timeProvider.Advance(TimeSpan.FromSeconds(elapsedSeconds));
 		_timeProvider.Now += TimeSpan.FromSeconds(wallClockShiftSeconds);
 
 		// Act
-		Result<UsersAndRoles> result = await cache.GetOrLoadAsync(load.RunAsync, TestContext.Current.CancellationToken);
+		Result<UsersAndRoles> result = await cache.GetAsync(TestContext.Current.CancellationToken);
 
 		// Assert
 		result.Success.Should().BeTrue();
-		load.Count.Should().Be(expectedLoads);
+		tenant.Loads.Should().Be(expectedLoads);
 	}
 
 	[Fact]
-	public async Task GetOrLoadAsync_LoadThrows_LogsExceptionAndRethrowsToWaitingCaller()
+	public async Task GetAsync_LoadThrows_LogsExceptionAndRethrowsToWaitingCaller()
 	{
 		// Arrange
 		CapturingLogger<UsersAndRolesCache> logger = new();
-		UsersAndRolesCache cache = new(_timeProvider, logger);
 		InvalidOperationException thrown = new("the load failed");
-		CountingLoad load = new(_ => Task.FromException<Result<UsersAndRoles>>(thrown));
+		CountingTenant tenant = new(_ => Task.FromException<Result<IReadOnlyList<UserSummary>>>(thrown));
+		UsersAndRolesCache cache = new(tenant.Api, _timeProvider, logger);
 
 		// Act
-		Func<Task<Result<UsersAndRoles>>> call = () =>
-			cache.GetOrLoadAsync(load.RunAsync, TestContext.Current.CancellationToken);
+		Func<Task<Result<UsersAndRoles>>> call = () => cache.GetAsync(TestContext.Current.CancellationToken);
 
 		// Assert
 		(await call.Should().ThrowAsync<InvalidOperationException>()).Which.Should().BeSameAs(thrown);
@@ -141,113 +139,152 @@ public class UsersAndRolesCacheTests
 	}
 
 	[Fact]
-	public async Task GetOrLoadAsync_ConcurrentMisses_LoadsOnce()
+	public async Task GetAsync_ConcurrentMisses_LoadsOnce()
 	{
 		// Arrange
-		UsersAndRolesCache cache = new(_timeProvider, NullLogger<UsersAndRolesCache>.Instance);
-		TaskCompletionSource<Result<UsersAndRoles>> gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
-		CountingLoad load = new(_ => gate.Task);
-		Result<UsersAndRoles> loaded = Ok("auth0|ada");
+		TaskCompletionSource<Result<IReadOnlyList<UserSummary>>> gate =
+			new(TaskCreationOptions.RunContinuationsAsynchronously);
+		CountingTenant tenant = new(_ => gate.Task);
+		UsersAndRolesCache cache = CreateCache(tenant);
 
 		// Act
 		Task<Result<UsersAndRoles>>[] callers =
 		[
-			.. Enumerable.Range(0, 3)
-				.Select(_ => cache.GetOrLoadAsync(load.RunAsync, TestContext.Current.CancellationToken)),
+			.. Enumerable.Range(0, 3).Select(_ => cache.GetAsync(TestContext.Current.CancellationToken)),
 		];
 		callers.Should().OnlyContain(caller => !caller.IsCompleted, "every caller waits on the one load");
-		gate.SetResult(loaded);
+		gate.SetResult(await Users("auth0|ada"));
 		Result<UsersAndRoles>[] results = await Task.WhenAll(callers);
 
 		// Assert
-		load.Count.Should().Be(1);
-		results.Should().OnlyContain(result => ReferenceEquals(result, loaded));
+		tenant.Loads.Should().Be(1);
+		results.Should().OnlyContain(result => ReferenceEquals(result, results[0]));
+		results[0].Value!.Users.Should().ContainSingle().Which.Id.Should().Be("auth0|ada");
 	}
 
 	[Fact]
-	public async Task GetOrLoadAsync_OneWaitingCallerCancels_OtherCallerStillGetsResult()
+	public async Task GetAsync_OneWaitingCallerCancels_OtherCallerStillGetsResult()
 	{
 		// Arrange
-		UsersAndRolesCache cache = new(_timeProvider, NullLogger<UsersAndRolesCache>.Instance);
-		TaskCompletionSource<Result<UsersAndRoles>> gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
-		CountingLoad load = new(_ => gate.Task);
-		Result<UsersAndRoles> loaded = Ok("auth0|ada");
+		TaskCompletionSource<Result<IReadOnlyList<UserSummary>>> gate =
+			new(TaskCreationOptions.RunContinuationsAsynchronously);
+		CountingTenant tenant = new(_ => gate.Task);
+		UsersAndRolesCache cache = CreateCache(tenant);
 		using CancellationTokenSource cancelling =
 			CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
-		Task<Result<UsersAndRoles>> cancelled = cache.GetOrLoadAsync(load.RunAsync, cancelling.Token);
-		Task<Result<UsersAndRoles>> waiting =
-			cache.GetOrLoadAsync(load.RunAsync, TestContext.Current.CancellationToken);
+		Task<Result<UsersAndRoles>> cancelled = cache.GetAsync(cancelling.Token);
+		Task<Result<UsersAndRoles>> waiting = cache.GetAsync(TestContext.Current.CancellationToken);
 
 		// Act
 		await cancelling.CancelAsync();
 		Func<Task> cancelledWait = () => cancelled;
 		await cancelledWait.Should().ThrowAsync<OperationCanceledException>();
-		gate.SetResult(loaded);
+		gate.SetResult(await Users("auth0|ada"));
 		Result<UsersAndRoles> result = await waiting;
 
 		// Assert
-		result.Should().BeSameAs(loaded);
-		load.Count.Should().Be(1);
+		result.Value!.Users.Should().ContainSingle().Which.Id.Should().Be("auth0|ada");
+		tenant.Loads.Should().Be(1);
 	}
 
 	[Fact]
-	public async Task Clear_AfterResultCached_NextCallLoadsAgain()
+	public async Task RoleChanged_AfterResultCached_NextCallLoadsAgain()
 	{
 		// Arrange
-		UsersAndRolesCache cache = new(_timeProvider, NullLogger<UsersAndRolesCache>.Instance);
-		CountingLoad load = new(_ => Task.FromResult(Ok("auth0|ada")));
-		await cache.GetOrLoadAsync(load.RunAsync, TestContext.Current.CancellationToken);
+		CountingTenant tenant = new(_ => Users("auth0|ada"));
+		UsersAndRolesCache cache = CreateCache(tenant);
+		await cache.GetAsync(TestContext.Current.CancellationToken);
 
 		// Act
-		cache.Clear();
-		await cache.GetOrLoadAsync(load.RunAsync, TestContext.Current.CancellationToken);
+		cache.RoleChanged();
+		await cache.GetAsync(TestContext.Current.CancellationToken);
 
 		// Assert
-		load.Count.Should().Be(2);
+		tenant.Loads.Should().Be(2);
 	}
 
-	// The load started before Clear() finishes last, so if it were kept it would replace the newer result.
+	// The load started before RoleChanged() finishes last, so if it were kept it would replace the newer result.
 	[Fact]
-	public async Task Clear_WhileLoadRuns_NextCallLoadsAgain()
+	public async Task RoleChanged_WhileLoadRuns_NextCallLoadsAgain()
 	{
 		// Arrange
-		UsersAndRolesCache cache = new(_timeProvider, NullLogger<UsersAndRolesCache>.Instance);
-		TaskCompletionSource<Result<UsersAndRoles>> gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
-		Result<UsersAndRoles> before = Ok("auth0|before");
-		Result<UsersAndRoles> after = Ok("auth0|after");
-		CountingLoad load = new(count => count == 1 ? gate.Task : Task.FromResult(after));
-		Task<Result<UsersAndRoles>> running = cache.GetOrLoadAsync(load.RunAsync, TestContext.Current.CancellationToken);
+		TaskCompletionSource<Result<IReadOnlyList<UserSummary>>> gate =
+			new(TaskCreationOptions.RunContinuationsAsynchronously);
+		CountingTenant tenant = new(count => count == 1 ? gate.Task : Users("auth0|after"));
+		UsersAndRolesCache cache = CreateCache(tenant);
+		Task<Result<UsersAndRoles>> running = cache.GetAsync(TestContext.Current.CancellationToken);
 
 		// Act
-		cache.Clear();
-		Result<UsersAndRoles> next = await cache.GetOrLoadAsync(load.RunAsync, TestContext.Current.CancellationToken);
-		gate.SetResult(before);
+		cache.RoleChanged();
+		Result<UsersAndRoles> next = await cache.GetAsync(TestContext.Current.CancellationToken);
+		gate.SetResult(await Users("auth0|before"));
 		Result<UsersAndRoles> runningResult = await running;
-		Result<UsersAndRoles> kept = await cache.GetOrLoadAsync(load.RunAsync, TestContext.Current.CancellationToken);
+		Result<UsersAndRoles> kept = await cache.GetAsync(TestContext.Current.CancellationToken);
 
 		// Assert
-		runningResult.Should().BeSameAs(before, "a caller waiting on the old load still gets its result");
-		next.Should().BeSameAs(after);
-		kept.Should().BeSameAs(after, "the load started before Clear() isn't kept");
-		load.Count.Should().Be(2);
+		runningResult.Value!.Users.Should().ContainSingle().Which.Id
+			.Should().Be("auth0|before", "a caller waiting on the old load still gets its result");
+		next.Value!.Users.Should().ContainSingle().Which.Id.Should().Be("auth0|after");
+		kept.Value!.Users.Should().ContainSingle().Which.Id
+			.Should().Be("auth0|after", "the load started before RoleChanged() isn't kept");
+		tenant.Loads.Should().Be(2);
 	}
 
-	private static Result<UsersAndRoles> Ok(string userId)
+	// What a Role change is for: the Users page shows the Tenant as the change left it, not the list kept before it.
+	[Theory]
+	[InlineData(true, "Admin")]
+	[InlineData(false, null)]
+	public async Task GetAsync_RoleAssignedInTenant_ShowsItOnlyAfterRoleChanged(bool roleChanged,
+		string? expectedRole)
 	{
-		return Result.Ok(new UsersAndRoles([new UserWithRoles(userId, null, null, [])], []));
-	}
+		// Arrange
+		InMemoryTenant tenant = new();
+		tenant.AddUser(new UserSummary("auth0|ada", "Ada Lovelace", "ada@example.com"))
+			.AddRole(new RoleSummary("rol_admin", "Admin"));
+		UsersAndRolesCache cache = new(tenant, _timeProvider, NullLogger<UsersAndRolesCache>.Instance);
+		await cache.GetAsync(TestContext.Current.CancellationToken);
+		tenant.AddMember("rol_admin", "auth0|ada");
 
-	// Counts the loads the cache starts; the delegate gets the 1-based number of this load.
-	private sealed class CountingLoad(Func<int, Task<Result<UsersAndRoles>>> load)
-	{
-		private int _count;
-
-		public int Count => Volatile.Read(ref _count);
-
-		public Task<Result<UsersAndRoles>> RunAsync(CancellationToken cancellationToken)
+		// Act
+		if (roleChanged)
 		{
-			return load(Interlocked.Increment(ref _count));
+			cache.RoleChanged();
 		}
+
+		Result<UsersAndRoles> result = await cache.GetAsync(TestContext.Current.CancellationToken);
+
+		// Assert
+		string[] expectedRoles = expectedRole is null ? [] : [expectedRole];
+		result.Value!.Users.Should().ContainSingle().Which.Roles.Should().Equal(expectedRoles);
+	}
+
+	private UsersAndRolesCache CreateCache(CountingTenant tenant)
+	{
+		return new UsersAndRolesCache(tenant.Api, _timeProvider, NullLogger<UsersAndRolesCache>.Instance);
+	}
+
+	private static Task<Result<IReadOnlyList<UserSummary>>> Users(string userId)
+	{
+		return Task.FromResult(Result.Ok<IReadOnlyList<UserSummary>>([new UserSummary(userId, null, null)]));
+	}
+
+	// A Management API with no Roles that counts the loads the cache starts by its Users lists; the delegate gets the
+	// 1-based number of this load.
+	private sealed class CountingTenant
+	{
+		private int _loads;
+
+		public CountingTenant(Func<int, Task<Result<IReadOnlyList<UserSummary>>>> listUsers)
+		{
+			Api.ListUsersAsync(Arg.Any<CancellationToken>())
+				.Returns(_ => listUsers(Interlocked.Increment(ref _loads)));
+			Api.ListRolesAsync(Arg.Any<CancellationToken>())
+				.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([]));
+		}
+
+		public IManagementApi Api { get; } = Substitute.For<IManagementApi>();
+
+		public int Loads => Volatile.Read(ref _loads);
 	}
 }
 
