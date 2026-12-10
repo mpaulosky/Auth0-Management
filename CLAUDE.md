@@ -74,6 +74,8 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
   profile, which needs a developer certificate.
 - `checks.sh` writes each test project's coverage to `TestResults/<Project>.cobertura.xml` and merges them with
   ReportGenerator (a local tool in `dotnet-tools.json`) into `TestResults/coverage/`; CI uploads that folder.
+  It also writes `TestResults/summary.md` (each step, each test project from its `<Project>.trx`, the failed tests and
+  coverage) as it exits, pass or fail; CI shows it on the run's page.
 - The Workshop's agents are `.claude/agents/workshop-*.md`. `AgentFilesTests` pins each one's model and tools: intake
   reads untrusted issue text, and the reviewers and approver read a diff grown from it, so none of them has a shell or
   Write. The orchestrator saves their answers (`intake.json`, `review-<reviewer>.json`) and the `review.diff` they read.

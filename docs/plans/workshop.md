@@ -131,6 +131,9 @@ visual snapshots.
 - The E2E tests' browser runs in Playwright's Docker image, so no machine installs browsers.
 - The gate fails when the number of tests that ran drops below `main`'s.
 - `checks.sh` never rewrites files: no `--fix`, no snapshot accept.
+- `checks.sh` records each step's outcome and time and each test project's TRX report, and as it exits writes
+  `TestResults/summary.md` with `factory/bin/summary.cs`, whatever the outcome and without changing its exit code. CI
+  shows that summary on the run's page, so CI stays one job running `checks.sh` and still shows each step's result.
 - A repository `pre-push` hook runs `checks.sh` for pushes made by hand too, so people and the Workshop are held to the
   same bar.
 
@@ -295,6 +298,8 @@ one definition:
   through GitHub Actions on every build round.
 - Before merging, `job.cs merge` also requires the PR's CI checks to be green, so a merge never rests on the local run
   alone.
+- CI stays one job rather than one job per test project, which would restore and build again in each job. The run's
+  page shows each check's and test project's result through `checks.sh`'s summary instead (#453).
 
 To revisit once the CI workflow is in the repository. If the workflow must keep its own steps, the gate reads the same
 project list the workflow uses rather than a second hand-kept list.
