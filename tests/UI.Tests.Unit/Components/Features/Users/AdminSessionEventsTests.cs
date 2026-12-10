@@ -187,12 +187,12 @@ public class AdminSessionEventsTests
 
 	private AdminSessionValidator CreateValidator()
 	{
-		AdminRemovals removals = new(_timeProvider);
-		AdminAccess access = new(_tenant, removals, NullLogger<AdminAccess>.Instance);
+		AdminAccess access = new(_tenant, _timeProvider,
+			Options.Create(new AdminRevalidationOptions { Interval = TimeSpan.FromMinutes(10) }),
+			NullLogger<AdminAccess>.Instance);
 
-		return new AdminSessionValidator(access, removals,
-			new RoleClaimsTransformation(Options.Create(new Auth0Options())), _timeProvider,
-			Options.Create(new AdminRevalidationOptions { Interval = TimeSpan.FromMinutes(10) }));
+		return new AdminSessionValidator(access, new RoleClaimsTransformation(Options.Create(new Auth0Options())),
+			_timeProvider);
 	}
 
 	// The repo has no FakeTimeProvider package, so the clock is a TimeProvider fixed at one time.

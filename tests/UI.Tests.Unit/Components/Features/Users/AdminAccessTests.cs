@@ -13,6 +13,7 @@ using Domain.Abstractions;
 using Domain.Constants;
 
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 using UI.Components.Features.Users;
 using UI.InMemory;
@@ -66,8 +67,14 @@ public class AdminAccessTests
 		.AddRole(new RoleSummary(AdminsRoleId, "Admins"))
 		.AddRole(new RoleSummary(LowerAdminRoleId, "admin"));
 
-	private readonly AdminRemovals _removals = new(new SettableTimeProvider(DateTimeOffset.UnixEpoch));
+	private static readonly TimeSpan s_interval = TimeSpan.FromMinutes(10);
+	private static readonly DateTimeOffset s_now = new(2026, 12, 7, 9, 0, 0, TimeSpan.Zero);
+
+	private readonly SettableTimeProvider _timeProvider = new(s_now);
 	private readonly CapturingLogger<AdminAccess> _logger = new();
+
+	// The module CreateAccess built last, whose remembered removals a test reads back.
+	private AdminAccess? _access;
 
 	public static TheoryData<string> RoleChangeCallersNotAdminByClaims =>
 	[
@@ -209,7 +216,7 @@ public class AdminAccessTests
 		await CreateAccess().ConfirmRoleChangeCallerAsync(Admin(), TestContext.Current.CancellationToken);
 
 		// Assert
-		_removals.Contains(AdminUserId).Should().BeTrue(tenant);
+		(await IsRemovalRememberedAsync()).Should().BeTrue(tenant);
 	}
 
 	[Theory]
@@ -223,7 +230,7 @@ public class AdminAccessTests
 		await CreateAccess().ConfirmRoleChangeCallerAsync(principal, TestContext.Current.CancellationToken);
 
 		// Assert
-		AssertNothingRemembered(scenario);
+		await AssertNothingRememberedAsync(scenario);
 	}
 
 	[Fact]
@@ -276,122 +283,127 @@ public class AdminAccessTests
 
 		// Assert
 		await act.Should().ThrowAsync<OperationCanceledException>();
-		_removals.Contains(AdminUserId).Should().BeFalse();
+		(await IsRemovalRememberedAsync()).Should().BeFalse();
 		_logger.Entries.Should().BeEmpty();
 	}
 
 	[Theory]
 	[MemberData(nameof(PrincipalsNotAdmin))]
-	public async Task IsStillValidAsync_PrincipalNotAdmin_ReturnsTrueWithoutCallingManagementApi(string scenario)
+	public async Task CheckSessionAsync_CircuitPrincipalNotAdmin_ReturnsNotAdminWithoutCallingManagementApi(string scenario)
 	{
 		// Arrange
 		ClaimsPrincipal principal = Principal(scenario);
 
 		// Act
-		bool valid = await CreateAccess().IsStillValidAsync(principal, TestContext.Current.CancellationToken);
+		AdminSessionVerdict verdict = await CreateAccess()
+			.CheckSessionAsync(principal, cookie: null, TestContext.Current.CancellationToken);
 
 		// Assert
-		valid.Should().BeTrue(scenario);
+		verdict.Should().Be(AdminSessionVerdict.NotAdmin, scenario);
 		_tenant.Calls.Should().BeEmpty();
 	}
 
 	[Theory]
 	[MemberData(nameof(AdminsWithoutUsableIdentifier))]
-	public async Task IsStillValidAsync_AdminWithoutUsableIdentifier_ReturnsFalseWithoutCallingManagementApi(
+	public async Task CheckSessionAsync_CircuitAdminWithoutUsableIdentifier_EndsWithoutCallingManagementApi(
 		string scenario)
 	{
 		// Arrange
 		ClaimsPrincipal principal = Principal(scenario);
 
 		// Act
-		bool valid = await CreateAccess().IsStillValidAsync(principal, TestContext.Current.CancellationToken);
+		AdminSessionVerdict verdict = await CreateAccess()
+			.CheckSessionAsync(principal, cookie: null, TestContext.Current.CancellationToken);
 
 		// Assert
-		valid.Should().BeFalse(scenario);
+		verdict.Should().Be(AdminSessionVerdict.Ended, scenario);
 		_tenant.Calls.Should().BeEmpty();
 	}
 
 	[Theory]
 	[MemberData(nameof(AdminAccessLosses))]
-	public async Task IsStillValidAsync_AdminAccessLost_ReturnsFalse(string tenant)
+	public async Task CheckSessionAsync_CircuitAdminAccessLost_Ends(string tenant)
 	{
 		// Arrange
 		SetTenant(tenant);
 
 		// Act
-		bool valid = await CreateAccess().IsStillValidAsync(Admin(), TestContext.Current.CancellationToken);
+		AdminSessionVerdict verdict = await CreateAccess()
+			.CheckSessionAsync(Admin(), cookie: null, TestContext.Current.CancellationToken);
 
 		// Assert
-		valid.Should().BeFalse(tenant);
+		verdict.Should().Be(AdminSessionVerdict.Ended, tenant);
 	}
 
 	[Theory]
 	[MemberData(nameof(TransientFailures))]
-	public async Task IsStillValidAsync_LookupFailsTransiently_ReturnsTrue(string code)
+	public async Task CheckSessionAsync_CircuitLookupFailsTransiently_KeepsAccessChecked(string code)
 	{
 		// Arrange
 		SetTenant(code);
 
 		// Act
-		bool valid = await CreateAccess().IsStillValidAsync(Admin(), TestContext.Current.CancellationToken);
+		AdminSessionVerdict verdict = await CreateAccess()
+			.CheckSessionAsync(Admin(), cookie: null, TestContext.Current.CancellationToken);
 
 		// Assert
-		valid.Should().BeTrue(code);
+		verdict.Should().Be(AdminSessionVerdict.StillAdminChecked, code);
 	}
 
 	[Theory]
 	[MemberData(nameof(StillAdminInTenant))]
-	public async Task IsStillValidAsync_StillAdminInTenant_ReturnsTrueWithOneLookup(string tenant)
+	public async Task CheckSessionAsync_CircuitStillAdminInTenant_ReturnsCheckedWithOneLookup(string tenant)
 	{
 		// Arrange
 		SetTenant(tenant);
 
 		// Act
-		bool valid = await CreateAccess().IsStillValidAsync(Admin(), TestContext.Current.CancellationToken);
+		AdminSessionVerdict verdict = await CreateAccess()
+			.CheckSessionAsync(Admin(), cookie: null, TestContext.Current.CancellationToken);
 
 		// Assert
-		valid.Should().BeTrue(tenant);
+		verdict.Should().Be(AdminSessionVerdict.StillAdminChecked, tenant);
 		_tenant.Calls.Should().ContainSingle(tenant).Which.Should()
 			.Be(new RecordedCall(ManagementApiCall.ListUserRoles, AdminUserId));
 	}
 
 	[Theory]
 	[MemberData(nameof(AdminAccessLosses))]
-	public async Task IsStillValidAsync_AdminAccessLost_RemembersRemoval(string tenant)
+	public async Task CheckSessionAsync_CircuitAdminAccessLost_RemembersRemoval(string tenant)
 	{
 		// Arrange
 		SetTenant(tenant);
 
 		// Act
-		await CreateAccess().IsStillValidAsync(Admin(), TestContext.Current.CancellationToken);
+		await CreateAccess().CheckSessionAsync(Admin(), cookie: null, TestContext.Current.CancellationToken);
 
 		// Assert
-		_removals.Contains(AdminUserId).Should().BeTrue(tenant);
+		(await IsRemovalRememberedAsync()).Should().BeTrue(tenant);
 	}
 
 	[Theory]
 	[MemberData(nameof(RevalidationsLosingNothing))]
-	public async Task IsStillValidAsync_NoAdminAccessLost_RemembersNothing(string scenario)
+	public async Task CheckSessionAsync_CircuitNoAdminAccessLost_RemembersNothing(string scenario)
 	{
 		// Arrange
 		ClaimsPrincipal principal = Arrange(scenario);
 
 		// Act
-		await CreateAccess().IsStillValidAsync(principal, TestContext.Current.CancellationToken);
+		await CreateAccess().CheckSessionAsync(principal, cookie: null, TestContext.Current.CancellationToken);
 
 		// Assert
-		AssertNothingRemembered(scenario);
+		await AssertNothingRememberedAsync(scenario);
 	}
 
 	[Theory]
 	[MemberData(nameof(TransientFailures))]
-	public async Task IsStillValidAsync_LookupFailsTransiently_LogsWarningWithCodeAndNoSecrets(string code)
+	public async Task CheckSessionAsync_CircuitLookupFailsTransiently_LogsWarningWithCodeAndNoSecrets(string code)
 	{
 		// Arrange
 		SetTenant(code);
 
 		// Act
-		await CreateAccess().IsStillValidAsync(Admin(), TestContext.Current.CancellationToken);
+		await CreateAccess().CheckSessionAsync(Admin(), cookie: null, TestContext.Current.CancellationToken);
 
 		// Assert
 		LogEntry entry = _logger.Entries.Should().ContainSingle().Subject;
@@ -403,13 +415,13 @@ public class AdminAccessTests
 	}
 
 	[Fact]
-	public async Task IsStillValidAsync_LookupForbidden_LogsErrorWithCodeAndNoSecrets()
+	public async Task CheckSessionAsync_CircuitLookupForbidden_LogsErrorWithCodeAndNoSecrets()
 	{
 		// Arrange
 		SetTenant(ManagementApiErrors.Forbidden);
 
 		// Act
-		await CreateAccess().IsStillValidAsync(Admin(), TestContext.Current.CancellationToken);
+		await CreateAccess().CheckSessionAsync(Admin(), cookie: null, TestContext.Current.CancellationToken);
 
 		// Assert
 		LogEntry entry = _logger.Entries.Should().ContainSingle().Subject;
@@ -423,13 +435,13 @@ public class AdminAccessTests
 
 	[Theory]
 	[MemberData(nameof(RevalidationsWithNoFailureToReport))]
-	public async Task IsStillValidAsync_NoFailureToReport_LogsNothing(string scenario)
+	public async Task CheckSessionAsync_CircuitNoFailureToReport_LogsNothing(string scenario)
 	{
 		// Arrange
 		ClaimsPrincipal principal = Arrange(scenario);
 
 		// Act
-		await CreateAccess().IsStillValidAsync(principal, TestContext.Current.CancellationToken);
+		await CreateAccess().CheckSessionAsync(principal, cookie: null, TestContext.Current.CancellationToken);
 
 		// Assert
 		_logger.Entries.Should().BeEmpty(scenario);
@@ -437,7 +449,7 @@ public class AdminAccessTests
 
 	// A cancellation the caller asked for propagates rather than being swallowed as a failed call that keeps the state.
 	[Fact]
-	public async Task IsStillValidAsync_CallerCancels_ThrowsOperationCanceledException()
+	public async Task CheckSessionAsync_CircuitCallerCancels_ThrowsOperationCanceledException()
 	{
 		// Arrange
 		using CancellationTokenSource cancellation = new();
@@ -445,12 +457,157 @@ public class AdminAccessTests
 		IManagementApi managementApi = CancelledLookup();
 
 		// Act
-		Func<Task> act = () => CreateAccess(managementApi).IsStillValidAsync(Admin(), cancellation.Token);
+		Func<Task> act = () => CreateAccess(managementApi).CheckSessionAsync(Admin(), cookie: null, cancellation.Token);
 
 		// Assert
 		await act.Should().ThrowAsync<OperationCanceledException>();
-		_removals.Contains(AdminUserId).Should().BeFalse();
+		(await IsRemovalRememberedAsync()).Should().BeFalse();
 		_logger.Entries.Should().BeEmpty();
+	}
+
+	[Theory]
+	[MemberData(nameof(PrincipalsNotAdmin))]
+	public async Task CheckSessionAsync_CookiePrincipalNotAdmin_ReturnsNotAdminWithoutCallingManagementApi(string scenario)
+	{
+		// Arrange
+		ClaimsPrincipal principal = Principal(scenario);
+
+		// Act
+		AdminSessionVerdict verdict = await CreateAccess().CheckSessionAsync(principal,
+			new CookieSessionTimes(SignedInAt: null, LastCheck: null), TestContext.Current.CancellationToken);
+
+		// Assert
+		verdict.Should().Be(AdminSessionVerdict.NotAdmin, scenario);
+		_tenant.Calls.Should().BeEmpty();
+	}
+
+	[Theory]
+	[InlineData(-60)]
+	[InlineData(0)]
+	[InlineData(null)]
+	public async Task CheckSessionAsync_CookieSignedInAtOrBeforeRememberedRemoval_EndsWithoutCallingManagementApi(
+		int? signedInSecondsFromRemoval)
+	{
+		// Arrange
+		AdminAccess access = await RememberRemovalThenRestoreAdminAsync();
+		int callsBefore = _tenant.Calls.Count;
+		DateTimeOffset? signedInAt = signedInSecondsFromRemoval is { } seconds ? s_now.AddSeconds(seconds) : null;
+
+		// Act
+		AdminSessionVerdict verdict = await access.CheckSessionAsync(Admin(),
+			new CookieSessionTimes(signedInAt, LastCheck: null), TestContext.Current.CancellationToken);
+
+		// Assert
+		verdict.Should().Be(AdminSessionVerdict.Ended);
+		_tenant.Calls.Should().HaveCount(callsBefore);
+	}
+
+	[Fact]
+	public async Task CheckSessionAsync_CookieSignedInAfterRememberedRemoval_ChecksTheTenant()
+	{
+		// Arrange
+		AdminAccess access = await RememberRemovalThenRestoreAdminAsync();
+		int callsBefore = _tenant.Calls.Count;
+
+		// Act
+		AdminSessionVerdict verdict = await access.CheckSessionAsync(Admin(),
+			new CookieSessionTimes(s_now.AddSeconds(1), LastCheck: null), TestContext.Current.CancellationToken);
+
+		// Assert
+		verdict.Should().Be(AdminSessionVerdict.StillAdminChecked);
+		_tenant.Calls.Should().HaveCount(callsBefore + 1);
+	}
+
+	[Fact]
+	public async Task CheckSessionAsync_CookieAfterEarlierRemovalRemembered_KeepsTheLaterRemoval()
+	{
+		// Arrange
+		AdminAccess access = await RememberRemovalThenRestoreAdminAsync();
+		_tenant.RemoveMember(AdminRoleId, AdminUserId);
+		_timeProvider.Now = s_now.AddHours(-1);
+		await access.CheckSessionAsync(Admin(), cookie: null, TestContext.Current.CancellationToken);
+		_tenant.AddMember(AdminRoleId, AdminUserId);
+
+		// Act
+		AdminSessionVerdict verdict = await access.CheckSessionAsync(Admin(),
+			new CookieSessionTimes(s_now.AddMinutes(-30), LastCheck: null), TestContext.Current.CancellationToken);
+
+		// Assert
+		verdict.Should().Be(AdminSessionVerdict.Ended);
+	}
+
+	[Fact]
+	public async Task CheckSessionAsync_CircuitAfterRememberedRemoval_ChecksTheTenant()
+	{
+		// Arrange
+		AdminAccess access = await RememberRemovalThenRestoreAdminAsync();
+		int callsBefore = _tenant.Calls.Count;
+
+		// Act
+		AdminSessionVerdict verdict =
+			await access.CheckSessionAsync(Admin(), cookie: null, TestContext.Current.CancellationToken);
+
+		// Assert
+		verdict.Should().Be(AdminSessionVerdict.StillAdminChecked);
+		_tenant.Calls.Should().HaveCount(callsBefore + 1);
+	}
+
+	[Theory]
+	[InlineData(AdminRoleOnly)]
+	[InlineData(AdminWithoutNameIdentifier)]
+	[InlineData(AdminWithEmptyNameIdentifier)]
+	[InlineData(AdminWithSpaceNameIdentifier)]
+	[InlineData(AdminWithTabNameIdentifier)]
+	public async Task CheckSessionAsync_CookieCheckedWithinInterval_ReturnsNotCheckedWithoutCallingManagementApi(
+		string scenario)
+	{
+		// Arrange
+		ClaimsPrincipal principal = Arrange(scenario);
+		CookieSessionTimes cookie = new(s_now.AddHours(-1), s_now - s_interval + TimeSpan.FromSeconds(1));
+
+		// Act
+		AdminSessionVerdict verdict =
+			await CreateAccess().CheckSessionAsync(principal, cookie, TestContext.Current.CancellationToken);
+
+		// Assert
+		verdict.Should().Be(AdminSessionVerdict.StillAdminNotChecked, scenario);
+		_tenant.Calls.Should().BeEmpty();
+	}
+
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public async Task CheckSessionAsync_CookieCheckDue_ChecksTheTenantOnce(bool checkedBefore)
+	{
+		// Arrange
+		SetTenant(AdminRoleOnly);
+		CookieSessionTimes cookie = new(s_now.AddHours(-1), checkedBefore ? s_now - s_interval : null);
+
+		// Act
+		AdminSessionVerdict verdict =
+			await CreateAccess().CheckSessionAsync(Admin(), cookie, TestContext.Current.CancellationToken);
+
+		// Assert
+		verdict.Should().Be(AdminSessionVerdict.StillAdminChecked);
+		_tenant.Calls.Should().ContainSingle()
+			.Which.Should().Be(new RecordedCall(ManagementApiCall.ListUserRoles, UserId: AdminUserId));
+	}
+
+	[Theory]
+	[MemberData(nameof(AdminsWithoutUsableIdentifier))]
+	public async Task CheckSessionAsync_CookieAdminWithoutUsableIdentifierCheckDue_EndsWithoutCallingManagementApi(
+		string scenario)
+	{
+		// Arrange
+		ClaimsPrincipal principal = Principal(scenario);
+
+		// Act
+		AdminSessionVerdict verdict = await CreateAccess().CheckSessionAsync(principal,
+			new CookieSessionTimes(s_now.AddHours(-1), s_now - s_interval), TestContext.Current.CancellationToken);
+
+		// Assert
+		verdict.Should().Be(AdminSessionVerdict.Ended, scenario);
+		_tenant.Calls.Should().BeEmpty();
 	}
 
 	private static ClaimsPrincipal Admin(string? userId = AdminUserId)
@@ -497,16 +654,6 @@ public class AdminAccessTests
 		};
 	}
 
-	private static string? BlankIdentifier(string scenario)
-	{
-		return scenario switch
-		{
-			AdminWithSpaceNameIdentifier => " ",
-			AdminWithTabNameIdentifier => "\t",
-			_ => null,
-		};
-	}
-
 	// Sets the Tenant's answer for the Admin's Roles to whatever a scenario names, then returns its principal.
 	private ClaimsPrincipal Arrange(string scenario)
 	{
@@ -515,21 +662,40 @@ public class AdminAccessTests
 		return Principal(scenario);
 	}
 
-	private void AssertNothingRemembered(string scenario)
+	private async Task AssertNothingRememberedAsync(string scenario)
 	{
-		_removals.Contains(AdminUserId).Should().BeFalse(scenario);
+		(await IsRemovalRememberedAsync()).Should().BeFalse(scenario);
+	}
 
-		// An empty identifier can't be looked up, and remembering one would throw.
-		if (BlankIdentifier(scenario) is { } blank)
-		{
-			_removals.Contains(blank).Should().BeFalse(scenario);
-		}
+	// A cookie session checked just now and signed in at an unknown time, which counts as before any removal: only a
+	// remembered removal ends it, and neither answer asks the Tenant.
+	private async Task<bool> IsRemovalRememberedAsync()
+	{
+		AdminSessionVerdict verdict = await _access!.CheckSessionAsync(Admin(),
+			new CookieSessionTimes(SignedInAt: null, LastCheck: _timeProvider.Now), TestContext.Current.CancellationToken);
+
+		return verdict == AdminSessionVerdict.Ended;
+	}
+
+	// Has a circuit find Ada's removal at s_now, then gives her the Admin Role back, so only the remembered removal can
+	// end a session.
+	private async Task<AdminAccess> RememberRemovalThenRestoreAdminAsync()
+	{
+		SetTenant(OnlyViewerRole);
+		AdminAccess access = CreateAccess();
+		await access.CheckSessionAsync(Admin(), cookie: null, TestContext.Current.CancellationToken);
+		_tenant.AddMember(AdminRoleId, AdminUserId);
+
+		return access;
 	}
 
 	// Built on the seeded Tenant unless a test needs a Management API call to do what the Tenant can't.
 	private AdminAccess CreateAccess(IManagementApi? managementApi = null)
 	{
-		return new AdminAccess(managementApi ?? _tenant, _removals, _logger);
+		_access = new AdminAccess(managementApi ?? _tenant, _timeProvider,
+			Options.Create(new AdminRevalidationOptions { Interval = s_interval }), _logger);
+
+		return _access;
 	}
 
 	// Seeds the Admin in the Tenant with the Roles a scenario names, leaves them out for User.NotFound, or fails the

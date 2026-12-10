@@ -69,24 +69,26 @@ public class AdminSessionRevalidationTests : IClassFixture<UiWebApplicationFacto
 	{
 		// Arrange
 		const string userId = "auth0|signing-in";
-		await using AsyncServiceScope scope = _factory.Services.CreateAsyncScope();
-		AdminRemovals removals = _factory.Services.GetRequiredService<AdminRemovals>();
-		removals.Remember(userId);
-		CookieAuthenticationOptions options = _factory.Services
+		await using WebApplicationFactory<Program> factory = _factory.WithWebHostBuilder(builder =>
+			builder.ConfigureTestServices(services =>
+				services.AddSingleton<IManagementApi>(RemovedAdminTenant(userId))));
+		await RememberRemovalAsync(factory, userId);
+		await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
+		CookieAuthenticationOptions options = factory.Services
 			.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
 			.Get(CookieAuthenticationDefaults.AuthenticationScheme);
 		DefaultHttpContext httpContext = new() { RequestServices = scope.ServiceProvider };
 		AuthenticationProperties properties = new();
-		properties.Items[AdminSessionValidator.IdTokenIssuedItemKey] = _factory.Services
+		properties.Items[AdminSessionValidator.IdTokenIssuedItemKey] = factory.Services
 			.GetRequiredService<TimeProvider>().GetUtcNow().ToString("O", CultureInfo.InvariantCulture);
-		CookieSigningInContext context = new(httpContext, await CookieSchemeAsync(_factory), options,
+		CookieSigningInContext context = new(httpContext, await CookieSchemeAsync(factory), options,
 			CookieAdmin(userId), properties, new CookieOptions());
 
 		// Act
 		await options.Events.SigningIn(context);
 
 		// Assert
-		removals.Contains(userId).Should().BeTrue();
+		(await IsRemovalRememberedAsync(factory, userId)).Should().BeTrue();
 		context.Properties.Items.Should().ContainKey(AdminSessionValidator.SignedInItemKey);
 	}
 
@@ -184,6 +186,33 @@ public class AdminSessionRevalidationTests : IClassFixture<UiWebApplicationFacto
 
 	// The Tenant's Admin Role exists but has no members, and the signed-in Admin holds no Roles, as after they were
 	// removed from it.
+	// Records a removal as the app does: an open circuit's check finds the User no longer holds the Admin Role in the
+	// factory's Tenant.
+	private static async Task RememberRemovalAsync(WebApplicationFactory<Program> factory, string userId)
+	{
+		ClaimsPrincipal circuitAdmin = new(new ClaimsIdentity(
+			[new Claim(ClaimTypes.NameIdentifier, userId), new Claim(ClaimTypes.Role, ApplicationConstants.AdminRole)],
+			"Test"));
+		AdminSessionVerdict verdict = await factory.Services.GetRequiredService<AdminAccess>()
+			.CheckSessionAsync(circuitAdmin, cookie: null, TestContext.Current.CancellationToken);
+		verdict.Should().Be(AdminSessionVerdict.Ended);
+	}
+
+	// A cookie session checked just now and signed in at an unknown time: only a remembered removal ends it, and
+	// neither answer asks the Tenant.
+	private static async Task<bool> IsRemovalRememberedAsync(WebApplicationFactory<Program> factory, string userId)
+	{
+		ClaimsPrincipal admin = new(new ClaimsIdentity(
+			[new Claim(ClaimTypes.NameIdentifier, userId), new Claim(ClaimTypes.Role, ApplicationConstants.AdminRole)],
+			"Test"));
+		AdminSessionVerdict verdict = await factory.Services.GetRequiredService<AdminAccess>().CheckSessionAsync(admin,
+			new CookieSessionTimes(SignedInAt: null,
+				LastCheck: factory.Services.GetRequiredService<TimeProvider>().GetUtcNow()),
+			TestContext.Current.CancellationToken);
+
+		return verdict == AdminSessionVerdict.Ended;
+	}
+
 	private static InMemoryTenant RemovedAdminTenant(string userId)
 	{
 		return new InMemoryTenant()

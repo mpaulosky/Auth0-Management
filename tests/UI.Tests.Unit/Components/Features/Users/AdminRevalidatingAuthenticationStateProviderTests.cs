@@ -13,7 +13,6 @@ using Domain.Abstractions;
 using Domain.Constants;
 
 using Microsoft.AspNetCore.Components.Authorization;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
@@ -42,15 +41,8 @@ public class AdminRevalidatingAuthenticationStateProviderTests
 		// A valid state raises no event, so a second check is what shows the first one kept the state.
 		TaskCompletionSource secondCheck = new(TaskCreationOptions.RunContinuationsAsynchronously);
 		IManagementApi managementApi = SignalingSecondCheck(tenant, secondCheck);
-		ServiceCollection services = new();
-		services.AddLogging();
-		services.AddSingleton(managementApi);
-		services.AddSingleton(new AdminRemovals(TimeProvider.System));
-		services.AddScoped<AdminAccess>();
-		await using ServiceProvider serviceProvider = services.BuildServiceProvider();
 		using AdminRevalidatingAuthenticationStateProvider provider = new(NullLoggerFactory.Instance,
-			serviceProvider.GetRequiredService<IServiceScopeFactory>(),
-			Options.Create(new AdminRevalidationOptions { Interval = TimeSpan.FromMilliseconds(1) }));
+			CreateAccess(managementApi), Options.Create(new AdminRevalidationOptions { Interval = TimeSpan.FromMilliseconds(1) }));
 
 		// SetAuthenticationState raises the event for the Admin too, so only a change to unauthenticated counts.
 		TaskCompletionSource signedOut = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -87,15 +79,8 @@ public class AdminRevalidatingAuthenticationStateProviderTests
 		// The second check starts only after the first one has finished, so by then the first one's outcome is final.
 		TaskCompletionSource secondCheck = new(TaskCreationOptions.RunContinuationsAsynchronously);
 		IManagementApi managementApi = SignalingSecondCheck(tenant, secondCheck);
-		ServiceCollection services = new();
-		services.AddLogging();
-		services.AddSingleton(managementApi);
-		AdminRemovals removals = new(TimeProvider.System);
-		services.AddSingleton(removals);
-		services.AddScoped<AdminAccess>();
-		await using ServiceProvider serviceProvider = services.BuildServiceProvider();
-		using AdminRevalidatingAuthenticationStateProvider provider = new(NullLoggerFactory.Instance,
-			serviceProvider.GetRequiredService<IServiceScopeFactory>(),
+		AdminAccess access = CreateAccess(managementApi);
+		using AdminRevalidatingAuthenticationStateProvider provider = new(NullLoggerFactory.Instance, access,
 			Options.Create(new AdminRevalidationOptions { Interval = TimeSpan.FromMilliseconds(1) }));
 		TaskCompletionSource signedOut = new(TaskCreationOptions.RunContinuationsAsynchronously);
 		provider.AuthenticationStateChanged += async state =>
@@ -115,7 +100,18 @@ public class AdminRevalidatingAuthenticationStateProviderTests
 		await revalidated.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
 
 		// Assert
-		removals.Contains(AdminId).Should().Be(!stillMember);
+		// A cookie session checked just now and signed in at an unknown time: only a remembered removal ends it.
+		AdminSessionVerdict cookieVerdict = await access.CheckSessionAsync(admin,
+			new CookieSessionTimes(SignedInAt: null, LastCheck: TimeProvider.System.GetUtcNow()),
+			TestContext.Current.CancellationToken);
+		(cookieVerdict == AdminSessionVerdict.Ended).Should().Be(!stillMember);
+	}
+
+	// The default Interval is far longer than a test, so the cookie check that reads the removals back asks no one.
+	private static AdminAccess CreateAccess(IManagementApi managementApi)
+	{
+		return new AdminAccess(managementApi, TimeProvider.System, Options.Create(new AdminRevalidationOptions()),
+			NullLogger<AdminAccess>.Instance);
 	}
 
 	// Ada holds the Admin Role while still a member, and no Role otherwise.
