@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-10 | [refactor(users): Register the Users page's handlers in one AddUsersPage step](2026-12-10-pr-500-refactor-users-register-the-users-page-s-handlers-in-one-adduserspage-step.md) | release,automation |
 | 2026-12-10 | [refactor(users): Build each Management API error from its code in ManagementApiErrors](2026-12-10-pr-490-refactor-users-build-each-management-api-error-from-its-code-in-managementapierrors.md) | release,automation |
 | 2026-12-10 | [refactor(workshop): Let clean.cs ask GitHub through IPullRequests](2026-12-10-pr-488-refactor-workshop-let-clean-cs-ask-github-through-ipullrequests.md) | release,automation |
 | 2026-12-10 | [refactor(workshop): Let a Pipeline module make every decision behind job.cs](2026-12-10-pr-486-refactor-workshop-let-a-pipeline-module-make-every-decision-behind-job-cs.md) | release,automation |
