@@ -11,45 +11,37 @@ using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 
-using Domain.Constants;
 
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
-using Microsoft.Extensions.Options;
 
 namespace UI.Components.Features.Users;
 
 /// <summary>
-///   Checks, on each request from a cookie session that carries the Admin Role, that the User still holds the Admin
-///   Role in the Tenant, and ends the cookie session when they don't. It asks <see cref="AdminAccess" />
-///   at most once per <see cref="AdminRevalidationOptions.Interval" /> for a session, though requests already in
-///   flight when a check falls due may each ask, and refuses at once a session that signed in at or before the User's
-///   latest removal <see cref="AdminRemovals" /> remembers. A session's sign-in time is when Auth0 issued its ID token,
-///   not when the sign-in completed here, so a sign-in Auth0 issued before a removal is refused however late it
-///   completes. That compares Auth0's clock, in whole seconds, with the server's, so it's only as exact as the two
-///   clocks agree; the interval check covers the rest. A removal its own check finds is remembered there too, by
-///   <see cref="AdminAccess" />, so an older copy of the cookie is refused at once, even after the User signs in again.
+///   Checks, on each request from a cookie session, whether the User keeps their Admin access, and ends the cookie
+///   session when they don't. It maps the cookie principal's Roles, hands it and the session's sign-in and last-check
+///   times to <see cref="AdminAccess.CheckSessionAsync" />, and acts on its verdict: it signs the session out, or
+///   records the time of a check and renews the cookie. Requests already in flight when a check falls due may each
+///   ask. A session's sign-in time is when Auth0 issued its ID token, not when the sign-in completed here, so a sign-in
+///   Auth0 issued before a removal is refused however late it completes. That compares Auth0's clock, in whole
+///   seconds, with the server's, so it's only as exact as the two clocks agree; the Interval check covers the rest.
 ///   <see cref="AdminSessionEvents" /> runs it from the authentication schemes' events, except on the sign-out request
 ///   (see <see cref="AdminSessionEvents.WrapCookieEvents(CookieAuthenticationEvents)" />).
 ///   It never adds Roles: a newly granted Role still needs a fresh sign-in.
 /// </summary>
 /// <param name="adminAccess">
-///   Decides whether the session's User still holds the Admin Role, and remembers a removal it finds.
+///   Decides whether the session's User keeps their Admin access, and remembers a removal it finds.
 /// </param>
-/// <param name="removals">The removals open circuits, Role changes and earlier requests have found.</param>
 /// <param name="claimsTransformation">
 ///   Maps the cookie principal's Auth0 role claim onto <see cref="ClaimTypes.Role" />, which the cookie principal
 ///   hasn't been through yet.
 /// </param>
 /// <param name="timeProvider">The clock the time of a check comes from, and that caps the time of a sign-in.</param>
-/// <param name="options">The interval between two checks of one cookie session.</param>
 public sealed class AdminSessionValidator(
 	AdminAccess adminAccess,
-	AdminRemovals removals,
 	IClaimsTransformation claimsTransformation,
-	TimeProvider timeProvider,
-	IOptions<AdminRevalidationOptions> options)
+	TimeProvider timeProvider)
 {
 	/// <summary>
 	///   The authentication ticket's property item that holds the time of the session's last check, in the round-trip
@@ -98,43 +90,30 @@ public sealed class AdminSessionValidator(
 		ClaimsPrincipal principal = await claimsTransformation
 			.TransformAsync(new ClaimsPrincipal(cookiePrincipal.Identities.Select(identity => identity.Clone())))
 			.ConfigureAwait(false);
-		if (principal.Identity?.IsAuthenticated != true || !principal.IsInRole(ApplicationConstants.AdminRole))
-		{
-			return;
-		}
-
-		string? userId = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-		// The sign-in time, not the ticket's IssuedUtc: a renewal stamps a new IssuedUtc, so a session renewed after a
-		// removal would look newer than it.
-		if (!string.IsNullOrWhiteSpace(userId) &&
-			removals.IsRemovedSince(userId, ReadTime(context.Properties, SignedInItemKey)))
-		{
-			await EndSessionAsync(context).ConfigureAwait(false);
-
-			return;
-		}
-
+		// Read before the check, so a removal found while it waits on the Management API is newer than the check time.
 		DateTimeOffset now = timeProvider.GetUtcNow();
-		DateTimeOffset? lastCheck = ReadTime(context.Properties, LastCheckItemKey);
-		if (lastCheck is { } last && now - last < options.Value.Interval)
-		{
-			return;
-		}
+		CookieSessionTimes times = new(ReadTime(context.Properties, SignedInItemKey),
+			ReadTime(context.Properties, LastCheckItemKey));
 
-		// A removal it finds is remembered, so an older copy of the cookie, replayed or sent alongside this request, is
-		// refused at once rather than checked again, where a transient failure would keep access and renew the cookie.
-		// It stays refused after the User signs in again, since it signed in before this removal.
-		bool stillValid = await adminAccess.IsStillValidAsync(principal, context.HttpContext.RequestAborted)
+		// A removal the check finds is remembered, so an older copy of the cookie, replayed or sent alongside this
+		// request, is refused at once rather than checked again, where a transient failure would keep access and renew
+		// the cookie. It stays refused after the User signs in again, since it signed in before this removal.
+		AdminSessionVerdict verdict = await adminAccess
+			.CheckSessionAsync(principal, times, context.HttpContext.RequestAborted)
 			.ConfigureAwait(false);
-		if (!stillValid)
+		switch (verdict)
 		{
-			await EndSessionAsync(context).ConfigureAwait(false);
-
-			return;
+			case AdminSessionVerdict.Ended:
+				await EndSessionAsync(context).ConfigureAwait(false);
+				break;
+			case AdminSessionVerdict.StillAdminChecked:
+				WriteLastCheck(context.Properties, now);
+				context.ShouldRenew = true;
+				break;
+			default:
+				// Not an Admin, or still one with no check due: the session is left as it is.
+				break;
 		}
-
-		WriteLastCheck(context.Properties, now);
-		context.ShouldRenew = true;
 	}
 
 	/// <summary>

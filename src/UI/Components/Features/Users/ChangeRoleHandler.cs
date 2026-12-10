@@ -49,8 +49,8 @@ public sealed class ChangeRoleHandler(IManagementApi managementApi, IValidator<C
 	///   Success; or a failure with <c>User.IdRequired</c> or <c>Role.IdRequired</c> for an invalid command,
 	///   <see cref="RoleChangeErrors.AdminRequired" /> for a caller who isn't an Admin with a User identifier, by their
 	///   claims, or whom the Tenant no longer assigns the Admin Role or no longer has (<see cref="AdminAccess" />
-	///   records these two Tenant cases in <see cref="AdminRemovals" />), <c>ManagementApi.Forbidden</c> with its code
-	///   and message when the lookup of the caller's Roles is forbidden (also recorded there); on removal only,
+	///   remembers these two Tenant cases as removals), <c>ManagementApi.Forbidden</c> with its code and message when
+	///   the lookup of the caller's Roles is forbidden (also remembered); on removal only,
 	///   <see cref="RoleChangeErrors.OwnAdminRemoval" /> when the caller would remove their own Admin Role or
 	///   <see cref="RoleChangeErrors.LastAdminRemoval" /> when no other User with a non-blank id holds the Admin Role;
 	///   or the failed Management API call's failure (the caller lookup, on removal the Role or Role's Users lookup, or
