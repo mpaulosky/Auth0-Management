@@ -27,6 +27,7 @@ public sealed class UsersFeatureTests
 	[InlineData(typeof(ChangeRoleHandler), ServiceLifetime.Scoped)]
 	[InlineData(typeof(AdminAccess), ServiceLifetime.Singleton)]
 	[InlineData(typeof(TimeProvider), ServiceLifetime.Singleton)]
+	[InlineData(typeof(UsersListModel), ServiceLifetime.Transient)]
 	public void AddUsersPage_EmptyServices_RegistersThePagesServiceWithItsLifetime(Type service, ServiceLifetime lifetime)
 	{
 		// Arrange
