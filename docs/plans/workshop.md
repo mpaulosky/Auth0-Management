@@ -16,6 +16,7 @@ script, prompt and config file here is written from scratch, and none of its fil
    label is the trust boundary. Starting a job swaps it for `workshop:in-progress`, which `workshop:needs-info` or
    `workshop:needs-human` replaces while the job waits on someone; a merged or rejected job drops it. Job state lives in
    `factory/jobs/`, not in the labels, so if that folder is lost, add `workshop` again to requeue an issue. An issue
+   gets one job, ever: one whose job was rejected isn't picked up again, so it's filed anew. An issue
    that an open issue blocks, by GitHub's "blocked by" relationship, stays queued until the blocker closes; text such as
    "Blocked by #12" doesn't count.
 2. **Intake** (Fable). Decides ACCEPT, NEEDS-INFO or REJECT, rescopes an issue too big for one small PR, and rates risk
@@ -33,7 +34,8 @@ script, prompt and config file here is written from scratch, and none of its fil
 9. **Approve** (Opus). APPROVE merges `main` into the branch locally, runs the merge gate (fast and slow tiers) before
    pushing it, waits for CI and squash-merges; ESCALATE marks the PR ready and labels the issue `workshop:needs-human`.
 
-A job gets at most three build rounds before a human is asked. State lives in `factory/jobs/<job-id>/` (gitignored), so
+A job gets three build rounds, counting the first: after the third, a failed gate, review or approval escalates it
+instead of sending it back. Each time a person sends an escalated job back, it gets one more round. State lives in `factory/jobs/<job-id>/` (gitignored), so
 a new session resumes every job from its stage. `/workshop run` drains the queue; `/workshop <anything>` answers
 questions, passes feedback to an escalated job, or files a new issue.
 

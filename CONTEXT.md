@@ -8,7 +8,8 @@ Roles of one Auth0 Tenant, and the Workshop that builds it.
 **Workshop**:
 The software factory in `factory/` that builds the app: how work moves from an issue to a merged change, and the checks
 and agents that do it. A change to how work is done goes into the Workshop, not into the app.
-_Avoid_: Factory (Application_Factory, which the Workshop replaces), pipeline, template
+_Avoid_: Factory (Application_Factory, which the Workshop replaces), pipeline (the Pipeline is what a Job moves
+through), template
 
 **Tenant**:
 The one Auth0 tenant the app signs people in to and manages. Every User and Role the app shows lives in it.
@@ -78,3 +79,59 @@ A published, versioned snapshot of the app (`vX.Y.Z`), cut each time a change me
 folded into the next one, and the release workflow's own blog pull requests get none.
 The footer shows the Release the running build is, or the nearest Release before it.
 _Avoid_: Version, build, deploy
+
+### The Workshop
+
+**Job**:
+The Workshop's work on one issue, from Intake until it's Merged or Rejected. An issue gets one Job, ever: an issue
+that comes back after its Job was Rejected is filed again as a new issue.
+_Avoid_: Task, ticket, run
+
+**Kind**:
+What a Job sets out to do, which decides what it may change: a feature (new behavior), a change (to shipped behavior),
+a fix (a bug in shipped code), a refactor (same behavior, cleaner code) or a test-fix (a wrong test, with no app change).
+_Avoid_: Type, category
+
+**Risk**:
+How much a Job could break if it's wrong: low for a contained change with no security or data impact, medium for one
+with some reach, high for one that could break much or expose data.
+_Avoid_: Severity, impact
+
+**Surface**:
+A part of the app a Job touches that needs its own review: ui (pages and components a person sees) or security
+(sign-in, authorization, tokens and secrets). A Job may touch neither, one or both.
+_Avoid_: Area, component
+
+**Pipeline**:
+The Stages a Job moves through in order: Intake, Spec, Build, Gate, Review, Approve and Merged. A Job leaves it to wait
+in NeedsInfo or Escalated, or to end in Rejected.
+_Avoid_: Workflow, process; and calling the Workshop itself the Pipeline
+
+**Stage**:
+Where a Job is: one step of the Pipeline, or NeedsInfo, Rejected or Escalated.
+_Avoid_: Status, state, phase
+
+**Round**:
+One attempt by the builder at a Job; each move to Build starts the next one. A Job gets three Rounds, after which a
+failure escalates it instead of sending it back, and each time a person sends an Escalated Job back it gets one more.
+_Avoid_: Iteration, retry
+
+**Escalated**:
+The Stage of a Job that waits on a person's go-ahead or feedback. It still counts against how many Jobs run at once,
+since its branch is still open.
+_Avoid_: Needs-human, stuck, blocked (an issue is blocked when another open issue holds it back)
+
+**Checks**:
+The lints, build and tests every change must pass, the same on this machine and in CI: a fast tier on every push and a
+slow tier before a merge. A person's push runs them too.
+_Avoid_: Gate (which adds the Workshop's rules), CI checks (GitHub's check runs on a pull request)
+
+**Gate**:
+The Checks plus the Workshop's own rules for a Job (protected paths, test-first, coverage, test count and its kind), run
+on the Job's commits before anything is pushed. A branch pushed by hand passes the Checks without passing the Gate.
+_Avoid_: Checks, CI
+
+**Merge Gate**:
+The Gate with the Checks' slow tier, run just before a Job merges. A Job merges only once both its Merge Gate and its
+pull request's CI checks pass.
+_Avoid_: Final check, slow gate
