@@ -154,9 +154,7 @@ public sealed class ChangeRoleHandler(IManagementApi managementApi, IValidator<C
 			return Result.Ok();
 		}
 
-		// The id must be exactly as Auth0 returns it, as the Users list gives it, for this check to find a self-removal.
-		string? adminId = admin.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-		if (string.Equals(command.UserId, adminId, StringComparison.Ordinal))
+		if (command.RemovesOwnAdminRole(ApplicationConstants.AdminRole, admin))
 		{
 			return Result.Fail(RoleChangeErrors.OwnAdminRemoval, RoleChangeErrors.OwnAdminRemovalMessage);
 		}

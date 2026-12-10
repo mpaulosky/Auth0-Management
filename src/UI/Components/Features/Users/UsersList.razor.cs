@@ -9,9 +9,6 @@
 
 using System.Security.Claims;
 
-using Domain.Abstractions;
-using Domain.Constants;
-
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 
@@ -20,47 +17,18 @@ namespace UI.Components.Features.Users;
 /// <summary>
 ///   The Users page's live list: every User of the Tenant with their Roles, loaded in the circuit, with a button per
 ///   Role to assign it to or remove it from each User, and hidden again if the circuit's User stops being an Admin.
+///   <see cref="UsersListModel" /> holds the state and its order; this renders it and hands it the page's token.
 /// </summary>
 public sealed partial class UsersList
 {
-	private const string GenericFailureMessage = "The Users couldn't be loaded. Try again later.";
-
-	private const string GenericChangeFailureMessage = "The Role couldn't be changed. Try again later.";
-
-	private const string ReloadFailureMessage =
-		"The Role was changed, but the list couldn't be refreshed. Reload the page later to see the change.";
-
 	private const string NotSet = "Not set";
 
 	private const string None = "None";
 
 	private const string CaptionId = "users-table-caption";
 
-	private const string AdminAccessLostMessage =
-		"You no longer have Admin access, so the Users are hidden. Reload the page or sign in again.";
-
+	// Cancelled when the page is left or Admin access ends, so the model stops waiting on what it started.
 	private readonly CancellationTokenSource _loading = new();
-
-	private IReadOnlyList<UserWithRoles>? _users;
-
-	private IReadOnlyList<RoleSummary> _roles = [];
-
-	// The signed-in Admin, passed to the Role change handler; anonymous until the authentication state is read.
-	private ClaimsPrincipal _admin = new(new ClaimsIdentity());
-
-	private bool _changing;
-
-	// The User whose Role button started the last change; the change's alert shows in a row under theirs.
-	private string? _changedUserId;
-
-	private ResultError? _changeError;
-
-	// The Role change succeeded but the list loaded after it failed, so the list shows what it held before the change.
-	private bool _reloadFailed;
-
-	private string? _errorMessage;
-
-	private bool _adminAccessLost;
 
 	/// <summary>
 	///   The circuit's authentication state. It changes when Admin revalidation fails, and the list then drops the Users
@@ -79,119 +47,41 @@ public sealed partial class UsersList
 	/// <inheritdoc />
 	protected override async Task OnInitializedAsync()
 	{
-		if (await HasLostAdminAccessAsync().ConfigureAwait(true))
-		{
-			return;
-		}
-
-		await LoadAsync().ConfigureAwait(true);
+		ClaimsPrincipal? principal = await PrincipalAsync().ConfigureAwait(true);
+		await Model.LoadAsync(principal, _loading.Token).ConfigureAwait(true);
 	}
 
 	/// <inheritdoc />
-	protected override async Task OnParametersSetAsync() =>
-		await HasLostAdminAccessAsync().ConfigureAwait(true);
-
-	// A reload after a Role change keeps the list it already shows when it fails; only the first load's failure
-	// replaces the list with the load error.
-	private async Task LoadAsync(bool reload = false)
+	protected override async Task OnParametersSetAsync()
 	{
-		Result<UsersAndRoles> result;
-		try
+		ClaimsPrincipal? principal = await PrincipalAsync().ConfigureAwait(true);
+		if (principal is not null && Model.AccessChanged(principal))
 		{
-			// Back on the renderer's context, which the state below belongs to.
-			result = await Handler.HandleAsync(new GetUsersQuery(), _loading.Token).ConfigureAwait(true);
-		}
-		catch (OperationCanceledException) when (_loading.IsCancellationRequested)
-		{
-			// The load was cancelled because the page was left or Admin access ended, so there's nothing to show.
-			return;
-		}
-
-		if (_adminAccessLost)
-		{
-			// Access ended while the Users loaded; the Management API didn't honor the cancellation in time.
-			return;
-		}
-
-		if (result.Failure)
-		{
-			if (reload)
-			{
-				_reloadFailed = true;
-
-				return;
-			}
-
-			_errorMessage = MessageFor(result.Error?.Code);
-
-			return;
-		}
-
-		_users = result.Value?.Users ?? [];
-		_roles = result.Value?.Roles ?? [];
-	}
-
-	// Runs one change at a time: every Role button is aria-disabled while it runs, and a click on an aria-disabled
-	// button is ignored. A success loads the list again, so it shows what Auth0 now holds, or keeps the list with a
-	// fixed message if that load fails; a failure keeps the list and shows the code with its fixed message. Either
-	// message shows in a row under the clicked User's row.
-	private async Task ChangeRoleAsync(UserWithRoles user, RoleSummary role, bool holds)
-	{
-		if (_adminAccessLost || IsDisabled(user, role, holds))
-		{
-			return;
-		}
-
-		_changing = true;
-		_changedUserId = user.Id;
-		_changeError = null;
-		_reloadFailed = false;
-		try
-		{
-			ChangeRoleCommand command = new(user.Id, role.Id, holds ? RoleChange.Remove : RoleChange.Assign);
-			Result result = await ChangeHandler.HandleAsync(command, _admin, _loading.Token).ConfigureAwait(true);
-			// The page was left or Admin access ended while the change ran, and the handler finished anyway. After Dispose
-			// the token source is gone, so there's no reload; IsCancellationRequested is still safe to read.
-			if (_adminAccessLost || _loading.IsCancellationRequested)
-			{
-				return;
-			}
-
-			if (result.Failure)
-			{
-				string code = result.Error?.Code ?? string.Empty;
-				_changeError = new ResultError(code, ChangeMessageFor(code));
-
-				return;
-			}
-
-			await LoadAsync(reload: true).ConfigureAwait(true);
-		}
-		catch (OperationCanceledException) when (_loading.IsCancellationRequested)
-		{
-			// The page was left or Admin access ended while the change ran, so there's nothing to show.
-		}
-		finally
-		{
-			_changing = false;
+			await _loading.CancelAsync().ConfigureAwait(true);
 		}
 	}
 
-	// Role names are unique within a Tenant, so the name the User's row lists is this Role.
-	private static bool Holds(UserWithRoles user, RoleSummary role) =>
-		user.Roles.Contains(role.Name, StringComparer.Ordinal);
+	// No cascading state means no AddCascadingAuthenticationState, which Program.cs always calls: there's nothing to
+	// react to, and the router already enforced the Admin policy when the page opened.
+	private async Task<ClaimsPrincipal?> PrincipalAsync()
+	{
+		if (AuthenticationState is null)
+		{
+			return null;
+		}
 
-	// The handler refuses the Admin's own Admin Role as well; ignoring the click saves a request that can only fail.
-	private bool IsDisabled(UserWithRoles user, RoleSummary role, bool holds) =>
-		_changing ||
-		(holds &&
-			string.Equals(role.Name, ApplicationConstants.AdminRole, StringComparison.Ordinal) &&
-			string.Equals(user.Id, _admin.FindFirst(ClaimTypes.NameIdentifier)?.Value, StringComparison.Ordinal));
+		AuthenticationState state = await AuthenticationState.ConfigureAwait(true);
+
+		return state.User;
+	}
+
+	private Task ChangeRoleAsync(UserWithRoles user, RoleSummary role) =>
+		Model.ChangeRoleAsync(user, role, _loading.Token);
 
 	// aria-disabled rather than disabled, so the clicked button keeps focus while the change runs. "true" or no
 	// attribute at all, never a bare boolean.
-	private string? AriaDisabled(UserWithRoles user, RoleSummary role, bool holds) =>
-		IsDisabled(user, role, holds) ? "true" : null;
+	private string? AriaDisabled(UserWithRoles user, RoleSummary role) =>
+		Model.IsDisabled(user, role) ? "true" : null;
 
 	private static string ButtonLabel(UserWithRoles user, RoleSummary role, bool holds)
 	{
@@ -213,62 +103,6 @@ public sealed partial class UsersList
 			: "border border-accent-300 text-slate-800 hover:bg-accent-200 dark:border-accent-700 dark:text-slate-100 " +
 			"dark:hover:bg-accent-800 aria-disabled:opacity-50 aria-disabled:hover:bg-transparent " +
 			"dark:aria-disabled:hover:bg-transparent");
-
-	// No cascading state means no AddCascadingAuthenticationState, which Program.cs always calls: there's nothing to
-	// react to, and the router already enforced the Admin policy when the page opened.
-	private async Task<bool> HasLostAdminAccessAsync()
-	{
-		if (_adminAccessLost)
-		{
-			return true;
-		}
-
-		if (AuthenticationState is null)
-		{
-			return false;
-		}
-
-		AuthenticationState state = await AuthenticationState.ConfigureAwait(true);
-		_admin = state.User;
-		bool isAdmin = state.User.Identity?.IsAuthenticated == true && state.User.IsInRole(ApplicationConstants.AdminRole);
-		if (isAdmin)
-		{
-			return false;
-		}
-
-		_adminAccessLost = true;
-		await _loading.CancelAsync().ConfigureAwait(true);
-		_users = null;
-		_errorMessage = AdminAccessLostMessage;
-
-		return true;
-	}
-
-	// Auth0's own error text went to the log already; the page shows only a fixed message chosen by the code.
-	private static string MessageFor(string? code) => code switch
-	{
-		ManagementApiErrors.RateLimited => ManagementApiErrors.RateLimitedMessage,
-		ManagementApiErrors.Forbidden => ManagementApiErrors.ForbiddenMessage,
-		ManagementApiErrors.Unavailable => ManagementApiErrors.UnavailableMessage,
-		ManagementApiErrors.RoleNotFound => ManagementApiErrors.RoleNotFoundMessage,
-		_ => GenericFailureMessage,
-	};
-
-	// As for a load, the page shows only the fixed message chosen by the code, never the failure's own text.
-	private static string ChangeMessageFor(string code) => code switch
-	{
-		ManagementApiErrors.UserNotFound => ManagementApiErrors.UserNotFoundMessage,
-		ManagementApiErrors.RoleNotFound => ManagementApiErrors.RoleNotFoundMessage,
-		ManagementApiErrors.RateLimited => ManagementApiErrors.RateLimitedMessage,
-		ManagementApiErrors.Forbidden => ManagementApiErrors.ForbiddenMessage,
-		ManagementApiErrors.Unavailable => ManagementApiErrors.UnavailableMessage,
-		RoleChangeErrors.OwnAdminRemoval => RoleChangeErrors.OwnAdminRemovalMessage,
-		RoleChangeErrors.LastAdminRemoval => RoleChangeErrors.LastAdminRemovalMessage,
-		RoleChangeErrors.AdminRequired => RoleChangeErrors.AdminRequiredMessage,
-		RoleChangeErrors.UserIdRequired => RoleChangeErrors.UserIdRequiredMessage,
-		RoleChangeErrors.RoleIdRequired => RoleChangeErrors.RoleIdRequiredMessage,
-		_ => GenericChangeFailureMessage,
-	};
 
 	// Stripes by the User's position in the list, not CSS even:, so an alert row doesn't shift the stripes below it; the
 	// alert row takes its User's stripe so it reads as part of that row.
