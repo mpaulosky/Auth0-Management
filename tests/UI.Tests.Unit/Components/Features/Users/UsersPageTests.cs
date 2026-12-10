@@ -11,8 +11,6 @@ using AngleSharp.Dom;
 
 using Domain.Abstractions;
 
-using FluentValidation;
-
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -34,13 +32,7 @@ public class UsersPageTests : BunitContext
 	{
 		_managementApi = _tenant;
 		Services.AddSingleton<IManagementApi>(_ => _managementApi);
-		Services.AddSingleton(TimeProvider.System);
-		Services.AddSingleton<UsersAndRolesCache>();
-		Services.AddScoped<GetUsersHandler>();
-		Services.AddSingleton<IValidator<ChangeRoleCommand>, ChangeRoleCommandValidator>();
-		Services.AddScoped<ChangeRoleHandler>();
-		Services.AddOptions<AdminRevalidationOptions>();
-		Services.AddSingleton<AdminAccess>();
+		Services.AddUsersPage();
 
 		// The page is static, but the UsersList inside it is interactive (InteractiveServer, not prerendered), so bUnit
 		// needs to know which renderer the list stands in for. SetRendererInfo resolves the renderer, after which bUnit
