@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-10 | [test(users): Hold the Admin's id in one const in the revalidating provider tests](2026-12-10-pr-451-test-users-hold-the-admin-s-id-in-one-const-in-the-revalidating-provider-tests.md) | release,automation |
 | 2026-12-10 | [refactor(users): Reword the sign-out exception in AdminSessionEvents' class summary](2026-12-10-pr-449-refactor-users-reword-the-sign-out-exception-in-adminsessionevents-class-summary.md) | release,automation |
 | 2026-12-10 | [test(users): Pass only the Admin's Role lookups through the revalidating provider tests' substitute](2026-12-10-pr-445-test-users-pass-only-the-admin-s-role-lookups-through-the-revalidating-provider-tests-substitute.md) | release,automation |
 | 2026-12-10 | [test(users): Say why the Admin access tests' Tenant leaves Ada out for User.NotFound](2026-12-10-pr-444-test-users-say-why-the-admin-access-tests-tenant-leaves-ada-out-for-user-notfound.md) | release,automation |
