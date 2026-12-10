@@ -20,6 +20,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 using UI.Components.Features.Authentication;
+using UI.InMemory;
 using UI.Tests.Integration.Fixtures;
 
 namespace UI.Tests.Integration.Components.Features.Authentication;
@@ -76,10 +77,10 @@ public partial class SecretLeakTests : IClassFixture<UiWebApplicationFactory>
 		antiforgeryToken.Success.Should().BeTrue("the Log out form must render an antiforgery token for a signed-in User");
 		logout.Headers.Location.Should().NotBeNull("a valid logout redirects to Auth0's logout endpoint");
 		exposedText.Should()
-			.NotContain(text => text.Contains(UiWebApplicationFactory.PlaceholderClientSecret, StringComparison.Ordinal));
+			.NotContain(text => text.Contains(InMemoryHost.ClientSecret, StringComparison.Ordinal));
 		capturingLoggerProvider.Messages.Should()
 			.NotContain(message =>
-				message.Contains(UiWebApplicationFactory.PlaceholderClientSecret, StringComparison.Ordinal));
+				message.Contains(InMemoryHost.ClientSecret, StringComparison.Ordinal));
 	}
 
 	[Fact]

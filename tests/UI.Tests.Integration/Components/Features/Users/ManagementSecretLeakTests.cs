@@ -17,6 +17,7 @@ using Microsoft.Extensions.Options;
 
 using UI.Components.Features.Authentication;
 using UI.Components.Features.Users;
+using UI.InMemory;
 using UI.Tests.Integration.Fixtures;
 
 namespace UI.Tests.Integration.Components.Features.Users;
@@ -62,13 +63,13 @@ public class ManagementSecretLeakTests : IClassFixture<UiWebApplicationFactory>
 		}
 
 		// Assert
-		managementOptions.ClientSecret.Should().Be(UiWebApplicationFactory.PlaceholderManagementClientSecret,
+		managementOptions.ClientSecret.Should().Be(InMemoryHost.ManagementClientSecret,
 			"the app must hold the Management secret for the journeys to show it stays inside");
 		managementApi.Should().NotBeNull();
 		exposedText.Should().NotContain(text =>
-			text.Contains(UiWebApplicationFactory.PlaceholderManagementClientSecret, StringComparison.Ordinal));
+			text.Contains(InMemoryHost.ManagementClientSecret, StringComparison.Ordinal));
 		capturingLoggerProvider.Messages.Should().NotContain(message =>
-			message.Contains(UiWebApplicationFactory.PlaceholderManagementClientSecret, StringComparison.Ordinal));
+			message.Contains(InMemoryHost.ManagementClientSecret, StringComparison.Ordinal));
 	}
 
 	private sealed class CapturingLoggerProvider : ILoggerProvider

@@ -85,8 +85,8 @@ public class AdminSignOutTests : IClassFixture<NoTestAuthWebApplicationFactory>
 		// Assert
 		response.StatusCode.Should().Be(HttpStatusCode.Found);
 		response.Headers.Location.Should().Be(new Uri(
-			$"https://{UiWebApplicationFactory.PlaceholderDomain}/v2/logout" +
-			$"?client_id={UiWebApplicationFactory.PlaceholderClientId}&returnTo=http%3A%2F%2Flocalhost%2F"));
+			$"https://{InMemoryHost.Domain}/v2/logout" +
+			$"?client_id={InMemoryHost.ClientId}&returnTo=http%3A%2F%2Flocalhost%2F"));
 		ShouldExpireTheCookie(response);
 	}
 

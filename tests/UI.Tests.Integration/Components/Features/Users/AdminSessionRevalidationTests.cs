@@ -155,8 +155,8 @@ public class AdminSessionRevalidationTests : IClassFixture<UiWebApplicationFacto
 			CookieAdmin("auth0|token-validated"), new AuthenticationProperties())
 		{
 			SecurityToken = new JwtSecurityToken(
-				$"https://{UiWebApplicationFactory.PlaceholderDomain}/",
-				UiWebApplicationFactory.PlaceholderClientId,
+				$"https://{InMemoryHost.Domain}/",
+				InMemoryHost.ClientId,
 				claims,
 				expires: now.UtcDateTime.AddHours(1)),
 		};
