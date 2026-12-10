@@ -127,11 +127,11 @@ jobs:
             factory/checks.sh --merge
           fi
 
-      # The merged report's Markdown summary, shown on the run's page.
-      - name: Coverage summary
+      # checks.sh's summary (each check, each test project, the failed tests and coverage), shown on the run's page.
+      - name: Summary
         if: ${{ !cancelled() }}
         run: |
-          summary=TestResults/coverage/SummaryGithub.md
+          summary=TestResults/summary.md
           if [ -f "$summary" ]; then
             cat "$summary" >> "$GITHUB_STEP_SUMMARY"
           fi
