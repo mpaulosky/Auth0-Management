@@ -9,24 +9,20 @@
 
 using System.Net;
 
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-using UI.Components.Features.Authentication;
 using UI.Components.Features.Users;
+using UI.InMemory;
 
 namespace UI.Preview;
 
 // The app's own Program on a real loopback port, with Auth0 and the Management API stood in for.
 internal sealed class PreviewHost : WebApplicationFactory<Program>
 {
-	// The .invalid TLD never resolves, so the preview can't reach a real Tenant by accident.
-	private const string Domain = "auth0.preview.invalid";
-
 	public Uri Address => ClientOptions.BaseAddress;
 
 	public static PreviewHost Start(int port)
@@ -42,21 +38,11 @@ internal sealed class PreviewHost : WebApplicationFactory<Program>
 		ArgumentNullException.ThrowIfNull(builder);
 		builder.UseEnvironment("Development");
 
-		// UseSetting wins over environment variables, so real settings in the shell are never used.
-		builder.UseSetting("Auth0:Domain", Domain);
-		builder.UseSetting("Auth0:ClientId", "preview");
-		builder.UseSetting("Auth0:ClientSecret", "preview");
-		builder.UseSetting("Auth0:RoleClaimType", Auth0Options.DefaultRoleClaimType);
-		builder.UseSetting("Auth0:Management:Domain", Domain);
-		builder.UseSetting("Auth0:Management:ClientId", "preview");
-		builder.UseSetting("Auth0:Management:ClientSecret", "preview");
+		builder.UseInMemoryAuth0Settings();
 
 		builder.ConfigureTestServices(services =>
 		{
-			services.AddAuthentication()
-				.AddScheme<AuthenticationSchemeOptions, PreviewAuthenticationHandler>(PreviewAuthenticationHandler.SchemeName, null);
-			services.Configure<AuthenticationOptions>(options =>
-				options.DefaultAuthenticateScheme = PreviewAuthenticationHandler.SchemeName);
+			services.AddInMemorySignIn<PreviewAuthenticationHandler>(PreviewAuthenticationHandler.SchemeName);
 			services.RemoveAll<IManagementApi>();
 			services.AddSingleton<IManagementApi, PreviewManagementApi>();
 			services.AddSingleton<IStartupFilter, PreviewSignInStartupFilter>();

@@ -7,7 +7,6 @@
 // Project Name :  UI.Preview
 // =============================================
 
-using System.Security.Claims;
 using System.Text.Encodings.Web;
 
 using Microsoft.AspNetCore.Authentication;
@@ -15,6 +14,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 using UI.Components.Features.Authentication;
+using UI.InMemory;
 
 namespace UI.Preview;
 
@@ -23,26 +23,17 @@ namespace UI.Preview;
 internal sealed class PreviewAuthenticationHandler(
 	IOptionsMonitor<AuthenticationSchemeOptions> options,
 	ILoggerFactory logger,
-	UrlEncoder encoder) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
+	UrlEncoder encoder) : InMemorySignInHandler(options, logger, encoder)
 #pragma warning restore CA1812
 {
 	public const string SchemeName = "Preview";
 	public const string CookieName = "preview-admin";
 
-	protected override Task<AuthenticateResult> HandleAuthenticateAsync()
+	protected override InMemoryUser? FindUser()
 	{
-		if (!Request.Cookies.ContainsKey(CookieName))
-		{
-			return Task.FromResult(AuthenticateResult.NoResult());
-		}
-
-		ClaimsIdentity identity = new(
-		[
-			new Claim(ClaimTypes.NameIdentifier, PreviewManagementApi.AdminId),
-			new Claim("name", PreviewManagementApi.AdminName),
-			new Claim(Auth0Options.DefaultRoleClaimType, "Admin"),
-		], SchemeName);
-
-		return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName)));
+		return Request.Cookies.ContainsKey(CookieName)
+			? new InMemoryUser(PreviewManagementApi.AdminId, PreviewManagementApi.AdminName, Auth0Options.DefaultRoleClaimType,
+				["Admin"])
+			: null;
 	}
 }

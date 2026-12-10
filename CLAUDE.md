@@ -84,7 +84,9 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
 - Both browser reviews run `preview/UI.Preview`, not the app: the app with a made-up Admin and made-up Users, so Admin
   pages show without an Auth0 Tenant. It signs in whoever asks, so it listens only on loopback and nothing publishes it.
   Preview and the integration tests share one in-memory Tenant, `InMemoryTenant` (`preview/UI.InMemory`), so a new
-  `IManagementApi` member needs an answer there.
+  `IManagementApi` member needs an answer there. They also share `InMemoryHost` there: the placeholder Auth0 settings
+  and a made-up sign-in (`InMemorySignInHandler`) that builds the principal, each host saying only where its user comes
+  from.
 - `.claude/skills/workshop/SKILL.md` is the orchestrator. Only a person starts it (`disable-model-invocation`): it
   spawns the agents, runs the scripts and saves the agents' answers, and never edits code or `job.json` itself.
 - `UI.Tests.E2E` starts the app through the AppHost and drives Chromium in Playwright's Docker image
