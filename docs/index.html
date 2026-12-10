@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.108">v0.1.108</a></td>
+                <td>2026-12-10</td>
+                <td>test(users): Hold the Admin&#x27;s id in one const in the revalidating provider tests</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-451-test-users-hold-the-admin-s-id-in-one-const-in-the-revalidating-provider-tests.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.107">v0.1.107</a></td>
                 <td>2026-12-10</td>
                 <td>refactor(users): Reword the sign-out exception in AdminSessionEvents&#x27; class summary</td>
@@ -282,12 +288,6 @@
                 <td>test(users): Re-wrap the in-memory Tenant&#x27;s long lines and prove direct changes are never failed</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-429-test-users-re-wrap-the-in-memory-tenant-s-long-lines-and-prove-direct-changes-are-never-failed.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.98">v0.1.98</a></td>
-                <td>2026-12-09</td>
-                <td>test(users): Move the Role change and Users page unit tests onto the in-memory Tenant</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-424-test-users-move-the-role-change-and-users-page-unit-tests-onto-the-in-memory-tenant.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-10">10 Dec 2026</time><span class="post-tag">v0.1.108</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-451-test-users-hold-the-admin-s-id-in-one-const-in-the-revalidating-provider-tests.md">test(users): Hold the Admin&#x27;s id in one const in the revalidating provider tests</a></h3>
+              <p class="post-excerpt">The revalidating provider tests hold the signed-in Admin&#x27;s id in one const, so the substitute and the signed-in User can&#x27;t drift apart.</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/451">PR #451</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-10">10 Dec 2026</time><span class="post-tag">v0.1.107</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-429-test-users-re-wrap-the-in-memory-tenant-s-long-lines-and-prove-direct-changes-are-never-failed.md">test(users): Re-wrap the in-memory Tenant&#x27;s long lines and prove direct changes are never failed</a></h3>
               <p class="post-excerpt">No file under src/ changes, and InMemoryTenant itself doesn&#x27;t change.</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/429">PR #429</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-09">9 Dec 2026</time><span class="post-tag">v0.1.98</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-424-test-users-move-the-role-change-and-users-page-unit-tests-onto-the-in-memory-tenant.md">test(users): Move the Role change and Users page unit tests onto the in-memory Tenant</a></h3>
-              <p class="post-excerpt">37 tests move onto the in-memory Tenant. 16 keep their stub, each for a reason the spec lists, because InMemoryTenant as it is can&#x27;t set up their scenario: pending or thrown calls, blank-id or…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/424">PR #424</a></p>
             </article>
           </li>
         </ul>

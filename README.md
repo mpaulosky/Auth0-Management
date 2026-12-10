@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.108](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.108) | 2026-12-10 | test(users): Hold the Admin's id in one const in the revalidating provider tests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-451-test-users-hold-the-admin-s-id-in-one-const-in-the-revalidating-provider-tests.md) |
 | [v0.1.107](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.107) | 2026-12-10 | refactor(users): Reword the sign-out exception in AdminSessionEvents' class summary | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-449-refactor-users-reword-the-sign-out-exception-in-adminsessionevents-class-summary.md) |
 | [v0.1.106](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.106) | 2026-12-10 | test(users): Pass only the Admin's Role lookups through the revalidating provider tests' substitute | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-445-test-users-pass-only-the-admin-s-role-lookups-through-the-revalidating-provider-tests-substitute.md) |
 | [v0.1.105](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.105) | 2026-12-10 | test(users): Say why the Admin access tests' Tenant leaves Ada out for User.NotFound | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-444-test-users-say-why-the-admin-access-tests-tenant-leaves-ada-out-for-user-notfound.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.101](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.101) | 2026-12-09 | refactor(users): Explain each part of the Admin session policy in one summary | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-435-refactor-users-explain-each-part-of-the-admin-session-policy-in-one-summary.md) |
 | [v0.1.100](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.100) | 2026-12-09 | test(users): Move the Admin session unit tests onto the in-memory Tenant | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-431-test-users-move-the-admin-session-unit-tests-onto-the-in-memory-tenant.md) |
 | [v0.1.99](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.99) | 2026-12-09 | test(users): Re-wrap the in-memory Tenant's long lines and prove direct changes are never failed | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-429-test-users-re-wrap-the-in-memory-tenant-s-long-lines-and-prove-direct-changes-are-never-failed.md) |
-| [v0.1.98](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.98) | 2026-12-09 | test(users): Move the Role change and Users page unit tests onto the in-memory Tenant | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-09-pr-424-test-users-move-the-role-change-and-users-page-unit-tests-onto-the-in-memory-tenant.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
