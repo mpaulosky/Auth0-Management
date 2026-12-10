@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.129](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.129) | 2026-12-10 | refactor(preview): Share the setup for running the app without a real Tenant | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-514-refactor-preview-share-the-setup-for-running-the-app-without-a-real-tenant.md) |
 | [v0.1.128](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.128) | 2026-12-10 | refactor(ui): Share Theme and Palette's HTTP and cookie side as a Display Preference | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-512-refactor-ui-share-theme-and-palette-s-http-and-cookie-side-as-a-display-preference.md) |
 | [v0.1.127](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.127) | 2026-12-10 | refactor(workshop): Read the board's Jobs through JobFolder and keep its tab rule apart | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-510-refactor-workshop-read-the-board-s-jobs-through-jobfolder-and-keep-its-tab-rule-apart.md) |
 | [v0.1.126](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.126) | 2026-12-10 | refactor(workshop): Keep shoot's shots and their list in JobFolder | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-508-refactor-workshop-keep-shoot-s-shots-and-their-list-in-jobfolder.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.122](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.122) | 2026-12-10 | refactor(users): Register the Users page's handlers in one AddUsersPage step | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-500-refactor-users-register-the-users-page-s-handlers-in-one-adduserspage-step.md) |
 | [v0.1.121](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.121) | 2026-12-10 | refactor(users): Build each Management API error from its code in ManagementApiErrors | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-490-refactor-users-build-each-management-api-error-from-its-code-in-managementapierrors.md) |
 | [v0.1.120](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.120) | 2026-12-10 | refactor(workshop): Let clean.cs ask GitHub through IPullRequests | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-488-refactor-workshop-let-clean-cs-ask-github-through-ipullrequests.md) |
-| [v0.1.119](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.119) | 2026-12-10 | refactor(workshop): Let a Pipeline module make every decision behind job.cs | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-486-refactor-workshop-let-a-pipeline-module-make-every-decision-behind-job-cs.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->

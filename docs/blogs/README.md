@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-10 | [refactor(preview): Share the setup for running the app without a real Tenant](2026-12-10-pr-514-refactor-preview-share-the-setup-for-running-the-app-without-a-real-tenant.md) | release,automation |
 | 2026-12-10 | [refactor(ui): Share Theme and Palette's HTTP and cookie side as a Display Preference](2026-12-10-pr-512-refactor-ui-share-theme-and-palette-s-http-and-cookie-side-as-a-display-preference.md) | release,automation |
 | 2026-12-10 | [refactor(workshop): Read the board's Jobs through JobFolder and keep its tab rule apart](2026-12-10-pr-510-refactor-workshop-read-the-board-s-jobs-through-jobfolder-and-keep-its-tab-rule-apart.md) | release,automation |
 | 2026-12-10 | [refactor(workshop): Keep shoot's shots and their list in JobFolder](2026-12-10-pr-508-refactor-workshop-keep-shoot-s-shots-and-their-list-in-jobfolder.md) | release,automation |
