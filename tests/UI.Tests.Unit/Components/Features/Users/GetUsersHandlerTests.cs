@@ -217,8 +217,8 @@ public class GetUsersHandlerTests
 			.AddMember("rol_admin", ada.Id);
 		DateTimeOffset now = new(2026, 12, 7, 9, 0, 0, TimeSpan.Zero);
 		SettableTimeProvider timeProvider = new(now);
-		GetUsersHandler handler = new(_tenant,
-			new UsersAndRolesCache(timeProvider, NullLogger<UsersAndRolesCache>.Instance));
+		GetUsersHandler handler = new(
+			new UsersAndRolesCache(_tenant, timeProvider, NullLogger<UsersAndRolesCache>.Instance));
 		Result<UsersAndRoles> first =
 			await handler.HandleAsync(new GetUsersQuery(), TestContext.Current.CancellationToken);
 		timeProvider.Advance(UsersAndRolesCache.Duration - TimeSpan.FromMilliseconds(1));
@@ -242,12 +242,13 @@ public class GetUsersHandlerTests
 
 	private GetUsersHandler CreateHandler()
 	{
-		return new GetUsersHandler(_managementApi);
+		return CreateHandler(_managementApi);
 	}
 
-	private static GetUsersHandler CreateHandler(InMemoryTenant tenant)
+	private static GetUsersHandler CreateHandler(IManagementApi managementApi)
 	{
-		return new GetUsersHandler(tenant);
+		return new GetUsersHandler(
+			new UsersAndRolesCache(managementApi, TimeProvider.System, NullLogger<UsersAndRolesCache>.Instance));
 	}
 
 	private void SetUsers(params UserSummary[] users)

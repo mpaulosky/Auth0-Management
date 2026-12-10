@@ -30,10 +30,11 @@ namespace UI.Components.Features.Users;
 ///   access it finds, so their cookie session ends.
 /// </param>
 /// <param name="usersCache">
-///   The Users page's cache, cleared once the Management API call is made, so the list shows what the Tenant now holds.
+///   The Users page's list, told a Role changed once the Management API call is made, so it shows what the Tenant now
+///   holds.
 /// </param>
 public sealed class ChangeRoleHandler(IManagementApi managementApi, IValidator<ChangeRoleCommand> validator,
-	AdminAccess adminAccess, UsersAndRolesCache? usersCache = null)
+	AdminAccess adminAccess, UsersAndRolesCache usersCache)
 {
 	/// <summary>
 	///   Validates <paramref name="command" />, checks <paramref name="admin" /> is a signed-in Admin whom the Tenant
@@ -114,7 +115,7 @@ public sealed class ChangeRoleHandler(IManagementApi managementApi, IValidator<C
 		finally
 		{
 			// Even a failed or interrupted call may have changed the Tenant, so the list is read again either way.
-			usersCache?.Clear();
+			usersCache.RoleChanged();
 		}
 	}
 

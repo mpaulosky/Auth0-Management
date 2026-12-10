@@ -296,7 +296,7 @@ public class ChangeRoleHandlerTests
 	// A failed or interrupted call may still have been applied in the Tenant, so the cache is cleared either way.
 	[Theory]
 	[MemberData(nameof(WriteOutcomes))]
-	public async Task HandleAsync_WriteMade_ClearsUsersCache(RoleChange change, RoleCallOutcome outcome)
+	public async Task HandleAsync_WriteMade_NextUsersLoadReadsTheTenant(RoleChange change, RoleCallOutcome outcome)
 	{
 		// Arrange
 		UserSummary ada = new(AdaId, "Ada Lovelace", "ada@example.com");
@@ -315,9 +315,9 @@ public class ChangeRoleHandlerTests
 			.Returns(write);
 		_managementApi.RemoveRoleAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
 			.Returns(write);
-		UsersAndRolesCache usersCache = new(new SettableTimeProvider(DateTimeOffset.UnixEpoch),
+		UsersAndRolesCache usersCache = new(_managementApi, new SettableTimeProvider(DateTimeOffset.UnixEpoch),
 			NullLogger<UsersAndRolesCache>.Instance);
-		GetUsersHandler getUsers = new(_managementApi, usersCache);
+		GetUsersHandler getUsers = new(usersCache);
 		await getUsers.HandleAsync(new GetUsersQuery(), TestContext.Current.CancellationToken);
 
 		// Act
@@ -511,13 +511,18 @@ public class ChangeRoleHandlerTests
 	private ChangeRoleHandler CreateHandler()
 	{
 		return new ChangeRoleHandler(_managementApi, new ChangeRoleCommandValidator(),
-			new AdminAccess(_managementApi, _adminRemovals, NullLogger<AdminAccess>.Instance));
+			new AdminAccess(_managementApi, _adminRemovals, NullLogger<AdminAccess>.Instance), CreateCache(_managementApi));
 	}
 
 	private ChangeRoleHandler CreateHandler(InMemoryTenant tenant)
 	{
 		return new ChangeRoleHandler(tenant, new ChangeRoleCommandValidator(),
-			new AdminAccess(tenant, _adminRemovals, NullLogger<AdminAccess>.Instance));
+			new AdminAccess(tenant, _adminRemovals, NullLogger<AdminAccess>.Instance), CreateCache(tenant));
+	}
+
+	private static UsersAndRolesCache CreateCache(IManagementApi managementApi)
+	{
+		return new UsersAndRolesCache(managementApi, TimeProvider.System, NullLogger<UsersAndRolesCache>.Instance);
 	}
 
 	private ChangeRoleHandler CreateHandler(UsersAndRolesCache usersCache)

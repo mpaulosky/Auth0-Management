@@ -34,6 +34,8 @@ public class UsersPageTests : BunitContext
 	{
 		_managementApi = _tenant;
 		Services.AddSingleton<IManagementApi>(_ => _managementApi);
+		Services.AddSingleton(TimeProvider.System);
+		Services.AddSingleton<UsersAndRolesCache>();
 		Services.AddScoped<GetUsersHandler>();
 		Services.AddSingleton<IValidator<ChangeRoleCommand>, ChangeRoleCommandValidator>();
 		Services.AddScoped<ChangeRoleHandler>();
@@ -71,21 +73,26 @@ public class UsersPageTests : BunitContext
 	}
 
 	[Fact]
-	public async Task Dispose_WhileLoading_CancelsTheLoad()
+	public async Task Dispose_WhileLoading_LeavesTheSharedLoadForTheNextVisit()
 	{
 		// Arrange
 		_managementApi = Substitute.For<IManagementApi>();
 		TaskCompletionSource<Result<IReadOnlyList<UserSummary>>> pending = new();
 		CancellationToken loadToken = CancellationToken.None;
 		_managementApi.ListUsersAsync(Arg.Do<CancellationToken>(token => loadToken = token)).Returns(pending.Task);
+		_managementApi.ListRolesAsync(Arg.Any<CancellationToken>())
+			.Returns(Result.Ok<IReadOnlyList<RoleSummary>>([]));
 		Render<UsersPage>();
 
 		// Act
 		await DisposeComponentsAsync();
+		IRenderedComponent<UsersPage> next = Render<UsersPage>();
+		pending.SetResult(Result.Ok<IReadOnlyList<UserSummary>>([new UserSummary("auth0|ada", "Ada Lovelace", null)]));
 
 		// Assert
-		loadToken.IsCancellationRequested.Should().BeTrue();
-		pending.SetCanceled(loadToken);
+		loadToken.CanBeCanceled.Should().BeFalse("the load is shared, so one page leaving doesn't cancel it");
+		next.WaitForAssertion(() => next.Markup.Should().Contain("Ada Lovelace"));
+		await _managementApi.Received(1).ListUsersAsync(Arg.Any<CancellationToken>());
 	}
 
 	[Fact]
