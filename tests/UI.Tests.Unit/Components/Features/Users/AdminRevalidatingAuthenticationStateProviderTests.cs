@@ -29,6 +29,8 @@ namespace UI.Tests.Unit.Components.Features.Users;
 // not on the clock.
 public class AdminRevalidatingAuthenticationStateProviderTests
 {
+	private const string AdminId = "auth0|ada";
+
 	[Theory]
 	[InlineData(false)]
 	[InlineData(true)]
@@ -60,7 +62,7 @@ public class AdminRevalidatingAuthenticationStateProviderTests
 			}
 		};
 		ClaimsPrincipal admin = new(new ClaimsIdentity(
-			[new Claim(ClaimTypes.NameIdentifier, "auth0|ada"), new Claim(ClaimTypes.Role, ApplicationConstants.AdminRole)],
+			[new Claim(ClaimTypes.NameIdentifier, AdminId), new Claim(ClaimTypes.Role, ApplicationConstants.AdminRole)],
 			"Cookies"));
 
 		// Act
@@ -104,7 +106,7 @@ public class AdminRevalidatingAuthenticationStateProviderTests
 			}
 		};
 		ClaimsPrincipal admin = new(new ClaimsIdentity(
-			[new Claim(ClaimTypes.NameIdentifier, "auth0|ada"), new Claim(ClaimTypes.Role, ApplicationConstants.AdminRole)],
+			[new Claim(ClaimTypes.NameIdentifier, AdminId), new Claim(ClaimTypes.Role, ApplicationConstants.AdminRole)],
 			"Cookies"));
 
 		// Act
@@ -113,17 +115,17 @@ public class AdminRevalidatingAuthenticationStateProviderTests
 		await revalidated.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
 
 		// Assert
-		removals.Contains("auth0|ada").Should().Be(!stillMember);
+		removals.Contains(AdminId).Should().Be(!stillMember);
 	}
 
 	// Ada holds the Admin Role while still a member, and no Role otherwise.
 	private static InMemoryTenant Tenant(bool stillMember)
 	{
 		InMemoryTenant tenant = new InMemoryTenant()
-			.AddUser(new UserSummary("auth0|ada", "Ada Lovelace", "ada@example.com"))
+			.AddUser(new UserSummary(AdminId, "Ada Lovelace", "ada@example.com"))
 			.AddRole(new RoleSummary("rol_admin", ApplicationConstants.AdminRole));
 
-		return stillMember ? tenant.AddMember("rol_admin", "auth0|ada") : tenant;
+		return stillMember ? tenant.AddMember("rol_admin", AdminId) : tenant;
 	}
 
 	// Only Ada's Role lookups pass through to the Tenant, which answers them, and only they count towards the second
@@ -132,14 +134,14 @@ public class AdminRevalidatingAuthenticationStateProviderTests
 	{
 		int checks = 0;
 		IManagementApi managementApi = Substitute.For<IManagementApi>();
-		managementApi.ListUserRolesAsync("auth0|ada", Arg.Any<CancellationToken>()).Returns(call =>
+		managementApi.ListUserRolesAsync(AdminId, Arg.Any<CancellationToken>()).Returns(call =>
 		{
 			if (Interlocked.Increment(ref checks) >= 2)
 			{
 				secondCheck.TrySetResult();
 			}
 
-			return tenant.ListUserRolesAsync("auth0|ada", call.ArgAt<CancellationToken>(1));
+			return tenant.ListUserRolesAsync(AdminId, call.ArgAt<CancellationToken>(1));
 		});
 
 		return managementApi;
