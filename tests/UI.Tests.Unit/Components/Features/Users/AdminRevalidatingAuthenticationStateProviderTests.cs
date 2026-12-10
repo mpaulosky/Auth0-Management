@@ -126,19 +126,20 @@ public class AdminRevalidatingAuthenticationStateProviderTests
 		return stillMember ? tenant.AddMember("rol_admin", "auth0|ada") : tenant;
 	}
 
-	// The Tenant answers each lookup; the substitute only counts them, to signal the second check.
+	// Only Ada's Role lookups pass through to the Tenant, which answers them, and only they count towards the second
+	// check. Any other User's lookup gets NSubstitute's default and isn't counted.
 	private static IManagementApi SignalingSecondCheck(InMemoryTenant tenant, TaskCompletionSource secondCheck)
 	{
 		int checks = 0;
 		IManagementApi managementApi = Substitute.For<IManagementApi>();
-		managementApi.ListUserRolesAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns(call =>
+		managementApi.ListUserRolesAsync("auth0|ada", Arg.Any<CancellationToken>()).Returns(call =>
 		{
 			if (Interlocked.Increment(ref checks) >= 2)
 			{
 				secondCheck.TrySetResult();
 			}
 
-			return tenant.ListUserRolesAsync(call.ArgAt<string>(0), call.ArgAt<CancellationToken>(1));
+			return tenant.ListUserRolesAsync("auth0|ada", call.ArgAt<CancellationToken>(1));
 		});
 
 		return managementApi;
