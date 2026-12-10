@@ -7,11 +7,14 @@
 // Project Name :  UI
 // =============================================
 
+using Domain.Abstractions;
+
 namespace UI.Components.Features.Users;
 
 /// <summary>
 ///   The stable codes, and their readable messages, of the Management API's failures. The messages are fixed: Auth0's
-///   own error text goes only to the log.
+///   own error text goes only to the log. Every <c>IManagementApi</c> adapter builds its errors with <see cref="For" />,
+///   so the adapters can't pair a code with a different message.
 /// </summary>
 public static class ManagementApiErrors
 {
@@ -45,4 +48,25 @@ public static class ManagementApiErrors
 
 	/// <summary>The message for <see cref="Unavailable" />.</summary>
 	public const string UnavailableMessage = "Auth0 couldn't be reached. Try again later.";
+
+	/// <summary>
+	///   Builds the error a Management API call fails with: <paramref name="code" /> with its fixed message.
+	/// </summary>
+	/// <param name="code">One of this class's codes.</param>
+	/// <returns>The code with its fixed message.</returns>
+	/// <exception cref="ArgumentOutOfRangeException">
+	///   <paramref name="code" /> isn't one of this class's codes, which is a bug in the caller.
+	/// </exception>
+	public static ResultError For(string code)
+	{
+		return code switch
+		{
+			RoleNotFound => new ResultError(code, RoleNotFoundMessage),
+			UserNotFound => new ResultError(code, UserNotFoundMessage),
+			RateLimited => new ResultError(code, RateLimitedMessage),
+			Forbidden => new ResultError(code, ForbiddenMessage),
+			Unavailable => new ResultError(code, UnavailableMessage),
+			_ => throw new ArgumentOutOfRangeException(nameof(code), code, "A code without a ManagementApiErrors message."),
+		};
+	}
 }
