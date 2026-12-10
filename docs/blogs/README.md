@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-10 | [refactor(workshop): Let clean.cs ask GitHub through IPullRequests](2026-12-10-pr-488-refactor-workshop-let-clean-cs-ask-github-through-ipullrequests.md) | release,automation |
 | 2026-12-10 | [refactor(workshop): Let a Pipeline module make every decision behind job.cs](2026-12-10-pr-486-refactor-workshop-let-a-pipeline-module-make-every-decision-behind-job-cs.md) | release,automation |
 | 2026-12-10 | [refactor(workshop): Let one Job folder module own every file of a Job](2026-12-10-pr-484-refactor-workshop-let-one-job-folder-module-own-every-file-of-a-job.md) | release,automation |
 | 2026-12-10 | [refactor(users): Let Admin access decide each session's verdict](2026-12-10-pr-482-refactor-users-let-admin-access-decide-each-session-s-verdict.md) | release,automation |
