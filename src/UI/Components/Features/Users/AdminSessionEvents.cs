@@ -18,8 +18,8 @@ namespace UI.Components.Features.Users;
 ///   Runs <see cref="AdminSessionValidator" />, which decides when an Admin's cookie session ends, from the
 ///   authentication schemes' events. Each wrapper first awaits the handler already set, so the Authentication
 ///   feature's and the Auth0 SDK's handlers keep running, and then resolves the request's scoped
-///   <see cref="AdminSessionValidator" />. The cookie scheme's <c>OnValidatePrincipal</c> checks each request's session
-///   but the sign-out request's (see <see cref="WrapCookieEvents(CookieAuthenticationEvents)" />), and its
+///   <see cref="AdminSessionValidator" />. The cookie scheme's <c>OnValidatePrincipal</c> checks each request's
+///   session, except the sign-out request's (see <see cref="WrapCookieEvents(CookieAuthenticationEvents)" />), and its
 ///   <c>OnSigningIn</c> records the session's sign-in time. The Auth0 OpenID Connect scheme's <c>OnTokenValidated</c>
 ///   records the ID token's issue time for the validator, unless the handler already set rejected the token;
 ///   <see cref="AdminSessionValidator" /> says what that time means.
