@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-10 | [chore(style): Enforce file-scoped namespaces and a file header in every C# file](2026-12-10-pr-463-chore-style-enforce-file-scoped-namespaces-and-a-file-header-in-every-c-file.md) | release,automation |
 | 2026-12-10 | [feat(workshop): Keep each gate run's checks summary with the job](2026-12-10-pr-457-feat-workshop-keep-each-gate-run-s-checks-summary-with-the-job.md) | release,automation |
 | 2026-12-10 | [fix(deps): Pin Microsoft.Bcl.Cryptography to 11.0.1 for GHSA-jhxf-6qff-p2jg](2026-12-10-pr-459-fix-deps-pin-microsoft-bcl-cryptography-to-11-0-1-for-ghsa-jhxf-6qff-p2jg.md) | release,automation |
 | 2026-12-10 | [feat(ci): Show each check and test project's result in the CI run's summary](2026-12-10-pr-455-feat-ci-show-each-check-and-test-project-s-result-in-the-ci-run-s-summary.md) | release,automation |
