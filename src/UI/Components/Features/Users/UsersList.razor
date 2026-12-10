@@ -1,27 +1,26 @@
 @implements IDisposable
-@inject GetUsersHandler Handler
-@inject ChangeRoleHandler ChangeHandler
+@inject UsersListModel Model
 
 @* The Users page's live list. The page hosts it without prerendering, so it loads the Users once, in the circuit, and
-   again after each Role change. *@
+   again after each Role change. UsersListModel holds the state and its order; this only renders it. *@
 
-@if (_users is null && _errorMessage is null)
+@if (Model.IsLoading)
 {
 	<p role="status" class="text-sm text-slate-600 dark:text-slate-300">Loading Users…</p>
 }
-else if (_errorMessage is not null)
+else if (Model.ErrorMessage is not null)
 {
 	<p
 		role="alert"
 		class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
-		@_errorMessage
+		@Model.ErrorMessage
 	</p>
 }
-else if (_users is { Count: 0 })
+else if (Model.Users is { Count: 0 })
 {
 	<p class="text-sm text-slate-600 dark:text-slate-300">The Tenant has no Users.</p>
 }
-else if (_users is not null)
+else if (Model.Users is not null)
 {
 	@* Focusable, so a keyboard user can scroll a table wider than the screen. *@
 	<div
@@ -40,7 +39,7 @@ else if (_users is not null)
 				</tr>
 			</thead>
 			<tbody class="divide-y divide-accent-200 dark:divide-accent-800">
-				@foreach ((int index, UserWithRoles user) in _users.Index())
+				@foreach ((int index, UserWithRoles user) in Model.Users.Index())
 				{
 					<tr @key="user.Id" class="@RowStripeClass(index)">
 						<td class="px-4 py-2.5 @CellTextClass(user.Name)">@(user.Name ?? NotSet)</td>
@@ -62,36 +61,36 @@ else if (_users is not null)
 						}
 						<td class="px-4 py-2.5">
 							<div class="flex flex-wrap gap-2">
-								@foreach (RoleSummary role in _roles)
+								@foreach (RoleSummary role in Model.Roles)
 								{
-									bool holds = Holds(user, role);
+									bool holds = UsersListModel.Holds(user, role);
 									<button
 										type="button"
 										aria-label="@ButtonLabel(user, role, holds)"
-										aria-disabled="@AriaDisabled(user, role, holds)"
+										aria-disabled="@AriaDisabled(user, role)"
 										class="@ButtonClass(holds)"
-										@onclick="() => ChangeRoleAsync(user, role, holds)">
+										@onclick="() => ChangeRoleAsync(user, role)">
 										@(holds ? "Remove" : "Assign") @role.Name
 									</button>
 								}
 							</div>
 						</td>
 					</tr>
-					@if (string.Equals(user.Id, _changedUserId, StringComparison.Ordinal) &&
-						(_changeError is not null || _reloadFailed))
+					@if (string.Equals(user.Id, Model.ChangedUserId, StringComparison.Ordinal) &&
+						(Model.ChangeError is not null || Model.ReloadFailed))
 					{
 						<tr @key="@($"{user.Id}-alert")" class="@RowStripeClass(index)">
 							<td colspan="4" class="px-4 py-2.5">
 								<p
 									role="alert"
 									class="sticky left-4 max-w-[calc(100cqw-2rem)] rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
-									@if (_changeError is not null)
+									@if (Model.ChangeError is not null)
 									{
-										<text>@_changeError.Message <span class="font-mono text-xs">(@_changeError.Code)</span></text>
+										<text>@Model.ChangeError.Message <span class="font-mono text-xs">(@Model.ChangeError.Code)</span></text>
 									}
 									else
 									{
-										<text>@ReloadFailureMessage</text>
+										<text>@UsersListModel.ReloadFailureMessage</text>
 									}
 								</p>
 							</td>

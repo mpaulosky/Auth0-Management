@@ -80,7 +80,8 @@ public static class UsersFeature
 	///   Adds what the Users page runs on, whichever <see cref="IManagementApi" /> the caller registers: the
 	///   <see cref="UsersAndRolesCache" /> singleton, which keeps the list for every Admin and circuit and which the Admin
 	///   checks never read, the scoped <see cref="GetUsersHandler" /> and <see cref="ChangeRoleHandler" />, the singleton
-	///   validator of <see cref="ChangeRoleCommand" />, the singleton <see cref="AdminAccess" />, which decides for the
+	///   validator of <see cref="ChangeRoleCommand" />, the transient <see cref="UsersListModel" /> each visit to the page
+	///   renders, the singleton <see cref="AdminAccess" />, which decides for the
 	///   Role change handler and the Admin revalidation alike whether an Admin keeps their access and remembers each
 	///   removal it finds, the <see cref="AdminRevalidationOptions" /> it reads, and <see cref="TimeProvider.System" />
 	///   unless a <see cref="TimeProvider" /> is already registered. <see cref="AddUsersFeature" /> adds it, and so do
@@ -97,6 +98,10 @@ public static class UsersFeature
 		services.AddScoped<GetUsersHandler>();
 		services.AddSingleton<IValidator<ChangeRoleCommand>, ChangeRoleCommandValidator>();
 		services.AddScoped<ChangeRoleHandler>();
+
+		// Transient, so each visit to the page gets its own state: a change still running from an earlier visit in the
+		// same circuit can't write into the next one.
+		services.AddTransient<UsersListModel>();
 
 		// A singleton, so the removals it finds in one circuit, request or Role change end the cookie sessions of every
 		// other.
