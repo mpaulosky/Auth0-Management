@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.133](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.133) | 2026-12-11 | docs(tests): Say what a test must prove, with C# examples, in the testing rules | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-535-docs-tests-say-what-a-test-must-prove-with-c-examples-in-the-testing-rules.md) |
 | [v0.1.132](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.132) | 2026-12-11 | feat(workshop): Route the spec-writer's model by Kind and Risk | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-533-feat-workshop-route-the-spec-writer-s-model-by-kind-and-risk.md) |
 | [v0.1.131](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.131) | 2026-12-11 | refactor(workshop): Run intake on Opus instead of Fable | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-531-refactor-workshop-run-intake-on-opus-instead-of-fable.md) |
 | [v0.1.130](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.130) | 2026-12-11 | fix(workshop): File at most one follow-up issue per Job, and only for follow-ups that matter | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-529-fix-workshop-file-at-most-one-follow-up-issue-per-job-and-only-for-follow-ups-that-matter.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.126](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.126) | 2026-12-10 | refactor(workshop): Keep shoot's shots and their list in JobFolder | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-508-refactor-workshop-keep-shoot-s-shots-and-their-list-in-jobfolder.md) |
 | [v0.1.125](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.125) | 2026-12-10 | refactor(workshop): Gate a Job through one Gate module | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-506-refactor-workshop-gate-a-job-through-one-gate-module.md) |
 | [v0.1.124](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.124) | 2026-12-10 | refactor(workshop): Read a branch's changes once for the Gate's rules and shoot | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-504-refactor-workshop-read-a-branch-s-changes-once-for-the-gate-s-rules-and-shoot.md) |
-| [v0.1.123](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.123) | 2026-12-10 | refactor(users): Move the Users page's state and rules into UsersListModel | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-502-refactor-users-move-the-users-page-s-state-and-rules-into-userslistmodel.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
