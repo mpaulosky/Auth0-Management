@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-11 | [feat(workshop): Keep each Round's reviews and approval under rounds/&lt;round>](2026-12-11-pr-543-feat-workshop-keep-each-round-s-reviews-and-approval-under-rounds-round.md) | release,automation |
 | 2026-12-11 | [refactor(workshop): Have the builder reproduce a fix job's exact symptom and name the cause](2026-12-11-pr-541-refactor-workshop-have-the-builder-reproduce-a-fix-job-s-exact-symptom-and-name-the-cause.md) | release,automation |
 | 2026-12-11 | [refactor(workshop): Have the builder check review findings before applying them, and the approver rule on disputes](2026-12-11-pr-539-refactor-workshop-have-the-builder-check-review-findings-before-applying-them-and-the-approver-rule-on-disputes.md) | release,automation |
 | 2026-12-11 | [refactor(workshop): Review code on spec and standards axes, and grade tests that prove nothing as critical](2026-12-11-pr-537-refactor-workshop-review-code-on-spec-and-standards-axes-and-grade-tests-that-prove-nothing-as-critical.md) | release,automation |
