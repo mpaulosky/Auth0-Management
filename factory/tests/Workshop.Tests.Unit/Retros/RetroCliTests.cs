@@ -142,13 +142,14 @@ public sealed class RetroCliTests : IDisposable
 	}
 
 	[Fact]
-	public async Task RunAsync_JobCosts_AddsThemUpByRoleAndByKind()
+	public async Task RunAsync_JobCosts_AddsThemUpByRoleWhateverItsSpacingAndByKind()
 	{
 		// Arrange
 		Job(1, "feature", (JobStage.Intake, JobStage.Spec, null));
-		Cost(1, ("#1 intake", 0.25m), ("#1 builder round 1", 2m), ("#1 builder round 2", 1m), ("#1 reviewer-code", 0.5m));
+		Cost(1, ("#1 intake", 0.25m), ("#1 builder round 1", 2m), ("#1 builder round 2", 1m), ("#1 reviewer-code", 0.5m),
+			("#1 spec-writer", 0.1m));
 		Job(2, "fix", (JobStage.Intake, JobStage.Spec, null));
-		Cost(2, ("#2 builder round 1", 1.5m));
+		Cost(2, ("#2 builder round 1", 1.5m), ("#2 spec writer", 0.1m));
 		Job(3, "fix", (JobStage.Intake, JobStage.Spec, null));
 
 		// Act
@@ -157,14 +158,15 @@ public sealed class RetroCliTests : IDisposable
 		// Assert
 		Lines().Should().ContainInOrder(
 			"## Cost",
-			"$5.25 over the 2 jobs with a cost.json.",
+			"$5.45 over the 2 jobs with a cost.json.",
 			"### By role",
 			"- builder: $4.50 (3 runs)",
 			"- reviewer-code: $0.50 (1 run)",
 			"- intake: $0.25 (1 run)",
+			"- spec-writer: $0.20 (2 runs)",
 			"### By Kind",
-			"- feature: $3.75 over 1 job, $3.75 each",
-			"- fix: $1.50 over 1 job, $1.50 each");
+			"- feature: $3.85 over 1 job, $3.85 each",
+			"- fix: $1.60 over 1 job, $1.60 each");
 	}
 
 	[Fact]
