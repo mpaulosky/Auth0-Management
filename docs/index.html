@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.131">v0.1.131</a></td>
+                <td>2026-12-11</td>
+                <td>refactor(workshop): Run intake on Opus instead of Fable</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-531-refactor-workshop-run-intake-on-opus-instead-of-fable.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.130">v0.1.130</a></td>
                 <td>2026-12-11</td>
                 <td>fix(workshop): File at most one follow-up issue per Job, and only for follow-ups that matter</td>
@@ -282,12 +288,6 @@
                 <td>refactor(users): Register the Users page&#x27;s handlers in one AddUsersPage step</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-500-refactor-users-register-the-users-page-s-handlers-in-one-adduserspage-step.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.121">v0.1.121</a></td>
-                <td>2026-12-10</td>
-                <td>refactor(users): Build each Management API error from its code in ManagementApiErrors</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-490-refactor-users-build-each-management-api-error-from-its-code-in-managementapierrors.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-11">11 Dec 2026</time><span class="post-tag">v0.1.131</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-531-refactor-workshop-run-intake-on-opus-instead-of-fable.md">refactor(workshop): Run intake on Opus instead of Fable</a></h3>
+              <p class="post-excerpt">Intake ran on Fable, the most expensive model, and cost $27 across the Jobs in factory/jobs/ (a median of $0.27 a Job). Its answer is small and the orchestrator checks it against a schema. It has no…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/531">PR #531</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-11">11 Dec 2026</time><span class="post-tag">v0.1.130</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-500-refactor-users-register-the-users-page-s-handlers-in-one-adduserspage-step.md">refactor(users): Register the Users page&#x27;s handlers in one AddUsersPage step</a></h3>
               <p class="post-excerpt">The three bUnit Users page test files drop their copy of the eight registrations and call Services.AddUsersPage() next to their own IManagementApi, so they run on the app&#x27;s lifetimes. No lifetime or…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/500">PR #500</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-10">10 Dec 2026</time><span class="post-tag">v0.1.121</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-490-refactor-users-build-each-management-api-error-from-its-code-in-managementapierrors.md">refactor(users): Build each Management API error from its code in ManagementApiErrors</a></h3>
-              <p class="post-excerpt">ManagementApiErrors now pairs each code with its message in one place, and every adapter builds its errors from it.</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/490">PR #490</a></p>
             </article>
           </li>
         </ul>
