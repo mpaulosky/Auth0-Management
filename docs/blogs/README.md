@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-11 | [refactor(workshop): Wait for merges in the background while the other job keeps moving](2026-12-11-pr-551-refactor-workshop-wait-for-merges-in-the-background-while-the-other-job-keeps-moving.md) | release,automation |
 | 2026-12-11 | [feat(workshop): Price the orchestrator's own tokens with cost --run](2026-12-11-pr-549-feat-workshop-price-the-orchestrator-s-own-tokens-with-cost-run.md) | release,automation |
 | 2026-12-11 | [refactor(workshop): Have /triage refuse workshop on an issue with protected files](2026-12-11-pr-547-refactor-workshop-have-triage-refuse-workshop-on-an-issue-with-protected-files.md) | release,automation |
 | 2026-12-11 | [feat(workshop): Escalate a job that changes humanPaths without running the approver](2026-12-11-pr-545-feat-workshop-escalate-a-job-that-changes-humanpaths-without-running-the-approver.md) | release,automation |
