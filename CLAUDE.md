@@ -59,7 +59,7 @@ dotnet run factory/bin/cost.cs -- --run <session id>    # what a /workshop run's
 dotnet run factory/bin/retro.cs -- [--since <issue>]    # count how the jobs went, for /workshop retro
 dotnet run factory/bin/clean.cs -- [--dry-run]          # delete merged branches and their clean worktrees
 dotnet run factory/bin/dashboard.cs                     # the board of jobs, into factory/jobs/dashboard.html
-dotnet run factory/bin/dashboard.cs -- --serve --open  # the same board, live on http://127.0.0.1:5090/, in the browser
+dotnet run factory/bin/dashboard.cs -- --serve --open  # the same board, live on its dashboard.port (5090), in the browser
 dotnet test --project tests/<Project>/<Project>.csproj  # one test project
 aspire run                                              # the app and the Aspire dashboard, over HTTPS
 pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file with .markdownlint-cli2.jsonc
