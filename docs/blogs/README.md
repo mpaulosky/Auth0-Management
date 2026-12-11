@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-11 | [feat(workshop): Fail the Gate on added C# lines over 120 columns](2026-12-11-pr-558-feat-workshop-fail-the-gate-on-added-c-lines-over-120-columns.md) | release,automation |
 | 2026-12-11 | [feat(workshop): Count how the jobs went with retro.cs, for /workshop retro](2026-12-11-pr-555-feat-workshop-count-how-the-jobs-went-with-retro-cs-for-workshop-retro.md) | release,automation |
 | 2026-12-11 | [docs(workshop): Say when the orchestrator's cost covers more than the run](2026-12-11-pr-553-docs-workshop-say-when-the-orchestrator-s-cost-covers-more-than-the-run.md) | release,automation |
 | 2026-12-11 | [refactor(workshop): Wait for merges in the background while the other job keeps moving](2026-12-11-pr-551-refactor-workshop-wait-for-merges-in-the-background-while-the-other-job-keeps-moving.md) | release,automation |
