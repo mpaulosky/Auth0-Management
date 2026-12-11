@@ -19,7 +19,7 @@ script, prompt and config file here is written from scratch, and none of its fil
    gets one job, ever: one whose job was rejected isn't picked up again, so it's filed anew. An issue
    that an open issue blocks, by GitHub's "blocked by" relationship, stays queued until the blocker closes; text such as
    "Blocked by #12" doesn't count.
-2. **Intake** (Fable). Decides ACCEPT, NEEDS-INFO or REJECT, rescopes an issue too big for one small PR, and rates risk
+2. **Intake** (Opus). Decides ACCEPT, NEEDS-INFO or REJECT, rescopes an issue too big for one small PR, and rates risk
    (`low`, `medium`, `high`), surfaces (`ui`, `security`) and the job's kind (see "Tests follow the code"). It reads the
    issue as quoted data and has no shell.
 3. **Route** (script). Picks the reviewers and their models from `factory/config.json`.
@@ -66,7 +66,7 @@ The scripts are C# file-based apps (`dotnet run factory/bin/job.cs -- <args>`), 
 | `security` | | Opus | | |
 | `ui` | | | Sonnet | Haiku |
 
-Intake runs on Fable once per issue; spec-writer, builder and approver run on Opus.
+Intake, spec-writer, builder and approver run on Opus.
 
 The table lives in `factory/config.json` under `routing`, as model aliases (`haiku`, `sonnet`, `opus`, `fable`).
 `route.cs <issue>` reads intake's `risk` and `surfaces` from `factory/jobs/<issue>/intake.json` and writes the reviewers
