@@ -87,7 +87,7 @@ public sealed class GitDiffTests
 			@@ -1,2 +1,2 @@
 			--- removed comment
 			-x
-			+++i;
+			+++ x
 			+@@ not a hunk
 			""";
 
@@ -95,7 +95,7 @@ public sealed class GitDiffTests
 		IReadOnlyList<AddedLine> lines = GitDiff.ParseAddedLines(output);
 
 		// Assert
-		lines.Should().Equal(new AddedLine("src/A.cs", 1, "++i;"), new AddedLine("src/A.cs", 2, "@@ not a hunk"));
+		lines.Should().Equal(new AddedLine("src/A.cs", 1, "++ x"), new AddedLine("src/A.cs", 2, "@@ not a hunk"));
 	}
 
 	[Fact]
