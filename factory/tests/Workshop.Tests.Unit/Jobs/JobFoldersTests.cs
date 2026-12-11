@@ -195,7 +195,8 @@ public sealed class JobFoldersTests : IDisposable
 	public void ReadGate_WrittenGate_ReturnsTheReportAndKeepsItsLogAndSummary()
 	{
 		// Arrange
-		GateReport report = new(42, "abc123", false, FixedTime.Noon, [new GateFailure("Gate.Coverage", "low")]);
+		GateReport report = new(42, "abc123", false, FixedTime.Noon, [new GateFailure("Gate.Coverage", "low")],
+			["src/UI/Security/LocalReturnUrl.cs"]);
 		Folders.For(42).WriteGate(report, "the log", "## Checks\n");
 
 		// Act

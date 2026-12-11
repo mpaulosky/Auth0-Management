@@ -51,7 +51,7 @@ questions, passes feedback to an escalated job, or files a new issue.
 | Cleanup | `factory/bin/clean.cs` | Deletes merged branches and their worktrees, at a run's start, after each merge and at its end |
 | Screenshots | `factory/bin/shoot.cs` | Playwright for .NET; see "Browser" |
 | Checks | `factory/checks.sh` | The repo's checks; the only stack-specific script |
-| Config | `factory/config.json` | Concurrency, rounds, labels, routing, protected paths, ports, prices |
+| Config | `factory/config.json` | Concurrency, rounds, labels, routing, protected paths, human paths, ports, prices |
 | Tests | `factory/tests/Workshop.Tests.Unit/` | xUnit v3 tests for the scripts |
 
 The scripts are C# file-based apps (`dotnet run factory/bin/job.cs -- <args>`), so the Workshop needs only the .NET SDK,
@@ -248,9 +248,11 @@ secrets. Once the repository is public they become available, and stay optional.
 
 ## Escalate to a human
 
-The approver always escalates a change that touches sign-in, the Admin policy, the Management API's scopes or token
-handling, `.github/`, a new package, a snapshot baseline the spec didn't ask for, or a spec assumption that's really a
-product decision.
+A job whose branch changes a file matching `humanPaths` in `factory/config.json` (the sign-in, Admin access and
+Management API token files) escalates at Approve without running the approver: the Gate lists those files in
+`gate.json`, so the rule is the same for every job. The approver also escalates a change that touches sign-in, the Admin
+policy, the Management API's scopes or token handling elsewhere, `.github/`, a new package, a snapshot baseline the spec
+didn't ask for, or a spec assumption that's really a product decision.
 
 ## Before the first run
 
