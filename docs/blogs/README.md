@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-11 | [feat(workshop): Route the spec-writer's model by Kind and Risk](2026-12-11-pr-533-feat-workshop-route-the-spec-writer-s-model-by-kind-and-risk.md) | release,automation |
 | 2026-12-11 | [refactor(workshop): Run intake on Opus instead of Fable](2026-12-11-pr-531-refactor-workshop-run-intake-on-opus-instead-of-fable.md) | release,automation |
 | 2026-12-11 | [fix(workshop): File at most one follow-up issue per Job, and only for follow-ups that matter](2026-12-11-pr-529-fix-workshop-file-at-most-one-follow-up-issue-per-job-and-only-for-follow-ups-that-matter.md) | release,automation |
 | 2026-12-10 | [refactor(preview): Share the setup for running the app without a real Tenant](2026-12-10-pr-514-refactor-preview-share-the-setup-for-running-the-app-without-a-real-tenant.md) | release,automation |

@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.132">v0.1.132</a></td>
+                <td>2026-12-11</td>
+                <td>feat(workshop): Route the spec-writer&#x27;s model by Kind and Risk</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-533-feat-workshop-route-the-spec-writer-s-model-by-kind-and-risk.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.131">v0.1.131</a></td>
                 <td>2026-12-11</td>
                 <td>refactor(workshop): Run intake on Opus instead of Fable</td>
@@ -282,12 +288,6 @@
                 <td>refactor(users): Move the Users page&#x27;s state and rules into UsersListModel</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-502-refactor-users-move-the-users-page-s-state-and-rules-into-userslistmodel.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.122">v0.1.122</a></td>
-                <td>2026-12-10</td>
-                <td>refactor(users): Register the Users page&#x27;s handlers in one AddUsersPage step</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-500-refactor-users-register-the-users-page-s-handlers-in-one-adduserspage-step.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-11">11 Dec 2026</time><span class="post-tag">v0.1.132</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-533-feat-workshop-route-the-spec-writer-s-model-by-kind-and-risk.md">feat(workshop): Route the spec-writer&#x27;s model by Kind and Risk</a></h3>
+              <p class="post-excerpt">WorkshopConfig refuses a routing.spec that is missing, or names an unknown model, kind or risk. docs/plans/workshop.md and factory/CLAUDE.md describe the new routing.</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/533">PR #533</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-11">11 Dec 2026</time><span class="post-tag">v0.1.131</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-502-refactor-users-move-the-users-page-s-state-and-rules-into-userslistmodel.md">refactor(users): Move the Users page&#x27;s state and rules into UsersListModel</a></h3>
               <p class="post-excerpt">The Users page&#x27;s state and its order move out of the component into UsersListModel; UsersList only renders it.</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/502">PR #502</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-10">10 Dec 2026</time><span class="post-tag">v0.1.122</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-500-refactor-users-register-the-users-page-s-handlers-in-one-adduserspage-step.md">refactor(users): Register the Users page&#x27;s handlers in one AddUsersPage step</a></h3>
-              <p class="post-excerpt">The three bUnit Users page test files drop their copy of the eight registrations and call Services.AddUsersPage() next to their own IManagementApi, so they run on the app&#x27;s lifetimes. No lifetime or…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/500">PR #500</a></p>
             </article>
           </li>
         </ul>
