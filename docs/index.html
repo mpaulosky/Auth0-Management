@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.134">v0.1.134</a></td>
+                <td>2026-12-11</td>
+                <td>refactor(workshop): Review code on spec and standards axes, and grade tests that prove nothing as critical</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-537-refactor-workshop-review-code-on-spec-and-standards-axes-and-grade-tests-that-prove-nothing-as-critical.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.133">v0.1.133</a></td>
                 <td>2026-12-11</td>
                 <td>docs(tests): Say what a test must prove, with C# examples, in the testing rules</td>
@@ -282,12 +288,6 @@
                 <td>refactor(workshop): Gate a Job through one Gate module</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-506-refactor-workshop-gate-a-job-through-one-gate-module.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.124">v0.1.124</a></td>
-                <td>2026-12-10</td>
-                <td>refactor(workshop): Read a branch&#x27;s changes once for the Gate&#x27;s rules and shoot</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-504-refactor-workshop-read-a-branch-s-changes-once-for-the-gate-s-rules-and-shoot.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-11">11 Dec 2026</time><span class="post-tag">v0.1.134</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-537-refactor-workshop-review-code-on-spec-and-standards-axes-and-grade-tests-that-prove-nothing-as-critical.md">refactor(workshop): Review code on spec and standards axes, and grade tests that prove nothing as critical</a></h3>
+              <p class="post-excerpt">The orchestrator already saves the whole answer and checks only verdict and findings, and no script reads finding fields, so axis needs no other change.</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/537">PR #537</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-11">11 Dec 2026</time><span class="post-tag">v0.1.133</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-506-refactor-workshop-gate-a-job-through-one-gate-module.md">refactor(workshop): Gate a Job through one Gate module</a></h3>
               <p class="post-excerpt">Every decision behind gate.cs now lives in the Gate module, the same shape job.cs got from Pipeline in #486. GateCli only parses the arguments and prints.</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/506">PR #506</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-10">10 Dec 2026</time><span class="post-tag">v0.1.124</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-504-refactor-workshop-read-a-branch-s-changes-once-for-the-gate-s-rules-and-shoot.md">refactor(workshop): Read a branch&#x27;s changes once for the Gate&#x27;s rules and shoot</a></h3>
-              <p class="post-excerpt">The git commands and their arguments are the same ones the Gate ran before; they now live in one adapter behind IBranchChanges. Baseline and push still call git directly. gate.cs and shoot.cs keep…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/504">PR #504</a></p>
             </article>
           </li>
         </ul>

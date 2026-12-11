@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-11 | [refactor(workshop): Review code on spec and standards axes, and grade tests that prove nothing as critical](2026-12-11-pr-537-refactor-workshop-review-code-on-spec-and-standards-axes-and-grade-tests-that-prove-nothing-as-critical.md) | release,automation |
 | 2026-12-11 | [docs(tests): Say what a test must prove, with C# examples, in the testing rules](2026-12-11-pr-535-docs-tests-say-what-a-test-must-prove-with-c-examples-in-the-testing-rules.md) | release,automation |
 | 2026-12-11 | [feat(workshop): Route the spec-writer's model by Kind and Risk](2026-12-11-pr-533-feat-workshop-route-the-spec-writer-s-model-by-kind-and-risk.md) | release,automation |
 | 2026-12-11 | [refactor(workshop): Run intake on Opus instead of Fable](2026-12-11-pr-531-refactor-workshop-run-intake-on-opus-instead-of-fable.md) | release,automation |
