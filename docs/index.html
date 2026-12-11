@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.130">v0.1.130</a></td>
+                <td>2026-12-11</td>
+                <td>fix(workshop): File at most one follow-up issue per Job, and only for follow-ups that matter</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-529-fix-workshop-file-at-most-one-follow-up-issue-per-job-and-only-for-follow-ups-that-matter.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.129">v0.1.129</a></td>
                 <td>2026-12-10</td>
                 <td>refactor(preview): Share the setup for running the app without a real Tenant</td>
@@ -282,12 +288,6 @@
                 <td>refactor(users): Build each Management API error from its code in ManagementApiErrors</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-490-refactor-users-build-each-management-api-error-from-its-code-in-managementapierrors.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.120">v0.1.120</a></td>
-                <td>2026-12-10</td>
-                <td>refactor(workshop): Let clean.cs ask GitHub through IPullRequests</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-488-refactor-workshop-let-clean-cs-ask-github-through-ipullrequests.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-11">11 Dec 2026</time><span class="post-tag">v0.1.130</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-529-fix-workshop-file-at-most-one-follow-up-issue-per-job-and-only-for-follow-ups-that-matter.md">fix(workshop): File at most one follow-up issue per Job, and only for follow-ups that matter</a></h3>
+              <p class="post-excerpt">Across factory/jobs/, 84 approvals filed 133 follow-ups, and 116 of the repository&#x27;s 213 issues came from them. 39 of the 89 accepted Jobs were test-fix Jobs, many of them nits (#448, #328), each…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/529">PR #529</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-10">10 Dec 2026</time><span class="post-tag">v0.1.129</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-490-refactor-users-build-each-management-api-error-from-its-code-in-managementapierrors.md">refactor(users): Build each Management API error from its code in ManagementApiErrors</a></h3>
               <p class="post-excerpt">ManagementApiErrors now pairs each code with its message in one place, and every adapter builds its errors from it.</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/490">PR #490</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-10">10 Dec 2026</time><span class="post-tag">v0.1.120</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-488-refactor-workshop-let-clean-cs-ask-github-through-ipullrequests.md">refactor(workshop): Let clean.cs ask GitHub through IPullRequests</a></h3>
-              <p class="post-excerpt">clean.cs stops calling gh itself and asks for a branch&#x27;s pull requests through IPullRequests, and the two gh adapters share one mapping from a failed call to an Outcome.</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/488">PR #488</a></p>
             </article>
           </li>
         </ul>
