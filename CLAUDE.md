@@ -54,6 +54,7 @@ dotnet run factory/bin/gate.cs -- --baseline            # on a clean main: recor
 dotnet run factory/bin/route.cs -- <issue>              # reviewers and models from the job's intake.json
 dotnet run factory/bin/shoot.cs -- <issue>              # screenshot the job's changed pages for the UI reviewer
 dotnet run factory/bin/cost.cs -- <issue>               # what the job's agent runs cost, into cost.json
+dotnet run factory/bin/cost.cs -- --run <session id>    # what a /workshop run's orchestrator itself cost
 dotnet run factory/bin/clean.cs -- [--dry-run]          # delete merged branches and their clean worktrees
 dotnet run factory/bin/dashboard.cs                     # the board of jobs, into factory/jobs/dashboard.html
 dotnet run factory/bin/dashboard.cs -- --serve --open  # the same board, live on http://127.0.0.1:5090/, in the browser
