@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.145](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.145) | 2026-12-11 | docs(workshop): Explain how to adopt the Workshop in another repository | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-561-docs-workshop-explain-how-to-adopt-the-workshop-in-another-repository.md) |
 | [v0.1.144](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.144) | 2026-12-11 | feat(workshop): Fail the Gate on added C# lines over 120 columns | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-558-feat-workshop-fail-the-gate-on-added-c-lines-over-120-columns.md) |
 | [v0.1.143](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.143) | 2026-12-11 | feat(workshop): Count how the jobs went with retro.cs, for /workshop retro | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-555-feat-workshop-count-how-the-jobs-went-with-retro-cs-for-workshop-retro.md) |
 | [v0.1.142](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.142) | 2026-12-11 | docs(workshop): Say when the orchestrator's cost covers more than the run | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-553-docs-workshop-say-when-the-orchestrator-s-cost-covers-more-than-the-run.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.138](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.138) | 2026-12-11 | feat(workshop): Escalate a job that changes humanPaths without running the approver | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-545-feat-workshop-escalate-a-job-that-changes-humanpaths-without-running-the-approver.md) |
 | [v0.1.137](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.137) | 2026-12-11 | feat(workshop): Keep each Round's reviews and approval under rounds/&lt;round> | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-543-feat-workshop-keep-each-round-s-reviews-and-approval-under-rounds-round.md) |
 | [v0.1.136](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.136) | 2026-12-11 | refactor(workshop): Have the builder reproduce a fix job's exact symptom and name the cause | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-541-refactor-workshop-have-the-builder-reproduce-a-fix-job-s-exact-symptom-and-name-the-cause.md) |
-| [v0.1.135](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.135) | 2026-12-11 | refactor(workshop): Have the builder check review findings before applying them, and the approver rule on disputes | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-539-refactor-workshop-have-the-builder-check-review-findings-before-applying-them-and-the-approver-rule-on-disputes.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
