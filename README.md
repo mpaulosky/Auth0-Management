@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.141](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.141) | 2026-12-11 | refactor(workshop): Wait for merges in the background while the other job keeps moving | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-551-refactor-workshop-wait-for-merges-in-the-background-while-the-other-job-keeps-moving.md) |
 | [v0.1.140](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.140) | 2026-12-11 | feat(workshop): Price the orchestrator's own tokens with cost --run | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-549-feat-workshop-price-the-orchestrator-s-own-tokens-with-cost-run.md) |
 | [v0.1.139](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.139) | 2026-12-11 | refactor(workshop): Have /triage refuse workshop on an issue with protected files | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-547-refactor-workshop-have-triage-refuse-workshop-on-an-issue-with-protected-files.md) |
 | [v0.1.138](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.138) | 2026-12-11 | feat(workshop): Escalate a job that changes humanPaths without running the approver | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-545-feat-workshop-escalate-a-job-that-changes-humanpaths-without-running-the-approver.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.134](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.134) | 2026-12-11 | refactor(workshop): Review code on spec and standards axes, and grade tests that prove nothing as critical | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-537-refactor-workshop-review-code-on-spec-and-standards-axes-and-grade-tests-that-prove-nothing-as-critical.md) |
 | [v0.1.133](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.133) | 2026-12-11 | docs(tests): Say what a test must prove, with C# examples, in the testing rules | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-535-docs-tests-say-what-a-test-must-prove-with-c-examples-in-the-testing-rules.md) |
 | [v0.1.132](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.132) | 2026-12-11 | feat(workshop): Route the spec-writer's model by Kind and Risk | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-533-feat-workshop-route-the-spec-writer-s-model-by-kind-and-risk.md) |
-| [v0.1.131](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.131) | 2026-12-11 | refactor(workshop): Run intake on Opus instead of Fable | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-531-refactor-workshop-run-intake-on-opus-instead-of-fable.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
