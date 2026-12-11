@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.131](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.131) | 2026-12-11 | refactor(workshop): Run intake on Opus instead of Fable | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-531-refactor-workshop-run-intake-on-opus-instead-of-fable.md) |
 | [v0.1.130](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.130) | 2026-12-11 | fix(workshop): File at most one follow-up issue per Job, and only for follow-ups that matter | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-529-fix-workshop-file-at-most-one-follow-up-issue-per-job-and-only-for-follow-ups-that-matter.md) |
 | [v0.1.129](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.129) | 2026-12-10 | refactor(preview): Share the setup for running the app without a real Tenant | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-514-refactor-preview-share-the-setup-for-running-the-app-without-a-real-tenant.md) |
 | [v0.1.128](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.128) | 2026-12-10 | refactor(ui): Share Theme and Palette's HTTP and cookie side as a Display Preference | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-512-refactor-ui-share-theme-and-palette-s-http-and-cookie-side-as-a-display-preference.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.124](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.124) | 2026-12-10 | refactor(workshop): Read a branch's changes once for the Gate's rules and shoot | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-504-refactor-workshop-read-a-branch-s-changes-once-for-the-gate-s-rules-and-shoot.md) |
 | [v0.1.123](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.123) | 2026-12-10 | refactor(users): Move the Users page's state and rules into UsersListModel | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-502-refactor-users-move-the-users-page-s-state-and-rules-into-userslistmodel.md) |
 | [v0.1.122](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.122) | 2026-12-10 | refactor(users): Register the Users page's handlers in one AddUsersPage step | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-500-refactor-users-register-the-users-page-s-handlers-in-one-adduserspage-step.md) |
-| [v0.1.121](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.121) | 2026-12-10 | refactor(users): Build each Management API error from its code in ManagementApiErrors | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-10-pr-490-refactor-users-build-each-management-api-error-from-its-code-in-managementapierrors.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
