@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.140">v0.1.140</a></td>
+                <td>2026-12-11</td>
+                <td>feat(workshop): Price the orchestrator&#x27;s own tokens with cost --run</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-549-feat-workshop-price-the-orchestrator-s-own-tokens-with-cost-run.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.139">v0.1.139</a></td>
                 <td>2026-12-11</td>
                 <td>refactor(workshop): Have /triage refuse workshop on an issue with protected files</td>
@@ -282,12 +288,6 @@
                 <td>refactor(workshop): Run intake on Opus instead of Fable</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-531-refactor-workshop-run-intake-on-opus-instead-of-fable.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.130">v0.1.130</a></td>
-                <td>2026-12-11</td>
-                <td>fix(workshop): File at most one follow-up issue per Job, and only for follow-ups that matter</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-529-fix-workshop-file-at-most-one-follow-up-issue-per-job-and-only-for-follow-ups-that-matter.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-11">11 Dec 2026</time><span class="post-tag">v0.1.140</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-549-feat-workshop-price-the-orchestrator-s-own-tokens-with-cost-run.md">feat(workshop): Price the orchestrator&#x27;s own tokens with cost --run</a></h3>
+              <p class="post-excerpt">Before: only the agent runs were measured ($161 across 94 Jobs). The orchestrator&#x27;s tokens weren&#x27;t counted anywhere. After: on this session, cost.cs -- --run d043984b-… prints ORCHESTRATOR…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/549">PR #549</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-11">11 Dec 2026</time><span class="post-tag">v0.1.139</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-531-refactor-workshop-run-intake-on-opus-instead-of-fable.md">refactor(workshop): Run intake on Opus instead of Fable</a></h3>
               <p class="post-excerpt">Intake ran on Fable, the most expensive model, and cost $27 across the Jobs in factory/jobs/ (a median of $0.27 a Job). Its answer is small and the orchestrator checks it against a schema. It has no…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/531">PR #531</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-11">11 Dec 2026</time><span class="post-tag">v0.1.130</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-529-fix-workshop-file-at-most-one-follow-up-issue-per-job-and-only-for-follow-ups-that-matter.md">fix(workshop): File at most one follow-up issue per Job, and only for follow-ups that matter</a></h3>
-              <p class="post-excerpt">Across factory/jobs/, 84 approvals filed 133 follow-ups, and 116 of the repository&#x27;s 213 issues came from them. 39 of the 89 accepted Jobs were test-fix Jobs, many of them nits (#448, #328), each…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/529">PR #529</a></p>
             </article>
           </li>
         </ul>
