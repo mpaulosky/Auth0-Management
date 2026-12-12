@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-12 | [refactor(workshop): Keep the tests of a repository's own files in their own project](2026-12-12-pr-582-refactor-workshop-keep-the-tests-of-a-repository-s-own-files-in-their-own-project.md) | release,automation |
 | 2026-12-12 | [refactor(workshop): Make the engine the same bytes in every repository](2026-12-12-pr-580-refactor-workshop-make-the-engine-the-same-bytes-in-every-repository.md) | release,automation |
 | 2026-12-12 | [ci(security): Scan the C# and the workflows with CodeQL](2026-12-12-pr-574-ci-security-scan-the-c-and-the-workflows-with-codeql.md) | release,automation |
 | 2026-12-12 | [fix(workshop): Clear git's hook variables before checks.sh runs anything](2026-12-12-pr-573-fix-workshop-clear-git-s-hook-variables-before-checks-sh-runs-anything.md) | release,automation |
