@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.154](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.154) | 2026-12-12 | chore(workshop): Apply the Workshop from mpaulosky/workshop v0.2.0 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-592-chore-workshop-apply-the-workshop-from-mpaulosky-workshop-v0-2-0.md) |
 | [v0.1.153](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.153) | 2026-12-12 | fix(workshop): Bring a job's branch up again when its merge is refused as out of date | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-585-fix-workshop-bring-a-job-s-branch-up-again-when-its-merge-is-refused-as-out-of-date.md) |
 | [v0.1.152](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.152) | 2026-12-12 | refactor(workshop): Keep the tests of a repository's own files in their own project | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-582-refactor-workshop-keep-the-tests-of-a-repository-s-own-files-in-their-own-project.md) |
 | [v0.1.151](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.151) | 2026-12-12 | refactor(workshop): Make the engine the same bytes in every repository | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-580-refactor-workshop-make-the-engine-the-same-bytes-in-every-repository.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.147](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.147) | 2026-12-12 | fix(workshop): Make the spec-writer read-only and pass on only trusted issue text | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-571-fix-workshop-make-the-spec-writer-read-only-and-pass-on-only-trusted-issue-text.md) |
 | [v0.1.146](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.146) | 2026-12-12 | feat(workshop): Name the repository on its dashboard and give each repository its own port | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-568-feat-workshop-name-the-repository-on-its-dashboard-and-give-each-repository-its-own-port.md) |
 | [v0.1.145](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.145) | 2026-12-11 | docs(workshop): Explain how to adopt the Workshop in another repository | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-561-docs-workshop-explain-how-to-adopt-the-workshop-in-another-repository.md) |
-| [v0.1.144](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.144) | 2026-12-11 | feat(workshop): Fail the Gate on added C# lines over 120 columns | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-558-feat-workshop-fail-the-gate-on-added-c-lines-over-120-columns.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->

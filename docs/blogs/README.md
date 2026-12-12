@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-12 | [chore(workshop): Apply the Workshop from mpaulosky/workshop v0.2.0](2026-12-12-pr-592-chore-workshop-apply-the-workshop-from-mpaulosky-workshop-v0-2-0.md) | release,automation |
 | 2026-12-12 | [fix(workshop): Bring a job's branch up again when its merge is refused as out of date](2026-12-12-pr-585-fix-workshop-bring-a-job-s-branch-up-again-when-its-merge-is-refused-as-out-of-date.md) | release,automation |
 | 2026-12-12 | [refactor(workshop): Keep the tests of a repository's own files in their own project](2026-12-12-pr-582-refactor-workshop-keep-the-tests-of-a-repository-s-own-files-in-their-own-project.md) | release,automation |
 | 2026-12-12 | [refactor(workshop): Make the engine the same bytes in every repository](2026-12-12-pr-580-refactor-workshop-make-the-engine-the-same-bytes-in-every-repository.md) | release,automation |
