@@ -4,6 +4,13 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-12 | [chore(workshop): Reapply the Workshop v0.2.24](2026-12-12-pr-633-chore-workshop-reapply-the-workshop-v0-2-24.md) | release,automation |
+| 2026-12-12 | [chore(workshop): Reapply the Workshop v0.2.20](2026-12-12-pr-631-chore-workshop-reapply-the-workshop-v0-2-20.md) | release,automation |
+| 2026-12-12 | [chore(workshop): Reapply the Workshop v0.2.19](2026-12-12-pr-629-chore-workshop-reapply-the-workshop-v0-2-19.md) | release,automation |
+| 2026-12-12 | [chore(workshop): Reapply the Workshop at v0.2.18](2026-12-12-pr-627-chore-workshop-reapply-the-workshop-at-v0-2-18.md) | release,automation |
+| 2026-12-12 | [chore(workshop): Reapply the Workshop v0.2.16](2026-12-12-pr-624-chore-workshop-reapply-the-workshop-v0-2-16.md) | release,automation |
+| 2026-12-12 | [chore(workshop): Reapply the Workshop at v0.2.15](2026-12-12-pr-622-chore-workshop-reapply-the-workshop-at-v0-2-15.md) | release,automation |
+| 2026-12-12 | [chore(workshop): Reapply the Workshop at v0.2.14](2026-12-12-pr-618-chore-workshop-reapply-the-workshop-at-v0-2-14.md) | release,automation |
 | 2026-12-12 | [chore(workshop): Apply the Workshop from mpaulosky/workshop v0.2.11](2026-12-12-pr-615-chore-workshop-apply-the-workshop-from-mpaulosky-workshop-v0-2-11.md) | release,automation |
 | 2026-12-12 | [chore(workshop): Keep manual-run issues out of the queue with labels.exclusive](2026-12-12-pr-612-chore-workshop-keep-manual-run-issues-out-of-the-queue-with-labels-exclusive.md) | release,automation |
 | 2026-12-12 | [chore(workshop): Apply the Workshop from mpaulosky/workshop v0.2.10](2026-12-12-pr-609-chore-workshop-apply-the-workshop-from-mpaulosky-workshop-v0-2-10.md) | release,automation |
