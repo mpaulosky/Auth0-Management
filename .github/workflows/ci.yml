@@ -2,7 +2,7 @@
 name: CI
 
 # One job runs factory/checks.sh --merge, the checks the pre-push hook runs plus the slow tier
-# (AppHost and E2E tests), so CI and a local run can't drift apart (docs/plans/workshop.md, "One
+# (AppHost and E2E tests), so CI and a local run can't drift apart (factory/docs/workshop.md, "One
 # list of checks for the gate and CI"). The E2E tests' browser runs in Playwright's Docker image,
 # which the runner's Docker pulls.
 

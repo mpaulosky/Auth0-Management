@@ -399,10 +399,10 @@ dotnet_naming_style.s_camelcase.capitalization = camel_case
 # factory/bin and .github/scripts have none: a file-based app's #: directives must come first.
 
 [factory/src/Workshop/**.cs]
-file_header_template = =============================================\nCopyright (c) 2026. All rights reserved.\nFile Name :     {fileName}\nCompany :       mpaulosky\nAuthor :        mpaulosky\nSolution Name : Auth0Management\nProject Name :  Workshop\n=============================================
+file_header_template = =============================================\nCopyright (c) 2026. All rights reserved.\nFile Name :     {fileName}\nCompany :       mpaulosky\nAuthor :        mpaulosky\nSolution Name : Workshop\nProject Name :  Workshop\n=============================================
 
 [factory/tests/Workshop.Tests.Unit/**.cs]
-file_header_template = =============================================\nCopyright (c) 2026. All rights reserved.\nFile Name :     {fileName}\nCompany :       mpaulosky\nAuthor :        mpaulosky\nSolution Name : Auth0Management\nProject Name :  Workshop.Tests.Unit\n=============================================
+file_header_template = =============================================\nCopyright (c) 2026. All rights reserved.\nFile Name :     {fileName}\nCompany :       mpaulosky\nAuthor :        mpaulosky\nSolution Name : Workshop\nProject Name :  Workshop.Tests.Unit\n=============================================
 
 [preview/UI.InMemory/**.cs]
 file_header_template = =============================================\nCopyright (c) 2026. All rights reserved.\nFile Name :     {fileName}\nCompany :       mpaulosky\nAuthor :        mpaulosky\nSolution Name : Auth0Management\nProject Name :  UI.InMemory\n=============================================
