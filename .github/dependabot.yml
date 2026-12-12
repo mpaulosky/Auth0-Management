@@ -53,6 +53,29 @@ updates:
         patterns:
           - "*"
 
+  # Maintain the Workshop's packages: factory/ builds apart from the solution,
+  # on its own Directory.Packages.props, which the entry above doesn't read.
+  - package-ecosystem: "nuget"
+    directory: "/factory"
+    target-branch: "main"
+    schedule:
+      interval: "weekly"
+      day: "sunday"
+      time: "16:00"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    cooldown:
+      default-days: 7
+    labels:
+      - "nuget"
+      - "dependencies"
+    groups:
+      workshop-nuget:
+        patterns:
+          - "*"
+
   # Maintain the .NET SDK in global.json
   - package-ecosystem: "dotnet-sdk"
     directory: "/"
