@@ -401,6 +401,9 @@ dotnet_naming_style.s_camelcase.capitalization = camel_case
 [factory/src/Workshop/**.cs]
 file_header_template = =============================================\nCopyright (c) 2026. All rights reserved.\nFile Name :     {fileName}\nCompany :       mpaulosky\nAuthor :        mpaulosky\nSolution Name : Workshop\nProject Name :  Workshop\n=============================================
 
+[factory/tests/Workshop.Tests.Repository/**.cs]
+file_header_template = =============================================\nCopyright (c) 2026. All rights reserved.\nFile Name :     {fileName}\nCompany :       mpaulosky\nAuthor :        mpaulosky\nSolution Name : Workshop\nProject Name :  Workshop.Tests.Repository\n=============================================
+
 [factory/tests/Workshop.Tests.Unit/**.cs]
 file_header_template = =============================================\nCopyright (c) 2026. All rights reserved.\nFile Name :     {fileName}\nCompany :       mpaulosky\nAuthor :        mpaulosky\nSolution Name : Workshop\nProject Name :  Workshop.Tests.Unit\n=============================================
 

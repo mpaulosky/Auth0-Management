@@ -33,7 +33,7 @@ The release workflows read their secrets from a `release` environment restricted
 2. **Site.** `docs/index.html` with `RELEASES_HTML` and `BLOGS_HTML` markers, `docs/.nojekyll`, `docs/blogs/README.md`
    and a short `README.md` with the `RELEASES` markers. Verified by generating a post locally and linting the result.
 3. **CI.** A pull request that changes only release documents runs `checks.sh --docs` (the lints) under the same
-   required `Checks` job. `factory/release-docs-only.sh` decides, tested in `Workshop.Tests.Unit`.
+   required `Checks` job. `factory/release-docs-only.sh` decides, tested in `Workshop.Tests.Repository`.
 4. **Workshop.** After a merge, `/workshop` waits for the blog pull request to merge before going on.
 5. **GitHub settings.** Labels `semver:minor`, `semver:major` and `docs-only`; the `release` environment; Pages from
    `main:/docs`; the Actions policy below.
