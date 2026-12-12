@@ -80,8 +80,9 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
   It also writes `TestResults/summary.md` (each step, each test project from its `<Project>.trx`, the failed tests and
   coverage) as it exits, pass or fail; CI shows it on the run's page.
 - The Workshop's agents are `.claude/agents/workshop-*.md`. `AgentFilesTests` pins each one's model and tools: intake
-  reads untrusted issue text, and the reviewers and approver read a diff grown from it, so none of them has a shell or
-  Write. The orchestrator saves their answers (`intake.json`, `review-<reviewer>.json`) and the `review.diff` they read.
+  and the spec-writer read untrusted issue text, and the reviewers and approver read a diff grown from it, so none of
+  them has a shell or Write. The orchestrator saves their answers (`intake.json`, `spec.md`, `review-<reviewer>.json`)
+  and the `review.diff` they read, and passes on only the owner's, members' and collaborators' comments.
   The UX reviewer's one extra is its own Playwright MCP server (`@playwright/mcp` pinned, `--isolated --headless`,
   Chromium), pointed at the job's app on its UX port; the UI reviewer reads `shoot.cs`'s screenshots.
 - Both browser reviews run `preview/UI.Preview`, not the app: the app with a made-up Admin and made-up Users, so Admin
