@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.149">v0.1.149</a></td>
+                <td>2026-12-12</td>
+                <td>fix(workshop): Clear git&#x27;s hook variables before checks.sh runs anything</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-573-fix-workshop-clear-git-s-hook-variables-before-checks-sh-runs-anything.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.148">v0.1.148</a></td>
                 <td>2026-12-12</td>
                 <td>fix(workshop): Let a leading **/ in a protected path match the root&#x27;s file too</td>
@@ -282,12 +288,6 @@
                 <td>feat(workshop): Price the orchestrator&#x27;s own tokens with cost --run</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-549-feat-workshop-price-the-orchestrator-s-own-tokens-with-cost-run.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.139">v0.1.139</a></td>
-                <td>2026-12-11</td>
-                <td>refactor(workshop): Have /triage refuse workshop on an issue with protected files</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-547-refactor-workshop-have-triage-refuse-workshop-on-an-issue-with-protected-files.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-12">12 Dec 2026</time><span class="post-tag">v0.1.149</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-573-fix-workshop-clear-git-s-hook-variables-before-checks-sh-runs-anything.md">fix(workshop): Clear git&#x27;s hook variables before checks.sh runs anything</a></h3>
+              <p class="post-excerpt">Under the pre-push hook, any git a test runs in a temp folder inherited the hook&#x27;s GIT_DIR and acted on this repository instead. Articles hit it (remote origin already exists from a test that runs…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/573">PR #573</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-12">12 Dec 2026</time><span class="post-tag">v0.1.148</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-549-feat-workshop-price-the-orchestrator-s-own-tokens-with-cost-run.md">feat(workshop): Price the orchestrator&#x27;s own tokens with cost --run</a></h3>
               <p class="post-excerpt">Before: only the agent runs were measured ($161 across 94 Jobs). The orchestrator&#x27;s tokens weren&#x27;t counted anywhere. After: on this session, cost.cs -- --run d043984b-… prints ORCHESTRATOR…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/549">PR #549</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-11">11 Dec 2026</time><span class="post-tag">v0.1.139</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-547-refactor-workshop-have-triage-refuse-workshop-on-an-issue-with-protected-files.md">refactor(workshop): Have /triage refuse workshop on an issue with protected files</a></h3>
-              <p class="post-excerpt">factory/triage.md&#x27;s workshop rule says the same, so the Workshop follows it when it files issues.</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/547">PR #547</a></p>
             </article>
           </li>
         </ul>

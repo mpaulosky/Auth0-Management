@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.149](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.149) | 2026-12-12 | fix(workshop): Clear git's hook variables before checks.sh runs anything | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-573-fix-workshop-clear-git-s-hook-variables-before-checks-sh-runs-anything.md) |
 | [v0.1.148](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.148) | 2026-12-12 | fix(workshop): Let a leading **/ in a protected path match the root's file too | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-572-fix-workshop-let-a-leading-in-a-protected-path-match-the-root-s-file-too.md) |
 | [v0.1.147](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.147) | 2026-12-12 | fix(workshop): Make the spec-writer read-only and pass on only trusted issue text | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-571-fix-workshop-make-the-spec-writer-read-only-and-pass-on-only-trusted-issue-text.md) |
 | [v0.1.146](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.146) | 2026-12-12 | feat(workshop): Name the repository on its dashboard and give each repository its own port | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-568-feat-workshop-name-the-repository-on-its-dashboard-and-give-each-repository-its-own-port.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.142](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.142) | 2026-12-11 | docs(workshop): Say when the orchestrator's cost covers more than the run | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-553-docs-workshop-say-when-the-orchestrator-s-cost-covers-more-than-the-run.md) |
 | [v0.1.141](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.141) | 2026-12-11 | refactor(workshop): Wait for merges in the background while the other job keeps moving | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-551-refactor-workshop-wait-for-merges-in-the-background-while-the-other-job-keeps-moving.md) |
 | [v0.1.140](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.140) | 2026-12-11 | feat(workshop): Price the orchestrator's own tokens with cost --run | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-549-feat-workshop-price-the-orchestrator-s-own-tokens-with-cost-run.md) |
-| [v0.1.139](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.139) | 2026-12-11 | refactor(workshop): Have /triage refuse workshop on an issue with protected files | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-547-refactor-workshop-have-triage-refuse-workshop-on-an-issue-with-protected-files.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
