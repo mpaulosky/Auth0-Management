@@ -105,6 +105,10 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
 - The Tailwind CLI writes `src/UI/wwwroot/css/app.css`, which git ignores; edit `src/UI/Styles/app.tailwind.css`.
 - Notes on each Workshop script (`job.cs`, `gate.cs`, `shoot.cs`, `cost.cs`, `dashboard.cs`) are in
   `factory/CLAUDE.md`.
+- The Workshop is applied from `mpaulosky/workshop` (`factory/workshop.json` names the version). Change its engine,
+  agents, skills and `checks.sh` there and run its `reapply.sh` here, never by hand here: the next apply overwrites
+  them. This repository's own parts are `factory/config.json`, `factory/triage.md`, `factory/review.md` (what the
+  agents check in this app) and `factory/tests/Workshop.Tests.Repository/Config/`.
 
 ## Git workflow (interim, until the Workshop defines it)
 
