@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-11 | [feat(workshop): Name the repository on its dashboard and give each repository its own port](2026-12-11-pr-568-feat-workshop-name-the-repository-on-its-dashboard-and-give-each-repository-its-own-port.md) | release,automation |
 | 2026-12-11 | [docs(workshop): Explain how to adopt the Workshop in another repository](2026-12-11-pr-561-docs-workshop-explain-how-to-adopt-the-workshop-in-another-repository.md) | release,automation |
 | 2026-12-11 | [feat(workshop): Fail the Gate on added C# lines over 120 columns](2026-12-11-pr-558-feat-workshop-fail-the-gate-on-added-c-lines-over-120-columns.md) | release,automation |
 | 2026-12-11 | [feat(workshop): Count how the jobs went with retro.cs, for /workshop retro](2026-12-11-pr-555-feat-workshop-count-how-the-jobs-went-with-retro-cs-for-workshop-retro.md) | release,automation |
