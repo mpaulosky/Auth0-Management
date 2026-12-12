@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-12 | [fix(workshop): Make the spec-writer read-only and pass on only trusted issue text](2026-12-12-pr-571-fix-workshop-make-the-spec-writer-read-only-and-pass-on-only-trusted-issue-text.md) | release,automation |
 | 2026-12-11 | [feat(workshop): Name the repository on its dashboard and give each repository its own port](2026-12-11-pr-568-feat-workshop-name-the-repository-on-its-dashboard-and-give-each-repository-its-own-port.md) | release,automation |
 | 2026-12-11 | [docs(workshop): Explain how to adopt the Workshop in another repository](2026-12-11-pr-561-docs-workshop-explain-how-to-adopt-the-workshop-in-another-repository.md) | release,automation |
 | 2026-12-11 | [feat(workshop): Fail the Gate on added C# lines over 120 columns](2026-12-11-pr-558-feat-workshop-fail-the-gate-on-added-c-lines-over-120-columns.md) | release,automation |
