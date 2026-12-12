@@ -7,7 +7,7 @@
 		<PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.1" />
 		<PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.1" />
 		<PackageVersion Include="Auth0.AspNetCore.Authentication" Version="1.12.0" />
-		<PackageVersion Include="Auth0.ManagementApi" Version="10.6.0" />
+		<PackageVersion Include="Auth0.ManagementApi" Version="10.7.0" />
 		<PackageVersion Include="FluentValidation" Version="12.2.0" />
 		<PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
 		<PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
