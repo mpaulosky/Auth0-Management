@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.159](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.159) | 2026-12-12 | chore(workshop): Apply the Workshop from mpaulosky/workshop v0.2.10 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-609-chore-workshop-apply-the-workshop-from-mpaulosky-workshop-v0-2-10.md) |
 | [v0.1.158](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.158) | 2026-12-12 | chore(workshop): Apply the Workshop from mpaulosky/workshop v0.2.9 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-605-chore-workshop-apply-the-workshop-from-mpaulosky-workshop-v0-2-9.md) |
 | [v0.1.157](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.157) | 2026-12-12 | docs(testing): Use typed cases, not strings, when a Theory case picks the assertions | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-603-docs-testing-use-typed-cases-not-strings-when-a-theory-case-picks-the-assertions.md) |
 | [v0.1.156](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.156) | 2026-12-12 | chore(workshop): Apply the Workshop from mpaulosky/workshop v0.2.8 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-600-chore-workshop-apply-the-workshop-from-mpaulosky-workshop-v0-2-8.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.152](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.152) | 2026-12-12 | refactor(workshop): Keep the tests of a repository's own files in their own project | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-582-refactor-workshop-keep-the-tests-of-a-repository-s-own-files-in-their-own-project.md) |
 | [v0.1.151](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.151) | 2026-12-12 | refactor(workshop): Make the engine the same bytes in every repository | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-580-refactor-workshop-make-the-engine-the-same-bytes-in-every-repository.md) |
 | [v0.1.150](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.150) | 2026-12-12 | ci(security): Scan the C# and the workflows with CodeQL | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-574-ci-security-scan-the-c-and-the-workflows-with-codeql.md) |
-| [v0.1.149](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.149) | 2026-12-12 | fix(workshop): Clear git's hook variables before checks.sh runs anything | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-573-fix-workshop-clear-git-s-hook-variables-before-checks-sh-runs-anything.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->

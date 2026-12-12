@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.159">v0.1.159</a></td>
+                <td>2026-12-12</td>
+                <td>chore(workshop): Apply the Workshop from mpaulosky/workshop v0.2.10</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-609-chore-workshop-apply-the-workshop-from-mpaulosky-workshop-v0-2-10.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.158">v0.1.158</a></td>
                 <td>2026-12-12</td>
                 <td>chore(workshop): Apply the Workshop from mpaulosky/workshop v0.2.9</td>
@@ -282,12 +288,6 @@
                 <td>ci(security): Scan the C# and the workflows with CodeQL</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-574-ci-security-scan-the-c-and-the-workflows-with-codeql.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.149">v0.1.149</a></td>
-                <td>2026-12-12</td>
-                <td>fix(workshop): Clear git&#x27;s hook variables before checks.sh runs anything</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-573-fix-workshop-clear-git-s-hook-variables-before-checks-sh-runs-anything.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-12">12 Dec 2026</time><span class="post-tag">v0.1.159</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-609-chore-workshop-apply-the-workshop-from-mpaulosky-workshop-v0-2-10.md">chore(workshop): Apply the Workshop from mpaulosky/workshop v0.2.10</a></h3>
+              <p class="post-excerpt">factory/checks.sh passes on the reapplied tree, and again in the pre-push hook. In mpaulosky/workshop the workflow already ran on both pushes to main after #26 (its merge and its blog post): both…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/609">PR #609</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-12">12 Dec 2026</time><span class="post-tag">v0.1.158</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-574-ci-security-scan-the-c-and-the-workflows-with-codeql.md">ci(security): Scan the C# and the workflows with CodeQL</a></h3>
               <p class="post-excerpt">Nothing scanned the code for security flaws: checks.sh lints, builds and tests, and the security reviewer reads only a job&#x27;s diff. This is the workflow Articles kept when it took this repository&#x27;s…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/574">PR #574</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-12">12 Dec 2026</time><span class="post-tag">v0.1.149</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-573-fix-workshop-clear-git-s-hook-variables-before-checks-sh-runs-anything.md">fix(workshop): Clear git&#x27;s hook variables before checks.sh runs anything</a></h3>
-              <p class="post-excerpt">Under the pre-push hook, any git a test runs in a temp folder inherited the hook&#x27;s GIT_DIR and acted on this repository instead. Articles hit it (remote origin already exists from a test that runs…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/573">PR #573</a></p>
             </article>
           </li>
         </ul>
