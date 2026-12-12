@@ -113,7 +113,7 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
 ## Git workflow (interim, until the Workshop defines it)
 
 - Every change starts from an issue. Branches are `feature/{issue}-{slug}` or `fix/{issue}-{slug}`.
-- A person makes changes to protected paths (`protectedPaths` in `factory/config.json`) by hand. When filing an issue,
-  split that work into its own issue, labelled `manual-run` and without `workshop`.
+- A person makes changes to protected paths (`protectedPaths` in `factory/config.json`). When filing an issue, split
+  that work into its own issue, labelled `manual-run` and without `workshop`, and work it with `/workshop manual <n>`.
 - Pull requests target `main`, include tests for what they change, and are merged by the maintainer.
 - Commit subjects are `<type>(<scope>): <Summary>`, for example `feat(users): Add User search`.
