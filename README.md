@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.152](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.152) | 2026-12-12 | refactor(workshop): Keep the tests of a repository's own files in their own project | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-582-refactor-workshop-keep-the-tests-of-a-repository-s-own-files-in-their-own-project.md) |
 | [v0.1.151](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.151) | 2026-12-12 | refactor(workshop): Make the engine the same bytes in every repository | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-580-refactor-workshop-make-the-engine-the-same-bytes-in-every-repository.md) |
 | [v0.1.150](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.150) | 2026-12-12 | ci(security): Scan the C# and the workflows with CodeQL | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-574-ci-security-scan-the-c-and-the-workflows-with-codeql.md) |
 | [v0.1.149](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.149) | 2026-12-12 | fix(workshop): Clear git's hook variables before checks.sh runs anything | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-573-fix-workshop-clear-git-s-hook-variables-before-checks-sh-runs-anything.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.145](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.145) | 2026-12-11 | docs(workshop): Explain how to adopt the Workshop in another repository | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-561-docs-workshop-explain-how-to-adopt-the-workshop-in-another-repository.md) |
 | [v0.1.144](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.144) | 2026-12-11 | feat(workshop): Fail the Gate on added C# lines over 120 columns | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-558-feat-workshop-fail-the-gate-on-added-c-lines-over-120-columns.md) |
 | [v0.1.143](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.143) | 2026-12-11 | feat(workshop): Count how the jobs went with retro.cs, for /workshop retro | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-555-feat-workshop-count-how-the-jobs-went-with-retro-cs-for-workshop-retro.md) |
-| [v0.1.142](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.142) | 2026-12-11 | docs(workshop): Say when the orchestrator's cost covers more than the run | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-553-docs-workshop-say-when-the-orchestrator-s-cost-covers-more-than-the-run.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
