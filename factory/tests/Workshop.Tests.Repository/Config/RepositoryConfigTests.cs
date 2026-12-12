@@ -110,4 +110,19 @@ public sealed class RepositoryConfigTests
 		string[] models = ["claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"];
 		models.Should().AllSatisfy(model => prices.CostOf(new TokenUsage(model, 1, 1, 1, 1, 1)).Should().BePositive());
 	}
+
+	// A manual-run issue is a person's to start with /workshop manual. Excluding its label keeps /workshop run from
+	// claiming it when it also carries the queue label, which would send the builder at protected paths.
+	[Fact]
+	public void Load_TheRepositorysConfig_KeepsManualRunIssuesOutOfTheQueue()
+	{
+		// Arrange
+		string path = Path.Combine(RepositoryRoot.Find(), "factory", "config.json");
+
+		// Act
+		Outcome<WorkshopConfig> outcome = WorkshopConfig.Load(path);
+
+		// Assert
+		outcome.Value!.Labels.ExcludedLabels.Should().Contain("manual-run");
+	}
 }
