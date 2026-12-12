@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-12 | [docs(testing): Use typed cases, not strings, when a Theory case picks the assertions](2026-12-12-pr-603-docs-testing-use-typed-cases-not-strings-when-a-theory-case-picks-the-assertions.md) | release,automation |
 | 2026-12-12 | [chore(workshop): Apply the Workshop from mpaulosky/workshop v0.2.8](2026-12-12-pr-600-chore-workshop-apply-the-workshop-from-mpaulosky-workshop-v0-2-8.md) | release,automation |
 | 2026-12-12 | [chore(deps): Watch the Workshop's packages in factory/ with Dependabot](2026-12-12-pr-595-chore-deps-watch-the-workshop-s-packages-in-factory-with-dependabot.md) | release,automation |
 | 2026-12-12 | [chore(workshop): Apply the Workshop from mpaulosky/workshop v0.2.0](2026-12-12-pr-592-chore-workshop-apply-the-workshop-from-mpaulosky-workshop-v0-2-0.md) | release,automation |

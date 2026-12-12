@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.157](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.157) | 2026-12-12 | docs(testing): Use typed cases, not strings, when a Theory case picks the assertions | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-603-docs-testing-use-typed-cases-not-strings-when-a-theory-case-picks-the-assertions.md) |
 | [v0.1.156](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.156) | 2026-12-12 | chore(workshop): Apply the Workshop from mpaulosky/workshop v0.2.8 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-600-chore-workshop-apply-the-workshop-from-mpaulosky-workshop-v0-2-8.md) |
 | [v0.1.155](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.155) | 2026-12-12 | chore(deps): Watch the Workshop's packages in factory/ with Dependabot | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-595-chore-deps-watch-the-workshop-s-packages-in-factory-with-dependabot.md) |
 | [v0.1.154](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.154) | 2026-12-12 | chore(workshop): Apply the Workshop from mpaulosky/workshop v0.2.0 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-592-chore-workshop-apply-the-workshop-from-mpaulosky-workshop-v0-2-0.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.150](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.150) | 2026-12-12 | ci(security): Scan the C# and the workflows with CodeQL | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-574-ci-security-scan-the-c-and-the-workflows-with-codeql.md) |
 | [v0.1.149](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.149) | 2026-12-12 | fix(workshop): Clear git's hook variables before checks.sh runs anything | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-573-fix-workshop-clear-git-s-hook-variables-before-checks-sh-runs-anything.md) |
 | [v0.1.148](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.148) | 2026-12-12 | fix(workshop): Let a leading **/ in a protected path match the root's file too | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-572-fix-workshop-let-a-leading-in-a-protected-path-match-the-root-s-file-too.md) |
-| [v0.1.147](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.147) | 2026-12-12 | fix(workshop): Make the spec-writer read-only and pass on only trusted issue text | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-571-fix-workshop-make-the-spec-writer-read-only-and-pass-on-only-trusted-issue-text.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
