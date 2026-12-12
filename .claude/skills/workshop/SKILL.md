@@ -73,7 +73,8 @@ The request: $ARGUMENTS
 3. A job at Escalated waits on a person: skip it. It stays active, since its branch is still open.
 4. Fill up to `concurrency` active jobs: run `job.cs next`, which prints a new job's issue number, until it refuses with
    `Queue.Full` (that many jobs are active) or `Queue.Empty` (nothing is ready: `job.cs queue` marks the issues an open
-   issue blocks). Its message also names each queued issue that already has a job, which `next` never picks up again.
+   issue blocks). Its message also names each queued issue that already has a job, which `next` never picks up again,
+   and each one skipped because its title or body names a protected path, with those paths.
    With no job left to work, end the run: say that the queue is drained, which issues are still blocked or already have
    a job, or which escalated jobs are the active ones.
 
@@ -111,6 +112,8 @@ A manual job never comes here: its person builds it ([What changes for a manual 
 
 1. Spawn `workshop-builder` with the issue number and the round (`job.cs show <n>`). From round 2 on, add what sent the
    job back: the gate's failures, the review findings, the approver's `mustFix`, or `feedback.md`.
+   Once it answers with its `STATUS` line, stop it with `TaskStop` if its task is still running, so nothing it started
+   outlives its round: a command it left behind can hold the main checkout's files, and the gate then refuses it.
 2. `STATUS: BLOCKED: <why>`: `job.cs move <n> escalated --note "<why>"` and stop.
 3. `STATUS: DONE`: `job.cs move <n> gate`.
 
