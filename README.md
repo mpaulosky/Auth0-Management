@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.161](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.161) | 2026-12-12 | chore(workshop): Apply the Workshop from mpaulosky/workshop v0.2.11 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-615-chore-workshop-apply-the-workshop-from-mpaulosky-workshop-v0-2-11.md) |
 | [v0.1.160](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.160) | 2026-12-12 | chore(workshop): Keep manual-run issues out of the queue with labels.exclusive | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-612-chore-workshop-keep-manual-run-issues-out-of-the-queue-with-labels-exclusive.md) |
 | [v0.1.159](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.159) | 2026-12-12 | chore(workshop): Apply the Workshop from mpaulosky/workshop v0.2.10 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-609-chore-workshop-apply-the-workshop-from-mpaulosky-workshop-v0-2-10.md) |
 | [v0.1.158](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.158) | 2026-12-12 | chore(workshop): Apply the Workshop from mpaulosky/workshop v0.2.9 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-605-chore-workshop-apply-the-workshop-from-mpaulosky-workshop-v0-2-9.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.154](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.154) | 2026-12-12 | chore(workshop): Apply the Workshop from mpaulosky/workshop v0.2.0 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-592-chore-workshop-apply-the-workshop-from-mpaulosky-workshop-v0-2-0.md) |
 | [v0.1.153](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.153) | 2026-12-12 | fix(workshop): Bring a job's branch up again when its merge is refused as out of date | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-585-fix-workshop-bring-a-job-s-branch-up-again-when-its-merge-is-refused-as-out-of-date.md) |
 | [v0.1.152](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.152) | 2026-12-12 | refactor(workshop): Keep the tests of a repository's own files in their own project | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-582-refactor-workshop-keep-the-tests-of-a-repository-s-own-files-in-their-own-project.md) |
-| [v0.1.151](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.151) | 2026-12-12 | refactor(workshop): Make the engine the same bytes in every repository | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-580-refactor-workshop-make-the-engine-the-same-bytes-in-every-repository.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
