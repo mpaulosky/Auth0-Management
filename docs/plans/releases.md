@@ -24,7 +24,7 @@ the Template is not applied, so the Workshop's checks and CI stay as they are.
 ## Changes from the Template
 
 The release workflows read their secrets from a `release` environment restricted to `main`, as
-[the Workshop plan](workshop.md) requires. For that, `release.yml` runs on `pull_request_target` rather than
+[the Workshop plan](../../factory/docs/workshop.md) requires. For that, `release.yml` runs on `pull_request_target` rather than
 `pull_request`, whose ref isn't `main`. It only ever checks out `main`, never a pull request's code.
 
 ## Tasks

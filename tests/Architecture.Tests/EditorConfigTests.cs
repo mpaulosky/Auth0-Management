@@ -25,7 +25,7 @@ public class EditorConfigTests
 		[
 			.. ProjectFolders(root)
 				.Where(folder => !templates.TryGetValue(folder.Path, out string? template)
-					|| template != ExpectedTemplate(folder.Project))
+					|| template != ExpectedTemplate(folder.Path, folder.Project))
 				.Select(folder => folder.Path),
 		];
 
@@ -33,13 +33,17 @@ public class EditorConfigTests
 		missing.Should().BeEmpty("each project folder needs a [<folder>/**.cs] section with its own file header");
 	}
 
-	private static string ExpectedTemplate(string project) =>
+	// The Workshop's engine is the same bytes in every repository that runs it, so its header names the Workshop, not
+	// this solution.
+	private static string ExpectedTemplate(string folder, string project) =>
 		"=============================================\\n"
 		+ "Copyright (c) 2026. All rights reserved.\\n"
 		+ "File Name :     {fileName}\\n"
 		+ "Company :       mpaulosky\\n"
 		+ "Author :        mpaulosky\\n"
-		+ "Solution Name : Auth0Management\\n"
+		+ (folder.StartsWith("factory/", StringComparison.Ordinal)
+			? "Solution Name : Workshop\\n"
+			: "Solution Name : Auth0Management\\n")
 		+ $"Project Name :  {project}\\n"
 		+ "=============================================";
 
