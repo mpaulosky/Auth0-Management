@@ -61,6 +61,30 @@ and watch it fail. These rules come from the `dotnet-tdd` and Squad `test-discip
   cut.Find("[data-role-id='rol_admin']").TextContent.Trim().Should().Be("Admin");
   ```
 
+- **A typed case picks the branch, not a string**: when a `[Theory]` case decides which assertions or setup run, take
+  `TheoryData<T>` of an enum or a small record. A mistyped string silently runs the wrong branch; a mistyped case
+  doesn't compile.
+
+  ```csharp
+  // Bad: "notfound" matches no branch, so that case asserts the success path and passes
+  [Theory, InlineData("success"), InlineData("notfound")]
+  public async Task HandleAsync_Outcome_ReturnsIt(string outcome)
+  {
+    if (outcome == "not-found") result.Error.Code.Should().Be("User.NotFound");
+    else result.IsSuccess.Should().BeTrue();
+  }
+  // Good: the case is a value the compiler checks
+  public enum Outcome { Success, NotFound }
+  public static TheoryData<Outcome> Outcomes => new() { Outcome.Success, Outcome.NotFound };
+
+  [Theory, MemberData(nameof(Outcomes))]
+  public async Task HandleAsync_Outcome_ReturnsIt(Outcome outcome)
+  {
+    if (outcome == Outcome.NotFound) result.Error.Code.Should().Be("User.NotFound");
+    else result.IsSuccess.Should().BeTrue();
+  }
+  ```
+
 - **Verify through the public interface**: ask the way a caller would, never through private state, reflection or a
   side channel.
 
