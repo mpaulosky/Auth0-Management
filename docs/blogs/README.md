@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-12 | [chore(workshop): Keep manual-run issues out of the queue with labels.exclusive](2026-12-12-pr-612-chore-workshop-keep-manual-run-issues-out-of-the-queue-with-labels-exclusive.md) | release,automation |
 | 2026-12-12 | [chore(workshop): Apply the Workshop from mpaulosky/workshop v0.2.10](2026-12-12-pr-609-chore-workshop-apply-the-workshop-from-mpaulosky-workshop-v0-2-10.md) | release,automation |
 | 2026-12-12 | [chore(workshop): Apply the Workshop from mpaulosky/workshop v0.2.9](2026-12-12-pr-605-chore-workshop-apply-the-workshop-from-mpaulosky-workshop-v0-2-9.md) | release,automation |
 | 2026-12-12 | [docs(testing): Use typed cases, not strings, when a Theory case picks the assertions](2026-12-12-pr-603-docs-testing-use-typed-cases-not-strings-when-a-theory-case-picks-the-assertions.md) | release,automation |
