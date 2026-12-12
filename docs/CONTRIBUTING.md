@@ -113,6 +113,9 @@ Screenshots help in both cases.
 
 1. Open a pull request from your branch to `main`, and link the issue it closes.
 1. A pull request without tests for its changes isn't merged.
+1. CI runs two workflows on it. **Checks** (`ci.yml`) runs `factory/checks.sh --merge`, the same lints, build and tests
+   as the pre-push hook plus the slow tier, and must pass before it merges. **CodeQL** (`codeql.yml`) scans the C# and
+   the workflows for security flaws and reports to the Security tab; it isn't required.
 1. The project maintainer reviews and merges each pull request.
 
 ### Write documentation
