@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.153">v0.1.153</a></td>
+                <td>2026-12-12</td>
+                <td>fix(workshop): Bring a job&#x27;s branch up again when its merge is refused as out of date</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-585-fix-workshop-bring-a-job-s-branch-up-again-when-its-merge-is-refused-as-out-of-date.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.152">v0.1.152</a></td>
                 <td>2026-12-12</td>
                 <td>refactor(workshop): Keep the tests of a repository&#x27;s own files in their own project</td>
@@ -282,12 +288,6 @@
                 <td>feat(workshop): Fail the Gate on added C# lines over 120 columns</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-558-feat-workshop-fail-the-gate-on-added-c-lines-over-120-columns.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.143">v0.1.143</a></td>
-                <td>2026-12-11</td>
-                <td>feat(workshop): Count how the jobs went with retro.cs, for /workshop retro</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-555-feat-workshop-count-how-the-jobs-went-with-retro-cs-for-workshop-retro.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-12">12 Dec 2026</time><span class="post-tag">v0.1.153</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-585-fix-workshop-bring-a-job-s-branch-up-again-when-its-merge-is-refused-as-out-of-date.md">fix(workshop): Bring a job&#x27;s branch up again when its merge is refused as out of date</a></h3>
+              <p class="post-excerpt">With two jobs at once, another merge can move main while a job waits on its checks. GitHub then refuses the merge as out of date, and step 7.4.3 used to stop the whole run on that. Articles&#x27; copy of…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/585">PR #585</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-12">12 Dec 2026</time><span class="post-tag">v0.1.152</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-558-feat-workshop-fail-the-gate-on-added-c-lines-over-120-columns.md">feat(workshop): Fail the Gate on added C# lines over 120 columns</a></h3>
               <p class="post-excerpt">The Gate fails a branch that adds a .cs or .razor line over 120 columns, counting a tab as 2 as .editorconfig shows it. The failure names each file, line and width (src/UI/A.cs:7 (121)…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/558">PR #558</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-11">11 Dec 2026</time><span class="post-tag">v0.1.143</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-11-pr-555-feat-workshop-count-how-the-jobs-went-with-retro-cs-for-workshop-retro.md">feat(workshop): Count how the jobs went with retro.cs, for /workshop retro</a></h3>
-              <p class="post-excerpt">JobFolder.ReadAnswers is new: it reads every Round&#x27;s reviews and approvals, and lists unreadable ones instead of skipping them.</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/555">PR #555</a></p>
             </article>
           </li>
         </ul>
