@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-12 | [fix(workshop): Clear git's hook variables before checks.sh runs anything](2026-12-12-pr-573-fix-workshop-clear-git-s-hook-variables-before-checks-sh-runs-anything.md) | release,automation |
 | 2026-12-12 | [fix(workshop): Let a leading **/ in a protected path match the root's file too](2026-12-12-pr-572-fix-workshop-let-a-leading-in-a-protected-path-match-the-root-s-file-too.md) | release,automation |
 | 2026-12-12 | [fix(workshop): Make the spec-writer read-only and pass on only trusted issue text](2026-12-12-pr-571-fix-workshop-make-the-spec-writer-read-only-and-pass-on-only-trusted-issue-text.md) | release,automation |
 | 2026-12-11 | [feat(workshop): Name the repository on its dashboard and give each repository its own port](2026-12-11-pr-568-feat-workshop-name-the-repository-on-its-dashboard-and-give-each-repository-its-own-port.md) | release,automation |
