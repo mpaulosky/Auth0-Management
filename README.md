@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.169](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.169) | 2026-12-13 | chore(docs): Quiet lint errors in the generated blog posts | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-13-pr-636-chore-docs-quiet-lint-errors-in-the-generated-blog-posts.md) |
 | [v0.1.168](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.168) | 2026-12-12 | chore(workshop): Reapply the Workshop v0.2.24 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-633-chore-workshop-reapply-the-workshop-v0-2-24.md) |
 | [v0.1.167](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.167) | 2026-12-12 | chore(workshop): Reapply the Workshop v0.2.20 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-631-chore-workshop-reapply-the-workshop-v0-2-20.md) |
 | [v0.1.166](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.166) | 2026-12-12 | chore(workshop): Reapply the Workshop v0.2.19 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-629-chore-workshop-reapply-the-workshop-v0-2-19.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.162](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.162) | 2026-12-12 | chore(workshop): Reapply the Workshop at v0.2.14 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-618-chore-workshop-reapply-the-workshop-at-v0-2-14.md) |
 | [v0.1.161](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.161) | 2026-12-12 | chore(workshop): Apply the Workshop from mpaulosky/workshop v0.2.11 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-615-chore-workshop-apply-the-workshop-from-mpaulosky-workshop-v0-2-11.md) |
 | [v0.1.160](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.160) | 2026-12-12 | chore(workshop): Keep manual-run issues out of the queue with labels.exclusive | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-612-chore-workshop-keep-manual-run-issues-out-of-the-queue-with-labels-exclusive.md) |
-| [v0.1.159](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.159) | 2026-12-12 | chore(workshop): Apply the Workshop from mpaulosky/workshop v0.2.10 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-609-chore-workshop-apply-the-workshop-from-mpaulosky-workshop-v0-2-10.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
