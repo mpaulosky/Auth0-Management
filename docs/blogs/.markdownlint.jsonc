@@ -1,0 +1,22 @@
+// markdownlint config for docs/blogs/ alone, for editors that lint every Markdown file they open.
+// The release workflow generates these posts from pull request bodies, so the rules they break are relaxed here
+// rather than the posts edited. The root .markdownlint-cli2.jsonc still ignores this folder for the Checks.
+// A nested config replaces the root's rules rather than merging with them, so the root's options are copied here.
+{
+	"default": true,
+	// The root's options, copied. Its MD013 option ({ "line_length": 200, "tables": false, "code_blocks": false })
+	// is turned off below instead, since the posts break it.
+	"MD010": { "code_blocks": false },
+	"MD025": { "front_matter_title": "" },
+	// Rules the generated posts break.
+	"MD013": false,
+	"MD018": false,
+	"MD022": false,
+	"MD029": false,
+	"MD032": false,
+	"MD033": false,
+	"MD034": false,
+	"MD038": false,
+	"MD041": false,
+	"MD060": false
+}
