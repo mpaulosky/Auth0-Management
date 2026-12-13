@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.179](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.179) | 2026-12-13 | chore(workshop): Reapply the Workshop v0.2.43 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-13-pr-667-chore-workshop-reapply-the-workshop-v0-2-43.md) |
 | [v0.1.178](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.178) | 2026-12-13 | chore(workshop): Route high-risk Jobs' builder to Fable | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-13-pr-664-chore-workshop-route-high-risk-jobs-builder-to-fable.md) |
 | [v0.1.177](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.177) | 2026-12-13 | chore(workshop): Reapply the Workshop v0.2.33 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-13-pr-661-chore-workshop-reapply-the-workshop-v0-2-33.md) |
 | [v0.1.176](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.176) | 2026-12-13 | chore(workshop): Reapply the Workshop v0.2.30 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-13-pr-658-chore-workshop-reapply-the-workshop-v0-2-30.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.172](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.172) | 2026-12-13 | chore(workshop): Reapply the Workshop v0.2.27 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-13-pr-645-chore-workshop-reapply-the-workshop-v0-2-27.md) |
 | [v0.1.171](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.171) | 2026-12-13 | chore(workshop): Reapply the Workshop v0.2.26 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-13-pr-642-chore-workshop-reapply-the-workshop-v0-2-26.md) |
 | [v0.1.170](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.170) | 2026-12-13 | chore(workshop): Reapply the Workshop v0.2.25 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-13-pr-639-chore-workshop-reapply-the-workshop-v0-2-25.md) |
-| [v0.1.169](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.169) | 2026-12-13 | chore(docs): Quiet lint errors in the generated blog posts | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-13-pr-636-chore-docs-quiet-lint-errors-in-the-generated-blog-posts.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
