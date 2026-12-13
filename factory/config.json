@@ -43,6 +43,11 @@
 				{ "kind": "test-fix", "risk": "low", "model": "sonnet" },
 				{ "kind": "refactor", "risk": "low", "model": "sonnet" }
 			]
+		},
+		"builder": {
+			"low": "opus",
+			"medium": "opus",
+			"high": "fable"
 		}
 	},
 	"browser": {
