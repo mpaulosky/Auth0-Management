@@ -112,7 +112,10 @@ public partial class BlogLintConfigTests
 }
 
 // A rule the blog folder's config keeps, and a post that breaks only that rule.
-[SuppressMessage("Maintainability", "CA1515", Justification = "xUnit passes it to a public test method, so it must be public.")]
+[SuppressMessage(
+	"Maintainability",
+	"CA1515",
+	Justification = "xUnit passes it to a public test method, so it must be public.")]
 public sealed record KeptRuleCase(string RuleId, string Document)
 {
 	public override string ToString() => RuleId;
