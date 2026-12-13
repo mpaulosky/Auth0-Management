@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.176](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.176) | 2026-12-13 | chore(workshop): Reapply the Workshop v0.2.30 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-13-pr-658-chore-workshop-reapply-the-workshop-v0-2-30.md) |
 | [v0.1.175](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.175) | 2026-12-13 | chore(workshop): Reapply the Workshop v0.2.29 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-13-pr-655-chore-workshop-reapply-the-workshop-v0-2-29.md) |
 | [v0.1.174](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.174) | 2026-12-13 | chore(workshop): Reapply the Workshop v0.2.28 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-13-pr-652-chore-workshop-reapply-the-workshop-v0-2-28.md) |
 | [v0.1.173](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.173) | 2026-12-13 | test(architecture): Share one repository-root lookup | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-13-pr-649-test-architecture-share-one-repository-root-lookup.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.169](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.169) | 2026-12-13 | chore(docs): Quiet lint errors in the generated blog posts | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-13-pr-636-chore-docs-quiet-lint-errors-in-the-generated-blog-posts.md) |
 | [v0.1.168](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.168) | 2026-12-12 | chore(workshop): Reapply the Workshop v0.2.24 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-633-chore-workshop-reapply-the-workshop-v0-2-24.md) |
 | [v0.1.167](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.167) | 2026-12-12 | chore(workshop): Reapply the Workshop v0.2.20 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-631-chore-workshop-reapply-the-workshop-v0-2-20.md) |
-| [v0.1.166](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.166) | 2026-12-12 | chore(workshop): Reapply the Workshop v0.2.19 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-12-pr-629-chore-workshop-reapply-the-workshop-v0-2-19.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
