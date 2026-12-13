@@ -1,7 +1,7 @@
 # The Workshop's scripts
 
 - `job.cs queue`, `next`, `merge`, `sync` and the moves that change an issue's label (to or from NeedsInfo and Escalated,
-  and to Rejected or Merged) call GitHub through `gh api`, which
+  and to Rejected, Merged or Delivered) call GitHub through `gh api`, which
   fills `{owner}/{repo}` from the repository it runs in. `clean.cs` asks for a branch's pull requests through
   `IPullRequests` too, and both `gh` adapters turn a failed call into `GitHub.Failed` or `GitHub.BadResponse` through
   `GhCalls`. Tests substitute `ICommandRunner`, `IIssueTracker` or `IPullRequests`; none calls gh.
@@ -104,8 +104,9 @@
   tests script git and gh. `apply.sh` runs it from its own clone at the end (`--setup-github` adds `--fix`).
 - `route.cs <issue>` reads intake's `kind`, `risk` and `surfaces` and writes `route.json`: the spec-writer's model
   (`specWriter`, from `routing.spec` in `factory/config.json`, the first override matching the kind and risk or else the
-  default) and the reviewers with theirs. `Router` makes both choices; `RouteCli` refuses an intake without all three
-  with `Route.BadIntake`.
+  default), the builder's (`builder`, from `routing.builder` by risk, left out with no `routing.builder`) and the
+  reviewers with theirs. `Router` makes every choice; `RouteCli` refuses an intake without all three with
+  `Route.BadIntake`.
 - The engine (`factory/src`, `factory/tests/Workshop.Tests.Unit`, `factory/bin`) is meant to be the same bytes in every
   repository that runs the Workshop: what differs between them goes in `factory/config.json`, and its files carry the
   header with `Solution Name : Workshop`. Don't name this app's paths or pages in it. A test that reads this

@@ -14,9 +14,9 @@ script, prompt and config file here is written from scratch, and none of its fil
 
 1. **Queue.** Open GitHub issues labelled `workshop`. Only people with triage or write access can add a label, so the
    label is the trust boundary. Starting a job swaps it for `workshop:in-progress`, which `workshop:needs-info` or
-   `workshop:needs-human` replaces while the job waits on someone; a merged or rejected job drops it. Job state lives in
-   `factory/jobs/`, not in the labels, so if that folder is lost, add `workshop` again to requeue an issue. An issue
-   gets one job, ever: one whose job was rejected isn't picked up again, so it's filed anew. An issue
+   `workshop:needs-human` replaces while the job waits on someone; a merged, rejected or delivered job drops it. Job
+   state lives in `factory/jobs/`, not in the labels, so if that folder is lost, add `workshop` again to requeue an
+   issue. An issue gets one job, ever: one whose job was rejected isn't picked up again, so it's filed anew. An issue
    that an open issue blocks, by GitHub's "blocked by" relationship, stays queued until the blocker closes; text such as
    "Blocked by #12" doesn't count.
 2. **Intake** (Opus). Decides ACCEPT, NEEDS-INFO or REJECT, rescopes an issue too big for one small PR, and rates risk
@@ -67,18 +67,22 @@ The scripts are C# file-based apps (`dotnet run factory/bin/job.cs -- <args>`), 
 
 | Risk or surface | Code review | Security | UX | UI |
 | --- | --- | --- | --- | --- |
-| low | Haiku | | | |
-| medium, high | Sonnet | | | |
+| low, medium, high | Sonnet | | | |
 | `security` | | Opus | | |
 | `ui` | | | Sonnet | Haiku |
 
-Intake, builder and approver run on Opus. The spec-writer runs on Sonnet for a low-risk test-fix or refactor job, whose
-spec names tests that already exist or code whose behavior doesn't change, and on Opus for every other job.
+Code review left Haiku for low risk after one repository's 98 Jobs: Haiku found nothing in 41% of its reviews, against
+11% for Sonnet, and gave the only answer without the required `json` block, so that Job escalated with no review.
+
+Intake and approver run on Opus. The builder runs on Fable for a high-risk job, where most rework Rounds and review
+send-backs happen, and on Opus for every other job. The spec-writer runs on Sonnet for a low-risk test-fix or refactor
+job, whose spec names tests that already exist or code whose behavior doesn't change, and on Opus for every other job.
 
 The table lives in `factory/config.json` under `routing`, as model aliases (`haiku`, `sonnet`, `opus`, `fable`); the
-spec-writer's models are under `routing.spec`, a `default` and `overrides` by kind and risk, the first match winning.
-`route.cs <issue>` reads intake's `kind`, `risk` and `surfaces` from `factory/jobs/<issue>/intake.json` and writes the
-spec-writer's model (`specWriter`) and the reviewers to `route.json` beside it.
+spec-writer's models are under `routing.spec`, a `default` and `overrides` by kind and risk, the first match winning,
+and the builder's under `routing.builder`, by risk. Without `routing.builder` the builder runs on the model its agent
+file names. `route.cs <issue>` reads intake's `kind`, `risk` and `surfaces` from `factory/jobs/<issue>/intake.json` and
+writes the spec-writer's model (`specWriter`), the builder's (`builder`) and the reviewers to `route.json` beside it.
 
 Prices for the per-job cost figure (USD per million tokens, checked 2026-12-06 and again 2026-12-07 against
 [Anthropic's pricing page](https://platform.claude.com/docs/en/about-claude/pricing)). They live under `prices` in
@@ -257,6 +261,14 @@ delivers every one: closed as completed by a pull request whose merge commit the
    for any job.
 4. **Merge.** The approver's verdict is advisory: on approve or escalate, the job escalates with its answer and the
    protected files changed, and merges only on a person's go-ahead.
+
+A manual job's change can belong upstream: the engine (`factory/src`, `factory/bin`,
+`factory/tests/Workshop.Tests.Unit`, `factory/checks.sh`) changes only in the Workshop's own repository, so the fix is
+made there and arrives in a reapply, and the job has nothing of its own to merge. Once the reapply's pull request has
+merged, `job.cs move <n> delivered --note "<what delivered it>"` ends the job at `Delivered`: from Build or Escalated,
+on the manual track only, and with a note. A Workshop job can't end that way, so it never skips its Gate or Review.
+The move clears the issue's label and frees the job's `concurrency` slot; `clean.cs` keeps its branch and worktree,
+which no pull request merged, for the person to remove. `/workshop retro` counts it as ended under Manual jobs.
 
 `/workshop run` skips a manual job parked at Build, as it skips an escalated one; it still counts against
 `concurrency`, since its branch is open.
