@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-13 | [chore(workshop): Reapply the Workshop v0.2.26](2026-12-13-pr-642-chore-workshop-reapply-the-workshop-v0-2-26.md) | release,automation |
 | 2026-12-13 | [chore(workshop): Reapply the Workshop v0.2.25](2026-12-13-pr-639-chore-workshop-reapply-the-workshop-v0-2-25.md) | release,automation |
 | 2026-12-13 | [chore(docs): Quiet lint errors in the generated blog posts](2026-12-13-pr-636-chore-docs-quiet-lint-errors-in-the-generated-blog-posts.md) | release,automation |
 | 2026-12-12 | [chore(workshop): Reapply the Workshop v0.2.24](2026-12-12-pr-633-chore-workshop-reapply-the-workshop-v0-2-24.md) | release,automation |
