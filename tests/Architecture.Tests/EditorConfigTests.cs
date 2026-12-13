@@ -17,7 +17,7 @@ public class EditorConfigTests
 	public void FileHeaderTemplate_EachProjectFolder_HasASectionNamingItsProject()
 	{
 		// Arrange
-		string root = FindRepositoryRoot();
+		string root = RepositoryRoot.Find();
 		Dictionary<string, string> templates = FileHeaderTemplates(Path.Combine(root, ".editorconfig"));
 
 		// Act
@@ -77,17 +77,5 @@ public class EditorConfigTests
 		}
 
 		return templates;
-	}
-
-	private static string FindRepositoryRoot()
-	{
-		DirectoryInfo? directory = new(AppContext.BaseDirectory);
-		while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Auth0Management.slnx")))
-		{
-			directory = directory.Parent;
-		}
-
-		return directory?.FullName
-			?? throw new InvalidOperationException("Auth0Management.slnx wasn't found above the test's folder.");
 	}
 }

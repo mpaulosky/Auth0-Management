@@ -28,7 +28,7 @@ public partial class BlogLintConfigTests
 	public async Task MarkdownLint_GeneratedBlogPosts_ReportsNoIssues()
 	{
 		// Arrange
-		string root = FindRepositoryRoot();
+		string root = RepositoryRoot.Find();
 		string blogs = Path.Combine(root, "docs", "blogs");
 		int posts = Directory.GetFiles(blogs, "*.md").Length;
 
@@ -49,7 +49,7 @@ public partial class BlogLintConfigTests
 	{
 		// Arrange
 		ArgumentNullException.ThrowIfNull(rule);
-		string root = FindRepositoryRoot();
+		string root = RepositoryRoot.Find();
 		string folder = Directory.CreateTempSubdirectory("blog-lint-").FullName;
 		try
 		{
@@ -97,18 +97,6 @@ public partial class BlogLintConfigTests
 	// markdownlint-cli2 prints "Linting: 1 file" or "Linting: 170 files".
 	[GeneratedRegex(@"Linting: (?<count>\d+) files?\b")]
 	private static partial Regex LintingLine();
-
-	private static string FindRepositoryRoot()
-	{
-		DirectoryInfo? directory = new(AppContext.BaseDirectory);
-		while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Auth0Management.slnx")))
-		{
-			directory = directory.Parent;
-		}
-
-		return directory?.FullName
-			?? throw new InvalidOperationException("Auth0Management.slnx wasn't found above the test's folder.");
-	}
 }
 
 // A rule the blog folder's config keeps, and a post that breaks only that rule.
