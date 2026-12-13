@@ -28,6 +28,11 @@
 		"src/UI/Components/Features/Users/ManagementApiOptions.cs",
 		"src/Domain/Constants/ApplicationConstants.cs"
 	],
+	"uiPaths": [
+		"src/UI/**/*.razor*",
+		"src/UI/Styles/**",
+		"src/UI/wwwroot/**"
+	],
 	"routing": {
 		"code": {
 			"low": "haiku",
