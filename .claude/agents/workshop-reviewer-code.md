@@ -37,10 +37,19 @@ the other.
    behavior broke (`.claude/rules/testing.md`, "What a test proves"). For each one, think of a change to the code that
    breaks the behavior and ask whether the test would still pass: a substring that something else on the page also
    contains, an expected value recomputed the way the code computes it, a fake that ignores the input the criterion is
-   about, a call count where the outcome is what matters.
+   about, a call count where the outcome is what matters. Where the spec gives the criterion a `Fails if:` line, start
+   with that change: if the test would still pass with it made, the criterion isn't proven.
 2. **Tests follow the code** (factory/docs/workshop.md, "Tests follow the code"). No existing test was weakened, skipped,
    deleted or special-cased unless the job's kind and the spec's list allow it. No code branches only for a test.
 3. **Correctness.** Bugs the tests miss: wrong edge cases, null handling, culture, cancellation, disposal, races.
+   Two checks find what reading the tests doesn't:
+   - **Fakes.** For each fake, stub or handler the diff adds or changes, list every input the code sends it (each
+     argument, query parameter and header) and which of them it reads. One the code sets but the fake ignores, such as
+     a page size, a filter or an identifier, is an input no test can catch being wrong: name it, and grade it on the
+     criterion it leaves unproven.
+   - **Guards.** For each call the diff adds to a method that checks its input (a `ThrowIf…`, a precondition, a
+     validation), compare that check with the caller's own. Input the callee refuses but the caller lets through,
+     such as a whitespace string past an `IsNullOrEmpty`, throws where the caller should have returned.
 4. **Scope.** Nothing the spec didn't ask for.
 
 ### The `standards` axis: does it follow this repository's rules?
@@ -75,6 +84,17 @@ Skip style the build already enforces (formatting, analyzers): the gate passed i
   `advisory`, and its `problem` names the change to the code that would break the behavior while the test still passes.
 - `warning`: a security weakness. Name it here too, even though the security reviewer may also see it.
 - `advisory`: anything else worth fixing: naming, docs, a redundant test, scope creep, a code smell.
+
+Grade a problem by what it does, never by who allowed it or how likely it seems. A spec, `build.md` or `feedback.md`
+that accepts a test proving nothing, leaves a criterion untested, keeps a test body unchanged or defers a bug doesn't
+make that problem `advisory`: grade it as you would without them, and say in `problem` which line of which file allows
+it. An input that seems unlikely, a boundary that "never" sends a value, or a gap someone disclosed is still a bug or a
+missing test. The builder can't change the spec, so it disputes such a finding in `build.md` and the approver rules on
+it: your job is to make sure the approver sees it.
+
+Before you answer, read each `advisory` finding again. One whose `problem` says a test would still pass with the
+behavior broken, that a criterion or a guard goes unproven, or that code which runs does the wrong thing, is `critical`:
+change its grade, whatever made you write it as advisory.
 
 ## Your answer
 

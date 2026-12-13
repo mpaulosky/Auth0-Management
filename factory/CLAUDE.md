@@ -69,8 +69,9 @@
   `isSidechain`, so no agent run is counted twice.
 - `retro.cs [--since <issue> | --since <yyyy-mm-dd>]` counts what happened to the jobs (every one, or those from an
   issue on, or started on a day or later) from their folders and prints Markdown for `/workshop retro`: how they ended,
-  Rounds and send-backs, escalations, cost by role and Kind, every Round's findings (`JobFolder.ReadAnswers` reads
-  `rounds/` too) and follow-ups. It only reads; an answer it can't read is listed under "Not counted".
+  Rounds and send-backs, escalations and the `risks` each escalating approval listed, cost by role and Kind, every
+  Round's findings (`JobFolder.ReadAnswers` reads `rounds/` too) and follow-ups. It only reads; an answer it can't
+  read is listed under "Not counted".
 - `summary.cs <results folder>` writes `summary.md` there from `checks.sh`'s `steps.tsv` (outcome, milliseconds and
   name per step), the test projects' `*.trx` reports and `coverage/SummaryGithub.md`. It lists at most 30 failed tests,
   with 5 stack-trace lines each, and lists apart the flaky ones `flaky.tsv` names, counting them as passed.
@@ -92,7 +93,8 @@
   the repository in `X-Workshop-Repository`. With `--open`, a port this repository's dashboard already serves isn't an
   error, and its page is opened only if no tab has loaded it in the last 90 seconds; a port another repository's board
   or any other program holds fails, naming the holder, so give each repository that runs the Workshop its own port.
-  Run `cost.cs` first for a job's cost to show. `DashboardJobs` reads what the board shows through `JobFolder`, and
+  Run `cost.cs` first for a job's cost to show. An escalated job's card counts the `risks` in its `approval.json`, and
+  its panel lists them. `DashboardJobs` reads what the board shows through `JobFolder`, and
   `DashboardTabs` holds the 90-second and whose-board rules, so only `DashboardCli`'s tests need a port.
 - `doctor.cs [--fix] [--repo <path>]` checks what a repository needs beyond its files: config and `humanPaths`, a
   `Checks` job, the repository tests' lock file, the seeded Markdown files still holding their `<!-- Seeded by` comment,
@@ -105,8 +107,9 @@
 - `route.cs <issue>` reads intake's `kind`, `risk` and `surfaces` and writes `route.json`: the spec-writer's model
   (`specWriter`, from `routing.spec` in `factory/config.json`, the first override matching the kind and risk or else the
   default), the builder's (`builder`, from `routing.builder` by risk, left out with no `routing.builder`) and the
-  reviewers with theirs. `Router` makes every choice; `RouteCli` refuses an intake without all three with
-  `Route.BadIntake`.
+  reviewers with theirs. Once `gate.json` exists, a protected path the branch changed or a `humanPaths` file it touched
+  adds the security reviewer, so `/workshop` runs it again at Review. `Router` makes every choice; `RouteCli`
+  refuses an intake without all three with `Route.BadIntake`.
 - The engine (`factory/src`, `factory/tests/Workshop.Tests.Unit`, `factory/bin`) is meant to be the same bytes in every
   repository that runs the Workshop: what differs between them goes in `factory/config.json`, and its files carry the
   header with `Solution Name : Workshop`. Don't name this app's paths or pages in it. A test that reads this

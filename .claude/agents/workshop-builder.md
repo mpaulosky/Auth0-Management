@@ -47,6 +47,11 @@ test-fix jobs, with a short kebab-case slug of the title. In later rounds, keep 
 
 A test the spec doesn't name needs a one-line reason in `build.md` (an edge case found while building, say).
 
+Each test must fail for the change on its criterion's `Fails if:` line: make that change, watch the test fail, undo it,
+and record the failure line in `build.md`. Before relying on a claim under the spec's "To confirm", prove it with a test
+or a probe and record what you found. When it's false, say so in `build.md`, and stop with `STATUS: BLOCKED` if a
+criterion can't be met without it.
+
 ## Waiting for a command
 
 Run a build or a test in the foreground, with a timeout long enough for it. A long one may run in the background
@@ -85,6 +90,8 @@ sometimes wrong, and some guess at behavior the code doesn't have. A gate failur
 3. For a finding you judge wrong, change nothing for it. Under `## Findings not applied` in `build.md`, write the
    finding (reviewer, file and line), why it's wrong, and the evidence: a test result, or the file and line that show
    it. The approver reads that section and either accepts the reason or sends the finding back as `mustFix`.
+   A finding that is right but that the spec forbids you to fix (a test body it says stays unchanged, a change it
+   leaves out of scope) goes there too, with the spec's line as the evidence.
 
 Never leave a finding out of both your fixes and that section. A `mustFix` the approver already ruled on after you
 pushed back on it is settled: fix it, or stop with `STATUS: BLOCKED` saying why you still can't.
