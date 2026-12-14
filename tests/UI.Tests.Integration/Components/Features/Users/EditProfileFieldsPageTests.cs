@@ -57,9 +57,11 @@ public class EditProfileFieldsPageTests : IClassFixture<UiWebApplicationFactory>
 		InMemoryTenant tenant = SeededTenant();
 		WebApplicationFactory<Program> factory = _factory.WithWebHostBuilder(builder =>
 			builder.ConfigureTestServices(services => services.AddSingleton<IManagementApi>(tenant)));
+		// A Visitor's redirect to the sign-in is read as it is. A User's refusal is followed, as a browser does, to the
+		// Access denied page, which is the one that answers 403.
 		using HttpClient client = factory.CreateClient(new WebApplicationFactoryClientOptions
 		{
-			AllowAutoRedirect = false,
+			AllowAutoRedirect = refused == Refused.UserWithoutTheAdminRole,
 		});
 		if (refused == Refused.UserWithoutTheAdminRole)
 		{
