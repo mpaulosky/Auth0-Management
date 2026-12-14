@@ -35,9 +35,16 @@ internal sealed class CapturingLogger<T> : ILogger<T>
 	public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
 		Func<TState, Exception?, string> formatter)
 	{
-		Dictionary<string, object?> pairs = state is IEnumerable<KeyValuePair<string, object?>> values
-			? values.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal)
-			: [];
+		// A state may repeat a key; the last value wins, so the test fails on its own assertion, not in the logger.
+		Dictionary<string, object?> pairs = new(StringComparer.Ordinal);
+		if (state is IEnumerable<KeyValuePair<string, object?>> values)
+		{
+			foreach (KeyValuePair<string, object?> pair in values)
+			{
+				pairs[pair.Key] = pair.Value;
+			}
+		}
+
 		string? template = pairs.TryGetValue(OriginalFormatKey, out object? format) ? format as string : null;
 
 		Entries.Enqueue(new LogEntry(logLevel, $"{formatter(state, exception)} {exception}", pairs, exception,
@@ -51,7 +58,10 @@ internal sealed class CapturingLogger<T> : ILogger<T>
 ///   The formatted message followed by the exception's text, so a check that no secret was logged also sees what the
 ///   exception would have written.
 /// </param>
-/// <param name="State">The state's key/value pairs, with ordinal keys; empty when the state has none.</param>
+/// <param name="State">
+///   The state's key/value pairs, with ordinal keys; empty when the state has none. A key the state repeats holds its
+///   last value.
+/// </param>
 /// <param name="Exception">The exception logged with the entry, if any.</param>
 /// <param name="Template">
 ///   The state's <c>{OriginalFormat}</c> value, so a test can check the entry was logged through a template; null when
