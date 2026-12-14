@@ -192,6 +192,23 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 	}
 
 	/// <inheritdoc />
+	public Task<Result<RoleSummary>> CreateRoleAsync(string name, string? description,
+		CancellationToken cancellationToken)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(name);
+
+		return CallAsync(nameof(CreateRoleAsync), notFoundCode: null, async client =>
+		{
+			CreateRoleResponseContent created = await client.Roles.CreateAsync(
+				new CreateRoleRequestContent { Name = name, Description = description },
+				cancellationToken: cancellationToken).ConfigureAwait(false);
+
+			// What Auth0 created, not what was asked for: the identifier is only Auth0's to give.
+			return new RoleSummary(created.Id ?? string.Empty, created.Name ?? string.Empty);
+		}, cancellationToken, conflictCode: ManagementApiErrors.RoleAlreadyExists);
+	}
+
+	/// <inheritdoc />
 	public void Dispose()
 	{
 		_tokenProvider.Dispose();
@@ -225,9 +242,10 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 
 	// Runs one call and turns the failures the Management API is expected to have into a failed Result. Anything else is
 	// a bug, and so is left to reach the global error handler. notFoundCode picks a 404's code from Auth0's errorCode;
-	// without it, a 404 counts as the Management API being unavailable.
+	// without it, a 404 counts as the Management API being unavailable. conflictCode is a 409's code, for the one call
+	// Auth0 answers that way, creating a Role whose name is taken; without it, a 409 counts as unavailable too.
 	private async Task<Result<T>> CallAsync<T>(string operation, Func<string?, string>? notFoundCode,
-		Func<ManagementClient, Task<T>> call, CancellationToken cancellationToken)
+		Func<ManagementClient, Task<T>> call, CancellationToken cancellationToken, string? conflictCode = null)
 	{
 		// A client per call, on a fresh HttpClient from the factory, so the handlers rotate as the factory intends; the
 		// token provider, which is what's worth keeping, is shared. The SDK's own retries are off: a retry on 429 or a
@@ -254,6 +272,7 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 			{
 				// Each call that passes a not-found code passes one of ManagementApiErrors' codes; another is a bug here.
 				404 when notFoundCode is not null => Fail<T>(notFoundCode(exception.ErrorCode)),
+				409 when conflictCode is not null => Fail<T>(conflictCode),
 				429 => Fail<T>(ManagementApiErrors.RateLimited),
 				403 => Fail<T>(ManagementApiErrors.Forbidden),
 				_ => Unavailable<T>(),

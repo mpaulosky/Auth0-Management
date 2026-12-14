@@ -525,6 +525,65 @@ public class Auth0ManagementApiTests
 		result.Error!.Message.Should().NotContain(Auth0ErrorText);
 	}
 
+	[Theory]
+	[InlineData("Front-line staff")]
+	[InlineData(null)]
+	public async Task CreateRoleAsync_ManagementApiAccepts_PostsNameAndDescriptionAndReturnsTheRole(
+		string? description)
+	{
+		// Arrange
+		using FakeManagementApiHandler handler = new();
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+
+		// Act
+		Result<RoleSummary> result =
+			await api.CreateRoleAsync("Support", description, TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().BeTrue();
+		result.Value.Should().Be(new RoleSummary("rol_new", "Support"));
+		handler.ApiRequests.Should().ContainSingle(request =>
+			request.Method == HttpMethod.Post && request.RequestUri!.AbsolutePath == "/api/v2/roles");
+		string body = handler.RoleCreations.Should().ContainSingle().Subject;
+		using JsonDocument document = JsonDocument.Parse(body);
+		document.RootElement.GetProperty("name").GetString().Should().Be("Support");
+		string? sentDescription =
+			document.RootElement.TryGetProperty("description", out JsonElement element) &&
+			element.ValueKind == JsonValueKind.String
+				? element.GetString()
+				: null;
+		sentDescription.Should().Be(description);
+	}
+
+	[Theory]
+	[InlineData("409", "Role.AlreadyExists", "A Role with that name already exists.")]
+	[InlineData("429", "ManagementApi.RateLimited",
+		"Auth0 is receiving too many requests. Wait a moment and try again.")]
+	[InlineData("403", "ManagementApi.Forbidden",
+		"The app isn't allowed to do that in Auth0. Check the Machine to Machine application's scopes.")]
+	[InlineData("500", "ManagementApi.Unavailable", "Auth0 couldn't be reached. Try again later.")]
+	public async Task CreateRoleAsync_ManagementApiFails_ReturnsStableCodeAndFixedMessage(string failure,
+		string expectedCode, string expectedMessage)
+	{
+		// Arrange
+		using FakeManagementApiHandler handler = new();
+		Fail(handler, failure);
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+
+		// Act
+		Result<RoleSummary> result =
+			await api.CreateRoleAsync("Support", "Front-line staff", TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Failure.Should().BeTrue();
+		result.Error.Should().Be(new ResultError(expectedCode, expectedMessage));
+		result.Error!.Message.Should().NotContain(Auth0ErrorText);
+	}
+
 	[Fact]
 	public async Task ListUsersAsync_CallerCancels_ThrowsOperationCanceledException()
 	{

@@ -17,8 +17,8 @@ namespace UI.Tests.Unit.Components.Features.Users;
 
 /// <summary>
 ///   Stands in for Auth0: the token endpoint (<c>/oauth/token</c>) and the Management API's Users, Roles, Role members
-///   and User's Roles lists, served a page at a time, and the assigning and removing of a User's Roles, or a failure
-///   when one is set.
+///   and User's Roles lists, served a page at a time, the assigning and removing of a User's Roles, and the creating
+///   of a Role, or a failure when one is set.
 /// </summary>
 internal sealed class FakeManagementApiHandler : HttpMessageHandler
 {
@@ -31,9 +31,13 @@ internal sealed class FakeManagementApiHandler : HttpMessageHandler
 	/// </summary>
 	public const string UserNotFoundErrorCode = "inexistent_user";
 
+	/// <summary>The identifier the fake Management API gives every Role it creates.</summary>
+	public const string CreatedRoleId = "rol_new";
+
 	private readonly ConcurrentQueue<string> _tokenRequestBodies = new();
 	private readonly ConcurrentQueue<HttpRequestMessage> _apiRequests = new();
 	private readonly ConcurrentQueue<FakeRoleChange> _roleChanges = new();
+	private readonly ConcurrentQueue<string> _roleCreations = new();
 
 	/// <summary>
 	///   Auth0 serves only the first 1,000 Users of the list: a page that starts at record 1,000 or later answers 400
@@ -82,6 +86,9 @@ internal sealed class FakeManagementApiHandler : HttpMessageHandler
 
 	/// <summary>Each request that assigned or removed a User's Roles, with its JSON body.</summary>
 	public IReadOnlyCollection<FakeRoleChange> RoleChanges => _roleChanges;
+
+	/// <summary>The JSON body of each request that created a Role.</summary>
+	public IReadOnlyCollection<string> RoleCreations => _roleCreations;
 
 	/// <summary>The audience each token request asked for.</summary>
 	public IEnumerable<string?> RequestedAudiences =>
@@ -135,6 +142,23 @@ internal sealed class FakeManagementApiHandler : HttpMessageHandler
 
 			// Auth0 answers both with no content.
 			return new HttpResponseMessage(HttpStatusCode.NoContent);
+		}
+
+		if (request.Method == HttpMethod.Post && path == "/api/v2/roles")
+		{
+			// Read now: the content is disposed once the response is back.
+			string body = request.Content is null
+				? string.Empty
+				: await request.Content.ReadAsStringAsync(cancellationToken);
+			_roleCreations.Enqueue(body);
+
+			// Auth0 answers with the Role it created: its own id, and the name it was sent.
+			using JsonDocument sent = JsonDocument.Parse(body);
+			return Json(HttpStatusCode.OK, JsonSerializer.Serialize(new Dictionary<string, string?>
+			{
+				["id"] = CreatedRoleId,
+				["name"] = sent.RootElement.GetProperty("name").GetString(),
+			}));
 		}
 
 		System.Collections.Specialized.NameValueCollection query = HttpUtility.ParseQueryString(request.RequestUri?.Query ?? string.Empty);

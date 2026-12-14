@@ -16,7 +16,8 @@ namespace UI.Components.Features.Users;
 
 /// <summary>
 ///   The Users page's live list: every User of the Tenant with their Roles, loaded in the circuit, with a button per
-///   Role to assign it to or remove it from each User, and hidden again if the circuit's User stops being an Admin.
+///   Role to assign it to or remove it from each User and a form that creates a Role, and hidden again if the
+///   circuit's User stops being an Admin.
 ///   <see cref="UsersListModel" /> holds the state and its order; this renders it and hands it the page's token.
 /// </summary>
 public sealed partial class UsersList
@@ -26,6 +27,22 @@ public sealed partial class UsersList
 	private const string None = "None";
 
 	private const string CaptionId = "users-table-caption";
+
+	private const string InputClass =
+		"rounded-lg border border-accent-300 bg-white px-3 py-1.5 text-sm text-slate-900 focus-visible:outline-2 " +
+		"focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:border-accent-700 dark:bg-accent-950 " +
+		"dark:text-slate-100 dark:focus-visible:outline-accent-300";
+
+	private const string CreateButtonClass =
+		"rounded-lg bg-accent-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-accent-700 " +
+		"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 " +
+		"dark:bg-accent-700 dark:hover:bg-accent-600 dark:focus-visible:outline-accent-300 " +
+		"aria-disabled:cursor-not-allowed aria-disabled:opacity-50 motion-safe:transition";
+
+	// The amber warning keeps its hue, as the list's other alerts do.
+	private const string CreateAlertClass =
+		"basis-full rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 " +
+		"dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200";
 
 	// Cancelled when the page is left or Admin access ends, so the model stops waiting on what it started.
 	private readonly CancellationTokenSource _loading = new();
@@ -77,6 +94,12 @@ public sealed partial class UsersList
 
 	private Task ChangeRoleAsync(UserWithRoles user, RoleSummary role) =>
 		Model.ChangeRoleAsync(user, role, _loading.Token);
+
+	private Task CreateRoleAsync() => Model.CreateRoleAsync(_loading.Token);
+
+	// As for the Role buttons: aria-disabled, so the button keeps focus while the creation or a Role change runs. The
+	// model ignores a submit meanwhile.
+	private string? CreateAriaDisabled => Model.Creating || Model.Changing ? "true" : null;
 
 	// aria-disabled rather than disabled, so the clicked button keeps focus while the change runs. "true" or no
 	// attribute at all, never a bare boolean.

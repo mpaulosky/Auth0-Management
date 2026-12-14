@@ -70,4 +70,15 @@ public interface IManagementApi
 	/// <returns>Success, or a failure, <see cref="ManagementApiErrors.RoleNotFound" /> when the Role doesn't exist and
 	///   <see cref="ManagementApiErrors.UserNotFound" /> when the User doesn't.</returns>
 	Task<Result> RemoveRoleAsync(string userId, string roleId, CancellationToken cancellationToken);
+
+	/// <summary>
+	///   Creates a Role in the Tenant, held by no User yet.
+	/// </summary>
+	/// <param name="name">The Role's name, which isn't blank.</param>
+	/// <param name="description">What the Role is for, or <see langword="null" /> for none.</param>
+	/// <param name="cancellationToken">Cancels the call.</param>
+	/// <returns>The Role as the Tenant created it, with its identifier, or a failure,
+	///   <see cref="ManagementApiErrors.RoleAlreadyExists" /> when the Tenant already holds a Role with that
+	///   name.</returns>
+	Task<Result<RoleSummary>> CreateRoleAsync(string name, string? description, CancellationToken cancellationToken);
 }

@@ -33,6 +33,9 @@ public static class ManagementApiErrors
 	/// <summary>The Management API, or the token it needs, couldn't be reached or failed.</summary>
 	public const string Unavailable = "ManagementApi.Unavailable";
 
+	/// <summary>The Tenant already holds a Role with the name a new Role was to get.</summary>
+	public const string RoleAlreadyExists = "Role.AlreadyExists";
+
 	/// <summary>The message for <see cref="RoleNotFound" />.</summary>
 	public const string RoleNotFoundMessage = "The Role wasn't found. It may have been deleted in Auth0.";
 
@@ -48,6 +51,9 @@ public static class ManagementApiErrors
 
 	/// <summary>The message for <see cref="Unavailable" />.</summary>
 	public const string UnavailableMessage = "Auth0 couldn't be reached. Try again later.";
+
+	/// <summary>The message for <see cref="RoleAlreadyExists" />.</summary>
+	public const string RoleAlreadyExistsMessage = "A Role with that name already exists.";
 
 	/// <summary>
 	///   Builds the error a Management API call fails with: <paramref name="code" /> with its fixed message.
@@ -66,6 +72,7 @@ public static class ManagementApiErrors
 			RateLimited => new ResultError(code, RateLimitedMessage),
 			Forbidden => new ResultError(code, ForbiddenMessage),
 			Unavailable => new ResultError(code, UnavailableMessage),
+			RoleAlreadyExists => new ResultError(code, RoleAlreadyExistsMessage),
 			_ => throw new ArgumentOutOfRangeException(nameof(code), code, "A code without a ManagementApiErrors message."),
 		};
 	}

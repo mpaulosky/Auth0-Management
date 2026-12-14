@@ -7,6 +7,8 @@
 // Project Name :  UI.InMemory
 // =============================================
 
+using System.Globalization;
+
 using Domain.Abstractions;
 
 using UI.Components.Features.Users;
@@ -32,6 +34,7 @@ public sealed class InMemoryTenant : IManagementApi
 	private readonly List<Membership> _memberships = [];
 	private readonly List<RecordedCall> _calls = [];
 	private readonly Dictionary<ManagementApiCall, (ResultError Error, bool Once)> _failures = [];
+	private int _createdRoles;
 
 	/// <summary>
 	///   Gets the Users, in the order they were added.
@@ -277,6 +280,42 @@ public sealed class InMemoryTenant : IManagementApi
 	public Task<Result> RemoveRoleAsync(string userId, string roleId, CancellationToken cancellationToken)
 	{
 		return Task.FromResult(Change(new RecordedCall(ManagementApiCall.RemoveRole, userId, roleId), Leave));
+	}
+
+	/// <inheritdoc />
+	/// <remarks>
+	///   A name a Role already has, ignoring case, is refused as the app refuses it, whether or not Auth0 would. The
+	///   description isn't kept: nothing reads it back.
+	/// </remarks>
+	public Task<Result<RoleSummary>> CreateRoleAsync(string name, string? description,
+		CancellationToken cancellationToken)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(name);
+
+		lock (_lock)
+		{
+			ResultError? failure = Receive(new RecordedCall(ManagementApiCall.CreateRole, RoleName: name)) ??
+				(_roles.Exists(role => string.Equals(role.Name, name, StringComparison.OrdinalIgnoreCase))
+					? ManagementApiErrors.For(ManagementApiErrors.RoleAlreadyExists)
+					: null);
+			if (failure is not null)
+			{
+				return Task.FromResult(Result.Fail<RoleSummary>(failure.Code, failure.Message));
+			}
+
+			// A new identifier each time, past any a seeded Role already has.
+			string id;
+			do
+			{
+				id = string.Create(CultureInfo.InvariantCulture, $"rol_created_{++_createdRoles}");
+			}
+			while (FindRole(id) is not null);
+
+			RoleSummary role = new(id, name);
+			_roles.Add(role);
+
+			return Task.FromResult(Result.Ok(role));
+		}
 	}
 
 	private InMemoryTenant SetFailure(ManagementApiCall call, string code, bool once)
