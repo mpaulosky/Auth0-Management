@@ -39,6 +39,7 @@ public sealed class BrowserServerTests : IDisposable
 		Succeed,
 		Fail,
 		Hang,
+		ExitLeavingChild,
 	}
 
 	public static TheoryData<Step> Steps => new() { Step.Pull, Step.Run };
@@ -134,6 +135,53 @@ public sealed class BrowserServerTests : IDisposable
 		(await WaitUntilGoneAsync(child)).Should().BeTrue("the docker process's child should be killed");
 	}
 
+	[Fact]
+	public async Task StartAsync_DockerExitsWhileItsChildHoldsTheOutput_ThrowsWithinStepTimeout()
+	{
+		// Arrange
+		DockerSettings settings = new(
+			WriteStub(pull: Behavior.ExitLeavingChild, run: Behavior.Succeed), s_short, s_long);
+
+		// Act
+		Func<Task> start = () => BrowserServer.StartAsync(settings, TestContext.Current.CancellationToken)
+			.WaitAsync(s_deadline, TestContext.Current.CancellationToken);
+
+		// Assert
+		(await start.Should().ThrowExactlyAsync<TimeoutException>())
+			.WithMessage($"docker pull {Image} didn't finish within 1 s");
+	}
+
+	[Fact]
+	public async Task StartAsync_PullAndRunFail_ReportsBothErrors()
+	{
+		// Arrange
+		DockerSettings settings = new(WriteStub(pull: Behavior.Fail, run: Behavior.Fail), s_long, s_long);
+
+		// Act
+		Func<Task> start = () => BrowserServer.StartAsync(settings, TestContext.Current.CancellationToken);
+
+		// Assert
+		(await start.Should().ThrowExactlyAsync<InvalidOperationException>())
+			.WithMessage("Couldn't start the browser server in Docker*run failed*pull failed*");
+	}
+
+	[Fact]
+	public async Task StartAsync_DockerRunTimesOut_RemovesTheContainer()
+	{
+		// Arrange
+		DockerSettings settings = new(WriteStub(pull: Behavior.Succeed, run: Behavior.Hang), s_long, s_short);
+
+		// Act
+		Func<Task> start = () => BrowserServer.StartAsync(settings, TestContext.Current.CancellationToken);
+		await start.Should().ThrowExactlyAsync<TimeoutException>();
+
+		// Assert
+		string[] calls = await File.ReadAllLinesAsync(ArgsLog, TestContext.Current.CancellationToken);
+		string[] run = calls.Single(call => call.StartsWith("run ", StringComparison.Ordinal)).Split(' ');
+		string container = run[Array.IndexOf(run, "--name") + 1];
+		calls.Should().Contain($"rm -f {container}");
+	}
+
 	public void Dispose()
 	{
 		// A failing test may leave the stub and its sleep running; don't let them outlive the run.
@@ -159,8 +207,8 @@ public sealed class BrowserServerTests : IDisposable
 			#!/bin/sh
 			echo "$*" >> '{ArgsLog}'
 			case "$1" in
-				pull) {Script(pull)} ;;
-				run) {Script(run)} ;;
+				pull) {Script(pull, "pull")} ;;
+				run) {Script(run, "run")} ;;
 			esac
 			""";
 		File.WriteAllText(path, script.ReplaceLineEndings("\n") + "\n");
@@ -168,14 +216,17 @@ public sealed class BrowserServerTests : IDisposable
 		return path;
 	}
 
-	private string Script(Behavior behavior)
+	private string Script(Behavior behavior, string step)
 	{
 		return behavior switch
 		{
 			Behavior.Succeed => "exit 0",
-			Behavior.Fail => "echo 'no such image' >&2; exit 1",
+			Behavior.Fail => $"echo '{step} failed' >&2; exit 1",
 			Behavior.Hang => $"echo $$ > '{SelfPid}.tmp'; mv '{SelfPid}.tmp' '{SelfPid}'; sleep 300 & "
 				+ $"echo $! > '{ChildPid}.tmp'; mv '{ChildPid}.tmp' '{ChildPid}'; wait",
+			// The sleep inherits the stub's stdout and stderr, so they stay open after the stub exits.
+			Behavior.ExitLeavingChild => $"sleep 300 & echo $! > '{ChildPid}.tmp'; mv '{ChildPid}.tmp' '{ChildPid}'; "
+				+ "exit 0",
 			_ => throw new ArgumentOutOfRangeException(nameof(behavior)),
 		};
 	}
