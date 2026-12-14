@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-14 | [chore(workshop): Name the buttons that bring up the Users page's alerts](2026-12-14-pr-718-chore-workshop-name-the-buttons-that-bring-up-the-users-page-s-alerts.md) | release,automation |
 | 2026-12-14 | [test(users): Pin the Users table's layout at 390 px and 1280 px in a browser](2026-12-14-pr-716-test-users-pin-the-users-table-s-layout-at-390-px-and-1280-px-in-a-browser.md) | release,automation |
 | 2026-12-14 | [chore(workshop): Reapply the Workshop v0.2.54](2026-12-14-pr-713-chore-workshop-reapply-the-workshop-v0-2-54.md) | release,automation |
 | 2026-12-14 | [chore(workshop): Reapply the Workshop v0.2.53](2026-12-14-pr-710-chore-workshop-reapply-the-workshop-v0-2-53.md) | release,automation |
