@@ -44,9 +44,13 @@ public sealed class CreateRoleHandler(IManagementApi managementApi, IValidator<C
 	/// <param name="admin">The signed-in caller, from the circuit's authentication state.</param>
 	/// <param name="cancellationToken">Cancels the Management API calls.</param>
 	/// <returns>
-	///   The Role as the Tenant created it; or a failure with <see cref="CreateRoleErrors.NameRequired" /> for a blank
-	///   name, before any Management API call, <see cref="RoleChangeErrors.AdminRequired" /> for a caller who isn't an
-	///   Admin by their claims or in the Tenant (as <see cref="AdminAccess.ConfirmRoleChangeCallerAsync" /> decides),
+	///   The Role as the Tenant created it; or a failure, before any Management API call, with
+	///   <see cref="CreateRoleErrors.NameRequired" /> for a blank name, <see cref="CreateRoleErrors.NameTooLong" /> for a
+	///   trimmed name over <see cref="CreateRoleErrors.NameMaxLength" /> characters, or
+	///   <see cref="CreateRoleErrors.DescriptionTooLong" /> for a trimmed description over
+	///   <see cref="CreateRoleErrors.DescriptionMaxLength" /> characters; or
+	///   <see cref="RoleChangeErrors.AdminRequired" /> for a caller who isn't an Admin by their claims or in the Tenant
+	///   (as <see cref="AdminAccess.ConfirmRoleChangeCallerAsync" /> decides),
 	///   <see cref="ManagementApiErrors.RoleAlreadyExists" /> for a name the Tenant already holds, or the failed
 	///   Management API call's failure (the caller lookup, the Roles list, or the creation), with its code and message.
 	/// </returns>
