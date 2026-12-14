@@ -274,6 +274,70 @@ public class InMemoryTenantTests
 		tenant.Calls.Should().BeEmpty("direct changes seed the Tenant and aren't recorded");
 	}
 
+	[Fact]
+	public async Task CreateRoleAsync_NewName_AddsTheRoleAndReturnsIt()
+	{
+		// Arrange
+		InMemoryTenant tenant = SeededTenant();
+		CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+		// Act
+		Result<RoleSummary> first = await tenant.CreateRoleAsync("Support", "Front-line staff", cancellationToken);
+		IReadOnlyList<RecordedCall> callsAfterFirst = tenant.Calls;
+		Result<RoleSummary> second = await tenant.CreateRoleAsync("Auditor", null, cancellationToken);
+
+		// Assert
+		first.Success.Should().BeTrue();
+		first.Value!.Name.Should().Be("Support");
+		first.Value.Id.Should().NotBeNullOrWhiteSpace();
+		new[] { s_admin.Id, s_viewer.Id, s_editor.Id }.Should().NotContain(first.Value.Id);
+		second.Success.Should().BeTrue();
+		second.Value!.Name.Should().Be("Auditor");
+		second.Value.Id.Should().NotBeNullOrWhiteSpace();
+		new[] { s_admin.Id, s_viewer.Id, s_editor.Id, first.Value.Id }.Should().NotContain(second.Value.Id);
+		(await tenant.ListRolesAsync(cancellationToken)).Value.Should()
+			.Equal(s_admin, s_viewer, s_editor, first.Value, second.Value);
+		callsAfterFirst.Should().Equal(new RecordedCall(ManagementApiCall.CreateRole, RoleName: "Support"));
+	}
+
+	[Theory]
+	[InlineData("Viewer")]
+	[InlineData("viewer")]
+	public async Task CreateRoleAsync_NameAlreadyHeld_FailsWithRoleAlreadyExistsAndAddsNothing(string name)
+	{
+		// Arrange
+		InMemoryTenant tenant = SeededTenant();
+
+		// Act
+		Result<RoleSummary> result = await tenant.CreateRoleAsync(name, null, TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Failure.Should().BeTrue();
+		result.Error.Should().Be(new ResultError("Role.AlreadyExists", "A Role with that name already exists."));
+		tenant.Roles.Should().Equal(s_admin, s_viewer, s_editor);
+	}
+
+	[Theory]
+	[InlineData("ManagementApi.RateLimited", "Auth0 is receiving too many requests. Wait a moment and try again.")]
+	[InlineData("ManagementApi.Forbidden",
+		"The app isn't allowed to do that in Auth0. Check the Machine to Machine application's scopes.")]
+	[InlineData("ManagementApi.Unavailable", "Auth0 couldn't be reached. Try again later.")]
+	[InlineData("Role.AlreadyExists", "A Role with that name already exists.")]
+	public async Task CreateRoleAsync_FailureSet_FailsWithChosenCodeAndAddsNothing(string code, string message)
+	{
+		// Arrange
+		InMemoryTenant tenant = SeededTenant();
+		tenant.Fail(ManagementApiCall.CreateRole, code);
+
+		// Act
+		Result<RoleSummary> result = await tenant.CreateRoleAsync("Support", null, TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Failure.Should().BeTrue();
+		result.Error.Should().Be(new ResultError(code, message));
+		tenant.Roles.Should().Equal(s_admin, s_viewer, s_editor);
+	}
+
 	// Ada holds Admin and Viewer, Grace holds Viewer, and Alan holds nothing; nobody holds Editor.
 	private static InMemoryTenant SeededTenant()
 	{
