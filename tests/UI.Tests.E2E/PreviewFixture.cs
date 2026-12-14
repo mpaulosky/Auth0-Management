@@ -40,14 +40,21 @@ public sealed class PreviewFixture : IAsyncLifetime
 	/// <inheritdoc />
 	public async ValueTask InitializeAsync()
 	{
-		using CancellationTokenSource startupTimeout = new(s_startupTimeout);
-		Task<BrowserServer> server = BrowserServer.StartAsync(startupTimeout.Token);
+		// xUnit doesn't call DisposeAsync when InitializeAsync throws, so dispose whatever started before rethrowing.
+		try
+		{
+			_host = PreviewHost.Start(0);
 
-		_host = PreviewHost.Start(0);
-
-		_server = await server.ConfigureAwait(false);
-		_playwright = await Playwright.CreateAsync().ConfigureAwait(false);
-		_browser = await _playwright.Chromium.ConnectAsync(_server.Endpoint).ConfigureAwait(false);
+			using CancellationTokenSource startupTimeout = new(s_startupTimeout);
+			_server = await BrowserServer.StartAsync(startupTimeout.Token).ConfigureAwait(false);
+			_playwright = await Playwright.CreateAsync().ConfigureAwait(false);
+			_browser = await _playwright.Chromium.ConnectAsync(_server.Endpoint).ConfigureAwait(false);
+		}
+		catch
+		{
+			await DisposeAsync().ConfigureAwait(false);
+			throw;
+		}
 	}
 
 	/// <inheritdoc />

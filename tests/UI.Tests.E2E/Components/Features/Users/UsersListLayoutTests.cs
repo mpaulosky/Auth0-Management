@@ -50,6 +50,12 @@ public sealed class UsersListLayoutTests(PreviewFixture preview) : IClassFixture
 		int clientWidth = await region.EvaluateAsync<int>("el => el.clientWidth");
 		scrollWidth.Should().BeLessThanOrEqualTo(clientWidth, "the table fits its region at 1280 px");
 
+		// The long email breaks at its hyphens even without wrap-anywhere, so its width alone doesn't show the class
+		// applies: read the Email cells' computed overflow-wrap, which the region's 3xl container query sets.
+		string[] emailWraps = await region.Locator("tbody tr > td:nth-child(2)").EvaluateAllAsync<string[]>(
+			"cells => cells.map(cell => getComputedStyle(cell).overflowWrap)");
+		emailWraps.Should().HaveCount(8).And.AllBe("anywhere", "the Email cells wrap anywhere in a wide region");
+
 		LocatorBoundingBoxResult regionBox = (await region.BoundingBoxAsync())!;
 		(regionBox.X + regionBox.Width).Should().BeLessThanOrEqualTo(1280);
 
