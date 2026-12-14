@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-14 | [fix(users): Refuse a Role name or description over its length limit](2026-12-14-pr-695-fix-users-refuse-a-role-name-or-description-over-its-length-limit.md) | release,automation |
 | 2026-12-14 | [feat(users): Let an Admin edit a User's Profile Fields](2026-12-14-pr-693-feat-users-let-an-admin-edit-a-user-s-profile-fields.md) | release,automation |
 | 2026-12-14 | [chore(workshop): Reapply the Workshop v0.2.47](2026-12-14-pr-691-chore-workshop-reapply-the-workshop-v0-2-47.md) | release,automation |
 | 2026-12-14 | [feat(users): Let an Admin create a Role](2026-12-14-pr-687-feat-users-let-an-admin-create-a-role.md) | release,automation |
