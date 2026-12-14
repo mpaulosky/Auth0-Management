@@ -92,6 +92,7 @@
 		]
 	},
 	"ci": {
+		"testEnv": true,
 		"prePull": [
 			{
 				"image": "mcr.microsoft.com/playwright:v{tag}-noble",
