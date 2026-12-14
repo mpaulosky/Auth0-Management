@@ -1,0 +1,35 @@
+@page "/admin/users/profile-fields"
+@attribute [Authorize(Policy = ApplicationConstants.AdminPolicy)]
+
+@* The page is static, so its title and heading are in the first HTML. Only the form is live, and it isn't
+   prerendered, so opening the page reads the User's Profile Fields once, in the circuit. The Users list links here
+   with the User's identifier in the query string. *@
+
+@using Domain.Constants
+@using Microsoft.AspNetCore.Authorization
+
+<PageTitle>Edit Profile Fields</PageTitle>
+
+<PageHeader
+	Title="Edit Profile Fields"
+	Lead="Change a User's name, given name, family name, nickname, picture URL and email.">
+	<Eyebrow>Admin</Eyebrow>
+</PageHeader>
+
+<Card>
+	<Title>Profile Fields</Title>
+	<ChildContent>
+		@* The form isn't prerendered, so this shows until it renders. It hides once it has a sibling element; the form's
+		   marker is a comment, so it stays if the circuit never starts. *@
+		<p class="hidden text-sm text-slate-600 only:block dark:text-slate-300">Loading the Profile Fields…</p>
+		<EditProfileFieldsForm UserId="@UserId" @rendermode="new InteractiveServerRenderMode(prerender: false)"/>
+	</ChildContent>
+</Card>
+
+@code {
+
+	// The User whose Profile Fields to edit, as the Users list's link names them: ?user=<their identifier>.
+	[SupplyParameterFromQuery(Name = "user")]
+	private string? UserId { get; set; }
+
+}

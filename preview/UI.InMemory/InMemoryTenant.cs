@@ -16,8 +16,9 @@ using UI.Components.Features.Users;
 namespace UI.InMemory;
 
 /// <summary>
-///   A Tenant held in memory behind <see cref="IManagementApi" />, for the preview and the tests: its Users, Roles and
-///   memberships are data, and it answers with the same failure codes, messages and not-found order as
+///   A Tenant held in memory behind <see cref="IManagementApi" />, for the preview and the tests: its Users, their
+///   Profile Fields, its Roles and memberships are data, and it answers with the same failure codes, messages and
+///   not-found order as
 ///   <see cref="Auth0ManagementApi" />. A chosen call can be made to fail with a chosen code, every time or once, and
 ///   every call it receives is recorded. Seeding and changing its data directly records nothing and never fails.
 /// </summary>
@@ -30,6 +31,9 @@ public sealed class InMemoryTenant : IManagementApi
 	// Everything below is guarded by _lock.
 	private readonly Lock _lock = new();
 	private readonly List<UserSummary> _users = [];
+
+	// Each User's six Profile Fields, by their identifier. The name and the email are the ones _users lists.
+	private readonly Dictionary<string, ProfileFields> _profileFields = new(StringComparer.Ordinal);
 	private readonly List<RoleSummary> _roles = [];
 	private readonly List<Membership> _memberships = [];
 	private readonly List<RecordedCall> _calls = [];
@@ -93,7 +97,7 @@ public sealed class InMemoryTenant : IManagementApi
 	}
 
 	/// <summary>
-	///   Adds a User to the Tenant.
+	///   Adds a User to the Tenant, with a name and an email as their only Profile Fields.
 	/// </summary>
 	/// <param name="user">The User, whose identifier no other User has.</param>
 	/// <returns>This Tenant, to add more.</returns>
@@ -101,17 +105,45 @@ public sealed class InMemoryTenant : IManagementApi
 	{
 		ArgumentNullException.ThrowIfNull(user);
 
+		return AddUser(user.Id, new ProfileFields(user.Name, null, null, null, null, user.Email));
+	}
+
+	/// <summary>
+	///   Adds a User to the Tenant, with all their Profile Fields.
+	/// </summary>
+	/// <param name="userId">The User's identifier, which no other User has.</param>
+	/// <param name="fields">The User's Profile Fields; a <see langword="null" /> one they don't have.</param>
+	/// <returns>This Tenant, to add more.</returns>
+	public InMemoryTenant AddUser(string userId, ProfileFields fields)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+		ArgumentNullException.ThrowIfNull(fields);
+
 		lock (_lock)
 		{
-			if (FindUser(user.Id) is not null)
+			if (FindUser(userId) is not null)
 			{
-				throw new ArgumentException($"The Tenant already has a User '{user.Id}'.", nameof(user));
+				throw new ArgumentException($"The Tenant already has a User '{userId}'.", nameof(userId));
 			}
 
-			_users.Add(user);
+			_users.Add(new UserSummary(userId, fields.Name, fields.Email));
+			_profileFields[userId] = fields;
 		}
 
 		return this;
+	}
+
+	/// <summary>
+	///   Gets a User's Profile Fields as the Tenant holds them now, without recording a call.
+	/// </summary>
+	/// <param name="userId">The User's identifier.</param>
+	/// <returns>The User's Profile Fields, or <see langword="null" /> when the Tenant has no such User.</returns>
+	public ProfileFields? ProfileFieldsOf(string userId)
+	{
+		lock (_lock)
+		{
+			return _profileFields.GetValueOrDefault(userId);
+		}
 	}
 
 	/// <summary>
@@ -315,6 +347,60 @@ public sealed class InMemoryTenant : IManagementApi
 			_roles.Add(role);
 
 			return Task.FromResult(Result.Ok(role));
+		}
+	}
+
+	/// <inheritdoc />
+	public Task<Result<ProfileFields>> GetProfileFieldsAsync(string userId, CancellationToken cancellationToken)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+
+		lock (_lock)
+		{
+			ResultError? failure = Receive(new RecordedCall(ManagementApiCall.GetProfileFields, UserId: userId)) ??
+				(FindUser(userId) is null ? ManagementApiErrors.For(ManagementApiErrors.UserNotFound) : null);
+
+			// Every User the Tenant has was added with their Profile Fields.
+			return Task.FromResult(failure is null
+				? Result.Ok(_profileFields[userId])
+				: Result.Fail<ProfileFields>(failure.Code, failure.Message));
+		}
+	}
+
+	/// <inheritdoc />
+	/// <remarks>
+	///   It changes any existing User: it doesn't simulate a social or enterprise User whose profile Auth0 won't change.
+	///   Set that failure with <see cref="Fail" /> and <see cref="ManagementApiErrors.FieldNotEditable" />.
+	/// </remarks>
+	public Task<Result> UpdateProfileFieldsAsync(string userId, ProfileFields fields,
+		CancellationToken cancellationToken)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+		ArgumentNullException.ThrowIfNull(fields);
+
+		lock (_lock)
+		{
+			// A set failure comes first, so a refused update changes nothing.
+			ResultError? failure =
+				Receive(new RecordedCall(ManagementApiCall.UpdateProfileFields, UserId: userId, Fields: fields)) ??
+				(FindUser(userId) is null ? ManagementApiErrors.For(ManagementApiErrors.UserNotFound) : null);
+			if (failure is not null)
+			{
+				return Task.FromResult(Result.Fail(failure.Code, failure.Message));
+			}
+
+			// Only the fields that were sent change, as in Auth0.
+			ProfileFields before = _profileFields[userId];
+			ProfileFields after = new(fields.Name ?? before.Name, fields.GivenName ?? before.GivenName,
+				fields.FamilyName ?? before.FamilyName, fields.Nickname ?? before.Nickname,
+				fields.Picture ?? before.Picture, fields.Email ?? before.Email);
+			_profileFields[userId] = after;
+
+			// The Users list shows the same name and email, so the User it lists changes with them.
+			int index = _users.FindIndex(user => string.Equals(user.Id, userId, StringComparison.Ordinal));
+			_users[index] = new UserSummary(userId, after.Name, after.Email);
+
+			return Task.FromResult(Result.Ok());
 		}
 	}
 

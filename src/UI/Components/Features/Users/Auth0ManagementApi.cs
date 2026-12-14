@@ -209,6 +209,47 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 	}
 
 	/// <inheritdoc />
+	public Task<Result<ProfileFields>> GetProfileFieldsAsync(string userId, CancellationToken cancellationToken)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+
+		return CallAsync(nameof(GetProfileFieldsAsync), UserNotFoundCode, async client =>
+		{
+			GetUserResponseContent user = await client.Users.GetAsync(userId, new GetUserRequestParameters(),
+				cancellationToken: cancellationToken).ConfigureAwait(false);
+
+			return new ProfileFields(user.Name, user.GivenName, user.FamilyName, user.Nickname, user.Picture, user.Email);
+		}, cancellationToken);
+	}
+
+	/// <inheritdoc />
+	public Task<Result> UpdateProfileFieldsAsync(string userId, ProfileFields fields,
+		CancellationToken cancellationToken)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+		ArgumentNullException.ThrowIfNull(fields);
+
+		// Only these six properties are ever set, so nothing else about the User can change. A field that isn't set
+		// stays undefined, which the SDK leaves out of the body; a null there would clear the field in Auth0.
+		UpdateUserRequestContent content = new()
+		{
+			Name = Sent(fields.Name),
+			GivenName = Sent(fields.GivenName),
+			FamilyName = Sent(fields.FamilyName),
+			Nickname = Sent(fields.Nickname),
+			Picture = Sent(fields.Picture),
+			Email = Sent(fields.Email),
+		};
+
+		// The User is updated by their id alone, so any 404 is the User's. A 400 is read as Auth0 refusing to change the
+		// profile, as it does for a social or enterprise User whose connection updates it at each sign-in.
+		return WriteAsync(nameof(UpdateProfileFieldsAsync), UserNotFoundCode, ManagementApiErrors.FieldNotEditable,
+			async client => await client.Users.UpdateAsync(userId, content, cancellationToken: cancellationToken)
+				.ConfigureAwait(false),
+			cancellationToken);
+	}
+
+	/// <inheritdoc />
 	public void Dispose()
 	{
 		_tokenProvider.Dispose();
@@ -216,14 +257,26 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 
 	// Changes a User's Roles, sharing the lists' failure mapping. A 404 names the User when Auth0 says so, and the Role
 	// otherwise.
-	private async Task<Result> ChangeAsync(string operation, Func<ManagementClient, Task> change,
+	private Task<Result> ChangeAsync(string operation, Func<ManagementClient, Task> change,
 		CancellationToken cancellationToken)
 	{
-		Result<bool> result = await CallAsync(operation, RoleChangeNotFoundCode, async client =>
+		return WriteAsync(operation, RoleChangeNotFoundCode, badRequestCode: null, change, cancellationToken);
+	}
+
+	private static Optional<string?> Sent(string? value)
+	{
+		return value is null ? Optional<string?>.Undefined : Optional<string?>.Of(value);
+	}
+
+	// Makes one change whose answer carries nothing the app reads, sharing the lists' failure mapping.
+	private async Task<Result> WriteAsync(string operation, Func<string?, string> notFoundCode,
+		string? badRequestCode, Func<ManagementClient, Task> change, CancellationToken cancellationToken)
+	{
+		Result<bool> result = await CallAsync(operation, notFoundCode, async client =>
 		{
 			await change(client).ConfigureAwait(false);
 			return true;
-		}, cancellationToken).ConfigureAwait(false);
+		}, cancellationToken, badRequestCode: badRequestCode).ConfigureAwait(false);
 
 		// A failed Result always has an Error.
 		return result.Failure ? Result.Fail(result.Error!.Code, result.Error.Message) : Result.Ok();
@@ -244,8 +297,11 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 	// a bug, and so is left to reach the global error handler. notFoundCode picks a 404's code from Auth0's errorCode;
 	// without it, a 404 counts as the Management API being unavailable. conflictCode is a 409's code, for the one call
 	// Auth0 answers that way, creating a Role whose name is taken; without it, a 409 counts as unavailable too.
+	// badRequestCode is a 400's code, for the one call where a 400 has a meaning the Admin can act on, updating a
+	// User's Profile Fields; without it, a 400 counts as unavailable, as for a list paged past Auth0's limit.
 	private async Task<Result<T>> CallAsync<T>(string operation, Func<string?, string>? notFoundCode,
-		Func<ManagementClient, Task<T>> call, CancellationToken cancellationToken, string? conflictCode = null)
+		Func<ManagementClient, Task<T>> call, CancellationToken cancellationToken, string? conflictCode = null,
+		string? badRequestCode = null)
 	{
 		// A client per call, on a fresh HttpClient from the factory, so the handlers rotate as the factory intends; the
 		// token provider, which is what's worth keeping, is shared. The SDK's own retries are off: a retry on 429 or a
@@ -273,6 +329,7 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 				// Each call that passes a not-found code passes one of ManagementApiErrors' codes; another is a bug here.
 				404 when notFoundCode is not null => Fail<T>(notFoundCode(exception.ErrorCode)),
 				409 when conflictCode is not null => Fail<T>(conflictCode),
+				400 when badRequestCode is not null => Fail<T>(badRequestCode),
 				429 => Fail<T>(ManagementApiErrors.RateLimited),
 				403 => Fail<T>(ManagementApiErrors.Forbidden),
 				_ => Unavailable<T>(),

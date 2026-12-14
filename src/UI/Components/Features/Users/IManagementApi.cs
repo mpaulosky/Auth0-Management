@@ -81,4 +81,25 @@ public interface IManagementApi
 	///   <see cref="ManagementApiErrors.RoleAlreadyExists" /> when the Tenant already holds a Role with that
 	///   name.</returns>
 	Task<Result<RoleSummary>> CreateRoleAsync(string name, string? description, CancellationToken cancellationToken);
+
+	/// <summary>
+	///   Reads one User's Profile Fields.
+	/// </summary>
+	/// <param name="userId">The User's identifier.</param>
+	/// <param name="cancellationToken">Cancels the call.</param>
+	/// <returns>The User's six Profile Fields, <see langword="null" /> where they have none, or a failure,
+	///   <see cref="ManagementApiErrors.UserNotFound" /> when the User doesn't exist.</returns>
+	Task<Result<ProfileFields>> GetProfileFieldsAsync(string userId, CancellationToken cancellationToken);
+
+	/// <summary>
+	///   Changes a User's Profile Fields: each field of <paramref name="fields" /> that isn't <see langword="null" />.
+	///   A <see langword="null" /> field isn't sent, so it keeps its value. Nothing else about the User can be changed
+	///   through this boundary.
+	/// </summary>
+	/// <param name="userId">The User's identifier.</param>
+	/// <param name="fields">The new values, <see langword="null" /> for each field to leave as it is.</param>
+	/// <param name="cancellationToken">Cancels the call.</param>
+	/// <returns>Success, or a failure, <see cref="ManagementApiErrors.UserNotFound" /> when the User doesn't exist and
+	///   <see cref="ManagementApiErrors.FieldNotEditable" /> when Auth0 won't make the change.</returns>
+	Task<Result> UpdateProfileFieldsAsync(string userId, ProfileFields fields, CancellationToken cancellationToken);
 }

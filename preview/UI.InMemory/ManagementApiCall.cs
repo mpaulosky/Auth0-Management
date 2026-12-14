@@ -36,4 +36,10 @@ public enum ManagementApiCall
 
 	/// <summary><see cref="IManagementApi.CreateRoleAsync" />.</summary>
 	CreateRole,
+
+	/// <summary><see cref="IManagementApi.GetProfileFieldsAsync" />.</summary>
+	GetProfileFields,
+
+	/// <summary><see cref="IManagementApi.UpdateProfileFieldsAsync" />.</summary>
+	UpdateProfileFields,
 }

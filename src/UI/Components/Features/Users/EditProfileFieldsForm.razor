@@ -1,0 +1,76 @@
+@implements IDisposable
+@inject EditProfileFieldsModel Model
+
+@* The Edit Profile Fields page's live form. The page hosts it without prerendering, so it reads the User's Profile
+   Fields once, in the circuit. EditProfileFieldsModel holds the state and its order; this only renders it. It has an
+   input for each of the six Profile Fields and for nothing else. *@
+
+@if (Model.IsLoading)
+{
+	<p role="status" class="text-sm text-slate-600 dark:text-slate-300">Loading the Profile Fields…</p>
+}
+else if (Model.LoadError is not null)
+{
+	<p role="alert" class="@AlertClass">
+		@Model.LoadError.Message <span class="font-mono text-xs">(@Model.LoadError.Code)</span>
+	</p>
+}
+else
+{
+	<form class="grid gap-4 sm:grid-cols-2" @onsubmit="SaveAsync">
+		<div class="flex flex-col gap-1 sm:col-span-2">
+			<label for="profile-name" class="@LabelClass">Name</label>
+			<input id="profile-name" type="text" autocomplete="off" class="@InputClass" @bind="Model.Name"/>
+		</div>
+		<div class="flex flex-col gap-1">
+			<label for="profile-given-name" class="@LabelClass">Given name</label>
+			<input id="profile-given-name" type="text" autocomplete="off" class="@InputClass" @bind="Model.GivenName"/>
+		</div>
+		<div class="flex flex-col gap-1">
+			<label for="profile-family-name" class="@LabelClass">Family name</label>
+			<input id="profile-family-name" type="text" autocomplete="off" class="@InputClass" @bind="Model.FamilyName"/>
+		</div>
+		<div class="flex flex-col gap-1 sm:col-span-2">
+			<label for="profile-nickname" class="@LabelClass">Nickname</label>
+			<input id="profile-nickname" type="text" autocomplete="off" class="@InputClass" @bind="Model.Nickname"/>
+		</div>
+		<div class="flex flex-col gap-1 sm:col-span-2">
+			<label for="profile-picture" class="@LabelClass">Picture URL</label>
+			<input
+				id="profile-picture"
+				type="text"
+				inputmode="url"
+				autocomplete="off"
+				class="@InputClass"
+				@bind="Model.Picture"/>
+		</div>
+		<div class="flex flex-col gap-1 sm:col-span-2">
+			<label for="profile-email" class="@LabelClass">Email</label>
+			<input
+				id="profile-email"
+				type="text"
+				inputmode="email"
+				autocomplete="off"
+				class="@InputClass"
+				@bind="Model.Email"/>
+		</div>
+		<p class="text-sm text-slate-600 sm:col-span-2 dark:text-slate-300">
+			Only the fields you change are saved. A field left empty keeps its value in Auth0.
+		</p>
+		<div class="sm:col-span-2">
+			<button type="submit" aria-disabled="@SaveAriaDisabled" class="@SaveButtonClass">Save</button>
+		</div>
+		@if (Model.SaveError is not null)
+		{
+			<p role="alert" class="@AlertClass sm:col-span-2">
+				@Model.SaveError.Message <span class="font-mono text-xs">(@Model.SaveError.Code)</span>
+			</p>
+		}
+		else if (Model.Saved)
+		{
+			<p role="status" class="text-sm text-slate-600 sm:col-span-2 dark:text-slate-300">
+				@EditProfileFieldsModel.SavedMessage
+			</p>
+		}
+	</form>
+}
