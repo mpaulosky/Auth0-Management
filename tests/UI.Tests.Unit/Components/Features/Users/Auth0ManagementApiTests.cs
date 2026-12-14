@@ -143,6 +143,33 @@ public class Auth0ManagementApiTests
 		}
 	}
 
+	/// <summary>One of the two calls that change a User's Roles.</summary>
+	[SuppressMessage(
+		"Maintainability", "CA1515", Justification = "It types the public theory's parameter, so it must be public.")]
+	public enum RoleChange
+	{
+		Assign,
+		Remove,
+	}
+
+	// The status Auth0 answers a Profile Fields update with, and the errorCode its body carries. No 500: the SDK reads
+	// errorCode from the body only for the statuses it has its own error type for, so a 500's log shows none. The 500
+	// has its own test, UpdateProfileFieldsAsync_ManagementApiFailsWithUntypedStatus_LogsStatusButNotTheSentFields.
+	public static TheoryData<int, string> ProfileUpdateFailures => new()
+	{
+		{ 400, "invalid_body" },
+		{ 404, "inexistent_user" },
+		{ 429, "too_many_requests" },
+	};
+
+	public static TheoryData<RoleChange, string> RoleChangeLoggedFailures => new()
+	{
+		{ RoleChange.Assign, "404-role" },
+		{ RoleChange.Assign, "500" },
+		{ RoleChange.Remove, "404-role" },
+		{ RoleChange.Remove, "500" },
+	};
+
 	[Fact]
 	public async Task ListUsersAsync_ManagementApiReturnsSeveralPages_ReturnsEveryUser()
 	{
@@ -735,6 +762,96 @@ public class Auth0ManagementApiTests
 		result.Failure.Should().BeTrue();
 		result.Error.Should().Be(new ResultError(expectedCode, expectedMessage));
 		result.Error!.Message.Should().NotContain(Auth0ErrorText);
+	}
+
+	[Theory]
+	[MemberData(nameof(ProfileUpdateFailures))]
+	public async Task UpdateProfileFieldsAsync_ManagementApiFails_LogsStatusAndErrorCodeButNotTheSentFields(int status,
+		string errorCode)
+	{
+		// Arrange
+		const string sentEmail = "augusta-7f3a@example.com";
+		using FakeManagementApiHandler handler = new()
+		{
+			ApiFailure = (HttpStatusCode)status,
+			FailureBody =
+				$$"""{"statusCode":{{status}},"error":"Bad Request",""" +
+				$$""" "message":"Payload validation error: '{{sentEmail}}' is not allowed",""" +
+				$$""" "errorCode":"{{errorCode}}","submittedEmail":"{{sentEmail}}"}""",
+		};
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+
+		// Act
+		Result result = await api.UpdateProfileFieldsAsync(UserId,
+			new ProfileFields("Augusta Ada King", null, null, null, null, sentEmail), TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Failure.Should().BeTrue();
+		string entry = logs.Messages.Should()
+			.ContainSingle(message => message.Contains("UpdateProfileFieldsAsync", StringComparison.Ordinal)).Subject;
+		entry.Should().Contain(status.ToString(System.Globalization.CultureInfo.InvariantCulture))
+			.And.Contain(errorCode);
+		logs.Messages.Should().AllSatisfy(message => message.Should().NotContain(sentEmail));
+	}
+
+	[Fact]
+	public async Task UpdateProfileFieldsAsync_ManagementApiFailsWithUntypedStatus_LogsStatusButNotTheSentFields()
+	{
+		// Arrange
+		// A 500 has no error type of its own in the SDK, so the exception carries no Description and no ErrorCode, only
+		// the raw body. That's the path where the body could be logged instead.
+		const string sentEmail = "augusta-7f3a@example.com";
+		using FakeManagementApiHandler handler = new()
+		{
+			ApiFailure = HttpStatusCode.InternalServerError,
+			FailureBody =
+				"""{"statusCode":500,"error":"Internal Server Error",""" +
+				$$""" "message":"Payload validation error: '{{sentEmail}}' is not allowed",""" +
+				$$""" "errorCode":"server_error","submittedEmail":"{{sentEmail}}"}""",
+		};
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+
+		// Act
+		Result result = await api.UpdateProfileFieldsAsync(UserId,
+			new ProfileFields("Augusta Ada King", null, null, null, null, sentEmail), TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Failure.Should().BeTrue();
+		string entry = logs.Messages.Should()
+			.ContainSingle(message => message.Contains("UpdateProfileFieldsAsync", StringComparison.Ordinal)).Subject;
+		entry.Should().Contain("500").And.Contain("none");
+		logs.Messages.Should().AllSatisfy(message => message.Should().NotContain(sentEmail));
+	}
+
+	[Theory]
+	[MemberData(nameof(RoleChangeLoggedFailures))]
+	public async Task AssignAndRemoveRoleAsync_ManagementApiFails_LogAuth0ErrorTextButKeepItOutOfTheMessage(
+		RoleChange call, string failure)
+	{
+		// Arrange
+		using FakeManagementApiHandler handler = new();
+		Fail(handler, failure);
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+		CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+		string operation = call == RoleChange.Assign ? "AssignRoleAsync" : "RemoveRoleAsync";
+
+		// Act
+		Result result = call == RoleChange.Assign
+			? await api.AssignRoleAsync(UserId, RoleId, cancellationToken)
+			: await api.RemoveRoleAsync(UserId, RoleId, cancellationToken);
+
+		// Assert
+		result.Failure.Should().BeTrue();
+		result.Error!.Message.Should().NotContain(Auth0ErrorText);
+		logs.Messages.Should().Contain(message =>
+			message.Contains(Auth0ErrorText, StringComparison.Ordinal) &&
+			message.Contains(operation, StringComparison.Ordinal));
 	}
 
 	[Fact]
