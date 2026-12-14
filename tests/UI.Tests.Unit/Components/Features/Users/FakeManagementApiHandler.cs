@@ -17,8 +17,8 @@ namespace UI.Tests.Unit.Components.Features.Users;
 
 /// <summary>
 ///   Stands in for Auth0: the token endpoint (<c>/oauth/token</c>) and the Management API's Users, Roles, Role members
-///   and User's Roles lists, served a page at a time, the assigning and removing of a User's Roles, and the creating
-///   of a Role, or a failure when one is set.
+///   and User's Roles lists, served a page at a time, the assigning and removing of a User's Roles, the creating of
+///   a Role, and the reading and updating of one User, or a failure when one is set.
 /// </summary>
 internal sealed class FakeManagementApiHandler : HttpMessageHandler
 {
@@ -38,6 +38,7 @@ internal sealed class FakeManagementApiHandler : HttpMessageHandler
 	private readonly ConcurrentQueue<HttpRequestMessage> _apiRequests = new();
 	private readonly ConcurrentQueue<FakeRoleChange> _roleChanges = new();
 	private readonly ConcurrentQueue<string> _roleCreations = new();
+	private readonly ConcurrentQueue<FakeUserUpdate> _userUpdates = new();
 
 	/// <summary>
 	///   Auth0 serves only the first 1,000 Users of the list: a page that starts at record 1,000 or later answers 400
@@ -59,6 +60,9 @@ internal sealed class FakeManagementApiHandler : HttpMessageHandler
 
 	/// <summary>The Role's members, one list per page, linked by a checkpoint cursor.</summary>
 	public IReadOnlyList<IReadOnlyList<FakeUser>> MemberPages { get; init; } = [];
+
+	/// <summary>The Users served one at a time, each from <c>/api/v2/users/{its id}</c>.</summary>
+	public IReadOnlyList<FakeUserProfile> UserProfiles { get; init; } = [];
 
 	/// <summary>When set, the token endpoint answers with this status and <see cref="FailureBody" />.</summary>
 	public HttpStatusCode? TokenFailure { get; set; }
@@ -89,6 +93,11 @@ internal sealed class FakeManagementApiHandler : HttpMessageHandler
 
 	/// <summary>The JSON body of each request that created a Role.</summary>
 	public IReadOnlyCollection<string> RoleCreations => _roleCreations;
+
+	/// <summary>
+	///   Each request to <c>/api/v2/users/{id}</c> that wasn't a <c>GET</c>, with its method and JSON body.
+	/// </summary>
+	public IReadOnlyCollection<FakeUserUpdate> UserUpdates => _userUpdates;
 
 	/// <summary>The audience each token request asked for.</summary>
 	public IEnumerable<string?> RequestedAudiences =>
@@ -159,6 +168,47 @@ internal sealed class FakeManagementApiHandler : HttpMessageHandler
 				["id"] = CreatedRoleId,
 				["name"] = sent.RootElement.GetProperty("name").GetString(),
 			}));
+		}
+
+		if (path.StartsWith("/api/v2/users/", StringComparison.Ordinal) &&
+			!path["/api/v2/users/".Length..].Contains('/', StringComparison.Ordinal))
+		{
+			string userId = Uri.UnescapeDataString(path["/api/v2/users/".Length..]);
+			if (request.Method != HttpMethod.Get)
+			{
+				// Read now: the content is disposed once the response is back.
+				string body = request.Content is null
+					? string.Empty
+					: await request.Content.ReadAsStringAsync(cancellationToken);
+				_userUpdates.Enqueue(new FakeUserUpdate(request.Method, path, body));
+
+				// Auth0 answers with the User as it now is; the adapter reads none of it.
+				return Json(HttpStatusCode.OK, JsonSerializer.Serialize(new Dictionary<string, string?>
+				{
+					["user_id"] = userId,
+				}));
+			}
+
+			FakeUserProfile? profile = UserProfiles.FirstOrDefault(user => user.Id == userId);
+
+			return profile is null
+				? Json(HttpStatusCode.NotFound, JsonSerializer.Serialize(new Dictionary<string, object>
+				{
+					["statusCode"] = 404,
+					["error"] = "Not Found",
+					["message"] = "The user does not exist.",
+					["errorCode"] = UserNotFoundErrorCode,
+				}))
+				: Json(HttpStatusCode.OK, JsonSerializer.Serialize(new Dictionary<string, string?>
+				{
+					["user_id"] = profile.Id,
+					["name"] = profile.Name,
+					["given_name"] = profile.GivenName,
+					["family_name"] = profile.FamilyName,
+					["nickname"] = profile.Nickname,
+					["picture"] = profile.Picture,
+					["email"] = profile.Email,
+				}));
 		}
 
 		System.Collections.Specialized.NameValueCollection query = HttpUtility.ParseQueryString(request.RequestUri?.Query ?? string.Empty);
@@ -245,6 +295,13 @@ internal sealed class FakeManagementApiHandler : HttpMessageHandler
 
 /// <summary>A User as the fake Management API serves it.</summary>
 internal sealed record FakeUser(string Id, string? Name, string? Email);
+
+/// <summary>One User as the fake Management API serves them from <c>/api/v2/users/{id}</c>.</summary>
+internal sealed record FakeUserProfile(string Id, string? Name, string? GivenName, string? FamilyName,
+	string? Nickname, string? Picture, string? Email);
+
+/// <summary>A request to <c>/api/v2/users/{id}</c> that wasn't a <c>GET</c>.</summary>
+internal sealed record FakeUserUpdate(HttpMethod Method, string Path, string Body);
 
 /// <summary>A request that assigned or removed a User's Roles.</summary>
 internal sealed record FakeRoleChange(HttpMethod Method, string Path, string Body);
