@@ -17,8 +17,8 @@ namespace UI.Components.Features.Users;
 /// <summary>
 ///   The Users page's state and the order of what it does: load the Users with their Roles, change one User's Role or
 ///   create a Role and load the list again, and drop the Users once the circuit's User stops being an Admin.
-///   <see cref="UsersList" /> only renders it. One per visit to the page (transient), so a change still running from an earlier visit in the
-///   same circuit can't write into the next one.
+///   <see cref="UsersList" /> only renders it. One per visit to the page (transient), so a change still running from
+///   an earlier visit in the same circuit can't write into the next one.
 /// </summary>
 /// <remarks>
 ///   Its calls run on the renderer's context and resume on it, since the state they set is what the next render reads.
