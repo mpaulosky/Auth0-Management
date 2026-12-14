@@ -95,15 +95,18 @@ public sealed class UsersListLayoutTests(PreviewFixture preview) : IClassFixture
 
 		foreach (string name in s_names)
 		{
-			ILocator link = region.GetByRole(AriaRole.Link, new() { Name = $"Edit the Profile Fields of {name}", Exact = true });
-			double[] measures = await link.EvaluateAsync<double[]>(
-				"a => [a.getClientRects().length, a.getBoundingClientRect().right, a.closest('td').getBoundingClientRect().right]");
+			double[] measures = await NameLink(region, name).EvaluateAsync<double[]>("""
+				a => [
+					a.getClientRects().length,
+					a.getBoundingClientRect().right,
+					a.closest('td').getBoundingClientRect().right,
+				]
+				""");
 			measures[0].Should().Be(1, "{0}'s name shows on one line", name);
 			measures[1].Should().BeLessThanOrEqualTo(measures[2], "{0}'s name isn't clipped by its cell", name);
 		}
 
-		(await region.GetByRole(AriaRole.Link, new() { Name = $"Edit the Profile Fields of {LongName}", Exact = true })
-			.TextContentAsync()).Should().Be(LongName);
+		(await NameLink(region, LongName).TextContentAsync()).Should().Be(LongName);
 	}
 
 	// Opening the Admin page sends the Visitor to the preview's sign-in, which signs in the made-up Admin and lands back
@@ -114,5 +117,10 @@ public sealed class UsersListLayoutTests(PreviewFixture preview) : IClassFixture
 		await page.WaitForFunctionAsync(
 			$"() => document.querySelectorAll('{Region} tbody tr').length === 8");
 		return page.Locator(Region);
+	}
+
+	private static ILocator NameLink(ILocator region, string name)
+	{
+		return region.GetByRole(AriaRole.Link, new() { Name = $"Edit the Profile Fields of {name}", Exact = true });
 	}
 }
