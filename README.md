@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.194](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.194) | 2026-12-14 | test(users): Pin the Users table's layout at 390 px and 1280 px in a browser | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-716-test-users-pin-the-users-table-s-layout-at-390-px-and-1280-px-in-a-browser.md) |
 | [v0.1.193](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.193) | 2026-12-14 | chore(workshop): Reapply the Workshop v0.2.54 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-713-chore-workshop-reapply-the-workshop-v0-2-54.md) |
 | [v0.1.192](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.192) | 2026-12-14 | chore(workshop): Reapply the Workshop v0.2.53 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-710-chore-workshop-reapply-the-workshop-v0-2-53.md) |
 | [v0.1.191](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.191) | 2026-12-14 | fix(users): Keep Name and Email on one line only while the Users table's region is narrow | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-706-fix-users-keep-name-and-email-on-one-line-only-while-the-users-table-s-region-is-narrow.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.187](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.187) | 2026-12-14 | feat(users): Let an Admin edit a User's Profile Fields | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-693-feat-users-let-an-admin-edit-a-user-s-profile-fields.md) |
 | [v0.1.186](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.186) | 2026-12-14 | chore(workshop): Reapply the Workshop v0.2.47 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-691-chore-workshop-reapply-the-workshop-v0-2-47.md) |
 | [v0.1.185](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.185) | 2026-12-14 | feat(users): Let an Admin create a Role | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-687-feat-users-let-an-admin-create-a-role.md) |
-| [v0.1.184](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.184) | 2026-12-14 | feat(profile): Show the signed-in User's summary above their claims | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-684-feat-profile-show-the-signed-in-user-s-summary-above-their-claims.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
