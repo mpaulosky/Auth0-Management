@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-14 | [feat(profile): Show the signed-in User's summary above their claims](2026-12-14-pr-684-feat-profile-show-the-signed-in-user-s-summary-above-their-claims.md) | release,automation |
 | 2026-12-14 | [fix(tests): Keep the test logger from throwing on a repeated state key](2026-12-14-pr-683-fix-tests-keep-the-test-logger-from-throwing-on-a-repeated-state-key.md) | release,automation |
 | 2026-12-14 | [chore(workshop): Reapply the Workshop v0.2.45](2026-12-14-pr-676-chore-workshop-reapply-the-workshop-v0-2-45.md) | release,automation |
 | 2026-12-14 | [chore(workshop): Reapply the Workshop v0.2.44](2026-12-14-pr-672-chore-workshop-reapply-the-workshop-v0-2-44.md) | release,automation |
