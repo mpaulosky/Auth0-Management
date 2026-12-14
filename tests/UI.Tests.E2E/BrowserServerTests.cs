@@ -8,6 +8,7 @@
 // =============================================
 
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Runtime.Versioning;
 
@@ -24,6 +25,9 @@ public sealed class BrowserServerTests : IDisposable
 
 	private readonly DirectoryInfo _dir = Directory.CreateTempSubdirectory("browser-server-tests-");
 
+	/// <summary>The docker step a test makes hang.</summary>
+	[SuppressMessage(
+		"Maintainability", "CA1515", Justification = "It types the public theory's parameter, so it must be public.")]
 	public enum Step
 	{
 		Pull,

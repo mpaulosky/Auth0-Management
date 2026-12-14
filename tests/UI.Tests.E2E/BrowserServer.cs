@@ -25,10 +25,12 @@ internal sealed class BrowserServer : IAsyncDisposable
 	private const string Image = $"mcr.microsoft.com/playwright:v{PlaywrightVersion}-noble";
 	private static readonly TimeSpan s_startupTimeout = TimeSpan.FromMinutes(3);
 
+	private readonly string _docker;
 	private readonly string _container;
 
-	private BrowserServer(string container, int port)
+	private BrowserServer(string docker, string container, int port)
 	{
+		_docker = docker;
 		_container = container;
 		Endpoint = string.Create(CultureInfo.InvariantCulture, $"ws://127.0.0.1:{port}/");
 	}
@@ -40,21 +42,37 @@ internal sealed class BrowserServer : IAsyncDisposable
 	///   Starts the server and waits until it accepts connections. It shares the host's network, so the browser reaches
 	///   the app at the address the AppHost gives it.
 	/// </summary>
-	public static async Task<BrowserServer> StartAsync(CancellationToken cancellationToken)
+	public static Task<BrowserServer> StartAsync(CancellationToken cancellationToken)
+	{
+		return StartAsync(DockerSettings.Default, cancellationToken);
+	}
+
+	/// <summary>
+	///   Starts the server with the given docker executable and step timeouts. The image is pulled as its own step, so a
+	///   stuck download fails within <see cref="DockerSettings.PullTimeout" /> and says so, rather than running until the
+	///   caller's token ends it.
+	/// </summary>
+	internal static async Task<BrowserServer> StartAsync(DockerSettings settings, CancellationToken cancellationToken)
 	{
 		int port = FreePort();
 		string container = string.Create(
 			CultureInfo.InvariantCulture, $"auth0-management-e2e-{Environment.ProcessId}-{port}");
+		// A failed pull isn't fatal: a machine offline with the image already local can still run it, and when it can't,
+		// `docker run` reports why.
+		await DockerAsync(settings.Executable, ["pull", Image], settings.PullTimeout, cancellationToken)
+			.ConfigureAwait(false);
 		// The server is the Playwright driver Microsoft.Playwright copies beside the tests, mounted read-only, so the
 		// container downloads nothing and the server's version always matches the client's.
 		string driver = Path.Combine(AppContext.BaseDirectory, ".playwright", "package");
 		(int exitCode, string error) = await DockerAsync(
+			settings.Executable,
 			[
 				"run", "--detach", "--rm", "--init", "--ipc=host", "--network=host", "--name", container,
 				"--user", "pwuser", "--volume", $"{driver}:/playwright:ro", Image,
 				"node", "/playwright/cli.js", "run-server", "--port", port.ToString(CultureInfo.InvariantCulture),
 				"--host", "127.0.0.1",
 			],
+			settings.RunTimeout,
 			cancellationToken).ConfigureAwait(false);
 		if (exitCode != 0)
 		{
@@ -62,7 +80,7 @@ internal sealed class BrowserServer : IAsyncDisposable
 				$"Couldn't start the browser server in Docker (is Docker running?): {error.Trim()}");
 		}
 
-		BrowserServer server = new(container, port);
+		BrowserServer server = new(settings.Executable, container, port);
 		await server.WaitUntilListeningAsync(port, cancellationToken).ConfigureAwait(false);
 		return server;
 	}
@@ -70,7 +88,7 @@ internal sealed class BrowserServer : IAsyncDisposable
 	/// <summary>Stops and removes the container.</summary>
 	public async ValueTask DisposeAsync()
 	{
-		await DockerAsync(["stop", "--time", "2", _container], CancellationToken.None).ConfigureAwait(false);
+		await DockerAsync(_docker, ["stop", "--time", "2", _container], timeout: null, CancellationToken.None).ConfigureAwait(false);
 	}
 
 	private async Task WaitUntilListeningAsync(int port, CancellationToken cancellationToken)
@@ -91,7 +109,8 @@ internal sealed class BrowserServer : IAsyncDisposable
 			}
 			catch (OperationCanceledException) when (timeout.IsCancellationRequested)
 			{
-				(_, string logs) = await DockerAsync(["logs", _container], CancellationToken.None).ConfigureAwait(false);
+				(_, string logs) = await DockerAsync(
+					_docker, ["logs", _container], timeout: null, CancellationToken.None).ConfigureAwait(false);
 				throw new TimeoutException($"The browser server didn't start within {s_startupTimeout}: {logs.Trim()}");
 			}
 		}
@@ -104,11 +123,13 @@ internal sealed class BrowserServer : IAsyncDisposable
 		return ((IPEndPoint)listener.LocalEndpoint).Port;
 	}
 
-	// Returns the exit code and standard error (with standard output appended, for `docker logs`).
+	// Returns the exit code and standard error (with standard output appended, for `docker logs`). A step that outlives
+	// its timeout, or that the caller cancels, is killed with its children, so a hung pull leaves nothing running; a
+	// timeout throws a TimeoutException naming the step and the image.
 	private static async Task<(int ExitCode, string Error)> DockerAsync(
-		IReadOnlyList<string> args, CancellationToken cancellationToken)
+		string docker, IReadOnlyList<string> args, TimeSpan? timeout, CancellationToken cancellationToken)
 	{
-		ProcessStartInfo start = new("docker")
+		ProcessStartInfo start = new(docker)
 		{
 			RedirectStandardOutput = true,
 			RedirectStandardError = true,
@@ -121,9 +142,30 @@ internal sealed class BrowserServer : IAsyncDisposable
 
 		using Process process = Process.Start(start)
 			?? throw new InvalidOperationException("Couldn't run docker; is it installed and on PATH?");
-		Task<string> output = process.StandardOutput.ReadToEndAsync(cancellationToken);
-		Task<string> error = process.StandardError.ReadToEndAsync(cancellationToken);
-		await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
+		// The reads end when the killed process closes its pipes, so they don't take the token.
+		Task<string> output = process.StandardOutput.ReadToEndAsync(CancellationToken.None);
+		Task<string> error = process.StandardError.ReadToEndAsync(CancellationToken.None);
+		using CancellationTokenSource limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+		if (timeout is { } step)
+		{
+			limit.CancelAfter(step);
+		}
+
+		try
+		{
+			await process.WaitForExitAsync(limit.Token).ConfigureAwait(false);
+		}
+		catch (OperationCanceledException)
+		{
+			process.Kill(entireProcessTree: true);
+			await process.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
+			cancellationToken.ThrowIfCancellationRequested();
+			// Not the caller's token, so the timeout fired, and only a step given one has a timeout to fire.
+			throw new TimeoutException(string.Create(
+				CultureInfo.InvariantCulture,
+				$"docker {args[0]} {Image} didn't finish within {(int)timeout!.Value.TotalSeconds} s"));
+		}
+
 		return (process.ExitCode, (await error.ConfigureAwait(false)) + (await output.ConfigureAwait(false)));
 	}
 }
