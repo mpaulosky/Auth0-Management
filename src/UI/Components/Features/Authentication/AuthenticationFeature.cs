@@ -24,8 +24,6 @@ namespace UI.Components.Features.Authentication;
 /// </summary>
 public static class AuthenticationFeature
 {
-	private static readonly string[] SignInScopes = ["openid", "profile", "email"];
-
 	/// <summary>
 	///   Adds the Authentication feature's options, schemes, claims transformation and authorization policies.
 	/// </summary>
@@ -53,7 +51,7 @@ public static class AuthenticationFeature
 			options.ClientId = auth0Section[nameof(Auth0Options.ClientId)] ?? string.Empty;
 			options.ClientSecret = clientSecret;
 			options.AccessDeniedPath = AuthenticationEndpoints.AccessDeniedPath;
-			options.Scope = WithSignInScopes(options.Scope);
+			options.Scope = SignInScopes.With(options.Scope);
 
 			// Sign-in uses the authorization-code flow, so the client secret only ever goes from the server to Auth0's
 			// token endpoint. The SDK throws at once for the code flow without a secret, so a missing one keeps the
@@ -88,15 +86,6 @@ public static class AuthenticationFeature
 				.RequireRole(ApplicationConstants.AdminRole));
 
 		return services;
-	}
-
-	// The Profile page shows the User's email, which Auth0 puts in the ID token only when sign-in asks for the email
-	// scope. The scopes already asked for are kept, and none is asked for twice.
-	private static string WithSignInScopes(string? scope)
-	{
-		return string.Join(' ', (scope ?? string.Empty)
-			.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-			.Union(SignInScopes, StringComparer.Ordinal));
 	}
 
 	// The cookie handler builds its sign-in and access-denied redirects from the request's scheme and Host header.
