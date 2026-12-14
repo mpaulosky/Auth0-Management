@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.190](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.190) | 2026-12-14 | chore(workshop): Reapply the Workshop v0.2.48 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-704-chore-workshop-reapply-the-workshop-v0-2-48.md) |
 | [v0.1.189](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.189) | 2026-12-14 | fix(users): Keep a User's Profile Fields out of the Management API failure log | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-700-fix-users-keep-a-user-s-profile-fields-out-of-the-management-api-failure-log.md) |
 | [v0.1.188](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.188) | 2026-12-14 | fix(users): Refuse a Role name or description over its length limit | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-695-fix-users-refuse-a-role-name-or-description-over-its-length-limit.md) |
 | [v0.1.187](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.187) | 2026-12-14 | feat(users): Let an Admin edit a User's Profile Fields | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-693-feat-users-let-an-admin-edit-a-user-s-profile-fields.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.183](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.183) | 2026-12-14 | fix(tests): Keep the test logger from throwing on a repeated state key | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-683-fix-tests-keep-the-test-logger-from-throwing-on-a-repeated-state-key.md) |
 | [v0.1.182](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.182) | 2026-12-14 | chore(workshop): Reapply the Workshop v0.2.45 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-676-chore-workshop-reapply-the-workshop-v0-2-45.md) |
 | [v0.1.181](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.181) | 2026-12-14 | chore(workshop): Reapply the Workshop v0.2.44 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-672-chore-workshop-reapply-the-workshop-v0-2-44.md) |
-| [v0.1.180](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.180) | 2026-12-13 | chore(workshop): Route Jobs that change what a person sees to the UX and UI reviewers | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-13-pr-670-chore-workshop-route-jobs-that-change-what-a-person-sees-to-the-ux-and-ui-reviewers.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
