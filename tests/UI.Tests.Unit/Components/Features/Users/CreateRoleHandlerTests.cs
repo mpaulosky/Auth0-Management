@@ -76,6 +76,38 @@ public class CreateRoleHandlerTests
 	}
 
 	[Theory]
+	[InlineData(TooLongField.Name)]
+	[InlineData(TooLongField.Description)]
+	public async Task HandleAsync_ValueOverItsLimit_FailsWithThatFieldsCodeBeforeAnyCall(TooLongField field)
+	{
+		// Arrange
+		CreateRoleCommand command = field switch
+		{
+			TooLongField.Name => new CreateRoleCommand(new string('a', 51), null),
+			TooLongField.Description => new CreateRoleCommand("Support", new string('d', 141)),
+			_ => throw new ArgumentOutOfRangeException(nameof(field), field, null),
+		};
+		ResultError expected = field switch
+		{
+			TooLongField.Name => new ResultError("Role.NameTooLong", "Enter a Role name of at most 50 characters."),
+			TooLongField.Description => new ResultError("Role.DescriptionTooLong",
+				"Enter a description of at most 140 characters."),
+			_ => throw new ArgumentOutOfRangeException(nameof(field), field, null),
+		};
+		CreateRoleHandler handler = CreateHandler(_tenant);
+
+		// Act
+		Result<RoleSummary> result =
+			await handler.HandleAsync(command, Admin(), TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Failure.Should().BeTrue();
+		result.Error.Should().Be(expected);
+		_tenant.Calls.Should().BeEmpty();
+		_tenant.Roles.Should().Equal(s_adminRole, s_viewer);
+	}
+
+	[Theory]
 	[MemberData(nameof(CallersWhoAreNotAdmins))]
 	public async Task HandleAsync_CallerNotAnAdmin_FailsWithAdminRequiredAndCreatesNothing(NotAnAdmin who)
 	{
@@ -264,4 +296,13 @@ public enum CreateCallOutcome
 {
 	Success,
 	Failed,
+}
+
+/// <summary>The field of a Role's creation that's one character over its limit in a test.</summary>
+[SuppressMessage(
+	"Maintainability", "CA1515", Justification = "It types the public theory's parameter, so it must be public.")]
+public enum TooLongField
+{
+	Name,
+	Description,
 }

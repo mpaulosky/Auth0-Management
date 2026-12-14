@@ -83,12 +83,15 @@ public partial class UsersPageCreateRoleTests : BunitContext
 		Forbidden,
 		Unavailable,
 		AdminRoleRemoved,
+		NameTooLong,
+		DescriptionTooLong,
 	}
 
 	public static TheoryData<CreateFailure> CreateFailures =>
 	[
 		CreateFailure.BlankName, CreateFailure.ExistingName, CreateFailure.RateLimited, CreateFailure.Forbidden,
-		CreateFailure.Unavailable, CreateFailure.AdminRoleRemoved,
+		CreateFailure.Unavailable, CreateFailure.AdminRoleRemoved, CreateFailure.NameTooLong,
+		CreateFailure.DescriptionTooLong,
 	];
 
 	[Fact]
@@ -119,8 +122,10 @@ public partial class UsersPageCreateRoleTests : BunitContext
 		{
 			CreateFailure.BlankName => "   ",
 			CreateFailure.ExistingName => "Viewer",
+			CreateFailure.NameTooLong => new string('a', 51),
 			_ => "Support",
 		};
+		string description = failure == CreateFailure.DescriptionTooLong ? new string('d', 141) : "Front-line staff";
 		string expected;
 		switch (failure)
 		{
@@ -147,12 +152,18 @@ public partial class UsersPageCreateRoleTests : BunitContext
 				_tenant.RemoveMember(s_adminRole.Id, s_admin.Id);
 				expected = "Only an Admin can change Roles. (Admin.Required)";
 				break;
+			case CreateFailure.NameTooLong:
+				expected = "Enter a Role name of at most 50 characters. (Role.NameTooLong)";
+				break;
+			case CreateFailure.DescriptionTooLong:
+				expected = "Enter a description of at most 140 characters. (Role.DescriptionTooLong)";
+				break;
 			default:
 				throw new ArgumentOutOfRangeException(nameof(failure), failure, null);
 		}
 
 		// Act
-		await SubmitAsync(cut, name, "Front-line staff");
+		await SubmitAsync(cut, name, description);
 
 		// Assert
 		cut.WaitForAssertion(() => cut.FindAll("form [role='alert']").Should().ContainSingle());
