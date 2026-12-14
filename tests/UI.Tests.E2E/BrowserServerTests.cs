@@ -8,7 +8,6 @@
 // =============================================
 
 using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Runtime.Versioning;
 
@@ -25,15 +24,6 @@ public sealed class BrowserServerTests : IDisposable
 
 	private readonly DirectoryInfo _dir = Directory.CreateTempSubdirectory("browser-server-tests-");
 
-	/// <summary>The docker step a test makes hang.</summary>
-	[SuppressMessage(
-		"Maintainability", "CA1515", Justification = "It types the public theory's parameter, so it must be public.")]
-	public enum Step
-	{
-		Pull,
-		Run,
-	}
-
 	private enum Behavior
 	{
 		Succeed,
@@ -41,8 +31,6 @@ public sealed class BrowserServerTests : IDisposable
 		Hang,
 		ExitLeavingChild,
 	}
-
-	public static TheoryData<Step> Steps => new() { Step.Pull, Step.Run };
 
 	private string ArgsLog => Path.Combine(_dir.FullName, "args.log");
 
@@ -97,11 +85,12 @@ public sealed class BrowserServerTests : IDisposable
 	}
 
 	[Theory]
-	[MemberData(nameof(Steps))]
-	public async Task StartAsync_StepTimesOut_KillsDockerProcessTree(Step step)
+	[InlineData("pull")]
+	[InlineData("run")]
+	public async Task StartAsync_StepTimesOut_KillsDockerProcessTree(string step)
 	{
 		// Arrange
-		DockerSettings settings = step == Step.Pull
+		DockerSettings settings = step == "pull"
 			? new(WriteStub(pull: Behavior.Hang, run: Behavior.Succeed), s_short, s_long)
 			: new(WriteStub(pull: Behavior.Succeed, run: Behavior.Hang), s_long, s_short);
 
@@ -149,6 +138,9 @@ public sealed class BrowserServerTests : IDisposable
 		// Assert
 		(await start.Should().ThrowExactlyAsync<TimeoutException>())
 			.WithMessage($"docker pull {Image} didn't finish within 1 s");
+		string child = await File.ReadAllTextAsync(ChildPid, TestContext.Current.CancellationToken);
+		(await WaitUntilGoneAsync(int.Parse(child.Trim(), CultureInfo.InvariantCulture))).Should()
+			.BeTrue("the child that outlived docker and holds its output should be killed");
 	}
 
 	[Fact]
@@ -184,16 +176,10 @@ public sealed class BrowserServerTests : IDisposable
 
 	public void Dispose()
 	{
-		// A failing test may leave the stub and its sleep running; don't let them outlive the run.
-		foreach (string file in new[] { SelfPid, ChildPid })
-		{
-			if (File.Exists(file) && int.TryParse(File.ReadAllText(file).Trim(), CultureInfo.InvariantCulture, out int pid)
-				&& IsRunning(pid))
-			{
-				using Process process = Process.GetProcessById(pid);
-				process.Kill();
-			}
-		}
+		// A failing test may leave the stub and its sleep running; don't let them outlive the run. The name check keeps a
+		// pid the system has since given to another process from being killed.
+		KillIfStill(SelfPid, "docker");
+		KillIfStill(ChildPid, "sleep");
 
 		_dir.Delete(recursive: true);
 	}
@@ -250,7 +236,7 @@ public sealed class BrowserServerTests : IDisposable
 	private static async Task<bool> WaitUntilGoneAsync(int pid)
 	{
 		Stopwatch elapsed = Stopwatch.StartNew();
-		while (IsRunning(pid))
+		while (IsAlive(pid))
 		{
 			if (elapsed.Elapsed > s_deadline)
 			{
@@ -263,7 +249,34 @@ public sealed class BrowserServerTests : IDisposable
 		return true;
 	}
 
-	private static bool IsRunning(int pid)
+	private static void KillIfStill(string pidFile, string name)
+	{
+		if (!File.Exists(pidFile)
+			|| !int.TryParse(File.ReadAllText(pidFile).Trim(), CultureInfo.InvariantCulture, out int pid))
+		{
+			return;
+		}
+
+		try
+		{
+			using Process process = Process.GetProcessById(pid);
+			if (!process.HasExited && process.ProcessName == name)
+			{
+				process.Kill(entireProcessTree: true);
+			}
+		}
+		catch (ArgumentException)
+		{
+			// It's gone already.
+		}
+		catch (InvalidOperationException)
+		{
+			// It exited between the check and the kill.
+		}
+	}
+
+	// True while the pid names a process that hasn't exited, so false once it's gone.
+	private static bool IsAlive(int pid)
 	{
 		try
 		{
