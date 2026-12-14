@@ -72,6 +72,24 @@ public class LoginEndpointTests : IClassFixture<UiWebApplicationFactory>
 		QueryHelpers.ParseQuery(location!.Query)["response_type"].ToString().Should().Be("code");
 	}
 
+	[Fact]
+	public async Task GetLogin_AuthorizeRedirect_AsksForOpenIdProfileAndEmailScopes()
+	{
+		// Arrange
+
+		// Act
+		HttpResponseMessage response = await _client.GetAsync(
+			new Uri($"{AuthenticationEndpoints.LoginPath}?returnUrl=%2F", UriKind.Relative),
+			TestContext.Current.CancellationToken);
+
+		// Assert
+		Uri? location = response.Headers.Location;
+		location.Should().NotBeNull();
+		string[] scopes = QueryHelpers.ParseQuery(location!.Query)["scope"].ToString().Split(' ');
+		scopes.Should().Contain(["openid", "profile", "email"]);
+		scopes.Should().OnlyHaveUniqueItems();
+	}
+
 	[Theory]
 	[InlineData("/")]
 	[InlineData("/profile?x=1")]
