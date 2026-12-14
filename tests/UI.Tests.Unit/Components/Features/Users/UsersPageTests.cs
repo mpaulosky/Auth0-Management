@@ -7,6 +7,8 @@
 // Project Name :  UI.Tests.Unit
 // =============================================
 
+using System.Diagnostics.CodeAnalysis;
+
 using AngleSharp.Dom;
 
 using Domain.Abstractions;
@@ -47,6 +49,17 @@ public class UsersPageTests : BunitContext
 		{ ManagementApiErrors.Unavailable, ManagementApiErrors.UnavailableMessage },
 		{ ManagementApiErrors.RoleNotFound, ManagementApiErrors.RoleNotFoundMessage },
 	};
+
+	/// <summary>A column of the Users table, numbered in the order the table shows them.</summary>
+	[SuppressMessage(
+		"Maintainability", "CA1515", Justification = "It types the public theory's parameter, so it must be public.")]
+	public enum Column
+	{
+		Name,
+		Email,
+	}
+
+	public static TheoryData<Column> NameAndEmailColumns => [Column.Name, Column.Email];
 
 	[Fact]
 	public void Render_WhileLoading_ShowsLoadingState()
@@ -232,6 +245,39 @@ public class UsersPageTests : BunitContext
 			["focus-visible:outline-2", "focus-visible:outline-accent-500", "dark:focus-visible:outline-accent-300"]);
 	}
 
+	[Theory]
+	[MemberData(nameof(NameAndEmailColumns))]
+	public void Render_UsersLoaded_NameAndEmailCellsStayOnOneLineOnlyInANarrowRegion(Column column)
+	{
+		// Arrange
+		AddUsers(new UserSummary("auth0|ada", "Ada Lovelace", "ada@example.com"));
+
+		// Act
+		IRenderedComponent<UsersPage> cut = Render<UsersPage>();
+
+		// Assert
+		cut.WaitForAssertion(() => cut.FindAll("tbody tr").Should().ContainSingle());
+		IElement cell = Cell(cut.Find("tbody tr"), column);
+		cell.ClassList.Should().Contain("@max-3xl:whitespace-nowrap");
+		cell.ClassList.Should().NotContain("whitespace-nowrap").And.NotContain("@3xl:whitespace-nowrap");
+	}
+
+	[Fact]
+	public void Render_UsersLoaded_EmailCellWrapsAnywhereOnlyInAWideRegion()
+	{
+		// Arrange
+		AddUsers(new UserSummary("auth0|ada", "Ada Lovelace", "ada@example.com"));
+
+		// Act
+		IRenderedComponent<UsersPage> cut = Render<UsersPage>();
+
+		// Assert
+		cut.WaitForAssertion(() => cut.FindAll("tbody tr").Should().ContainSingle());
+		IElement cell = Cell(cut.Find("tbody tr"), Column.Email);
+		cell.ClassList.Should().Contain("@3xl:wrap-anywhere");
+		cell.ClassList.Should().NotContain("wrap-anywhere");
+	}
+
 	[Fact]
 	public void Render_Always_LeadNamesTheTenantsUsersAndTheirLimit()
 	{
@@ -272,6 +318,8 @@ public class UsersPageTests : BunitContext
 		cells[1].TextContent.Trim().Should().Be(email);
 		cells[2].QuerySelectorAll("span").Select(badge => badge.TextContent.Trim()).Should().Equal(roles);
 	}
+
+	private static IElement Cell(IElement row, Column column) => row.QuerySelectorAll("td")[(int)column];
 
 	private void AddUsers(params UserSummary[] users)
 	{

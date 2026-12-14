@@ -60,7 +60,9 @@ else if (Model.Users is not null)
 			</p>
 		}
 	</form>
-	@* Focusable, so a keyboard user can scroll a table wider than the screen. *@
+	@* Focusable, so a keyboard user can scroll a table wider than the screen. In a region under 3xl the Name and
+	   Email cells keep to one line, so the table grows past the region and scrolls instead of squeezing them; in a
+	   wider one they wrap. *@
 	<div
 		tabindex="0"
 		role="region"
@@ -80,13 +82,15 @@ else if (Model.Users is not null)
 				@foreach ((int index, UserWithRoles user) in Model.Users.Index())
 				{
 					<tr @key="user.Id" class="@RowStripeClass(index)">
-						<td class="px-4 py-2.5 @CellTextClass(user.Name)">
+						<td class="px-4 py-2.5 @@max-3xl:whitespace-nowrap @CellTextClass(user.Name)">
 							<a
 								href="@ProfileFieldsHref(user)"
 								aria-label="@ProfileFieldsLabel(user)"
 								class="@NameLinkClass">@(user.Name ?? NotSet)</a>
 						</td>
-						<td class="px-4 py-2.5 wrap-anywhere @CellTextClass(user.Email)">@(user.Email ?? NotSet)</td>
+						<td class="px-4 py-2.5 @@max-3xl:whitespace-nowrap @@3xl:wrap-anywhere @CellTextClass(user.Email)">
+							@(user.Email ?? NotSet)
+						</td>
 						@if (user.Roles.Count == 0)
 						{
 							<td class="px-4 py-2.5 @CellTextClass(null)">@None</td>
