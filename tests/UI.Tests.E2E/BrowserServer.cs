@@ -111,8 +111,9 @@ internal sealed class BrowserServer : IAsyncDisposable
 			.ConfigureAwait(false);
 	}
 
-	// Removes the container a `docker run` that timed out or was cancelled may have left. It runs under the run's timeout,
-	// not the caller's token, and a removal that times out is ignored: the run's own failure is the one to report.
+	// Removes the container a `docker run` that timed out or was cancelled may have left. It runs under the run's
+	// timeout, not the caller's token, and a removal that times out is ignored: the run's own failure is the one to
+	// report.
 	private static async Task RemoveContainerAsync(DockerSettings settings, string container)
 	{
 		try
