@@ -774,7 +774,9 @@ public class Auth0ManagementApiTests
 		{
 			ApiFailure = (HttpStatusCode)status,
 			FailureBody =
-				$$"""{"statusCode":{{status}},"error":"Bad Request","message":"Payload validation error: '{{sentEmail}}' is not allowed","errorCode":"{{errorCode}}","submittedEmail":"{{sentEmail}}"}""",
+				$$"""{"statusCode":{{status}},"error":"Bad Request",""" +
+				$$""" "message":"Payload validation error: '{{sentEmail}}' is not allowed",""" +
+				$$""" "errorCode":"{{errorCode}}","submittedEmail":"{{sentEmail}}"}""",
 		};
 		using CapturingLoggerProvider logs = new();
 		using ServiceProvider provider = ServicesWith(handler, logs);
