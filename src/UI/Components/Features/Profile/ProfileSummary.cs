@@ -29,17 +29,17 @@ public sealed record ProfileSummary(
 	Uri? Picture,
 	IReadOnlyList<string> Roles)
 {
-	/// <summary>The OIDC standard <c>name</c> claim type, which Auth0's sign-in leaves under its literal type.</summary>
-	public const string NameClaimType = "name";
+	// The OIDC standard name claim type, which Auth0's sign-in leaves under its literal type.
+	private const string NameClaimType = "name";
 
-	/// <summary>The OIDC standard <c>email</c> claim type, for a principal whose claims weren't mapped.</summary>
-	public const string EmailClaimType = "email";
+	// The OIDC standard email claim type, for a principal whose claims weren't mapped.
+	private const string EmailClaimType = "email";
 
-	/// <summary>The OIDC standard <c>sub</c> claim type, for a principal whose claims weren't mapped.</summary>
-	public const string SubjectClaimType = "sub";
+	// The OIDC standard sub claim type, for a principal whose claims weren't mapped.
+	private const string SubjectClaimType = "sub";
 
-	/// <summary>The OIDC standard <c>picture</c> claim type: the URL of the User's picture.</summary>
-	public const string PictureClaimType = "picture";
+	// The OIDC standard picture claim type: the URL of the User's picture.
+	private const string PictureClaimType = "picture";
 
 	/// <summary>A summary with nothing in it, for before the User is known.</summary>
 	public static ProfileSummary Empty { get; } = new(null, null, null, null, []);
