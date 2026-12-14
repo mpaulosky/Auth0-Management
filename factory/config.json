@@ -68,7 +68,11 @@
 			"featuresFolder": "src/UI/Components/Features/",
 			"alertRoutes": [
 				"/admin/users"
-			]
+			],
+			"alerts": {
+				"changeFailed": "^Assign Editor to Margaret Hamilton$",
+				"reloadFailed": "^(Assign Editor to|Remove Editor from) Katherine Johnson$"
+			}
 		}
 	},
 	"dashboard": { "port": 5090 },
