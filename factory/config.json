@@ -90,5 +90,13 @@
 			{ "maxPromptTokens": 100000, "input": 0.10, "output": 0.50, "cacheWrite5m": 0.125, "cacheWrite1h": 0.20, "cacheRead": 0.01 },
 			{ "input": 0.50, "output": 2.50, "cacheWrite5m": 0.625, "cacheWrite1h": 1, "cacheRead": 0.05 }
 		]
+	},
+	"ci": {
+		"prePull": [
+			{
+				"image": "mcr.microsoft.com/playwright:v{tag}-noble",
+				"tag": { "file": "tests/UI.Tests.E2E/BrowserServer.cs", "pattern": "PlaywrightVersion = \"([^\"]+)\"" }
+			}
+		]
 	}
 }
