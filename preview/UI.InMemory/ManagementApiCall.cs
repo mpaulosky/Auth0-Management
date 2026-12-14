@@ -33,4 +33,7 @@ public enum ManagementApiCall
 
 	/// <summary><see cref="IManagementApi.RemoveRoleAsync" />.</summary>
 	RemoveRole,
+
+	/// <summary><see cref="IManagementApi.CreateRoleAsync" />.</summary>
+	CreateRole,
 }

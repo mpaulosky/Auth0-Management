@@ -2,7 +2,7 @@
 @inject UsersListModel Model
 
 @* The Users page's live list. The page hosts it without prerendering, so it loads the Users once, in the circuit, and
-   again after each Role change. UsersListModel holds the state and its order; this only renders it. *@
+   again after each Role change or creation. UsersListModel holds the state and its order; this only renders it. *@
 
 @if (Model.IsLoading)
 {
@@ -22,6 +22,45 @@ else if (Model.Users is { Count: 0 })
 }
 else if (Model.Users is not null)
 {
+	@* Beside the table's wrapper, never around it: the page's loading message hides once it has a sibling. *@
+	<form class="mb-4 flex flex-wrap items-end gap-3" @onsubmit="CreateRoleAsync">
+		<div class="flex flex-col gap-1">
+			<label for="new-role-name" class="text-sm font-medium text-slate-800 dark:text-slate-100">New Role name</label>
+			<input
+				id="new-role-name"
+				type="text"
+				autocomplete="off"
+				class="@InputClass"
+				@bind="Model.NewRoleName"/>
+		</div>
+		<div class="flex min-w-48 flex-1 flex-col gap-1">
+			<label for="new-role-description" class="text-sm font-medium text-slate-800 dark:text-slate-100">
+				Description <span class="font-normal text-slate-600 dark:text-slate-300">(optional)</span>
+			</label>
+			<input
+				id="new-role-description"
+				type="text"
+				autocomplete="off"
+				class="@InputClass"
+				@bind="Model.NewRoleDescription"/>
+		</div>
+		<button type="submit" aria-disabled="@CreateAriaDisabled" class="@CreateButtonClass">Create Role</button>
+		@if (Model.CreateError is not null || Model.CreateReloadFailed)
+		{
+			<p
+				role="alert"
+				class="basis-full rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+				@if (Model.CreateError is not null)
+				{
+					<text>@Model.CreateError.Message <span class="font-mono text-xs">(@Model.CreateError.Code)</span></text>
+				}
+				else
+				{
+					<text>@UsersListModel.CreateReloadFailureMessage</text>
+				}
+			</p>
+		}
+	</form>
 	@* Focusable, so a keyboard user can scroll a table wider than the screen. *@
 	<div
 		tabindex="0"

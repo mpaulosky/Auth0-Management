@@ -97,6 +97,12 @@ internal sealed class PreviewManagementApi : IManagementApi
 		return ChangeAsync(userId, roleId, () => _tenant.RemoveRoleAsync(userId, roleId, cancellationToken));
 	}
 
+	public Task<Result<RoleSummary>> CreateRoleAsync(string name, string? description,
+		CancellationToken cancellationToken)
+	{
+		return _tenant.CreateRoleAsync(name, description, cancellationToken);
+	}
+
 	private static InMemoryTenant Seed()
 	{
 		InMemoryTenant tenant = new();

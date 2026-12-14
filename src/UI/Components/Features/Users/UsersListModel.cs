@@ -15,8 +15,8 @@ using Domain.Constants;
 namespace UI.Components.Features.Users;
 
 /// <summary>
-///   The Users page's state and the order of what it does: load the Users with their Roles, change one User's Role and
-///   load the list again, and drop the Users once the circuit's User stops being an Admin. <see cref="UsersList" />
+///   The Users page's state and the order of what it does: load the Users with their Roles, change one User's Role or
+///   create a Role and load the list again, and drop the Users once the circuit's User stops being an Admin. <see cref="UsersList" />
 ///   only renders it. One per visit to the page (transient), so a change still running from an earlier visit in the
 ///   same circuit can't write into the next one.
 /// </summary>
@@ -27,7 +27,9 @@ namespace UI.Components.Features.Users;
 /// </remarks>
 /// <param name="getUsers">Loads the Users and Roles, through the cache every Admin shares.</param>
 /// <param name="changeRole">Assigns or removes a Role, and has the cache load again.</param>
-public sealed class UsersListModel(GetUsersHandler getUsers, ChangeRoleHandler changeRole)
+/// <param name="createRole">Creates a Role, and has the cache load again.</param>
+public sealed class UsersListModel(GetUsersHandler getUsers, ChangeRoleHandler changeRole,
+	CreateRoleHandler createRole)
 {
 	/// <summary>The message for a failed load whose code has no message of its own.</summary>
 	public const string GenericFailureMessage = "The Users couldn't be loaded. Try again later.";
@@ -38,6 +40,13 @@ public sealed class UsersListModel(GetUsersHandler getUsers, ChangeRoleHandler c
 	/// <summary>The message for a Role change that succeeded when the list loaded after it failed.</summary>
 	public const string ReloadFailureMessage =
 		"The Role was changed, but the list couldn't be refreshed. Reload the page later to see the change.";
+
+	/// <summary>The message for a failed Role creation whose code has no message of its own.</summary>
+	public const string GenericCreateFailureMessage = "The Role couldn't be created. Try again later.";
+
+	/// <summary>The message for a Role creation that succeeded when the list loaded after it failed.</summary>
+	public const string CreateReloadFailureMessage =
+		"The Role was created, but the list couldn't be refreshed. Reload the page later to see it.";
 
 	/// <summary>The message that replaces the Users once the circuit's User is no longer an Admin.</summary>
 	public const string AdminAccessLostMessage =
@@ -74,6 +83,22 @@ public sealed class UsersListModel(GetUsersHandler getUsers, ChangeRoleHandler c
 	/// <summary>Whether the last change succeeded but the list loaded after it failed, so it shows what it held
 	///   before.</summary>
 	public bool ReloadFailed { get; private set; }
+
+	/// <summary>The name typed for a new Role; emptied once the Role is created.</summary>
+	public string NewRoleName { get; set; } = string.Empty;
+
+	/// <summary>The optional description typed for a new Role; emptied once the Role is created.</summary>
+	public string NewRoleDescription { get; set; } = string.Empty;
+
+	/// <summary>Whether a Role creation is running; the "Create Role" button is disabled meanwhile.</summary>
+	public bool Creating { get; private set; }
+
+	/// <summary>The last creation's failure, its code with the fixed message the code is allowed.</summary>
+	public ResultError? CreateError { get; private set; }
+
+	/// <summary>Whether the last creation succeeded but the list loaded after it failed, so it shows what it held
+	///   before.</summary>
+	public bool CreateReloadFailed { get; private set; }
 
 	/// <summary>Whether <paramref name="user" /> holds <paramref name="role" />.</summary>
 	/// <param name="user">A User from the list.</param>
@@ -159,7 +184,7 @@ public sealed class UsersListModel(GetUsersHandler getUsers, ChangeRoleHandler c
 				return;
 			}
 
-			await LoadListAsync(reload: true, cancellationToken).ConfigureAwait(true);
+			ReloadFailed = !await LoadListAsync(reload: true, cancellationToken).ConfigureAwait(true);
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
@@ -168,6 +193,58 @@ public sealed class UsersListModel(GetUsersHandler getUsers, ChangeRoleHandler c
 		finally
 		{
 			Changing = false;
+		}
+	}
+
+	/// <summary>
+	///   Creates the Role named <see cref="NewRoleName" />, with <see cref="NewRoleDescription" />, one creation at a
+	///   time and never while a Role change runs. A success empties both and loads the list again, so the Role shows as
+	///   a button in every User's row, or keeps the list with <see cref="CreateReloadFailed" /> if that load fails; a
+	///   failure keeps the list and what was typed, and sets <see cref="CreateError" />.
+	/// </summary>
+	/// <param name="cancellationToken">The page's token, cancelled when the page is left or access is lost.</param>
+	/// <returns>A task that completes once the creation and the load after it finished, or the page stopped
+	///   waiting.</returns>
+	public async Task CreateRoleAsync(CancellationToken cancellationToken)
+	{
+		if (AccessLost || Creating || Changing)
+		{
+			return;
+		}
+
+		Creating = true;
+		CreateError = null;
+		CreateReloadFailed = false;
+		try
+		{
+			Result<RoleSummary> result = await createRole
+				.HandleAsync(new CreateRoleCommand(NewRoleName, NewRoleDescription), _admin, cancellationToken)
+				.ConfigureAwait(true);
+			// The page was left or access ended while the creation ran, and the handler finished anyway.
+			if (AccessLost || cancellationToken.IsCancellationRequested)
+			{
+				return;
+			}
+
+			if (result.Failure)
+			{
+				string code = result.Error?.Code ?? string.Empty;
+				CreateError = new ResultError(code, CreateMessageFor(code));
+
+				return;
+			}
+
+			NewRoleName = string.Empty;
+			NewRoleDescription = string.Empty;
+			CreateReloadFailed = !await LoadListAsync(reload: true, cancellationToken).ConfigureAwait(true);
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			// The page was left or access ended while the creation ran, so there's nothing to show.
+		}
+		finally
+		{
+			Creating = false;
 		}
 	}
 
@@ -204,9 +281,9 @@ public sealed class UsersListModel(GetUsersHandler getUsers, ChangeRoleHandler c
 		return new ChangeRoleCommand(user.Id, role.Id, Holds(user, role) ? RoleChange.Remove : RoleChange.Assign);
 	}
 
-	// A reload after a Role change keeps the list it already shows when it fails; only the first load's failure
-	// replaces the list with the load error.
-	private async Task LoadListAsync(bool reload, CancellationToken cancellationToken)
+	// A reload after a Role change or creation keeps the list it already shows when it fails, and returns false so its
+	// caller can say so; only the first load's failure replaces the list with the load error.
+	private async Task<bool> LoadListAsync(bool reload, CancellationToken cancellationToken)
 	{
 		Result<UsersAndRoles> result;
 		try
@@ -216,31 +293,31 @@ public sealed class UsersListModel(GetUsersHandler getUsers, ChangeRoleHandler c
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
 			// The page was left or access ended, so there's nothing to show.
-			return;
+			return true;
 		}
 
 		// Access ended while the Users loaded, which is shared with other Admins and so runs to the end.
 		if (AccessLost)
 		{
-			return;
+			return true;
 		}
 
 		if (result.Failure)
 		{
 			if (reload)
 			{
-				ReloadFailed = true;
-
-				return;
+				return false;
 			}
 
 			ErrorMessage = MessageFor(result.Error?.Code);
 
-			return;
+			return true;
 		}
 
 		Users = result.Value?.Users ?? [];
 		Roles = result.Value?.Roles ?? [];
+
+		return true;
 	}
 
 	// The allow-list for a load (ADR-0001): Auth0's own error text went to the log already; the page shows only a fixed
@@ -268,5 +345,17 @@ public sealed class UsersListModel(GetUsersHandler getUsers, ChangeRoleHandler c
 		RoleChangeErrors.UserIdRequired => RoleChangeErrors.UserIdRequiredMessage,
 		RoleChangeErrors.RoleIdRequired => RoleChangeErrors.RoleIdRequiredMessage,
 		_ => GenericChangeFailureMessage,
+	};
+
+	// The allow-list for a Role creation (ADR-0001), as for a load: never the failure's own text.
+	private static string CreateMessageFor(string code) => code switch
+	{
+		CreateRoleErrors.NameRequired => CreateRoleErrors.NameRequiredMessage,
+		ManagementApiErrors.RoleAlreadyExists => ManagementApiErrors.RoleAlreadyExistsMessage,
+		ManagementApiErrors.RateLimited => ManagementApiErrors.RateLimitedMessage,
+		ManagementApiErrors.Forbidden => ManagementApiErrors.ForbiddenMessage,
+		ManagementApiErrors.Unavailable => ManagementApiErrors.UnavailableMessage,
+		RoleChangeErrors.AdminRequired => RoleChangeErrors.AdminRequiredMessage,
+		_ => GenericCreateFailureMessage,
 	};
 }

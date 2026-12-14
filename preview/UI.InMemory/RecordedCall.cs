@@ -15,4 +15,6 @@ namespace UI.InMemory;
 /// <param name="Call">Which call it was.</param>
 /// <param name="UserId">The User's identifier, for a call that takes one.</param>
 /// <param name="RoleId">The Role's identifier, for a call that takes one.</param>
-public sealed record RecordedCall(ManagementApiCall Call, string? UserId = null, string? RoleId = null);
+/// <param name="RoleName">The Role's name, for the call that creates one.</param>
+public sealed record RecordedCall(
+	ManagementApiCall Call, string? UserId = null, string? RoleId = null, string? RoleName = null);
