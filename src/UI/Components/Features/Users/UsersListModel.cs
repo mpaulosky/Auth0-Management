@@ -351,6 +351,8 @@ public sealed class UsersListModel(GetUsersHandler getUsers, ChangeRoleHandler c
 	private static string CreateMessageFor(string code) => code switch
 	{
 		CreateRoleErrors.NameRequired => CreateRoleErrors.NameRequiredMessage,
+		CreateRoleErrors.NameTooLong => CreateRoleErrors.NameTooLongMessage,
+		CreateRoleErrors.DescriptionTooLong => CreateRoleErrors.DescriptionTooLongMessage,
 		ManagementApiErrors.RoleAlreadyExists => ManagementApiErrors.RoleAlreadyExistsMessage,
 		ManagementApiErrors.RateLimited => ManagementApiErrors.RateLimitedMessage,
 		ManagementApiErrors.Forbidden => ManagementApiErrors.ForbiddenMessage,

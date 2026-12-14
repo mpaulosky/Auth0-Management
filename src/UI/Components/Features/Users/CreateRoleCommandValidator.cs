@@ -12,7 +12,8 @@ using FluentValidation;
 namespace UI.Components.Features.Users;
 
 /// <summary>
-///   Validates that a <see cref="CreateRoleCommand" /> names the Role to create.
+///   Validates that a <see cref="CreateRoleCommand" /> names the Role to create, and that its name and optional
+///   description, each counted after trimming as <see cref="CreateRoleHandler" /> sends them, fit their limits.
 /// </summary>
 public sealed class CreateRoleCommandValidator : AbstractValidator<CreateRoleCommand>
 {
@@ -25,5 +26,18 @@ public sealed class CreateRoleCommandValidator : AbstractValidator<CreateRoleCom
 			.Must(name => !string.IsNullOrWhiteSpace(name))
 			.WithErrorCode(CreateRoleErrors.NameRequired)
 			.WithMessage(CreateRoleErrors.NameRequiredMessage);
+
+		// A blank name already fails above, so it isn't measured too.
+		RuleFor(command => command.Name)
+			.Must(name => name.Trim().Length <= CreateRoleErrors.NameMaxLength)
+			.When(command => !string.IsNullOrWhiteSpace(command.Name))
+			.WithErrorCode(CreateRoleErrors.NameTooLong)
+			.WithMessage(CreateRoleErrors.NameTooLongMessage);
+
+		RuleFor(command => command.Description)
+			.Must(description => description!.Trim().Length <= CreateRoleErrors.DescriptionMaxLength)
+			.When(command => !string.IsNullOrWhiteSpace(command.Description))
+			.WithErrorCode(CreateRoleErrors.DescriptionTooLong)
+			.WithMessage(CreateRoleErrors.DescriptionTooLongMessage);
 	}
 }
