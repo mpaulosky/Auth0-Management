@@ -50,6 +50,7 @@ feedback to an escalated job, or files a new issue.
 | Piece | Path | Notes |
 | --- | --- | --- |
 | Orchestrator skill | `.claude/skills/workshop/SKILL.md` | Spawns agents, calls the scripts, never edits code or state itself |
+| Branch review skill | `.claude/skills/branch-review/SKILL.md` | Runs the reviewers on a person's branch against its issue, picked as a job's Review picks them; only reports, then removes the job folder it borrowed |
 | Agents | `.claude/agents/workshop-*.md` | intake, spec-writer, builder, reviewer-code, reviewer-security, reviewer-ux, reviewer-ui, approver |
 | Job state | `factory/bin/job.cs` | C# file-based app; the only writer of `job.json`; refuses illegal moves; squash-merges through `gh api`, pinned to the checked head; `sync` ends a job a person merged |
 | Gate | `factory/bin/gate.cs` | Runs `checks.sh` from the main checkout in the job's worktree; `--merge` adds the slow tier |
@@ -147,6 +148,10 @@ dotnet run factory/bin/gate.cs -- --long-lines .
   yamllint, actionlint, zizmor, shellcheck and shfmt are installed on the machine; `checks.sh` stops with a clear
   message naming any that's missing.
 - The linters skip what doesn't exist yet: no workflows means no actionlint run.
+- The line-width step leaves out the Workshop's own files, which `factory/workshop.json`'s `owned` lists: applying or
+  updating the Workshop adds their lines, which the repository can't change. An update's PR carries its new list, and
+  the Checks on that PR read it from the PR's own checkout. A job's Gate reads the main checkout's list, and a job
+  never applies the Workshop.
 - The line-width step runs last, so a long line never hides a failed build or test. It judges the commits from
   `origin/main`, and is skipped where that doesn't resolve, as in CI's shallow checkout, or where the branch shares no
   commit with it, as in that checkout once a build step fetches `origin`.
@@ -170,8 +175,10 @@ visual snapshots.
   `TestResults/summary.md` with `factory/bin/summary.cs`, whatever the outcome and without changing its exit code. CI
   shows that summary on the run's page, so CI stays one job running `checks.sh` and still shows each step's result.
 - A repository `pre-push` hook runs `checks.sh` for pushes made by hand, so people are held to the gate's bar. It
-  refuses the push when the checks changed the repository's config, branches, tags or worktrees: a check that runs git
-  in a temp folder with the hook's `GIT_DIR` still set changes the repository instead of that folder. `gate.cs --push`
+  refuses the push when the checks changed the repository's config or the branch checked out: a check that runs git
+  in a temp folder with the hook's `GIT_DIR` still set changes the repository instead of that folder. It leaves out
+  other branches, tags and worktrees, and the config's `branch.*` lines, which other sessions in the same repository
+  change while the checks run. `gate.cs --push`
   skips the hook (`--no-verify`): it has just run the main checkout's `checks.sh` on the same commit, and with two jobs
   at once the other job's builder commits during the hook's run, which the hook would take for its checks changing
   the repository.
