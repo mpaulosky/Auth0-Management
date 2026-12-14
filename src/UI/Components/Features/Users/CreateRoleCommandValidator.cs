@@ -34,6 +34,7 @@ public sealed class CreateRoleCommandValidator : AbstractValidator<CreateRoleCom
 			.WithErrorCode(CreateRoleErrors.NameTooLong)
 			.WithMessage(CreateRoleErrors.NameTooLongMessage);
 
+		// The When below skips a null description, so the rule never sees one.
 		RuleFor(command => command.Description)
 			.Must(description => description!.Trim().Length <= CreateRoleErrors.DescriptionMaxLength)
 			.When(command => !string.IsNullOrWhiteSpace(command.Description))
