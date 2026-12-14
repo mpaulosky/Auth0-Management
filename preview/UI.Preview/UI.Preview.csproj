@@ -24,6 +24,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<InternalsVisibleTo Include="UI.Tests.E2E" />
 		<InternalsVisibleTo Include="UI.Tests.Integration" />
 	</ItemGroup>
 
