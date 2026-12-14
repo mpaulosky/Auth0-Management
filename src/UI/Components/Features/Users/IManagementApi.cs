@@ -78,6 +78,7 @@ public interface IManagementApi
 	/// <param name="description">What the Role is for, or <see langword="null" /> for none.</param>
 	/// <param name="cancellationToken">Cancels the call.</param>
 	/// <returns>The Role as the Tenant created it, with its identifier, or a failure,
-	///   <see cref="ManagementApiErrors.RoleAlreadyExists" /> when the Tenant already holds a Role with that name.</returns>
+	///   <see cref="ManagementApiErrors.RoleAlreadyExists" /> when the Tenant already holds a Role with that
+	///   name.</returns>
 	Task<Result<RoleSummary>> CreateRoleAsync(string name, string? description, CancellationToken cancellationToken);
 }

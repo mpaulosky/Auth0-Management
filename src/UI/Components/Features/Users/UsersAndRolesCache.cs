@@ -99,8 +99,8 @@ public sealed partial class UsersAndRolesCache(
 	}
 
 	/// <summary>
-	///   Says a Role was created, assigned or removed, or may have been: it drops the kept result and detaches any load that's
-	///   running, so the next call reads the Tenant again and no result read before the change replaces the list after
+	///   Says a Role was created, assigned or removed, or may have been: it drops the kept result and detaches any
+	///   load that's running, so the next call reads the Tenant again and no result read before the change replaces the list after
 	///   it. Callers already waiting on a detached load still get its result.
 	/// </summary>
 	public void RoleChanged()

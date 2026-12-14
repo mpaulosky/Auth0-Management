@@ -83,8 +83,8 @@ public static class UsersFeature
 	///   <see cref="CreateRoleHandler" />, the singleton validators of <see cref="ChangeRoleCommand" /> and
 	///   <see cref="CreateRoleCommand" />, the transient <see cref="UsersListModel" /> each visit to the page
 	///   renders, the singleton <see cref="AdminAccess" />, which decides for the
-	///   Role change and Role creation handlers and the Admin revalidation alike whether an Admin keeps their access and remembers each
-	///   removal it finds, the <see cref="AdminRevalidationOptions" /> it reads, and <see cref="TimeProvider.System" />
+	///   Role change and Role creation handlers and the Admin revalidation alike whether an Admin keeps their access
+	///   and remembers each removal it finds, the <see cref="AdminRevalidationOptions" /> it reads, and <see cref="TimeProvider.System" />
 	///   unless a <see cref="TimeProvider" /> is already registered. <see cref="AddUsersFeature" /> adds it, and so do
 	///   the page's tests, with their own <see cref="IManagementApi" />, so they run on the app's lifetimes.
 	/// </summary>

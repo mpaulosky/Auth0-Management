@@ -47,9 +47,7 @@ else if (Model.Users is not null)
 		<button type="submit" aria-disabled="@CreateAriaDisabled" class="@CreateButtonClass">Create Role</button>
 		@if (Model.CreateError is not null || Model.CreateReloadFailed)
 		{
-			<p
-				role="alert"
-				class="basis-full rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+			<p role="alert" class="@CreateAlertClass">
 				@if (Model.CreateError is not null)
 				{
 					<text>@Model.CreateError.Message <span class="font-mono text-xs">(@Model.CreateError.Code)</span></text>
