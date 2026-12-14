@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.183](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.183) | 2026-12-14 | fix(tests): Keep the test logger from throwing on a repeated state key | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-683-fix-tests-keep-the-test-logger-from-throwing-on-a-repeated-state-key.md) |
 | [v0.1.182](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.182) | 2026-12-14 | chore(workshop): Reapply the Workshop v0.2.45 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-676-chore-workshop-reapply-the-workshop-v0-2-45.md) |
 | [v0.1.181](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.181) | 2026-12-14 | chore(workshop): Reapply the Workshop v0.2.44 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-672-chore-workshop-reapply-the-workshop-v0-2-44.md) |
 | [v0.1.180](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.180) | 2026-12-13 | chore(workshop): Route Jobs that change what a person sees to the UX and UI reviewers | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-13-pr-670-chore-workshop-route-jobs-that-change-what-a-person-sees-to-the-ux-and-ui-reviewers.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.176](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.176) | 2026-12-13 | chore(workshop): Reapply the Workshop v0.2.30 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-13-pr-658-chore-workshop-reapply-the-workshop-v0-2-30.md) |
 | [v0.1.175](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.175) | 2026-12-13 | chore(workshop): Reapply the Workshop v0.2.29 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-13-pr-655-chore-workshop-reapply-the-workshop-v0-2-29.md) |
 | [v0.1.174](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.174) | 2026-12-13 | chore(workshop): Reapply the Workshop v0.2.28 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-13-pr-652-chore-workshop-reapply-the-workshop-v0-2-28.md) |
-| [v0.1.173](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.173) | 2026-12-13 | test(architecture): Share one repository-root lookup | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-13-pr-649-test-architecture-share-one-repository-root-lookup.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
