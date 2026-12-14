@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-14 | [chore(workshop): Reapply the Workshop v0.2.53](2026-12-14-pr-710-chore-workshop-reapply-the-workshop-v0-2-53.md) | release,automation |
 | 2026-12-14 | [fix(users): Keep Name and Email on one line only while the Users table's region is narrow](2026-12-14-pr-706-fix-users-keep-name-and-email-on-one-line-only-while-the-users-table-s-region-is-narrow.md) | release,automation |
 | 2026-12-14 | [chore(workshop): Reapply the Workshop v0.2.48](2026-12-14-pr-704-chore-workshop-reapply-the-workshop-v0-2-48.md) | release,automation |
 | 2026-12-14 | [fix(users): Keep a User's Profile Fields out of the Management API failure log](2026-12-14-pr-700-fix-users-keep-a-user-s-profile-fields-out-of-the-management-api-failure-log.md) | release,automation |
