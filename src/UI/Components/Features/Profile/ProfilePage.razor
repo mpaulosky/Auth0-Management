@@ -10,6 +10,54 @@
 	<Eyebrow>User</Eyebrow>
 </PageHeader>
 
+<Card data-summary="card">
+	<div class="flex items-center gap-4">
+		@* The box, not the image, holds the size, so a missing or broken picture can't move the layout. *@
+		<div data-summary="picture" class="@PictureBoxClass">
+			@if (_summary.Picture is not null)
+			{
+				<img
+					src="@_summary.Picture.AbsoluteUri"
+					alt="@PictureAlt"
+					referrerpolicy="no-referrer"
+					class="size-full object-cover"/>
+			}
+			else
+			{
+				<div data-summary="picture-placeholder" aria-hidden="true" class="size-full"></div>
+			}
+		</div>
+		<div class="min-w-0">
+			<h2 data-summary="name" class="text-xl font-bold wrap-anywhere @TextClass(_summary.Name)">
+				@(_summary.Name ?? NoName)
+			</h2>
+			<p data-summary="email" class="mt-1 text-sm wrap-anywhere @TextClass(_summary.Email)">
+				@(_summary.Email ?? NoEmail)
+			</p>
+		</div>
+	</div>
+	<dl class="mt-6 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[auto_1fr] sm:items-center">
+		<dt class="font-medium text-slate-600 dark:text-slate-300">User ID</dt>
+		<dd data-summary="user-id" class="font-mono text-xs break-all">@_summary.UserId</dd>
+		<dt class="font-medium text-slate-600 dark:text-slate-300">Roles</dt>
+		<dd data-summary="roles">
+			@if (_summary.Roles.Count == 0)
+			{
+				<span class="@FallbackTextClass">@NoRoles</span>
+			}
+			else
+			{
+				<div class="flex flex-wrap gap-2">
+					@foreach (string role in _summary.Roles)
+					{
+						<Badge Tone="BadgeTone.Accent" data-role="@role">@role</Badge>
+					}
+				</div>
+			}
+		</dd>
+	</dl>
+</Card>
+
 <Card>
 	<Title>Your claims</Title>
 	<ChildContent>
@@ -34,19 +82,3 @@
 		</div>
 	</ChildContent>
 </Card>
-
-@code {
-	[CascadingParameter]
-	private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
-
-	private IReadOnlyList<Claim> _claims = [];
-
-	protected override async Task OnInitializedAsync()
-	{
-		if (AuthenticationStateTask is not null)
-		{
-			AuthenticationState authenticationState = await AuthenticationStateTask;
-			_claims = [.. authenticationState.User.Claims];
-		}
-	}
-}

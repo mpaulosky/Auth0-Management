@@ -51,6 +51,7 @@ public static class AuthenticationFeature
 			options.ClientId = auth0Section[nameof(Auth0Options.ClientId)] ?? string.Empty;
 			options.ClientSecret = clientSecret;
 			options.AccessDeniedPath = AuthenticationEndpoints.AccessDeniedPath;
+			options.Scope = SignInScopes.With(options.Scope);
 
 			// Sign-in uses the authorization-code flow, so the client secret only ever goes from the server to Auth0's
 			// token endpoint. The SDK throws at once for the code flow without a secret, so a missing one keeps the
