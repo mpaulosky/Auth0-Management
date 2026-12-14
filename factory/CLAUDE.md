@@ -23,9 +23,10 @@
   starts (`factory/jobs/main-tests.json`, from `gate.cs --baseline`). It fails a committed `*.received.*` snapshot, and
   a changed `*.verified.*` baseline unless intake flagged `ui`. It fails a `.cs` or `.razor` line the branch adds that's
   over 120 columns, a tab counting as 2, with `Gate.LongLine` naming each file, line and width; lines already on `main`
-  don't count. `checks.sh` fails the same lines first, as its last step, so the Gate's rule is a backstop for a branch
-  pushed past the Checks. A protected or human path that starts with `**/` matches the root's file too, as in a
-  `.gitignore`.
+  don't count, nor do lines in the files `factory/workshop.json`'s `owned` lists (`OwnedFiles.ForRepository`, read
+  from the checkout `gate.cs` runs in). `checks.sh` fails the same lines first, as its last step, so the Gate's rule
+  is a backstop for a branch pushed past the Checks. A protected or human path that starts with `**/` matches the
+  root's file too, as in a `.gitignore`.
   It lists the tests the checks reran and saw pass (`TestResults/flaky.tsv`) as `flakyTests` in `gate.json`, without
   failing.
   It lists the changed files that match `humanPaths` in `factory/config.json` as `humanPaths` in `gate.json`, without
@@ -59,11 +60,13 @@
   UI port (`browser` in `factory/config.json`: each
   job gets `portBase + portStride * issue`, plus 0 for the builder, 1 for UX and 2 for UI) and shoots each changed page,
   each page that uses a changed component, and the pages of a feature whose other files changed (the home page when none
-  does), in Light and Dark and each configured Palette to `factory/jobs/<issue>/shots/`. Pages are the Razor files under
-  `pagesFolder`, and slices the folders under `featuresFolder`. For each page in `alertRoutes` it also clicks through to
-  the failed-change and reload-failure alerts and shoots each wide and narrow. Playwright installs its own
-  Chromium on first use; where it can't download one, set `WORKSHOP_CHROMIUM` to a Chromium on the machine. Playwright
-  for .NET needs reflection-based JSON, so `shoot.cs` turns it back on; the Workshop library stays source-generated.
+  does), in Light and Dark and each configured Palette, wide (1280 px) and narrow (390 px), to
+  `factory/jobs/<issue>/shots/`. Pages are the Razor files under `pagesFolder`, and slices the folders under
+  `featuresFolder`. For each page in `alertRoutes` it also clicks through to the failed-change and reload-failure
+  alerts and shoots each wide and narrow. Before each shot it scrolls the page and every sideways region back to the
+  start, since a click leaves a narrow table scrolled to its button. Playwright installs its own Chromium on first
+  use; where it can't download one, set `WORKSHOP_CHROMIUM` to a Chromium on the machine. Playwright for .NET needs
+  reflection-based JSON, so `shoot.cs` turns it back on; the Workshop library stays source-generated.
 - `cost.cs` prices the transcripts of the agent runs `/workshop` named `#<issue> <role>`, found under Claude Code's
   `projects/<repo path with every non-alphanumeric as ->/*/subagents/` (in `CLAUDE_CONFIG_DIR`, or `~/.claude`), with
   `prices` in `factory/config.json`. A model with no price counts as $0 and is listed as `UNPRICED`; add it there.
@@ -81,10 +84,11 @@
   `checks.sh` runs its own copy from its `EXIT` trap, also under `--in`, and only warns if it fails.
 - `checks.sh`'s last step, "Line width", runs `gate.cs --long-lines <tree>` (`Gate.LongLinesAsync`, the Gate's own
   line rule) from its own repository, so under `--in` the width is the running copy's `gate.maxLineWidth`, never the
-  tree's; with no `factory/config.json`, as in the Workshop's own repository, it's the Gate's default. It judges the
-  committed lines from `origin/main`, untracked files or not, and is skipped under `--docs`, where `origin/main`
-  doesn't resolve, as in CI's shallow checkout, and where the branch shares no commit with it, as in that checkout
-  after a build step fetched `origin`.
+  tree's; with no `factory/config.json`, as in the Workshop's own repository, it's the Gate's default. Lines in the
+  files `factory/workshop.json`'s `owned` lists aren't judged, since applying or updating the Workshop adds them. It
+  judges the committed lines from `origin/main`, untracked files or not, and is skipped under `--docs`, where
+  `origin/main` doesn't resolve, as in CI's shallow checkout, and where the branch shares no commit with it, as in that
+  checkout after a build step fetched `origin`.
   `summary.cs --failed <trx>` prints a TRX report's failed tests, one `Class.Method` a line, which `checks.sh` reruns
   once when a test project fails (`FailedTests`); a test that passes then goes into `flaky.tsv` and doesn't fail the
   checks.
