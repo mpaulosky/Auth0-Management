@@ -229,6 +229,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.198">v0.1.198</a></td>
+                <td>2026-12-14</td>
+                <td>fix(e2e): Time out a stuck docker pull or run in BrowserServer, and say it was Docker</td>
+                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-725-fix-e2e-time-out-a-stuck-docker-pull-or-run-in-browserserver-and-say-it-was-docker.md">Post</a></td>
+              </tr>
+              <tr>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.197">v0.1.197</a></td>
                 <td>2026-12-14</td>
                 <td>chore(workshop): Add the ci section to factory/config.json</td>
@@ -282,12 +288,6 @@
                 <td>fix(users): Keep a User&#x27;s Profile Fields out of the Management API failure log</td>
                 <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-700-fix-users-keep-a-user-s-profile-fields-out-of-the-management-api-failure-log.md">Post</a></td>
               </tr>
-              <tr>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.188">v0.1.188</a></td>
-                <td>2026-12-14</td>
-                <td>fix(users): Refuse a Role name or description over its length limit</td>
-                <td><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-695-fix-users-refuse-a-role-name-or-description-over-its-length-limit.md">Post</a></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -298,6 +298,14 @@
         <h2>Blog posts</h2>
         <!-- BLOGS_HTML_START -->
         <ul class="post-grid">
+          <li class="post-card">
+            <article>
+              <p class="post-meta"><time datetime="2026-12-14">14 Dec 2026</time><span class="post-tag">v0.1.198</span></p>
+              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-725-fix-e2e-time-out-a-stuck-docker-pull-or-run-in-browserserver-and-say-it-was-docker.md">fix(e2e): Time out a stuck docker pull or run in BrowserServer, and say it was Docker</a></h3>
+              <p class="post-excerpt">BrowserServer used to start Playwright&#x27;s browser server with one docker run that also pulled the image, with no timeout of its own and no kill on cancel. A stuck pull therefore ran until the…</p>
+              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/725">PR #725</a></p>
+            </article>
+          </li>
           <li class="post-card">
             <article>
               <p class="post-meta"><time datetime="2026-12-14">14 Dec 2026</time><span class="post-tag">v0.1.197</span></p>
@@ -368,14 +376,6 @@
               <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-700-fix-users-keep-a-user-s-profile-fields-out-of-the-management-api-failure-log.md">fix(users): Keep a User&#x27;s Profile Fields out of the Management API failure log</a></h3>
               <p class="post-excerpt">A failed Profile Fields update no longer repeats Auth0&#x27;s error text, the raw response body or the exception (whose text carries the description) into the logs. It logs only the operation, the status…</p>
               <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/700">PR #700</a></p>
-            </article>
-          </li>
-          <li class="post-card">
-            <article>
-              <p class="post-meta"><time datetime="2026-12-14">14 Dec 2026</time><span class="post-tag">v0.1.188</span></p>
-              <h3 class="post-title"><a href="https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-695-fix-users-refuse-a-role-name-or-description-over-its-length-limit.md">fix(users): Refuse a Role name or description over its length limit</a></h3>
-              <p class="post-excerpt">Creating a Role now refuses a name over 50 characters or a description over 140, both counted after trimming, before any Management API call. Before this, an over-long value reached Auth0, and the…</p>
-              <p class="post-source"><a href="https://github.com/mpaulosky/Auth0-Management/pull/695">PR #695</a></p>
             </article>
           </li>
         </ul>

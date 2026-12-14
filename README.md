@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.198](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.198) | 2026-12-14 | fix(e2e): Time out a stuck docker pull or run in BrowserServer, and say it was Docker | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-725-fix-e2e-time-out-a-stuck-docker-pull-or-run-in-browserserver-and-say-it-was-docker.md) |
 | [v0.1.197](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.197) | 2026-12-14 | chore(workshop): Add the ci section to factory/config.json | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-726-chore-workshop-add-the-ci-section-to-factory-config-json.md) |
 | [v0.1.196](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.196) | 2026-12-14 | chore(workshop): Reapply the Workshop v0.2.57 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-721-chore-workshop-reapply-the-workshop-v0-2-57.md) |
 | [v0.1.195](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.195) | 2026-12-14 | chore(workshop): Name the buttons that bring up the Users page's alerts | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-718-chore-workshop-name-the-buttons-that-bring-up-the-users-page-s-alerts.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.191](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.191) | 2026-12-14 | fix(users): Keep Name and Email on one line only while the Users table's region is narrow | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-706-fix-users-keep-name-and-email-on-one-line-only-while-the-users-table-s-region-is-narrow.md) |
 | [v0.1.190](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.190) | 2026-12-14 | chore(workshop): Reapply the Workshop v0.2.48 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-704-chore-workshop-reapply-the-workshop-v0-2-48.md) |
 | [v0.1.189](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.189) | 2026-12-14 | fix(users): Keep a User's Profile Fields out of the Management API failure log | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-700-fix-users-keep-a-user-s-profile-fields-out-of-the-management-api-failure-log.md) |
-| [v0.1.188](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.188) | 2026-12-14 | fix(users): Refuse a Role name or description over its length limit | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-695-fix-users-refuse-a-role-name-or-description-over-its-length-limit.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
