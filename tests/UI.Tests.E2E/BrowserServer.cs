@@ -182,9 +182,10 @@ internal sealed class BrowserServer : IAsyncDisposable
 		using Process process = Process.Start(start)
 			?? throw new InvalidOperationException("Couldn't run docker; is it installed and on PATH?");
 		// The reads are awaited under the step's limit below, rather than given its token, so a cancelled read and a
-		// killed process end the same way.
-		Task<string> output = process.StandardOutput.ReadToEndAsync(CancellationToken.None);
-		Task<string> error = process.StandardError.ReadToEndAsync(CancellationToken.None);
+		// killed process end the same way. They share one log of the last line, which a timeout reports.
+		LastLine last = new();
+		Task<string> output = last.ReadAsync(process.StandardOutput);
+		Task<string> error = last.ReadAsync(process.StandardError);
 		using CancellationTokenSource limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 		if (timeout is { } step)
 		{
@@ -206,10 +207,71 @@ internal sealed class BrowserServer : IAsyncDisposable
 			await Task.WhenAll((Task)error, output).WaitAsync(s_drainTimeout, CancellationToken.None)
 				.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
 			cancellationToken.ThrowIfCancellationRequested();
-			// Not the caller's token, so the timeout fired, and only a step given one has a timeout to fire.
+			// Not the caller's token, so the timeout fired, and only a step given one has a timeout to fire. What docker
+			// last wrote tells a hang (no output, or a line that stopped changing) from a download that was still going.
+			string said = last.Line is { } line ? $"its last output was: {line}" : "it wrote no output";
 			throw new TimeoutException(string.Create(
 				CultureInfo.InvariantCulture,
-				$"docker {args[0]} {Image} didn't finish within {(int)timeout!.Value.TotalSeconds} s"));
+				$"docker {args[0]} {Image} didn't finish within {(int)timeout!.Value.TotalSeconds} s; {said}"));
+		}
+	}
+
+	// Reads a step's output as it comes, keeping the last non-empty line written to either stream, even one not ended
+	// yet, so a timeout can say where docker had got to.
+	private sealed class LastLine
+	{
+		private readonly Lock _gate = new();
+		private string? _line;
+
+		// The last non-empty line written so far, trimmed, or null when nothing but blank lines has been written.
+		public string? Line
+		{
+			get
+			{
+				lock (_gate)
+				{
+					return _line;
+				}
+			}
+		}
+
+		// Reads the stream to its end and returns all of it.
+		public async Task<string> ReadAsync(StreamReader reader)
+		{
+			StringBuilder text = new();
+			StringBuilder pending = new();
+			char[] buffer = new char[4096];
+			int read;
+			while ((read = await reader.ReadAsync(buffer, CancellationToken.None).ConfigureAwait(false)) > 0)
+			{
+				text.Append(buffer, 0, read);
+				string? latest = null;
+				foreach (char c in buffer.AsSpan(0, read))
+				{
+					if (c is not ('\n' or '\r'))
+					{
+						pending.Append(c);
+						continue;
+					}
+
+					string line = pending.ToString().Trim();
+					latest = line.Length > 0 ? line : latest;
+					pending.Clear();
+				}
+
+				// A line not ended yet is the latest, as docker's progress may be.
+				string unfinished = pending.ToString().Trim();
+				latest = unfinished.Length > 0 ? unfinished : latest;
+				if (latest is not null)
+				{
+					lock (_gate)
+					{
+						_line = latest;
+					}
+				}
+			}
+
+			return text.ToString();
 		}
 	}
 

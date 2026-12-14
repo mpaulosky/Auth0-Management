@@ -18,6 +18,9 @@ namespace UI.Tests.E2E;
 /// <param name="RunTimeout">How long <c>docker run</c> may take once the image is local.</param>
 internal sealed record DockerSettings(string Executable, TimeSpan PullTimeout, TimeSpan RunTimeout)
 {
-	/// <summary>Real Docker on PATH, with a 90 s pull and a 30 s run.</summary>
-	public static DockerSettings Default { get; } = new("docker", TimeSpan.FromSeconds(90), TimeSpan.FromSeconds(30));
+	/// <summary>
+	///   Real Docker on PATH, with a 5-minute pull, since a fresh CI runner can take more than 90 s to download the
+	///   image, and a 30 s run.
+	/// </summary>
+	public static DockerSettings Default { get; } = new("docker", TimeSpan.FromMinutes(5), TimeSpan.FromSeconds(30));
 }

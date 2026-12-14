@@ -24,7 +24,10 @@ namespace UI.Tests.E2E;
 	Justification = "xUnit passes it to the public UsersListLayoutTests' constructor, so it must be public.")]
 public sealed class PreviewFixture : IAsyncLifetime
 {
-	private static readonly TimeSpan s_startupTimeout = TimeSpan.FromMinutes(3);
+	// Room for the browser server's whole start: its pull and run under their own timeouts, then up to 3 minutes to
+	// listen. A shorter limit would cut a slow pull short with "A task was canceled" before the pull's timeout says why.
+	private static readonly TimeSpan s_startupTimeout =
+		DockerSettings.Default.PullTimeout + DockerSettings.Default.RunTimeout + TimeSpan.FromMinutes(3);
 
 	private PreviewHost? _host;
 	private BrowserServer? _server;
