@@ -13,8 +13,9 @@ namespace UI.Components.Features.Users;
 
 /// <summary>
 ///   Loads the Users page's list of Users with their Roles, and every Role, from the Tenant, and keeps it in memory for
-///   <see cref="Duration" />, so a repeat visit makes no Management API call for the list. A Role change calls
-///   <see cref="RoleChanged" />, so the next visit reads the Tenant as the change left it.
+///   <see cref="Duration" />, so a repeat visit makes no Management API call for the list. A Role change, a Role
+///   creation and a change to a User's Profile Fields each call <see cref="RoleChanged" />, so the next visit reads
+///   the Tenant as the change left it.
 /// </summary>
 /// <remarks>
 ///   A deliberate app-wide singleton: the list is the same for every Admin, so one copy serves them all, and it's
@@ -99,7 +100,8 @@ public sealed partial class UsersAndRolesCache(
 	}
 
 	/// <summary>
-	///   Says a Role was created, assigned or removed, or may have been: it drops the kept result and detaches any
+	///   Says a Role was created, assigned or removed, or a User's Profile Fields were changed, or may have been: it
+	///   drops the kept result and detaches any
 	///   load that's running, so the next call reads the Tenant again and no result read before the change replaces the
 	///   list after it. Callers already waiting on a detached load still get its result.
 	/// </summary>

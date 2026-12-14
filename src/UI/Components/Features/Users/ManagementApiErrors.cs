@@ -36,6 +36,12 @@ public static class ManagementApiErrors
 	/// <summary>The Tenant already holds a Role with the name a new Role was to get.</summary>
 	public const string RoleAlreadyExists = "Role.AlreadyExists";
 
+	/// <summary>
+	///   Auth0 won't change the User's profile, such as for a social or enterprise User whose connection updates it at
+	///   each sign-in.
+	/// </summary>
+	public const string FieldNotEditable = "User.FieldNotEditable";
+
 	/// <summary>The message for <see cref="RoleNotFound" />.</summary>
 	public const string RoleNotFoundMessage = "The Role wasn't found. It may have been deleted in Auth0.";
 
@@ -55,6 +61,11 @@ public static class ManagementApiErrors
 	/// <summary>The message for <see cref="RoleAlreadyExists" />.</summary>
 	public const string RoleAlreadyExistsMessage = "A Role with that name already exists.";
 
+	/// <summary>The message for <see cref="FieldNotEditable" />.</summary>
+	public const string FieldNotEditableMessage =
+		"Auth0 won't change this User's profile, because their social or enterprise connection updates it at each " +
+		"sign-in.";
+
 	/// <summary>
 	///   Builds the error a Management API call fails with: <paramref name="code" /> with its fixed message.
 	/// </summary>
@@ -73,6 +84,7 @@ public static class ManagementApiErrors
 			Forbidden => new ResultError(code, ForbiddenMessage),
 			Unavailable => new ResultError(code, UnavailableMessage),
 			RoleAlreadyExists => new ResultError(code, RoleAlreadyExistsMessage),
+			FieldNotEditable => new ResultError(code, FieldNotEditableMessage),
 			_ => throw new ArgumentOutOfRangeException(nameof(code), code, "A code without a ManagementApiErrors message."),
 		};
 	}

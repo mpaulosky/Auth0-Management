@@ -103,6 +103,17 @@ internal sealed class PreviewManagementApi : IManagementApi
 		return _tenant.CreateRoleAsync(name, description, cancellationToken);
 	}
 
+	public Task<Result<ProfileFields>> GetProfileFieldsAsync(string userId, CancellationToken cancellationToken)
+	{
+		return _tenant.GetProfileFieldsAsync(userId, cancellationToken);
+	}
+
+	public Task<Result> UpdateProfileFieldsAsync(string userId, ProfileFields fields,
+		CancellationToken cancellationToken)
+	{
+		return _tenant.UpdateProfileFieldsAsync(userId, fields, cancellationToken);
+	}
+
 	private static InMemoryTenant Seed()
 	{
 		InMemoryTenant tenant = new();

@@ -69,9 +69,9 @@ public sealed partial class AdminAccess(
 	}
 
 	/// <summary>
-	///   Confirms the caller of a Role change is an Admin, both by their claims and in the Tenant now: the circuit's
-	///   claims can be stale for up to <c>AdminRevalidation:Interval</c>. A caller turned away by their claims makes no
-	///   Management API call and records nothing.
+	///   Confirms the caller of a Role change, or of a change to a User's Profile Fields, is an Admin, both by their
+	///   claims and in the Tenant now: the circuit's claims can be stale for up to <c>AdminRevalidation:Interval</c>. A
+	///   caller turned away by their claims makes no Management API call and records nothing.
 	/// </summary>
 	/// <param name="caller">The signed-in caller, from the circuit's authentication state.</param>
 	/// <param name="cancellationToken">Cancels the Management API call; a cancellation propagates.</param>

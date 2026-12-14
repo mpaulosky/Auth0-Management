@@ -16,8 +16,8 @@ namespace UI.Components.Features.Users;
 
 /// <summary>
 ///   The Users page's live list: every User of the Tenant with their Roles, loaded in the circuit, with a button per
-///   Role to assign it to or remove it from each User and a form that creates a Role, and hidden again if the
-///   circuit's User stops being an Admin.
+///   Role to assign it to or remove it from each User, a link from each name to the page that edits that User's
+///   Profile Fields and a form that creates a Role, and hidden again if the circuit's User stops being an Admin.
 ///   <see cref="UsersListModel" /> holds the state and its order; this renders it and hands it the page's token.
 /// </summary>
 public sealed partial class UsersList
@@ -43,6 +43,11 @@ public sealed partial class UsersList
 	private const string CreateAlertClass =
 		"basis-full rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 " +
 		"dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200";
+
+	private const string NameLinkClass =
+		"rounded text-accent-700 underline underline-offset-2 hover:text-accent-800 focus-visible:outline-2 " +
+		"focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:text-accent-300 " +
+		"dark:hover:text-accent-200 dark:focus-visible:outline-accent-300";
 
 	// Cancelled when the page is left or Admin access ends, so the model stops waiting on what it started.
 	private readonly CancellationTokenSource _loading = new();
@@ -105,6 +110,14 @@ public sealed partial class UsersList
 	// attribute at all, never a bare boolean.
 	private string? AriaDisabled(UserWithRoles user, RoleSummary role) =>
 		Model.IsDisabled(user, role) ? "true" : null;
+
+	// The Edit Profile Fields page for this User. Their identifier is escaped: it holds a "|", and may hold more.
+	private static string ProfileFieldsHref(UserWithRoles user) =>
+		$"admin/users/profile-fields?user={Uri.EscapeDataString(user.Id)}";
+
+	// The link's text is the name, which several Users can share or none have, so its label says what it does.
+	private static string ProfileFieldsLabel(UserWithRoles user) =>
+		$"Edit the Profile Fields of {user.Name ?? user.Email ?? user.Id}";
 
 	private static string ButtonLabel(UserWithRoles user, RoleSummary role, bool holds)
 	{

@@ -7,6 +7,8 @@
 // Project Name :  UI.InMemory.Tests.Unit
 // =============================================
 
+using System.Diagnostics.CodeAnalysis;
+
 using Domain.Abstractions;
 
 using UI.Components.Features.Users;
@@ -25,6 +27,48 @@ public class InMemoryTenantTests
 	private static readonly RoleSummary s_admin = new("rol_admin", "Admin");
 	private static readonly RoleSummary s_viewer = new("rol_viewer", "Viewer");
 	private static readonly RoleSummary s_editor = new("rol_editor", "Editor");
+
+	private const string MaryId = "auth0|mary";
+
+	// Mary's six Profile Fields as seeded.
+	private static readonly ProfileFields s_mary = new("Mary Fairfax", "Mary", "Fairfax", "polymath",
+		"https://example.com/mary.png", "mary@example.com");
+
+	/// <summary>A call on a User's Profile Fields that the Tenant refuses.</summary>
+	[SuppressMessage(
+		"Maintainability", "CA1515", Justification = "It types the public theory's parameter, so it must be public.")]
+	public enum RefusedProfileCall
+	{
+		UpdateOfMissingUser,
+		GetOfMissingUser,
+		UpdateWithFailureSet,
+		GetWithFailureSet,
+	}
+
+	public static TheoryData<RefusedProfileCall, string, string> RefusedProfileCalls => new()
+	{
+		{
+			RefusedProfileCall.UpdateOfMissingUser, "User.NotFound",
+			"The User wasn't found. They may have been deleted in Auth0."
+		},
+		{
+			RefusedProfileCall.GetOfMissingUser, "User.NotFound",
+			"The User wasn't found. They may have been deleted in Auth0."
+		},
+		{
+			RefusedProfileCall.UpdateWithFailureSet, "User.FieldNotEditable",
+			"Auth0 won't change this User's profile, because their social or enterprise connection updates it at each " +
+			"sign-in."
+		},
+		{
+			RefusedProfileCall.UpdateWithFailureSet, "ManagementApi.RateLimited",
+			"Auth0 is receiving too many requests. Wait a moment and try again."
+		},
+		{
+			RefusedProfileCall.GetWithFailureSet, "ManagementApi.Unavailable",
+			"Auth0 couldn't be reached. Try again later."
+		},
+	};
 
 	public static TheoryData<ManagementApiCall, string> FailureCases
 	{
@@ -336,6 +380,67 @@ public class InMemoryTenantTests
 		result.Failure.Should().BeTrue();
 		result.Error.Should().Be(new ResultError(code, message));
 		tenant.Roles.Should().Equal(s_admin, s_viewer, s_editor);
+	}
+
+	[Fact]
+	public async Task UpdateProfileFieldsAsync_ExistingUser_ChangesSentFieldsAndListsTheNewNameAndEmail()
+	{
+		// Arrange
+		CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+		InMemoryTenant tenant = SeededTenant().AddUser(MaryId, s_mary);
+		ProfileFields sent = new("Mary Somerville", null, "Somerville", null, null, "mary.somerville@example.com");
+
+		// Act
+		Result result = await tenant.UpdateProfileFieldsAsync(MaryId, sent, cancellationToken);
+
+		// Assert
+		result.Success.Should().BeTrue();
+		tenant.Calls.Should().Equal(
+			new RecordedCall(ManagementApiCall.UpdateProfileFields, UserId: MaryId, Fields: sent));
+		(await tenant.GetProfileFieldsAsync(MaryId, cancellationToken)).Value.Should().Be(new ProfileFields(
+			"Mary Somerville", "Mary", "Somerville", "polymath", "https://example.com/mary.png",
+			"mary.somerville@example.com"));
+		(await tenant.ListUsersAsync(cancellationToken)).Value.Should().Equal(s_ada, s_grace, s_alan,
+			new UserSummary(MaryId, "Mary Somerville", "mary.somerville@example.com"));
+	}
+
+	[Theory]
+	[MemberData(nameof(RefusedProfileCalls))]
+	public async Task ProfileFieldCalls_MissingUserOrFailureSet_FailWithCodeAndChangeNothing(
+		RefusedProfileCall refused, string code, string message)
+	{
+		// Arrange
+		CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+		InMemoryTenant tenant = SeededTenant().AddUser(MaryId, s_mary);
+		ProfileFields sent = new("Mary Somerville", null, null, null, null, null);
+		if (refused == RefusedProfileCall.UpdateWithFailureSet)
+		{
+			tenant.Fail(ManagementApiCall.UpdateProfileFields, code);
+		}
+		else if (refused == RefusedProfileCall.GetWithFailureSet)
+		{
+			tenant.Fail(ManagementApiCall.GetProfileFields, code);
+		}
+
+		// Act
+		Result result = refused switch
+		{
+			RefusedProfileCall.UpdateOfMissingUser =>
+				await tenant.UpdateProfileFieldsAsync(MissingUserId, sent, cancellationToken),
+			RefusedProfileCall.GetOfMissingUser =>
+				await tenant.GetProfileFieldsAsync(MissingUserId, cancellationToken),
+			RefusedProfileCall.UpdateWithFailureSet =>
+				await tenant.UpdateProfileFieldsAsync(MaryId, sent, cancellationToken),
+			RefusedProfileCall.GetWithFailureSet => await tenant.GetProfileFieldsAsync(MaryId, cancellationToken),
+			_ => throw new ArgumentOutOfRangeException(nameof(refused), refused, null),
+		};
+
+		// Assert
+		result.Failure.Should().BeTrue();
+		result.Error.Should().Be(new ResultError(code, message));
+		tenant.ProfileFieldsOf(MaryId).Should().Be(s_mary);
+		tenant.ProfileFieldsOf(MissingUserId).Should().BeNull();
+		tenant.Users.Should().Equal(s_ada, s_grace, s_alan, new UserSummary(MaryId, "Mary Fairfax", "mary@example.com"));
 	}
 
 	// Ada holds Admin and Viewer, Grace holds Viewer, and Alan holds nothing; nobody holds Editor.

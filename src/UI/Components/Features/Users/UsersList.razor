@@ -2,7 +2,8 @@
 @inject UsersListModel Model
 
 @* The Users page's live list. The page hosts it without prerendering, so it loads the Users once, in the circuit, and
-   again after each Role change or creation. UsersListModel holds the state and its order; this only renders it. *@
+   again after each Role change or creation. Each User's name links to the page that edits their Profile Fields.
+   UsersListModel holds the state and its order; this only renders it. *@
 
 @if (Model.IsLoading)
 {
@@ -79,7 +80,12 @@ else if (Model.Users is not null)
 				@foreach ((int index, UserWithRoles user) in Model.Users.Index())
 				{
 					<tr @key="user.Id" class="@RowStripeClass(index)">
-						<td class="px-4 py-2.5 @CellTextClass(user.Name)">@(user.Name ?? NotSet)</td>
+						<td class="px-4 py-2.5 @CellTextClass(user.Name)">
+							<a
+								href="@ProfileFieldsHref(user)"
+								aria-label="@ProfileFieldsLabel(user)"
+								class="@NameLinkClass">@(user.Name ?? NotSet)</a>
+						</td>
 						<td class="px-4 py-2.5 wrap-anywhere @CellTextClass(user.Email)">@(user.Email ?? NotSet)</td>
 						@if (user.Roles.Count == 0)
 						{

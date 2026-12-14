@@ -8,6 +8,7 @@
 // =============================================
 
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Text.Json;
 using System.Web;
@@ -87,6 +88,58 @@ public class Auth0ManagementApiTests
 			}
 
 			return data;
+		}
+	}
+
+	/// <summary>Which Profile Fields an update sends.</summary>
+	[SuppressMessage(
+		"Maintainability", "CA1515", Justification = "It types the public theory's parameter, so it must be public.")]
+	public enum SentFields
+	{
+		OnlyTheGivenName,
+		AllSix,
+	}
+
+	/// <summary>One of the two calls on a User's Profile Fields.</summary>
+	[SuppressMessage(
+		"Maintainability", "CA1515", Justification = "It types the public theory's parameter, so it must be public.")]
+	public enum ProfileCall
+	{
+		Get,
+		Update,
+	}
+
+	public static TheoryData<SentFields> ProfileUpdates => [SentFields.OnlyTheGivenName, SentFields.AllSix];
+
+	public static TheoryData<ProfileCall, string, string, string> ProfileCallFailures
+	{
+		get
+		{
+			const string userNotFound = "The User wasn't found. They may have been deleted in Auth0.";
+			const string unavailable = "Auth0 couldn't be reached. Try again later.";
+			TheoryData<ProfileCall, string, string, string> cases = new()
+			{
+				{
+					ProfileCall.Update, "400", "User.FieldNotEditable",
+					"Auth0 won't change this User's profile, because their social or enterprise connection updates it at " +
+					"each sign-in."
+				},
+				{ ProfileCall.Update, "404-user", "User.NotFound", userNotFound },
+				{ ProfileCall.Update, "404-role", "User.NotFound", userNotFound },
+				{ ProfileCall.Get, "404-user", "User.NotFound", userNotFound },
+				{ ProfileCall.Get, "404-role", "User.NotFound", userNotFound },
+				{ ProfileCall.Get, "400", "ManagementApi.Unavailable", unavailable },
+			};
+			foreach (ProfileCall call in (ProfileCall[])[ProfileCall.Get, ProfileCall.Update])
+			{
+				cases.Add(call, "429", "ManagementApi.RateLimited",
+					"Auth0 is receiving too many requests. Wait a moment and try again.");
+				cases.Add(call, "403", "ManagementApi.Forbidden",
+					"The app isn't allowed to do that in Auth0. Check the Machine to Machine application's scopes.");
+				cases.Add(call, "500", "ManagementApi.Unavailable", unavailable);
+			}
+
+			return cases;
 		}
 	}
 
@@ -577,6 +630,106 @@ public class Auth0ManagementApiTests
 		// Act
 		Result<RoleSummary> result =
 			await api.CreateRoleAsync("Support", "Front-line staff", TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Failure.Should().BeTrue();
+		result.Error.Should().Be(new ResultError(expectedCode, expectedMessage));
+		result.Error!.Message.Should().NotContain(Auth0ErrorText);
+	}
+
+	[Theory]
+	[MemberData(nameof(ProfileUpdates))]
+	public async Task UpdateProfileFieldsAsync_SomeFieldsSet_PatchesTheUserWithOnlyThoseFields(SentFields sent)
+	{
+		// Arrange
+		ProfileFields fields = sent switch
+		{
+			SentFields.OnlyTheGivenName => new ProfileFields(null, "Augusta", null, null, null, null),
+			SentFields.AllSix => new ProfileFields("Augusta Ada King", "Augusta", "King", "countess",
+				"https://example.com/augusta.png", "augusta@example.com"),
+			_ => throw new ArgumentOutOfRangeException(nameof(sent), sent, null),
+		};
+		Dictionary<string, string?> expected = sent == SentFields.OnlyTheGivenName
+			? new() { ["given_name"] = "Augusta" }
+			: new()
+			{
+				["name"] = "Augusta Ada King",
+				["given_name"] = "Augusta",
+				["family_name"] = "King",
+				["nickname"] = "countess",
+				["picture"] = "https://example.com/augusta.png",
+				["email"] = "augusta@example.com",
+			};
+		using FakeManagementApiHandler handler = new();
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+
+		// Act
+		Result result = await api.UpdateProfileFieldsAsync(UserId, fields, TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().BeTrue();
+		handler.ApiRequests.Should().ContainSingle();
+		FakeUserUpdate update = handler.UserUpdates.Should().ContainSingle().Subject;
+		update.Method.Should().Be(HttpMethod.Patch);
+		update.Path.Should().Be("/api/v2/users/auth0%7Cada");
+		using JsonDocument body = JsonDocument.Parse(update.Body);
+		Dictionary<string, string?> properties = body.RootElement.EnumerateObject().ToDictionary(
+			property => property.Name,
+			property => property.Value.ValueKind == JsonValueKind.Null ? null : property.Value.ToString());
+		properties.Should().Equal(expected);
+	}
+
+	[Fact]
+	public async Task GetProfileFieldsAsync_UserExists_ReturnsTheSixFields()
+	{
+		// Arrange
+		using FakeManagementApiHandler handler = new()
+		{
+			UserProfiles =
+			[
+				new FakeUserProfile("auth0|grace", "Grace Hopper", "Grace", "Hopper", "amazing",
+					"https://example.com/grace.png", "grace@example.com"),
+				new FakeUserProfile(UserId, "Ada Lovelace", "Ada", "Lovelace", "countess",
+					"https://example.com/ada.png", "ada@example.com"),
+			],
+		};
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+
+		// Act
+		Result<ProfileFields> result = await api.GetProfileFieldsAsync(UserId, TestContext.Current.CancellationToken);
+
+		// Assert
+		result.Success.Should().BeTrue();
+		result.Value.Should().Be(new ProfileFields("Ada Lovelace", "Ada", "Lovelace", "countess",
+			"https://example.com/ada.png", "ada@example.com"));
+		HttpRequestMessage request = handler.ApiRequests.Should().ContainSingle().Subject;
+		request.Method.Should().Be(HttpMethod.Get);
+		request.RequestUri!.AbsolutePath.Should().Be("/api/v2/users/auth0%7Cada");
+		handler.UserUpdates.Should().BeEmpty();
+	}
+
+	[Theory]
+	[MemberData(nameof(ProfileCallFailures))]
+	public async Task ProfileFieldCalls_ManagementApiFails_ReturnStableCodeAndFixedMessage(ProfileCall call,
+		string failure, string expectedCode, string expectedMessage)
+	{
+		// Arrange
+		using FakeManagementApiHandler handler = new();
+		Fail(handler, failure);
+		using CapturingLoggerProvider logs = new();
+		using ServiceProvider provider = ServicesWith(handler, logs);
+		IManagementApi api = provider.GetRequiredService<IManagementApi>();
+		CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+		// Act
+		Result result = call == ProfileCall.Update
+			? await api.UpdateProfileFieldsAsync(UserId, new ProfileFields("Augusta Ada King", null, null, null, null, null),
+				cancellationToken)
+			: await api.GetProfileFieldsAsync(UserId, cancellationToken);
 
 		// Assert
 		result.Failure.Should().BeTrue();
