@@ -88,7 +88,8 @@ internal sealed class BrowserServer : IAsyncDisposable
 	/// <summary>Stops and removes the container.</summary>
 	public async ValueTask DisposeAsync()
 	{
-		await DockerAsync(_docker, ["stop", "--time", "2", _container], timeout: null, CancellationToken.None).ConfigureAwait(false);
+		await DockerAsync(_docker, ["stop", "--time", "2", _container], timeout: null, CancellationToken.None)
+			.ConfigureAwait(false);
 	}
 
 	private async Task WaitUntilListeningAsync(int port, CancellationToken cancellationToken)

@@ -14,7 +14,7 @@ namespace UI.Tests.E2E;
 ///   point it at a stub, so the fixtures that run real Docker in the same process keep their PATH.
 /// </summary>
 /// <param name="Executable">The docker executable: a name on PATH or an absolute path.</param>
-/// <param name="PullTimeout">How long <c>docker pull</c> may take; a fresh runner downloads the whole image here.</param>
+/// <param name="PullTimeout">How long <c>docker pull</c> may take: a fresh runner downloads the whole image.</param>
 /// <param name="RunTimeout">How long <c>docker run</c> may take once the image is local.</param>
 internal sealed record DockerSettings(string Executable, TimeSpan PullTimeout, TimeSpan RunTimeout)
 {

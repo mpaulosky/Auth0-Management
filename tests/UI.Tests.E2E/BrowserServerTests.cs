@@ -150,8 +150,8 @@ public sealed class BrowserServerTests : IDisposable
 		_dir.Delete(recursive: true);
 	}
 
-	// A stand-in for docker: logs its arguments, then does what the step it's asked for should do. Hanging, it records its
-	// own pid and its sleeping child's, each written whole by a rename so a reader never sees half of one.
+	// A stand-in for docker: logs its arguments, then does what the step it's asked for should do. Hanging, it records
+	// its own pid and its sleeping child's, each written whole by a rename so a reader never sees half of one.
 	private string WriteStub(Behavior pull, Behavior run)
 	{
 		string path = Path.Combine(_dir.FullName, "docker");
@@ -189,9 +189,10 @@ public sealed class BrowserServerTests : IDisposable
 			await Task.Delay(TimeSpan.FromMilliseconds(20), deadline.Token);
 		}
 
-		int self = int.Parse((await File.ReadAllTextAsync(SelfPid, cancellationToken)).Trim(), CultureInfo.InvariantCulture);
-		int child = int.Parse((await File.ReadAllTextAsync(ChildPid, cancellationToken)).Trim(), CultureInfo.InvariantCulture);
-		return (self, child);
+		string self = await File.ReadAllTextAsync(SelfPid, cancellationToken);
+		string child = await File.ReadAllTextAsync(ChildPid, cancellationToken);
+		return (
+			int.Parse(self.Trim(), CultureInfo.InvariantCulture), int.Parse(child.Trim(), CultureInfo.InvariantCulture));
 	}
 
 	// A killed process can take a moment to be reaped, so poll within a bounded deadline rather than check once.
