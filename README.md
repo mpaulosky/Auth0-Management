@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.193](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.193) | 2026-12-14 | chore(workshop): Reapply the Workshop v0.2.54 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-713-chore-workshop-reapply-the-workshop-v0-2-54.md) |
 | [v0.1.192](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.192) | 2026-12-14 | chore(workshop): Reapply the Workshop v0.2.53 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-710-chore-workshop-reapply-the-workshop-v0-2-53.md) |
 | [v0.1.191](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.191) | 2026-12-14 | fix(users): Keep Name and Email on one line only while the Users table's region is narrow | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-706-fix-users-keep-name-and-email-on-one-line-only-while-the-users-table-s-region-is-narrow.md) |
 | [v0.1.190](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.190) | 2026-12-14 | chore(workshop): Reapply the Workshop v0.2.48 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-704-chore-workshop-reapply-the-workshop-v0-2-48.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.186](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.186) | 2026-12-14 | chore(workshop): Reapply the Workshop v0.2.47 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-691-chore-workshop-reapply-the-workshop-v0-2-47.md) |
 | [v0.1.185](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.185) | 2026-12-14 | feat(users): Let an Admin create a Role | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-687-feat-users-let-an-admin-create-a-role.md) |
 | [v0.1.184](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.184) | 2026-12-14 | feat(profile): Show the signed-in User's summary above their claims | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-684-feat-profile-show-the-signed-in-user-s-summary-above-their-claims.md) |
-| [v0.1.183](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.183) | 2026-12-14 | fix(tests): Keep the test logger from throwing on a repeated state key | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-683-fix-tests-keep-the-test-logger-from-throwing-on-a-repeated-state-key.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
