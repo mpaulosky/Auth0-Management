@@ -17,8 +17,8 @@ namespace UI.Tests.Unit.Components.Features.Users;
 
 /// <summary>
 ///   Stands in for Auth0: the token endpoint (<c>/oauth/token</c>) and the Management API's Users, Roles, Role members
-///   and User's Roles lists, served a page at a time, the assigning and removing of a User's Roles, and the creating of a Role, or a
-///   failure when one is set.
+///   and User's Roles lists, served a page at a time, the assigning and removing of a User's Roles, and the creating
+///   of a Role, or a failure when one is set.
 /// </summary>
 internal sealed class FakeManagementApiHandler : HttpMessageHandler
 {

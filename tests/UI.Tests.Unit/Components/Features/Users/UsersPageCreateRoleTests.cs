@@ -221,7 +221,8 @@ public partial class UsersPageCreateRoleTests : BunitContext
 	// The first User's Role buttons, by their accessible names.
 	private static string?[] ButtonLabels(IRenderedComponent<UsersPage> cut)
 	{
-		return [.. cut.FindAll("tbody tr")[0].QuerySelectorAll("button").Select(button => button.GetAttribute("aria-label"))];
+		return [.. cut.FindAll("tbody tr")[0].QuerySelectorAll("button")
+			.Select(button => button.GetAttribute("aria-label"))];
 	}
 
 	private static string ValueOf(IRenderedComponent<UsersPage> cut, string selector)
