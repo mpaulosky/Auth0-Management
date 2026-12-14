@@ -11,6 +11,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
+using System.Text;
 
 namespace UI.Tests.E2E;
 
@@ -24,6 +25,11 @@ internal sealed class BrowserServer : IAsyncDisposable
 	private const string PlaywrightVersion = "1.65.2";
 	private const string Image = $"mcr.microsoft.com/playwright:v{PlaywrightVersion}-noble";
 	private static readonly TimeSpan s_startupTimeout = TimeSpan.FromMinutes(3);
+	private static readonly TimeSpan s_drainTimeout = TimeSpan.FromSeconds(5);
+
+	// Set in each docker step's environment, with a value of its own, so a killed step can find every process it started,
+	// even one that outlived docker.
+	private const string StepVariable = "AUTH0_MANAGEMENT_E2E_DOCKER_STEP";
 
 	private readonly DockerSettings _settings;
 	private readonly string _container;
@@ -105,8 +111,8 @@ internal sealed class BrowserServer : IAsyncDisposable
 			.ConfigureAwait(false);
 	}
 
-	// Removes a container a killed `docker run` may have left. It runs whatever cancelled the run, under the run's
-	// timeout, and a removal that times out is left to the daemon: the run's own failure is the one to report.
+	// Removes the container a `docker run` that timed out or was cancelled may have left. It runs under the run's timeout,
+	// not the caller's token, and a removal that times out is ignored: the run's own failure is the one to report.
 	private static async Task RemoveContainerAsync(DockerSettings settings, string container)
 	{
 		try
@@ -154,7 +160,7 @@ internal sealed class BrowserServer : IAsyncDisposable
 	// Returns the exit code and standard error (with standard output appended, for `docker logs`). A step that outlives
 	// its timeout, or that the caller cancels, is killed with its children, so a hung pull leaves nothing running; a
 	// timeout throws a TimeoutException naming the step and the image. The timeout covers reading the output too, so a
-	// child that keeps docker's pipes open after docker exits can't hold the step past it.
+	// child that keeps docker's pipes open after docker exits can't hold the step past it, and that child is killed too.
 	private static async Task<(int ExitCode, string Error)> DockerAsync(
 		DockerSettings settings, IReadOnlyList<string> args, TimeSpan? timeout, CancellationToken cancellationToken)
 	{
@@ -168,6 +174,9 @@ internal sealed class BrowserServer : IAsyncDisposable
 		{
 			start.ArgumentList.Add(arg);
 		}
+
+		string mark = $"{StepVariable}={Guid.NewGuid():N}";
+		start.Environment[StepVariable] = mark[(StepVariable.Length + 1)..];
 
 		using Process process = Process.Start(start)
 			?? throw new InvalidOperationException("Couldn't run docker; is it installed and on PATH?");
@@ -190,12 +199,52 @@ internal sealed class BrowserServer : IAsyncDisposable
 		catch (OperationCanceledException) when (limit.IsCancellationRequested)
 		{
 			process.Kill(entireProcessTree: true);
+			KillMarked(mark);
 			await process.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
+			// With every writer killed, the pipes close and the reads end; one that doesn't is left behind, not awaited.
+			await Task.WhenAll((Task)error, output).WaitAsync(s_drainTimeout, CancellationToken.None)
+				.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
 			cancellationToken.ThrowIfCancellationRequested();
 			// Not the caller's token, so the timeout fired, and only a step given one has a timeout to fire.
 			throw new TimeoutException(string.Create(
 				CultureInfo.InvariantCulture,
 				$"docker {args[0]} {Image} didn't finish within {(int)timeout!.Value.TotalSeconds} s"));
+		}
+	}
+
+	// Kills every process whose environment holds the step's mark. Kill(entireProcessTree) finds children through
+	// their parent, so it misses one whose docker has already exited, which the system has handed to another parent;
+	// the mark is inherited, so it finds that one too. It reads /proc, so it works on Linux, where the E2E tests run;
+	// elsewhere the tree kill is all there is.
+	private static void KillMarked(string mark)
+	{
+		if (!Directory.Exists("/proc"))
+		{
+			return;
+		}
+
+		foreach (string dir in Directory.EnumerateDirectories("/proc"))
+		{
+			if (!int.TryParse(Path.GetFileName(dir), NumberStyles.None, CultureInfo.InvariantCulture, out int pid))
+			{
+				continue;
+			}
+
+			try
+			{
+				// The environment is NUL-separated NAME=value entries, as the process was started with.
+				string environment = Encoding.UTF8.GetString(File.ReadAllBytes(Path.Combine(dir, "environ")));
+				if (environment.Split('\0').Contains(mark, StringComparer.Ordinal))
+				{
+					using Process process = Process.GetProcessById(pid);
+					process.Kill(entireProcessTree: true);
+				}
+			}
+			catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException
+				or InvalidOperationException)
+			{
+				// It exited while we looked, or it isn't ours to read.
+			}
 		}
 	}
 }
