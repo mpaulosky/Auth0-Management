@@ -152,13 +152,13 @@ public class Auth0ManagementApiTests
 		Remove,
 	}
 
-	// The status Auth0 answers a Profile Fields update with, and the errorCode its body carries.
+	// The status Auth0 answers a Profile Fields update with, and the errorCode its body carries. No 500: the SDK reads
+	// errorCode from the body only for the statuses it has its own error type for, so a 500's log shows none.
 	public static TheoryData<int, string> ProfileUpdateFailures => new()
 	{
 		{ 400, "invalid_body" },
 		{ 404, "inexistent_user" },
 		{ 429, "too_many_requests" },
-		{ 500, "server_error" },
 	};
 
 	public static TheoryData<RoleChange, string> RoleChangeLoggedFailures => new()

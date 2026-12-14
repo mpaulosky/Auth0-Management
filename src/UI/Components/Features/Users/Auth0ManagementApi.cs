@@ -48,6 +48,9 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 	// "The role does not exist.". So only this errorCode maps to User.NotFound, and any other 404 to Role.NotFound.
 	private const string UserNotFoundErrorCode = "inexistent_user";
 
+	// What a failure log that leaves out Auth0's text shows when Auth0's answer had no errorCode.
+	private const string NoErrorCode = "none";
+
 	private readonly IHttpClientFactory _httpClientFactory;
 	private readonly ILogger<Auth0ManagementApi> _logger;
 	private readonly string _domain;
@@ -58,7 +61,10 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 	/// </summary>
 	/// <param name="httpClientFactory">Creates the HTTP clients for the token request and the Management API.</param>
 	/// <param name="options">The Machine to Machine application's settings.</param>
-	/// <param name="logger">Logs failures, with Auth0's own error text.</param>
+	/// <param name="logger">
+	///   Logs failures, with Auth0's own error text, except for a Profile Fields update, whose failure logs only the
+	///   status and Auth0's error code.
+	/// </param>
 	public Auth0ManagementApi(IHttpClientFactory httpClientFactory, IOptions<ManagementApiOptions> options,
 		ILogger<Auth0ManagementApi> logger)
 	{
@@ -242,11 +248,12 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 		};
 
 		// The User is updated by their id alone, so any 404 is the User's. A 400 is read as Auth0 refusing to change the
-		// profile, as it does for a social or enterprise User whose connection updates it at each sign-in.
+		// profile, as it does for a social or enterprise User whose connection updates it at each sign-in. Auth0's answer
+		// may quote the fields sent, so its failure log leaves Auth0's text out.
 		return WriteAsync(nameof(UpdateProfileFieldsAsync), UserNotFoundCode, ManagementApiErrors.FieldNotEditable,
 			async client => await client.Users.UpdateAsync(userId, content, cancellationToken: cancellationToken)
 				.ConfigureAwait(false),
-			cancellationToken);
+			cancellationToken, omitAuth0TextFromLog: true);
 	}
 
 	/// <inheritdoc />
@@ -260,7 +267,8 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 	private Task<Result> ChangeAsync(string operation, Func<ManagementClient, Task> change,
 		CancellationToken cancellationToken)
 	{
-		return WriteAsync(operation, RoleChangeNotFoundCode, badRequestCode: null, change, cancellationToken);
+		return WriteAsync(operation, RoleChangeNotFoundCode, badRequestCode: null, change, cancellationToken,
+			omitAuth0TextFromLog: false);
 	}
 
 	private static Optional<string?> Sent(string? value)
@@ -270,13 +278,15 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 
 	// Makes one change whose answer carries nothing the app reads, sharing the lists' failure mapping.
 	private async Task<Result> WriteAsync(string operation, Func<string?, string> notFoundCode,
-		string? badRequestCode, Func<ManagementClient, Task> change, CancellationToken cancellationToken)
+		string? badRequestCode, Func<ManagementClient, Task> change, CancellationToken cancellationToken,
+		bool omitAuth0TextFromLog = false)
 	{
 		Result<bool> result = await CallAsync(operation, notFoundCode, async client =>
 		{
 			await change(client).ConfigureAwait(false);
 			return true;
-		}, cancellationToken, badRequestCode: badRequestCode).ConfigureAwait(false);
+		}, cancellationToken, badRequestCode: badRequestCode, omitAuth0TextFromLog: omitAuth0TextFromLog)
+			.ConfigureAwait(false);
 
 		// A failed Result always has an Error.
 		return result.Failure ? Result.Fail(result.Error!.Code, result.Error.Message) : Result.Ok();
@@ -299,9 +309,11 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 	// Auth0 answers that way, creating a Role whose name is taken; without it, a 409 counts as unavailable too.
 	// badRequestCode is a 400's code, for the one call where a 400 has a meaning the Admin can act on, updating a
 	// User's Profile Fields; without it, a 400 counts as unavailable, as for a list paged past Auth0's limit.
+	// omitAuth0TextFromLog is for a call whose answer may quote what it sent about a User, updating their Profile Fields:
+	// its failure log keeps only the status and Auth0's errorCode.
 	private async Task<Result<T>> CallAsync<T>(string operation, Func<string?, string>? notFoundCode,
 		Func<ManagementClient, Task<T>> call, CancellationToken cancellationToken, string? conflictCode = null,
-		string? badRequestCode = null)
+		string? badRequestCode = null, bool omitAuth0TextFromLog = false)
 	{
 		// A client per call, on a fresh HttpClient from the factory, so the handlers rotate as the factory intends; the
 		// token provider, which is what's worth keeping, is shared. The SDK's own retries are off: a retry on 429 or a
@@ -320,10 +332,21 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 		}
 		catch (ManagementApiException exception)
 		{
-			// Auth0's message, when the SDK parsed one from the body; otherwise the body itself, which for a status the
-			// SDK has no type for is still Auth0's JSON.
-			LogManagementApiFailure(exception, operation, exception.StatusCode,
-				exception.Description ?? exception.Body?.ToString() ?? exception.Message);
+			if (omitAuth0TextFromLog)
+			{
+				// Auth0's message and body may quote the Profile Fields sent, and so may the exception's own text, so
+				// neither is logged: only the status and Auth0's errorCode, which the SDK reads from the body.
+				LogManagementApiFailureWithoutAuth0Text(operation, exception.StatusCode,
+					exception.ErrorCode ?? NoErrorCode);
+			}
+			else
+			{
+				// Auth0's message, when the SDK parsed one from the body; otherwise the body itself, which for a status
+				// the SDK has no type for is still Auth0's JSON.
+				LogManagementApiFailure(exception, operation, exception.StatusCode,
+					exception.Description ?? exception.Body?.ToString() ?? exception.Message);
+			}
+
 			return exception.StatusCode switch
 			{
 				// Each call that passes a not-found code passes one of ManagementApiErrors' codes; another is a bug here.
@@ -368,6 +391,10 @@ public sealed partial class Auth0ManagementApi : IManagementApi, IDisposable
 		Message = "The Management API call {Operation} failed with status {StatusCode}: {Auth0Error}")]
 	private partial void LogManagementApiFailure(Exception exception, string operation, int statusCode,
 		string auth0Error);
+
+	[LoggerMessage(Level = LogLevel.Warning,
+		Message = "The Management API call {Operation} failed with status {StatusCode} and error code {ErrorCode}")]
+	private partial void LogManagementApiFailureWithoutAuth0Text(string operation, int statusCode, string errorCode);
 
 	[LoggerMessage(Level = LogLevel.Warning,
 		Message = "The Management API token request for {Operation} failed: {Auth0Error}")]
