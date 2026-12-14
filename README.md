@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.187](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.187) | 2026-12-14 | feat(users): Let an Admin edit a User's Profile Fields | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-693-feat-users-let-an-admin-edit-a-user-s-profile-fields.md) |
 | [v0.1.186](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.186) | 2026-12-14 | chore(workshop): Reapply the Workshop v0.2.47 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-691-chore-workshop-reapply-the-workshop-v0-2-47.md) |
 | [v0.1.185](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.185) | 2026-12-14 | feat(users): Let an Admin create a Role | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-687-feat-users-let-an-admin-create-a-role.md) |
 | [v0.1.184](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.184) | 2026-12-14 | feat(profile): Show the signed-in User's summary above their claims | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-684-feat-profile-show-the-signed-in-user-s-summary-above-their-claims.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.180](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.180) | 2026-12-13 | chore(workshop): Route Jobs that change what a person sees to the UX and UI reviewers | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-13-pr-670-chore-workshop-route-jobs-that-change-what-a-person-sees-to-the-ux-and-ui-reviewers.md) |
 | [v0.1.179](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.179) | 2026-12-13 | chore(workshop): Reapply the Workshop v0.2.43 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-13-pr-667-chore-workshop-reapply-the-workshop-v0-2-43.md) |
 | [v0.1.178](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.178) | 2026-12-13 | chore(workshop): Route high-risk Jobs' builder to Fable | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-13-pr-664-chore-workshop-route-high-risk-jobs-builder-to-fable.md) |
-| [v0.1.177](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.177) | 2026-12-13 | chore(workshop): Reapply the Workshop v0.2.33 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-13-pr-661-chore-workshop-reapply-the-workshop-v0-2-33.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
