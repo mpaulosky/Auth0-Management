@@ -192,7 +192,9 @@ Every job is built test-first, and the gate and reviewers check that it was.
    `build.md` that they fail, with the failure output. Then it writes the code that makes them pass.
 3. The gate checks the commit order: in a `feature`, `change` or `fix` job, a first code change with no test commit
    before it fails the gate.
-4. The gate fails when line coverage of the files the job changed is under 80%.
+4. The gate fails when line coverage of the files the job changed is under 80%. `checks.sh` merges the coverage with
+   ReportGenerator from the tool manifest, which `apply.sh` adds; without it the gate fails with `Gate.NoCoverage`,
+   naming the missing tool.
 5. The code reviewer checks that each criterion has a test that would catch a regression, that no test was weakened,
    skipped or special-cased to pass, and that tests follow `.claude/rules/testing.md`.
 6. A bug fix starts with a test that reproduces the bug.
@@ -280,7 +282,10 @@ delivers every one: closed as completed by a pull request whose merge commit the
    to the person instead, in `feedback.md`, and the job parks at Build again until the next `ready`. Rounds count as
    for any job.
 4. **Merge.** The approver's verdict is advisory: on approve or escalate, the job escalates with its answer and the
-   protected files changed, and merges only on a person's go-ahead.
+   protected files changed, and merges only on a person's go-ahead. The go-ahead holds until the job escalates again:
+   a failed check or a conflict with `main` after it goes back to the person, and once Gate and Review add no
+   `critical` or `warning` finding the job merges without asking again. Meanwhile the orchestrator may make only
+   mechanical fixes itself (a rerun, `dotnet format`, a wrapped line, both sides of an adding conflict).
 
 A manual job's change can belong upstream: the engine (`factory/src`, `factory/bin`,
 `factory/tests/Workshop.Tests.Unit`, `factory/checks.sh`) changes only in the Workshop's own repository, so the fix is
@@ -325,6 +330,42 @@ declaration). Baselines aren't protected, since real UI changes need new ones, b
   `Program` on a loopback port, with a made-up Admin and a made-up Management API swapped in. No fake sign-in path is
   added to the app. This replaces signing in as real test users (decided with #175): Auth0 refuses the per-job ports,
   and real sign-in would put the Tenant's Users into the screenshots an agent reads.
+
+## CI
+
+Every repository runs the same `.github/workflows/ci.yml`, which `apply.sh` copies from `templates/` on each apply: one
+`Checks` job that installs the SDK and linters, loads `TEST_ENV` and runs `checks.sh --merge`. It lives in `templates/`
+and not beside the owned files because the Workshop's own repository runs a different `ci.yml`. What one repository needs
+beyond it goes into the `ci` section of its `factory/config.json`, which `ci.cs` reads before `Run checks`:
+
+```json
+"ci": {
+	"env": { "ASPIRE_ALLOW_UNSECURED_TRANSPORT": "true" },
+	"setup": [ "bash .github/ci/expose-dnx.sh" ],
+	"prePull": [
+		{ "image": "mcr.microsoft.com/playwright:v{tag}-noble",
+		  "tag": { "file": "tests/UI.Tests.E2E/BrowserServer.cs", "pattern": "PlaywrightVersion = \"([^\"]+)\"" } }
+	],
+	"prePullTimeoutMinutes": 10,
+	"testEnv": true
+}
+```
+
+- `env`: variables every later step gets. `NODE_OPTIONS` and `GITHUB_` and `RUNNER_` names are refused, since the
+  runner refuses or ignores them.
+- `setup`: commands run in order, in one `set -euo pipefail` script, before the checks.
+- `prePull`: images pulled in their own step under `prePullTimeoutMinutes` (10 when left out, at most 15 of the job's
+  30), so a stuck registry fails there and says so, not as a test fixture's timeout. An image with `{tag}` reads it from
+  the first group of `pattern`'s first match in `file`, so it follows the version the tests use. What it reads must be a
+  Docker tag (letters, digits, `_`, `.` and `-`), and the file can't be reached through a symlink: the file may be one a
+  job can change.
+- `testEnv`: whether the tests need the `ci` environment's `TEST_ENV`, so `doctor.cs` checks it's set. The template
+  names `TEST_ENV` in every repository, so with a `ci` section the doctor goes by this and not by the workflow.
+
+A repository whose own `ci.yml` differs from the template keeps it until its config has a `ci` section, even `{}`:
+`apply.sh` refuses before then, printing how the two differ, so what that copy did is moved into the config and not lost.
+It prints the difference again when it does replace that copy, for whoever reads the reapply.
+Once `factory/workshop.json` lists the file, it's the Workshop's, and every apply overwrites it.
 
 ## GitHub environments
 
