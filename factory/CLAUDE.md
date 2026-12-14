@@ -11,6 +11,11 @@
 - `job.cs merge <issue>` merges only an approved job's one open PR (branch `feature/<issue>-*` or `fix/<issue>-*`), only
   once the pull request shows its branch's head and every check run on it finished green, marks a draft ready first,
   and squash-merges pinned to that head.
+- `job.cs move <issue> approve --go-ahead <head>` records a person's go-ahead on an escalated job, with the branch's
+  head they saw (`JobEvent.GoAhead`), and `job.cs go-ahead <issue>` prints `HOLDS <head> <when> <note>` while it holds
+  or refuses with `Job.NoGoAhead`. It holds until the job escalates again (`Job.GoAhead`), and the board's card shows
+  "merge when green" meanwhile. Only the move from Escalated to Approve takes one, and only with a full commit as its
+  head. A review since the go-ahead that doesn't pass, or can't be read, ends it with `Job.GoAheadLapsed`.
 - `job.cs sync` ends a job whose pull request was merged without `job.cs merge`: a pull request into `main` on the
   job's branch, merged after the job started, with none still open on it. It's the only way to `Merged` besides `merge`
   and the move from `Approve`: a pull request closed without merging doesn't count.
@@ -66,7 +71,9 @@
   alerts and shoots each wide and narrow, clicking the button `alerts.changeFailed` or `alerts.reloadFailed` names (a
   regular expression of its accessible name). An alert with no button isn't shot, and `WorkshopConfig` refuses
   `alertRoutes` with none. Before each shot it scrolls the page and every sideways region back to the
-  start, since a click leaves a narrow table scrolled to its button. Playwright installs its own Chromium on first
+  start, since a click leaves a narrow table scrolled to its button. It answers the requests a page makes only in
+  Development (`DevelopmentRequests`, such as Blazor's hot-reload settings) with an empty 404, since the browser never
+  finishes them and a page would never reach network idle. Playwright installs its own Chromium on first
   use; where it can't download one, set `WORKSHOP_CHROMIUM` to a Chromium on the machine. Playwright for .NET needs
   reflection-based JSON, so `shoot.cs` turns it back on; the Workshop library stays source-generated.
 - `cost.cs` prices the transcripts of the agent runs `/workshop` named `#<issue> <role>`, found under Claude Code's
@@ -105,14 +112,19 @@
   Run `cost.cs` first for a job's cost to show. An escalated job's card counts the `risks` in its `approval.json`, and
   its panel lists them. `DashboardJobs` reads what the board shows through `JobFolder`, and
   `DashboardTabs` holds the 90-second and whose-board rules, so only `DashboardCli`'s tests need a port.
+- `ci.cs --env <file> --output <file> --setup <file>` is what `ci.yml` runs before `Run checks` (`CiCli`): it reads
+  the `ci` section of `factory/config.json` (`CiPlan`), appends its `env` to the `--env` file (`$GITHUB_ENV`), writes
+  its `setup` commands to the `--setup` script, and appends `setup`, `images` (each `{tag}` read from its file) and
+  `pull_timeout` to the `--output` file (`$GITHUB_OUTPUT`). A config it can't read, or a tag it can't find, fails it.
 - `doctor.cs [--fix] [--repo <path>]` checks what a repository needs beyond its files: config and `humanPaths`, a
   `Checks` job, the repository tests' lock file, the seeded Markdown files still holding their `<!-- Seeded by` comment,
   the clone's `core.hooksPath` and test baseline (skipped when `CI` is `true`), and, when `origin` is on GitHub, the
   labels in `factory/labels.tsv`, squash merging and auto-merge, the default branch's rules, CodeQL's default setup and
-  the secrets. `--fix` only adds: labels, the merge settings, a `Workshop` ruleset when the branch has no such rules and
-  none has that name, CodeQL's default setup off, and an unset hook path. It exits 1 while anything is `MISSING`; a call
-  gh can't make is `UNKNOWN`. `Doctor` (`factory/src/Workshop/Setup/`) makes the checks and `DoctorCli` prints; its
-  tests script git and gh. `apply.sh` runs it from its own clone at the end (`--setup-github` adds `--fix`).
+  the secrets (`TEST_ENV` only when the `ci` section's `testEnv` says the tests need it). `--fix` only adds: labels, the
+  merge settings, a `Workshop` ruleset when the branch has no such rules and none has that name, CodeQL's default setup
+  off, and an unset hook path. It exits 1 while anything is `MISSING`; a call gh can't make is `UNKNOWN`. `Doctor`
+  (`factory/src/Workshop/Setup/`) makes the checks and `DoctorCli` prints; its tests script git and gh. `apply.sh` runs
+  it from its own clone at the end (`--setup-github` adds `--fix`).
 - `route.cs <issue>` reads intake's `kind`, `risk` and `surfaces` and writes `route.json`: the spec-writer's model
   (`specWriter`, from `routing.spec` in `factory/config.json`, the first override matching the kind and risk or else the
   default), the builder's (`builder`, from `routing.builder` by risk, left out with no `routing.builder`) and the

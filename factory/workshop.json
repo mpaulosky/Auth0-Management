@@ -1,7 +1,7 @@
 {
 	"source": "mpaulosky/workshop",
-	"version": "v0.2.57",
-	"commit": "c4f50f7f085f93f0faeb08b053d59f137da351b8",
+	"version": "v0.2.62",
+	"commit": "165112df6c9c223b545e25709d346357d44446ea",
 	"owned": [
 		"factory/src/",
 		"factory/bin/",
@@ -40,6 +40,7 @@
 		".claude/skills/branch-review/",
 		".claude/skills/quality-review/",
 		".claude/skills/triage/",
-		".claude/skills/workshop/"
+		".claude/skills/workshop/",
+		".github/workflows/ci.yml"
 	]
 }
