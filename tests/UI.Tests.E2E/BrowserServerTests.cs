@@ -29,6 +29,7 @@ public sealed class BrowserServerTests : IDisposable
 		Succeed,
 		Fail,
 		Hang,
+		HangAfterOutput,
 		ExitLeavingChild,
 	}
 
@@ -49,7 +50,7 @@ public sealed class BrowserServerTests : IDisposable
 
 		// Assert
 		(await start.Should().ThrowExactlyAsync<TimeoutException>())
-			.WithMessage($"docker pull {Image} didn't finish within 1 s");
+			.WithMessage($"docker pull {Image} didn't finish within 1 s; it wrote no output");
 	}
 
 	[Fact]
@@ -63,7 +64,7 @@ public sealed class BrowserServerTests : IDisposable
 
 		// Assert
 		(await start.Should().ThrowExactlyAsync<TimeoutException>())
-			.WithMessage($"docker run {Image} didn't finish within 1 s");
+			.WithMessage($"docker run {Image} didn't finish within 1 s; it wrote no output");
 	}
 
 	[Fact]
@@ -137,10 +138,25 @@ public sealed class BrowserServerTests : IDisposable
 
 		// Assert
 		(await start.Should().ThrowExactlyAsync<TimeoutException>())
-			.WithMessage($"docker pull {Image} didn't finish within 1 s");
+			.WithMessage($"docker pull {Image} didn't finish within 1 s; it wrote no output");
 		string child = await File.ReadAllTextAsync(ChildPid, TestContext.Current.CancellationToken);
 		(await WaitUntilGoneAsync(int.Parse(child.Trim(), CultureInfo.InvariantCulture))).Should()
 			.BeTrue("the child that outlived docker and holds its output should be killed");
+	}
+
+	[Fact]
+	public async Task StartAsync_DockerPullTimesOutAfterOutput_ReportsItsLastOutputLine()
+	{
+		// Arrange
+		DockerSettings settings = new(WriteStub(pull: Behavior.HangAfterOutput, run: Behavior.Succeed), s_short, s_long);
+
+		// Act
+		Func<Task> start = () => BrowserServer.StartAsync(settings, TestContext.Current.CancellationToken);
+
+		// Assert
+		(await start.Should().ThrowExactlyAsync<TimeoutException>())
+			.WithMessage(
+				$"docker pull {Image} didn't finish within 1 s; its last output was: b0c1: Downloading 12MB/80MB");
 	}
 
 	[Fact]
@@ -210,6 +226,9 @@ public sealed class BrowserServerTests : IDisposable
 			Behavior.Fail => $"echo '{step} failed' >&2; exit 1",
 			Behavior.Hang => $"echo $$ > '{SelfPid}.tmp'; mv '{SelfPid}.tmp' '{SelfPid}'; sleep 300 & "
 				+ $"echo $! > '{ChildPid}.tmp'; mv '{ChildPid}.tmp' '{ChildPid}'; wait",
+			// Progress as docker writes it without a terminal, ending in a blank line, before the same hang.
+			Behavior.HangAfterOutput => "printf 'a9f2: Pulling fs layer\\nb0c1: Downloading 12MB/80MB\\n\\n'; "
+				+ Script(Behavior.Hang, step),
 			// The sleep inherits the stub's stdout and stderr, so they stay open after the stub exits.
 			Behavior.ExitLeavingChild => $"sleep 300 & echo $! > '{ChildPid}.tmp'; mv '{ChildPid}.tmp' '{ChildPid}'; "
 				+ "exit 0",
