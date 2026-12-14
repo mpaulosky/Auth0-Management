@@ -16,6 +16,7 @@
 	<ItemGroup>
 		<ProjectReference Include="../../src/AppHost/AppHost.csproj" />
 		<ProjectReference Include="../../src/Domain/Domain.csproj" />
+		<ProjectReference Include="../../preview/UI.Preview/UI.Preview.csproj" />
 	</ItemGroup>
 
 	<!-- Tests never read the developer's user secrets. -->
