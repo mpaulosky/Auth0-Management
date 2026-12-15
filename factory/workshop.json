@@ -1,7 +1,7 @@
 {
 	"source": "mpaulosky/workshop",
-	"version": "v0.2.62",
-	"commit": "165112df6c9c223b545e25709d346357d44446ea",
+	"version": "v0.2.66",
+	"commit": "f123e01e153a2aa53de6c1231c1d8dce5f710af9",
 	"owned": [
 		"factory/src/",
 		"factory/bin/",
@@ -11,6 +11,7 @@
 		"factory/tests/Workshop.Tests.Repository/Agents/BranchReviewSkillTests.cs",
 		"factory/tests/Workshop.Tests.Repository/Agents/Frontmatter.cs",
 		"factory/tests/Workshop.Tests.Repository/Agents/QualityReviewSkillTests.cs",
+		"factory/tests/Workshop.Tests.Repository/Agents/SkillText.cs",
 		"factory/tests/Workshop.Tests.Repository/Agents/TriageSkillTests.cs",
 		"factory/tests/Workshop.Tests.Repository/Agents/WorkshopSkillTests.cs",
 		"factory/tests/Workshop.Tests.Repository/Hooks/PrePushTests.cs",

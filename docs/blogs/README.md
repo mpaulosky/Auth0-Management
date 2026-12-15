@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-15 | [chore(workshop): Reapply the Workshop v0.2.66](2026-12-15-pr-733-chore-workshop-reapply-the-workshop-v0-2-66.md) | release,automation |
 | 2026-12-14 | [chore(workshop): Reapply the Workshop v0.2.62](2026-12-14-pr-730-chore-workshop-reapply-the-workshop-v0-2-62.md) | release,automation |
 | 2026-12-14 | [fix(e2e): Time out a stuck docker pull or run in BrowserServer, and say it was Docker](2026-12-14-pr-725-fix-e2e-time-out-a-stuck-docker-pull-or-run-in-browserserver-and-say-it-was-docker.md) | release,automation |
 | 2026-12-14 | [chore(workshop): Add the ci section to factory/config.json](2026-12-14-pr-726-chore-workshop-add-the-ci-section-to-factory-config-json.md) | release,automation |
