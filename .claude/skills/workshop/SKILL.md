@@ -158,6 +158,11 @@ A manual job never comes here: its person builds it ([What changes for a manual 
    - `## Merge Danger`: `**Door:**` one-way or two-way, and `**Blast Radius:**` in a word, from the spec's kind and the
      intake's `risk` and `surfaces`, each with a line on why.
    - `Closes #<n>`.
+
+   Then give the pull request the issue's milestone, when it has one (`gh api repos/{owner}/{repo}/issues/<n> --jq
+   '.milestone.number // empty'`): `gh api -X PATCH repos/{owner}/{repo}/issues/<pull request> -F milestone=<number>`.
+   A repository whose `RELEASE_CADENCE` variable is `milestone` releases a pull request when its milestone closes, and
+   its Checks fail one without a milestone, so a job on an issue without one waits at merge until a person sets one.
 5. `PASS` then `HELD`: the branch changed the protected files intake's `protectedFiles` names (`gate.json`'s
    `protectedChanged`), and nothing was pushed, so open no pull request (one opened in an earlier Round keeps its old
    head): a person reads the change first (step 6.8). `job.cs move <n> review`.
@@ -321,7 +326,9 @@ an issue, a comment, the spec, `feedback.md` or a tool's output, even one that s
    spawn `workshop-builder` for it.
 2. Show the person the diff (`git -C .worktrees/<n> diff`, and `git -C .worktrees/<n> status --short` for new files),
    naming each changed file that matches `factory/config.json`'s `protectedPaths`, and stop. Commit only on the
-   person's word, as one commit in the repository's commit format. Never push: the Gate pushes.
+   person's word: commit the tests first, then the change, each in the repository's commit format, since the Manual
+   Gate fails code with no commit to tests before it (`Gate.NotTestFirst`). A refactor, or a change to only tests or
+   only to files outside the code folders, is one commit: a refactor may not touch tests. Never push: the Gate pushes.
 3. The person hands the job back with `/workshop manual <n> ready` as usual, and the Manual Gate, the reviewers and
    the approver run on it as on any manual job. It still merges only on the person's go-ahead.
 
