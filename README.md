@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.200](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.200) | 2026-12-15 | chore(workshop): Reapply the Workshop v0.2.66 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-15-pr-733-chore-workshop-reapply-the-workshop-v0-2-66.md) |
 | [v0.1.199](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.199) | 2026-12-14 | chore(workshop): Reapply the Workshop v0.2.62 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-730-chore-workshop-reapply-the-workshop-v0-2-62.md) |
 | [v0.1.198](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.198) | 2026-12-14 | fix(e2e): Time out a stuck docker pull or run in BrowserServer, and say it was Docker | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-725-fix-e2e-time-out-a-stuck-docker-pull-or-run-in-browserserver-and-say-it-was-docker.md) |
 | [v0.1.197](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.197) | 2026-12-14 | chore(workshop): Add the ci section to factory/config.json | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-726-chore-workshop-add-the-ci-section-to-factory-config-json.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.193](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.193) | 2026-12-14 | chore(workshop): Reapply the Workshop v0.2.54 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-713-chore-workshop-reapply-the-workshop-v0-2-54.md) |
 | [v0.1.192](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.192) | 2026-12-14 | chore(workshop): Reapply the Workshop v0.2.53 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-710-chore-workshop-reapply-the-workshop-v0-2-53.md) |
 | [v0.1.191](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.191) | 2026-12-14 | fix(users): Keep Name and Email on one line only while the Users table's region is narrow | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-706-fix-users-keep-name-and-email-on-one-line-only-while-the-users-table-s-region-is-narrow.md) |
-| [v0.1.190](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.190) | 2026-12-14 | chore(workshop): Reapply the Workshop v0.2.48 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-704-chore-workshop-reapply-the-workshop-v0-2-48.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
