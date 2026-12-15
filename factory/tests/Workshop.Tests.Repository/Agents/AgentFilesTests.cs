@@ -6,6 +6,7 @@
 // Solution Name : Workshop
 // Project Name :  Workshop.Tests.Repository
 // =============================================
+using System.Text.RegularExpressions;
 
 namespace Workshop.Tests.Repository.Agents;
 
@@ -13,7 +14,7 @@ namespace Workshop.Tests.Repository.Agents;
 // issue text, and the reviewers and approver read a diff built from it, so none of them may gain a shell or a way to
 // write files: the orchestrator saves their answers. The spec-writer runs in the main checkout, whose checks.sh the Gate
 // runs, so a Write there could change the checks a job is judged by.
-public sealed class AgentFilesTests
+public sealed partial class AgentFilesTests
 {
 	[Theory]
 	[InlineData("workshop-intake", "opus", "Read, Grep, Glob")]
@@ -86,21 +87,92 @@ public sealed class AgentFilesTests
 			.And.Contain("**Check first:**");
 	}
 
-	// A person builds a manual job, so its spec may name the protected paths the builder may never touch. Every other
-	// job's spec still refuses them, and intake still rejects them.
-	[Theory]
-	[InlineData("workshop-intake")]
-	[InlineData("workshop-spec-writer")]
-	public void Instructions_TriageAgent_AllowsProtectedPathsOnlyOnAManualJob(string name)
+	// Write access decides whose issue text the Workshop trusts; GitHub's association would trust an organisation's
+	// read-only members too. The skill may name author_association only to say it doesn't decide. A repository's own
+	// files, such as its factory/triage.md, are its own to word: seed/ holds the Workshop's start of them.
+	[Fact]
+	public void AgentsSkillsAndDocs_TrustedText_IsNeverDecidedByAnAuthorAssociation()
 	{
 		// Arrange
-		string path = Path.Combine(RepositoryRoot.Find(), ".claude", "agents", $"{name}.md");
+		string root = RepositoryRoot.Find();
+		IEnumerable<string> files = Directory.EnumerateFiles(Path.Combine(root, ".claude", "agents"), "*.md")
+			.Concat(Directory.EnumerateFiles(
+				Path.Combine(root, ".claude", "skills"), "SKILL.md", SearchOption.AllDirectories))
+			.Concat(new[] { Path.Combine(root, "factory", "docs"), Path.Combine(root, "seed") }
+				.Where(Directory.Exists)
+				.SelectMany(folder => Directory.EnumerateFiles(folder, "*.md", SearchOption.AllDirectories)))
+			.Append(Path.Combine(root, "factory", "CLAUDE.md"));
+
+		string workshopSkill = Path.Combine(root, ".claude", "skills", "workshop", "SKILL.md");
+
+		// Act
+		string[] trusting = [.. files.Where(file =>
+		{
+			string text = File.ReadAllText(file);
+			if (file == workshopSkill)
+			{
+				text = text.Replace("`author_association` doesn't decide it", string.Empty, StringComparison.Ordinal);
+			}
+
+			return text.Contains("author_association", StringComparison.OrdinalIgnoreCase)
+				|| AssociationValue().IsMatch(text)
+				|| text.Contains("owners, members", StringComparison.OrdinalIgnoreCase)
+				|| text.Contains("owner, member", StringComparison.OrdinalIgnoreCase);
+		}).Select(file => Path.GetRelativePath(root, file))];
+
+		// Assert
+		trusting.Should().BeEmpty();
+	}
+
+	// Intake decides which protected files the builder may change, so it takes them only from a trusted author's issue
+	// body, by exact path, and lists them for the Gate as protectedFiles.
+	[Fact]
+	public void Instructions_Intake_AcceptsProtectedFilesOnlyByExactPathFromATrustedAuthorsBody()
+	{
+		// Arrange
+		string path = Path.Combine(RepositoryRoot.Find(), ".claude", "agents", "workshop-intake.md");
 
 		// Act
 		string text = File.ReadAllText(path);
 
 		// Assert
-		text.Should().Contain("manual job").And.Contain("the orchestrator says so").And.Contain("For any other job");
+		text.Should().Contain("Only the issue body names protected files")
+			.And.Contain("`permission` isn't `admin` or `write`").And.NotContain("`MEMBER`")
+			.And.Contain("Reject an issue whose change needs a protected path")
+			.And.Contain("exact path").And.Contain("Ask (needs-info) when the body names only a folder")
+			.And.Contain("\"protectedFiles\": [").And.Contain("`owned` in `factory/workshop.json`");
+		text.Should().Contain("On a manual job (the orchestrator says so)");
+	}
+
+	// The spec carries intake's protected files to the builder, which may change those and no other protected path.
+	[Theory]
+	[InlineData("workshop-spec-writer", "`protectedFiles`, each marked `(protected)`, and no other protected path")]
+	[InlineData("workshop-builder", "but the ones the\n  spec's Files mark `(protected)`")]
+	public void Instructions_SpecAndBuild_ChangeOnlyTheProtectedFilesIntakeNamed(string name, string rule)
+	{
+		// Arrange
+		string path = Path.Combine(RepositoryRoot.Find(), ".claude", "agents", $"{name}.md");
+
+		// Act
+		string text = File.ReadAllText(path).ReplaceLineEndings("\n");
+
+		// Assert
+		text.Should().Contain(rule);
+	}
+
+	// A person read the held job's protected changes before the push, so the approver doesn't escalate them again.
+	[Fact]
+	public void Instructions_Approver_TakesTheGoAheadOnProtectedChanges()
+	{
+		// Arrange
+		string path = Path.Combine(RepositoryRoot.Find(), ".claude", "agents", "workshop-approver.md");
+
+		// Act
+		string text = File.ReadAllText(path).ReplaceLineEndings("\n");
+
+		// Assert
+		text.Should().Contain("unless it's in `gate.json`'s `protectedChanged` and the")
+			.And.Contain("orchestrator says a person gave the go-ahead on those changes");
 	}
 
 	// The UX reviewer clicks through the job's app, so it gets a browser and nothing else: its own pinned Playwright MCP
@@ -124,4 +196,8 @@ public sealed class AgentFilesTests
 		// Its default is Google Chrome, which a machine may not have; Chromium is the browser Playwright installs itself.
 		text.Should().Contain("\"--browser\", \"chromium\"");
 	}
+
+	// GitHub's author_association values, as whole words.
+	[GeneratedRegex(@"\b(OWNER|MEMBER|COLLABORATOR)\b")]
+	private static partial Regex AssociationValue();
 }

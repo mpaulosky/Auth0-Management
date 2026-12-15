@@ -1,7 +1,8 @@
 # The Workshop's scripts
 
-- `job.cs queue`, `next`, `merge`, `sync` and the moves that change an issue's label (to or from NeedsInfo and Escalated,
-  and to Rejected, Merged or Delivered) call GitHub through `gh api`, which
+- `job.cs queue`, `next`, `merge`, `sync`, the moves that change an issue's label (to or from NeedsInfo and Escalated,
+  and to Rejected, Merged or Delivered) and a Workshop job's move to Spec whose intake lists protected files, which
+  reads the issue's author, call GitHub through `gh api`, which
   fills `{owner}/{repo}` from the repository it runs in. `clean.cs` asks for a branch's pull requests through
   `IPullRequests` too, and both `gh` adapters turn a failed call into `GitHub.Failed` or `GitHub.BadResponse` through
   `GhCalls`. Tests substitute `ICommandRunner`, `IIssueTracker` or `IPullRequests`; none calls gh.
@@ -15,7 +16,24 @@
   head they saw (`JobEvent.GoAhead`), and `job.cs go-ahead <issue>` prints `HOLDS <head> <when> <note>` while it holds
   or refuses with `Job.NoGoAhead`. It holds until the job escalates again (`Job.GoAhead`), and the board's card shows
   "merge when green" meanwhile. Only the move from Escalated to Approve takes one, and only with a full commit as its
-  head. A review since the go-ahead that doesn't pass, or can't be read, ends it with `Job.GoAheadLapsed`.
+  head. A review since the go-ahead that doesn't pass, or can't be read, ends it with `Job.GoAheadLapsed`. On a
+  Workshop job whose `gate.json` lists `protectedChanged`, the move also records `JobEvent.ProtectedPatch`, the
+  `git patch-id --verbatim` of `git diff origin/main...<head> -- <protectedFiles>`, joined with a hash of those files'
+  blobs at the head, since a patch-id ignores where a change lands (`IProtectedPatch`,
+  `GitProtectedPatch`), and fails, leaving the job escalated, when it can't read one. `go-ahead` then reads that id
+  again at the worktree's head, and one that differs or can't be read ends the go-ahead with `Job.GoAheadLapsed`, so
+  a clean merge of `main` that leaves the protected files alone keeps it, and any change to one, `main`'s included,
+  doesn't.
+- `job.cs next` doesn't skip an issue for the paths it names: intake judges them, accepting protected files only
+  from an author with write access and writing them to `intake.json` as `protectedFiles`. `job.cs move <issue> spec`
+  checks that again on a Workshop job whose `intake.json` lists any: it asks GitHub for the issue author's permission
+  (`IIssueTracker.ReadAuthorAsync`, `IssueAuthor`) and refuses one without `admin` or `write` with
+  `Job.UntrustedAuthor`, a GitHub call that fails with its error, and an `intake.json` it can't read, leaving the
+  job at Intake. A 404 there reads as `none`, since an organisation's member may not be the repository's
+  collaborator. The move records the files it checked (`JobEvent.ProtectedFiles`), and the Gate and the go-ahead's
+  protected patch trust only those (`Job.TrustedProtectedFiles`): a file `intake.json` lists after the move, or on a
+  job whose `job.json` can't be read, counts as unlisted. A manual job's person names its files, so its list is
+  trusted as written.
 - `job.cs sync` ends a job whose pull request was merged without `job.cs merge`: a pull request into `main` on the
   job's branch, merged after the job started, with none still open on it. It's the only way to `Merged` besides `merge`
   and the move from `Approve`: a pull request closed without merging doesn't count.
@@ -32,6 +50,15 @@
   from the checkout `gate.cs` runs in). `checks.sh` fails the same lines first, as its last step, so the Gate's rule
   is a backstop for a branch pushed past the Checks. A protected or human path that starts with `**/` matches the
   root's file too, as in a `.gitignore`.
+  On a Workshop job it fails a changed protected path that intake's `protectedFiles` doesn't name exactly, or that the
+  Workshop owns, with `Gate.ProtectedPath`, and lists the ones it names as `protectedChanged`. Then `--push` doesn't
+  push: it writes `held` to `gate.json` and prints `HELD <issue>`, unless the job's go-ahead recorded the same
+  protected patch the head has now. A patch it can't read holds the push. `gate.cs <issue> --release`
+  (`Gate.ReleaseAsync`) pushes a held job a person gave the go-ahead, without the checks: only a Workshop job whose
+  go-ahead recorded a protected patch (`Gate.NoGoAhead`), whose `gate.json` passed at that head (`Gate.NotPassed`),
+  and whose worktree is clean at it (`Gate.HeadMoved`); it prints `PUSHED <issue> at <head>`. Every push runs with
+  `core.hooksPath` set to the main checkout's hooks folder as an absolute path (its own `core.hooksPath`, or the
+  common git folder's `hooks`, read with `--type=path`), so the push never runs hooks from the job's branch.
   It lists the tests the checks reran and saw pass (`TestResults/flaky.tsv`) as `flakyTests` in `gate.json`, without
   failing.
   It lists the changed files that match `humanPaths` in `factory/config.json` as `humanPaths` in `gate.json`, without
