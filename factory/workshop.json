@@ -1,7 +1,7 @@
 {
 	"source": "mpaulosky/workshop",
-	"version": "v0.2.69",
-	"commit": "361cb0a03be08d3e3a6cb81caedc93e2bcf1ef52",
+	"version": "v0.2.70",
+	"commit": "2f6812a4286bda04422d4ac94f47b31c2317910a",
 	"owned": [
 		"factory/src/",
 		"factory/bin/",
@@ -26,6 +26,7 @@
 		".github/workflows/release.yml",
 		".github/workflows/backfill-blog-posts.yml",
 		".github/workflows/codeql.yml",
+		".github/workflows/milestone.yml",
 		".github/workflows/update-branches.yml",
 		".github/workflows/workshop-update.yml",
 		".github/scripts/",
