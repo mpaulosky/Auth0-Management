@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.204](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.204) | 2026-12-16 | chore(workshop): Reapply the Workshop v0.2.70 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-16-pr-744-chore-workshop-reapply-the-workshop-v0-2-70.md) |
 | [v0.1.203](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.203) | 2026-12-16 | chore(workshop): Reapply the Workshop v0.2.69 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-16-pr-741-chore-workshop-reapply-the-workshop-v0-2-69.md) |
 | [v0.1.202](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.202) | 2026-12-15 | chore(workshop): Reapply the Workshop v0.2.68 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-15-pr-738-chore-workshop-reapply-the-workshop-v0-2-68.md) |
 | [v0.1.201](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.201) | 2026-12-15 | docs(triage): Bring the filing rules up to the Workshop's current seed | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-15-pr-735-docs-triage-bring-the-filing-rules-up-to-the-workshop-s-current-seed.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.197](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.197) | 2026-12-14 | chore(workshop): Add the ci section to factory/config.json | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-726-chore-workshop-add-the-ci-section-to-factory-config-json.md) |
 | [v0.1.196](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.196) | 2026-12-14 | chore(workshop): Reapply the Workshop v0.2.57 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-721-chore-workshop-reapply-the-workshop-v0-2-57.md) |
 | [v0.1.195](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.195) | 2026-12-14 | chore(workshop): Name the buttons that bring up the Users page's alerts | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-718-chore-workshop-name-the-buttons-that-bring-up-the-users-page-s-alerts.md) |
-| [v0.1.194](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.194) | 2026-12-14 | test(users): Pin the Users table's layout at 390 px and 1280 px in a browser | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-716-test-users-pin-the-users-table-s-layout-at-390-px-and-1280-px-in-a-browser.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
