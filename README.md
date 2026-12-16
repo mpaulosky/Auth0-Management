@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.205](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.205) | 2026-12-16 | chore(workshop): Reapply the Workshop v0.2.71 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-16-pr-747-chore-workshop-reapply-the-workshop-v0-2-71.md) |
 | [v0.1.204](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.204) | 2026-12-16 | chore(workshop): Reapply the Workshop v0.2.70 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-16-pr-744-chore-workshop-reapply-the-workshop-v0-2-70.md) |
 | [v0.1.203](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.203) | 2026-12-16 | chore(workshop): Reapply the Workshop v0.2.69 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-16-pr-741-chore-workshop-reapply-the-workshop-v0-2-69.md) |
 | [v0.1.202](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.202) | 2026-12-15 | chore(workshop): Reapply the Workshop v0.2.68 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-15-pr-738-chore-workshop-reapply-the-workshop-v0-2-68.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.198](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.198) | 2026-12-14 | fix(e2e): Time out a stuck docker pull or run in BrowserServer, and say it was Docker | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-725-fix-e2e-time-out-a-stuck-docker-pull-or-run-in-browserserver-and-say-it-was-docker.md) |
 | [v0.1.197](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.197) | 2026-12-14 | chore(workshop): Add the ci section to factory/config.json | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-726-chore-workshop-add-the-ci-section-to-factory-config-json.md) |
 | [v0.1.196](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.196) | 2026-12-14 | chore(workshop): Reapply the Workshop v0.2.57 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-721-chore-workshop-reapply-the-workshop-v0-2-57.md) |
-| [v0.1.195](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.195) | 2026-12-14 | chore(workshop): Name the buttons that bring up the Users page's alerts | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-718-chore-workshop-name-the-buttons-that-bring-up-the-users-page-s-alerts.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
