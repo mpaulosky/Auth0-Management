@@ -1,10 +1,12 @@
 #:project ../src/Workshop/Workshop.csproj
 #:property RestorePackagesWithLockFile=false
 
-// The Workshop's job state: dotnet run factory/bin/job.cs -- <command>. Workshop.Jobs.Pipeline makes every decision and
-// JobCli parses and prints, where the tests cover them; this file only finds the repository and wires them up.
+// The Workshop's job state: dotnet run --no-launch-profile factory/bin/job.cs -- <command>. Workshop.Jobs.Pipeline
+// makes every decision and JobCli parses and prints, where the tests cover them; this file only finds the repository
+// and wires them up.
 using Workshop;
 using Workshop.Config;
+using Workshop.Costs;
 using Workshop.Gates;
 using Workshop.Issues;
 using Workshop.Jobs;
@@ -32,7 +34,11 @@ JobFolders folders = new(root.FullName);
 ProcessCommandRunner gh = new("gh");
 GhIssueTracker issues = new(gh);
 GhPullRequests pulls = new(gh);
+
+// A merge writes the job's cost.json as cost.cs does, from Claude Code's sessions.
+string claudeFolder = CostCli.ClaudeFolder(Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR"));
+IJobCosts costs = JobCosts.For(root.FullName, claudeFolder);
 Pipeline pipeline = new(
-	folders, settings, issues, pulls, TimeProvider.System, new GitProtectedPatch(new ProcessCommandRunner("git")));
+	folders, settings, issues, pulls, TimeProvider.System, new GitProtectedPatch(new ProcessCommandRunner("git")), costs);
 return await new JobCli(pipeline, Console.Out, Console.Error)
 	.RunAsync(args, CancellationToken.None).ConfigureAwait(false);

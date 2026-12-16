@@ -64,17 +64,32 @@ What this job doesn't do, including intake's follow-ups.
 
 ## Rules
 
-- Every criterion is one behavior a test can check, and names exactly one test. Several cases of one behavior are one
+- Every criterion is one behavior a test can check, and names exactly one test, unless the rule below marks it
+  `unproven by the tests this job may touch`. Several cases of one behavior are one
   `[Theory]`, not several tests. Don't spec tests of the framework: record equality, auto-properties, DI registering
   what it was told to.
 - Name tests and place them as `.claude/rules/testing.md` says, in the test project that mirrors the code.
-- Follow the kind: a `feature` or `refactor` job changes no existing test; a `refactor` adds none either; a `test-fix`
-  job changes no file under `src/`. List every existing test a `change`, `fix` or `test-fix` job may touch, because the
-  gate refuses any other.
+- Follow the kind (what the gate refuses for each kind is in factory/docs/workshop.md, "Tests follow the code"): a
+  `feature` or `refactor` job changes no existing test; a `refactor` adds none either; a `test-fix` job changes no file
+  under `src/`. List every existing test a `change`, `fix` or `test-fix` job may touch, but the analyzer fixes below:
+  the code reviewer refuses any other.
 - A `fix` job's first criterion is a test that reproduces the bug.
+- When the job raises an analyzer rule's severity or turns a rule on, its first criterion is a test that reads the rule's
+  severity from the repository's analyzer settings (`.editorconfig`, say), in the architecture tests where
+  `.claude/rules/testing.md` puts such tests, or else in the test project that already checks repository-wide rules;
+  with neither, propose that project as a follow-up under "Out of scope" and make `BLOCKED: <why>` the spec's only
+  line. `Fails if:` the severity is lowered again. The spec then allows the
+  analyzer's own code fix in any file the rule flags, tests included, without listing those files or tests: say so
+  under "Files". Any other fix in any flagged file, listed or not, such as a rename or a suppression, is not allowed
+  unless a criterion names it, so the builder blocks for a person.
 - The named test proves every part of its criterion. When an existing test proves only part of it, list that test
   under "Existing tests this job may change" with the assertion it gains; never keep a test's body unchanged if the
   criterion needs more from it. List too each existing test whose name or comment the change makes untrue.
+- Before you name an existing test as a criterion's proof, read it and ask whether it would fail for the criterion's
+  `Fails if:` change. When it wouldn't, and no test this job may add or change could (the kind forbids it, or the
+  criterion's behavior is out of this job's reach), don't name it: write `Test: unproven by the tests this job may
+  touch`, keep the `Fails if:` line, and propose under "Out of scope" a follow-up issue with the test that would prove
+  it. A person then rules on it, and no round is spent asking the builder for a test it may not write.
 - `Fails if:` names a change to the code, not to the test: one that a test asserting less, or a looser value, would
   miss. Pick the likeliest wrong change, such as an off-by-one bound, a dropped guard, the wrong comparer or a
   substring that something else on the page also holds.

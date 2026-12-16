@@ -209,7 +209,7 @@ finish() {
 		printf 'notrun\t\tThe checks after %s\n' "$failed" >>"$steps_file"
 	fi
 	local output
-	if output="$(dotnet run "$summary_app" -- "$results" 2>&1)"; then
+	if output="$(dotnet run --no-launch-profile "$summary_app" -- "$results" 2>&1)"; then
 		printf '\nSummary: %s\n' "$results/summary.md"
 	else
 		printf '%s\n' "$output" >&2
@@ -238,7 +238,7 @@ line_width() {
 	need dotnet
 	step "Line width"
 	local judged="$PWD"
-	(cd "$copy_root" && dotnet run factory/bin/gate.cs -- --long-lines "$judged")
+	(cd "$copy_root" && dotnet run --no-launch-profile factory/bin/gate.cs -- --long-lines "$judged")
 }
 
 # The repository's Node tools, when it has any.
@@ -387,7 +387,7 @@ done
 # run's. Either way a failure exits with the test run's own code.
 rerun_failed() {
 	local project="$1" name="$2" code="$3" rerun="$results/rerun" methods method
-	if ! methods="$(dotnet run "$summary_app" -- --failed "$results/$name.trx")" || [[ -z "$methods" ]]; then
+	if ! methods="$(dotnet run --no-launch-profile "$summary_app" -- --failed "$results/$name.trx")" || [[ -z "$methods" ]]; then
 		echo "checks.sh: $name failed, and its TRX report names no failed test to rerun" >&2
 		exit "$code"
 	fi

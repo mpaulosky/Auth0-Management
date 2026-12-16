@@ -32,7 +32,7 @@ public sealed class GitBranchChangesTests
 		Git(
 			["diff", "-U0", "--no-color", "--no-ext-diff", "--no-renames", "origin/main...HEAD", "--", "*.cs", "*.razor"],
 			new CommandResult(0, "--- a/src/UI/Program.cs\n+++ b/src/UI/Program.cs\n@@ -4,0 +5 @@\n+app.Run();\n", string.Empty));
-		Git(["merge-base", "origin/main", "HEAD"], new CommandResult(0, Base + "\n", string.Empty));
+		Git(["--no-replace-objects", "merge-base", "origin/main", "HEAD"], new CommandResult(0, Base + "\n", string.Empty));
 		Git(["rev-list", "--reverse", "--no-merges", "origin/main..HEAD"], new CommandResult(0, "t1\nc1\n", string.Empty));
 		Commit("t1", "tests/UI.Tests.Unit/Program Tests.cs\0");
 		Commit("c1", "src/UI/Program.cs\0tests/UI.Tests.Unit/Program Tests.cs\0");
@@ -44,7 +44,8 @@ public sealed class GitBranchChangesTests
 		// Arrange
 
 		// Act
-		Outcome<BranchChanges> outcome = await _sut.ReadAsync(Worktree, TestContext.Current.CancellationToken);
+		Outcome<BranchChanges> outcome = await _sut.ReadAsync(
+			Worktree, "origin/main", TestContext.Current.CancellationToken);
 
 		// Assert
 		outcome.ErrorCode.Should().BeNull();
@@ -68,13 +69,37 @@ public sealed class GitBranchChangesTests
 	}
 
 	[Fact]
+	public async Task ReadAsync_MainAsACommit_ComparesTheBranchWithThatCommit()
+	{
+		// Arrange
+		const string main = "e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4";
+		Git(
+			["diff", "-z", "--name-status", "--no-renames", $"{main}...HEAD"],
+			new CommandResult(0, string.Empty, string.Empty));
+		Git(
+			["diff", "-U0", "--no-color", "--no-ext-diff", "--no-renames", $"{main}...HEAD", "--", "*.cs", "*.razor"],
+			new CommandResult(0, string.Empty, string.Empty));
+		Git(["--no-replace-objects", "merge-base", main, "HEAD"], new CommandResult(0, main + "\n", string.Empty));
+		Git(["rev-list", "--reverse", "--no-merges", $"{main}..HEAD"], new CommandResult(0, string.Empty, string.Empty));
+
+		// Act
+		Outcome<BranchChanges> outcome = await _sut.ReadAsync(Worktree, main, TestContext.Current.CancellationToken);
+
+		// Assert
+		outcome.ErrorCode.Should().BeNull(outcome.Message);
+		outcome.Value!.MergeBase.Should().Be(main);
+		outcome.Value.Commits.Should().BeEmpty();
+	}
+
+	[Fact]
 	public async Task ReadAsync_UncommittedOrUntrackedFiles_IsNotClean()
 	{
 		// Arrange
 		Git(["status", "--porcelain"], new CommandResult(0, " M src/UI/Program.cs\n?? notes.txt\n", string.Empty));
 
 		// Act
-		Outcome<BranchChanges> outcome = await _sut.ReadAsync(Worktree, TestContext.Current.CancellationToken);
+		Outcome<BranchChanges> outcome = await _sut.ReadAsync(
+			Worktree, "origin/main", TestContext.Current.CancellationToken);
 
 		// Assert
 		outcome.Value!.Clean.Should().BeFalse();
@@ -84,11 +109,16 @@ public sealed class GitBranchChangesTests
 	public async Task ReadAsync_NoCommitsSinceMain_HasNoCommitsOrChanges()
 	{
 		// Arrange
-		Git(["diff", "-z", "--name-status", "--no-renames", "origin/main...HEAD"], new CommandResult(0, string.Empty, string.Empty));
-		Git(["rev-list", "--reverse", "--no-merges", "origin/main..HEAD"], new CommandResult(0, string.Empty, string.Empty));
+		Git(
+			["diff", "-z", "--name-status", "--no-renames", "origin/main...HEAD"],
+			new CommandResult(0, string.Empty, string.Empty));
+		Git(
+			["rev-list", "--reverse", "--no-merges", "origin/main..HEAD"],
+			new CommandResult(0, string.Empty, string.Empty));
 
 		// Act
-		Outcome<BranchChanges> outcome = await _sut.ReadAsync(Worktree, TestContext.Current.CancellationToken);
+		Outcome<BranchChanges> outcome = await _sut.ReadAsync(
+			Worktree, "origin/main", TestContext.Current.CancellationToken);
 
 		// Assert
 		outcome.Value!.Changed.Should().BeEmpty();
@@ -107,11 +137,14 @@ public sealed class GitBranchChangesTests
 	public async Task ReadAsync_GitFails_FailsAsGitFailedWithItsError(string command)
 	{
 		// Arrange
-		_git.RunAsync(Arg.Is<IReadOnlyList<string>>(args => args.Count > 2 && args[2] == command), Arg.Any<CancellationToken>())
+		_git.RunAsync(
+				Arg.Is<IReadOnlyList<string>>(args => CommandOf(args) == command),
+				Arg.Any<CancellationToken>())
 			.Returns(new CommandResult(128, string.Empty, "fatal: bad revision 'origin/main...HEAD'\n"));
 
 		// Act
-		Outcome<BranchChanges> outcome = await _sut.ReadAsync(Worktree, TestContext.Current.CancellationToken);
+		Outcome<BranchChanges> outcome = await _sut.ReadAsync(
+			Worktree, "origin/main", TestContext.Current.CancellationToken);
 
 		// Assert
 		outcome.Should().BeEquivalentTo(new
@@ -129,7 +162,8 @@ public sealed class GitBranchChangesTests
 			.Returns(new CommandResult(128, string.Empty, "fatal: bad pathspec\n"));
 
 		// Act
-		Outcome<BranchChanges> outcome = await _sut.ReadAsync(Worktree, TestContext.Current.CancellationToken);
+		Outcome<BranchChanges> outcome = await _sut.ReadAsync(
+			Worktree, "origin/main", TestContext.Current.CancellationToken);
 
 		// Assert
 		outcome.Should().BeEquivalentTo(new { ErrorCode = "Git.Failed", Message = "fatal: bad pathspec" });
@@ -146,5 +180,11 @@ public sealed class GitBranchChangesTests
 		string[] expected = ["-C", Worktree, .. args];
 		_git.RunAsync(Arg.Is<IReadOnlyList<string>>(actual => actual.SequenceEqual(expected)), Arg.Any<CancellationToken>())
 			.Returns(result);
+	}
+
+	// The git command after -C <folder> and any options before it.
+	private static string? CommandOf(IReadOnlyList<string> args)
+	{
+		return args.Skip(2).FirstOrDefault(arg => !arg.StartsWith("--", StringComparison.Ordinal));
 	}
 }

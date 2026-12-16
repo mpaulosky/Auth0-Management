@@ -8,6 +8,8 @@
 // =============================================
 using System.Text.RegularExpressions;
 
+using Workshop.Jobs;
+
 namespace Workshop.Tests.Repository.Agents;
 
 // The agents are prompts, so their wording isn't tested; their privileges are. Intake and the spec-writer read untrusted
@@ -52,10 +54,11 @@ public sealed partial class AgentFilesTests
 		text.Should().Contain("`factory/jobs/<issue>/shots/shots.json`");
 	}
 
-	// A loop waiting on `pgrep -f` matches its own command line and never ends, so the builder waits only for the
-	// harness's notification, and never answers while a command it started still runs.
+	// A loop waiting on `pgrep -f` matches its own command line and never ends, and a builder waiting on its own
+	// background command often never wakes up, so the builder runs every build and test in the foreground, splits a
+	// run too long for the timeout, and never answers while a command it started still runs.
 	[Fact]
-	public void Instructions_Builder_ForbidsPollingLoopsAndSaysHowToWait()
+	public void Instructions_Builder_RunsInTheForegroundAndForbidsPollingLoops()
 	{
 		// Arrange
 		string path = Path.Combine(RepositoryRoot.Find(), ".claude", "agents", "workshop-builder.md");
@@ -65,7 +68,10 @@ public sealed partial class AgentFilesTests
 
 		// Assert
 		text.Should().Contain("## Waiting for a command")
-			.And.Contain("in the foreground").And.Contain("`run_in_background`").And.Contain("notification")
+			.And.Contain("Run every build and test in the foreground").And.Contain("600000 ms")
+			.And.Contain("Never run one in the").And.Contain("(Bash with `run_in_background`)")
+			.And.Contain("one test project at a time").And.Contain("`factory/checks.sh --list`")
+			.And.NotContain("may run in the background")
 			.And.Contain("Never poll").And.Contain("`pgrep`").And.Contain("`sleep`")
 			.And.Contain("Never write your `STATUS` line while a command you started is still running");
 	}
@@ -195,6 +201,173 @@ public sealed partial class AgentFilesTests
 
 		// Its default is Google Chrome, which a machine may not have; Chromium is the browser Playwright installs itself.
 		text.Should().Contain("\"--browser\", \"chromium\"");
+	}
+
+	// A test that can't fail for its criterion's "Fails if" change proves nothing, so the spec says the criterion is
+	// unproven instead of naming it, and proposes the follow-up that would prove it.
+	[Fact]
+	public void Instructions_SpecWriter_NamesNoExistingTestThatCantFailForItsCriterion()
+	{
+		// Arrange
+		string path = Path.Combine(RepositoryRoot.Find(), ".claude", "agents", "workshop-spec-writer.md");
+
+		// Act
+		string text = Regex.Replace(File.ReadAllText(path), @"\s+", " ");
+
+		// Assert
+		text.Should().Contain("Before you name an existing test as a criterion's proof")
+			.And.Contain("whether it would fail for the criterion's `Fails if:` change")
+			.And.Contain("`Test: unproven by the tests this job may touch`")
+			.And.Contain("propose under \"Out of scope\" a follow-up issue");
+	}
+
+	// A finding the spec doesn't let the builder fix is marked, so the orchestrator can send it to a person instead of
+	// spending a round on it; the mark never lowers its grade.
+	[Fact]
+	public void Instructions_CodeReviewer_MarksAFindingTheSpecDoesntLetTheBuilderFix()
+	{
+		// Arrange
+		string path = Path.Combine(RepositoryRoot.Find(), ".claude", "agents", "workshop-reviewer-code.md");
+
+		// Act
+		string text = Regex.Replace(File.ReadAllText(path), @"\s+", " ");
+
+		// Assert
+		text.Should().Contain("\"specForbidsFix\": false")
+			.And.Contain("Set `specForbidsFix` to `true` on a `critical` or `warning` finding the spec doesn't let")
+			.And.Contain("The mark never changes a finding's grade");
+	}
+
+	[Theory]
+	[InlineData("workshop-reviewer-code")]
+	[InlineData("workshop-reviewer-security")]
+	[InlineData("workshop-reviewer-ui")]
+	[InlineData("workshop-reviewer-ux")]
+	public void Instructions_Reviewer_BoundsEachFindingSoTheAnswerComesBackWhole(string name)
+	{
+		// Arrange
+		string path = Path.Combine(RepositoryRoot.Find(), ".claude", "agents", $"{name}.md");
+
+		// Act
+		string text = File.ReadAllText(path);
+		string answer = Regex.Replace(text[text.IndexOf("## Your answer", StringComparison.Ordinal)..], @"\s+", " ");
+
+		// Assert
+		answer.Should().Contain("Keep each finding short, so the whole answer comes back: `problem` and `fix` are one "
+			+ "sentence each, a quote is at most 3 lines, and code is named by its `file` and `line`, not pasted.");
+	}
+
+	[Fact]
+	public void Docs_KindTable_HasARowForEachKindNamingWhatTheGateRefuses()
+	{
+		// Arrange
+		string path = Path.Combine(RepositoryRoot.Find(), "factory", "docs", "workshop.md");
+		string[] rows = [.. File.ReadAllLines(path).Where(line => line.StartsWith("| `", StringComparison.Ordinal))];
+
+		// Act
+		string[] wrong = [.. Enum.GetValues<JobKind>()
+			.Select(kind => (Name: JobKinds.Name(kind), Refuses: string.Join("; ", Refusals(kind))))
+			.Where(kind => !rows.Any(row => row.StartsWith($"| `{kind.Name}` |", StringComparison.Ordinal)
+				&& row.EndsWith($"| {kind.Refuses} |", StringComparison.Ordinal)))
+			.Select(kind => kind.Name)];
+
+		// Assert
+		wrong.Should().BeEmpty("each kind's row in \"Tests follow the code\" ends with what the gate refuses for it");
+	}
+
+	// The last cell of a kind's row, from the rules the gate applies.
+	private static IEnumerable<string> Refusals(JobKind kind)
+	{
+		if (JobKinds.CommitsTestsFirst(kind))
+		{
+			yield return "`Gate.NotTestFirst`: a `src/` change with no test commit before it";
+		}
+
+		if (JobKinds.ChangesNoTests(kind))
+		{
+			yield return "`Gate.KindViolation`: any changed test file";
+		}
+
+		if (JobKinds.ChangesNoCode(kind))
+		{
+			yield return "`Gate.KindViolation`: any changed `src/` file";
+		}
+	}
+
+	[Theory]
+	[InlineData("workshop-intake")]
+	[InlineData("workshop-spec-writer")]
+	public void Instructions_IntakeAndSpecWriter_PointAtWhatTheGateRefusesForEachKind(string name)
+	{
+		// Arrange
+		string path = Path.Combine(RepositoryRoot.Find(), ".claude", "agents", $"{name}.md");
+
+		// Act
+		string text = Regex.Replace(File.ReadAllText(path), @"\s+", " ");
+
+		// Assert
+		text.Should().Contain(
+			"what the gate refuses for each kind is in factory/docs/workshop.md, \"Tests follow the code\"");
+	}
+
+	[Fact]
+	public void Instructions_Intake_MakesASeverityRaisingJobAChange()
+	{
+		// Arrange
+		string path = Path.Combine(RepositoryRoot.Find(), ".claude", "agents", "workshop-intake.md");
+
+		// Act
+		string text = Regex.Replace(File.ReadAllText(path), @"\s+", " ");
+
+		// Assert
+		text.Should().Contain("A job that raises an analyzer rule's severity, or turns a rule on, is a `change`");
+	}
+
+	[Fact]
+	public void Instructions_SpecWriter_AllowsTheAnalyzersOwnFixesAndProvesTheSeverityWithATest()
+	{
+		// Arrange
+		string path = Path.Combine(RepositoryRoot.Find(), ".claude", "agents", "workshop-spec-writer.md");
+
+		// Act
+		string text = Regex.Replace(File.ReadAllText(path), @"\s+", " ");
+
+		// Assert
+		text.Should().Contain("its first criterion is a test that reads the rule's severity")
+			.And.Contain("the analyzer's own code fix in any file the rule flags, tests included")
+			.And.Contain("Any other fix in any flagged file, listed or not, such as a rename or a suppression,")
+			.And.Contain("a suppression, is not allowed unless a criterion names it");
+	}
+
+	[Fact]
+	public void Instructions_Builder_MakesOnlyTheAnalyzersOwnFixesAndListsThem()
+	{
+		// Arrange
+		string path = Path.Combine(RepositoryRoot.Find(), ".claude", "agents", "workshop-builder.md");
+
+		// Act
+		string text = Regex.Replace(File.ReadAllText(path), @"\s+", " ");
+
+		// Assert
+		text.Should().Contain("make only the analyzer's own code fix")
+			.And.Contain("the build flags lines the spec didn't list, tests included")
+			.And.Contain("may also make the analyzer's own fixes in any file")
+			.And.Contain("`## Analyzer fixes` in `build.md`")
+			.And.Contain("any other fix it would need in any flagged file, listed or not, stop with `STATUS: BLOCKED`");
+	}
+
+	[Fact]
+	public void Instructions_CodeReviewer_AllowsOnlyTheAnalyzersListedFixesOutsideTheSpec()
+	{
+		// Arrange
+		string path = Path.Combine(RepositoryRoot.Find(), ".claude", "agents", "workshop-reviewer-code.md");
+
+		// Act
+		string text = Regex.Replace(File.ReadAllText(path), @"\s+", " ");
+
+		// Assert
+		text.Should().Contain("a change to an unlisted file is allowed when it's the analyzer's own code fix for that rule")
+			.And.Contain("`build.md` lists it under `## Analyzer fixes`; any other is a finding");
 	}
 
 	// GitHub's author_association values, as whole words.

@@ -1,7 +1,7 @@
 {
 	"source": "mpaulosky/workshop",
-	"version": "v0.2.68",
-	"commit": "571ae3e494c33ff78589e83244f16e3f11d51f02",
+	"version": "v0.2.69",
+	"commit": "361cb0a03be08d3e3a6cb81caedc93e2bcf1ef52",
 	"owned": [
 		"factory/src/",
 		"factory/bin/",
@@ -30,6 +30,8 @@
 		".github/workflows/workshop-update.yml",
 		".github/scripts/",
 		".github/hooks/pre-push",
+		".claude/hooks/main-checkout.py",
+		".claude/hooks/temp-space.py",
 		".claude/agents/workshop-approver.md",
 		".claude/agents/workshop-builder.md",
 		".claude/agents/workshop-intake.md",

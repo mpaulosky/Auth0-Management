@@ -15,7 +15,9 @@
   listed, so only runs of one name from one source (`CheckRun.Source`: the app and, when a name repeats, the workflow
   file and event from the commit's workflow runs) replace each other: those in the newest check suite, the one with
   the largest id, all count. A run without a source, id or suite keeps every run of its name judged, so neither
-  another workflow's job of the same name nor a run started by hand hides a failure.
+  another workflow's job of the same name nor a run started by hand hides a failure. Once merged, it writes the
+  job's `cost.json` as `cost.cs <issue>` does (`JobCosts`); a cost it can't write is a warning on stderr, never a
+  failed merge.
 - `job.cs move <issue> approve --go-ahead <head>` records a person's go-ahead on an escalated job, with the branch's
   head they saw (`JobEvent.GoAhead`), and `job.cs go-ahead <issue>` prints `HOLDS <head> <when> <note>` while it holds
   or refuses with `Job.NoGoAhead`. It holds until the job escalates again (`Job.GoAhead`), and the board's card shows
@@ -40,7 +42,8 @@
   trusted as written.
 - `job.cs sync` ends a job whose pull request was merged without `job.cs merge`: a pull request into `main` on the
   job's branch, merged after the job started, with none still open on it. It's the only way to `Merged` besides `merge`
-  and the move from `Approve`: a pull request closed without merging doesn't count.
+  and the move from `Approve`: a pull request closed without merging doesn't count. It writes each ended job's
+  `cost.json` as `merge` does, with the same warning when it can't.
 - `gate.cs` runs the main checkout's `checks.sh --in .worktrees/<issue>`, so a job can't weaken its own checks, and
   writes `gate.json` and `gate.log` to `factory/jobs/<issue>/`, with `gate.md`, a copy of the run's
   `TestResults/summary.md`, whenever the checks wrote one. It deletes an earlier `gate.json` and `gate.md` first, and
@@ -54,6 +57,50 @@
   from the checkout `gate.cs` runs in). `checks.sh` fails the same lines first, as its last step, so the Gate's rule
   is a backstop for a branch pushed past the Checks. A protected or human path that starts with `**/` matches the
   root's file too, as in a `.gitignore`.
+  Before judging a job or counting the baseline, it checks the local `origin/main` against `main` on GitHub
+  (`GitHubOriginCheck`), with `gh api` and the `repository` `factory/config.json` names, never `.git/config`'s remote.
+  It asks only when the person's `WORKSHOP_TRUSTED_REPOSITORIES`, owner/name entries separated by spaces or
+  commas, lists that `repository`, ignoring case (`TrustedRepositories`): sandboxed commands can write
+  `factory/config.json` but not the person's environment, as long as nothing gives the gate a launch profile. So the
+  gate is run with `dotnet run --no-launch-profile`, and a `*.run.json` or `Properties/launchSettings.json` in
+  `factory/bin`, which could set `WORKSHOP_TRUSTED_REPOSITORIES` or `WORKSHOP_TRUSTED_BUILD_FILES` for it, refuses
+  judging a job or counting the baseline with `Gate.OriginUnverified`, before GitHub is asked. That protects the
+  repository's name and the gate's environment, not the gate itself: its code and build inputs in the main checkout
+  (`factory/bin`, `factory/src`, their gitignored `obj/`) can be written by the same commands, and CI on GitHub,
+  judging against the real `main`, stays the last check. A different or missing `origin/main` refuses it with
+  `Gate.OriginMismatch`; no `repository`, one the list leaves out, GitHub out of reach or an answer it can't read, with
+  `Gate.OriginUnverified`. It reads `main` as the branch, and the blob ids at the root of
+  GitHub's tree too, with `.config/dotnet-tools.json`'s and `factory/checks.sh`'s. From then on it uses the commit it
+  checked, never the name `origin/main` again: the branch is compared with it, and the baseline checks it out. The
+  baseline's checked-out root build files, tool manifest and `checks.sh` must be GitHub's blobs, or it refuses with
+  `Gate.OriginMismatch` before running anything. The rest of the gate still reads the objects as `.git` holds them:
+  only those files are held to GitHub's own ids.
+  Before the checks and after them, it refuses the job with `Gate.BuildFileAbove`, naming each, when a build in the
+  worktree would read a file above it that no diff shows: a `Directory.Build.*`, `Directory.Solution.*`,
+  `Directory.Packages.props`, `global.json`, `pnpm-workspace.yaml`, `nuget.config`, `.editorconfig`, `.globalconfig`
+  or tool manifest, in any folder up to `/`, even where the worktree has its own, which can import it. The walk follows
+  the folders' physical paths, which a build sees, and the worktree or a folder between it and the checkout's root
+  being a symbolic link refuses it. Any under `.worktrees/` counts, since git ignores that folder. One at the root
+  counts unless its bytes, or them with CRLF turned into LF, hash to the blob the job's merge base holds at that path,
+  read with `git --no-replace-objects rev-parse` from a merge base found the same way, and to the blob GitHub's `main`
+  holds there; a symbolic link there counts too. Sandboxed commands can write the checkout's `.git`, so its index,
+  filters, file monitor and replace refs aren't asked, and a commit or object only it holds vouches for nothing. A
+  checkout behind the merge base is
+  refused until it's pulled, and a branch behind the checkout until it merges `origin/main`. Above the repository one
+  counts unless the person names it in `WORKSHOP_TRUSTED_BUILD_FILES`, full paths separated as in `PATH`, such as a
+  `nuget.config` they keep beside their checkouts. A folder above it can't read refuses it too. One planted after the
+  first look and removed before the second isn't caught.
+  `gate.cs --baseline` counts `origin/main` with that commit's own `checks.sh`, the one `main` trusts, in a worktree in
+  a new temporary folder outside the repository, removed afterwards (`Gate.BaselineAsync`). So the main checkout's
+  branch and files, ignored ones above a worktree included, never change the count, and two counts never share a
+  folder. That folder only its user can open, and it holds stubs beside the worktree (`Directory.Build.*`,
+  `Directory.Solution.*`, `Directory.Packages.props`, `global.json`, a root `dotnet-tools.json`, an empty
+  `pnpm-workspace.yaml`) that end MSBuild's, the SDK's, `dotnet tool restore`'s and pnpm's search upward, so those
+  files in a shared temporary folder never reach the build. NuGet merges every `nuget.config` above instead, so one
+  there, or a folder above it can't read, refuses the count with `Gate.BuildFileAbove`, before the checks and after
+  them. One planted and removed between those looks isn't caught, by another user or by a sandboxed agent, which can
+  write to `$TMPDIR` too: give `main`'s own a `<clear />` in its sources and its own `globalPackagesFolder`.
+  A failed count writes the checks' output to `factory/jobs/main-tests.log`.
   On a Workshop job it fails a changed protected path that intake's `protectedFiles` doesn't name exactly, or that the
   Workshop owns, with `Gate.ProtectedPath`, and lists the ones it names as `protectedChanged`. Then `--push` doesn't
   push: it writes `held` to `gate.json` and prints `HELD <issue>`, unless the job's go-ahead recorded the same
@@ -101,8 +148,15 @@
   `featuresFolder`. For each page in `alertRoutes` it also clicks through to the failed-change and reload-failure
   alerts and shoots each wide and narrow, clicking the button `alerts.changeFailed` or `alerts.reloadFailed` names (a
   regular expression of its accessible name). An alert with no button isn't shot, and `WorkshopConfig` refuses
-  `alertRoutes` with none. Before each shot it scrolls the page and every sideways region back to the
-  start, since a click leaves a narrow table scrolled to its button. It answers the requests a page makes only in
+  `alertRoutes` with none. Before each alert shot it scrolls the page and every sideways region back to the
+  start, since a click leaves a narrow table scrolled to its button. Each entry in `openStates` (`route`, `state`,
+  `control`, `width`) is a state only a click opens, such as a menu. For a changed page it finds the visible button or
+  `<summary>` `control` names (a regular expression of its accessible name), holds on to it, and `StateOpener` clicks it
+  until it says it's open (`aria-expanded`, or `<details open>`); then the page is shot unscrolled once per Theme and
+  Palette at `width`, as `<page>_<state>-<theme>-<palette>.png`. A page without that control fails the shoot with
+  `Shoot.NoControl`, naming the page and the control, and a control that never says it's open, or says nothing about it,
+  with `Shoot.Failed`. `WorkshopConfig` refuses an entry without a control, a route starting with `/`, a hyphenated
+  lowercase `state` or a width from 320 to 3840. It answers the requests a page makes only in
   Development (`DevelopmentRequests`, such as Blazor's hot-reload settings) with an empty 404, since the browser never
   finishes them and a page would never reach network idle. Playwright installs its own Chromium on first
   use; where it can't download one, set `WORKSHOP_CHROMIUM` to a Chromium on the machine. Playwright for .NET needs
@@ -140,9 +194,10 @@
   the repository in `X-Workshop-Repository`. With `--open`, a port this repository's dashboard already serves isn't an
   error, and its page is opened only if no tab has loaded it in the last 90 seconds; a port another repository's board
   or any other program holds fails, naming the holder, so give each repository that runs the Workshop its own port.
-  Run `cost.cs` first for a job's cost to show. An escalated job's card counts the `risks` in its `approval.json`, and
-  its panel lists them. `DashboardJobs` reads what the board shows through `JobFolder`, and
-  `DashboardTabs` holds the 90-second and whose-board rules, so only `DashboardCli`'s tests need a port.
+  A merged job's cost shows from the `cost.json` its merge wrote; run `cost.cs` for any other job's. An escalated
+  job's card counts the `risks` in its `approval.json`, and its panel lists them. `DashboardJobs` reads what the board
+  shows through `JobFolder`, and `DashboardTabs` holds the 90-second and whose-board rules, so only `DashboardCli`'s
+  tests need a port.
 - `ci.cs --env <file> --output <file> --setup <file>` is what `ci.yml` runs before `Run checks` (`CiCli`): it reads
   the `ci` section of `factory/config.json` (`CiPlan`), appends its `env` to the `--env` file (`$GITHUB_ENV`), writes
   its `setup` commands to the `--setup` script, and appends `setup`, `images` (each `{tag}` read from its file) and

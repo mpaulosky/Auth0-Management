@@ -1,9 +1,9 @@
 #:project ../src/Workshop/Workshop.csproj
 #:property RestorePackagesWithLockFile=false
 
-// The Workshop's cost: dotnet run factory/bin/cost.cs -- <issue>, or -- --run <session id> for an orchestrator's own.
-// The adding up lives in Workshop.Costs, where the tests cover it; this file only finds the repository and Claude
-// Code's sessions, and wires them up.
+// The Workshop's cost: dotnet run --no-launch-profile factory/bin/cost.cs -- <issue>, or -- --run <session id> for an
+// orchestrator's own. The adding up lives in Workshop.Costs, where the tests cover it; this file only finds the
+// repository and Claude Code's sessions, and wires them up.
 using Workshop;
 using Workshop.Costs;
 
@@ -28,9 +28,7 @@ if (prices.Value is not PriceList list)
 }
 
 // Claude Code keeps its sessions under CLAUDE_CONFIG_DIR when it's set, otherwise under ~/.claude.
-string claudeFolder = Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR") is { Length: > 0 } configured
-	? configured
-	: Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".claude");
+string claudeFolder = CostCli.ClaudeFolder(Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR"));
 string projects = CostCli.ProjectsFolder(claudeFolder, root.FullName);
 return await new CostCli(root.FullName, projects, list, Console.Out, Console.Error)
 	.RunAsync(args, CancellationToken.None).ConfigureAwait(false);
