@@ -75,7 +75,8 @@ public sealed class ShootCli(
 			return Succeeded;
 		}
 
-		Outcome<BranchChanges> read = await branches.ReadAsync(worktree, cancellationToken).ConfigureAwait(false);
+		Outcome<BranchChanges> read = await branches.ReadAsync(worktree, "origin/main", cancellationToken)
+			.ConfigureAwait(false);
 		if (read.Value is not BranchChanges branch)
 		{
 			return await RefuseAsync("Shoot.GitFailed", read.Message ?? string.Empty, cancellationToken).ConfigureAwait(false);
@@ -102,7 +103,8 @@ public sealed class ShootCli(
 				.ConfigureAwait(false);
 		}
 
-		IReadOnlyList<Shot> shots = ShotList.For(pages.Routes, settings.Palettes, preview.AlertPages, preview.Clicks);
+		IReadOnlyList<Shot> shots =
+			ShotList.For(pages.Routes, settings.Palettes, preview.AlertPages, preview.Clicks, preview.Opens);
 		await using (running.ConfigureAwait(false))
 		{
 			Uri site = new(string.Create(CultureInfo.InvariantCulture, $"http://127.0.0.1:{port.Value}"));

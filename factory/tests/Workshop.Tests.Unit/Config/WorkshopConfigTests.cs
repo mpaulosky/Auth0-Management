@@ -181,6 +181,45 @@ public sealed class WorkshopConfigTests : IDisposable
 	}
 
 	[Fact]
+	public void Load_BrowserPreviewOpenStates_ReadsThem()
+	{
+		// Arrange
+		string path = Write(ValidJson.Replace(
+			"\"palettes\":",
+			"\"preview\": { \"project\": \"p\", \"pagesFolder\": \"src/\","
+				+ " \"openStates\": [ { \"route\": \"/\", \"state\": \"mobile-menu\", \"control\": \"^Menu$\","
+				+ " \"width\": 390 } ] },"
+				+ "\n\t\t\"palettes\":",
+			StringComparison.Ordinal));
+
+		// Act
+		Outcome<WorkshopConfig> outcome = WorkshopConfig.Load(path);
+
+		// Assert
+		outcome.Value!.Browser.Preview!.Opens.Should().Equal(new OpenState("/", "mobile-menu", "^Menu$", 390));
+	}
+
+	// Each page can have its own state of the same name, such as a menu on two pages.
+	[Fact]
+	public void Load_SameOpenStateOnTwoPages_ReadsBoth()
+	{
+		// Arrange
+		string path = Write(ValidJson.Replace(
+			"\"palettes\":",
+			"\"preview\": { " + OpenPage
+				+ "{ \"route\": \"/\", \"state\": \"menu\", \"control\": \"^Menu$\", \"width\": 3840 },"
+				+ " { \"route\": \"/cart\", \"state\": \"menu\", \"control\": \"^Menu$\", \"width\": 320 } ] },"
+				+ "\n\t\t\"palettes\":",
+			StringComparison.Ordinal));
+
+		// Act
+		Outcome<WorkshopConfig> outcome = WorkshopConfig.Load(path);
+
+		// Assert
+		outcome.Value!.Browser.Preview!.Opens.Should().HaveCount(2);
+	}
+
+	[Fact]
 	public void Load_NoBrowserPreview_HasNone()
 	{
 		// Arrange
@@ -196,6 +235,9 @@ public sealed class WorkshopConfigTests : IDisposable
 	// A page with alerts and the buttons that bring them up, which these cases leave out or get wrong.
 	private const string AlertPage = "\"project\": \"p\", \"pagesFolder\": \"src/\", \"alertRoutes\": [\"/admin\"], ";
 
+	// A page whose open states these cases leave out or get wrong: the control, the route, the state or the width.
+	private const string OpenPage = "\"project\": \"p\", \"pagesFolder\": \"src/\", \"openStates\": [ ";
+
 	[Theory]
 	[InlineData("\"project\": \" \", \"pagesFolder\": \"src/Web/\"")]
 	[InlineData("\"project\": \"preview/Web.Preview\"")]
@@ -206,6 +248,18 @@ public sealed class WorkshopConfigTests : IDisposable
 	[InlineData(AlertPage + "\"alerts\": { }")]
 	[InlineData(AlertPage + "\"alerts\": { \"changeFailed\": \" \" }")]
 	[InlineData(AlertPage + "\"alerts\": { \"reloadFailed\": \"(\" }")]
+	[InlineData(OpenPage + "{ \"route\": \"/\", \"state\": \"menu\", \"width\": 390 } ]")]
+	[InlineData(OpenPage + "{ \"route\": \"/\", \"state\": \"menu\", \"control\": \" \", \"width\": 390 } ]")]
+	[InlineData(OpenPage + "{ \"route\": \"/\", \"state\": \"menu\", \"control\": \"(\", \"width\": 390 } ]")]
+	[InlineData(OpenPage + "{ \"route\": \"home\", \"state\": \"menu\", \"control\": \"^Menu$\", \"width\": 390 } ]")]
+	[InlineData(OpenPage + "{ \"route\": \"/\", \"control\": \"^Menu$\", \"width\": 390 } ]")]
+	[InlineData(OpenPage + "{ \"route\": \"/\", \"state\": \"Menu!\", \"control\": \"^Menu$\", \"width\": 390 } ]")]
+	[InlineData(OpenPage + "null ]")]
+	[InlineData(OpenPage + "{ \"route\": \"/\", \"state\": \"menu\", \"control\": \"^Menu$\" } ]")]
+	[InlineData(OpenPage + "{ \"route\": \"/\", \"state\": \"menu\", \"control\": \"^Menu$\", \"width\": 100 } ]")]
+	[InlineData(OpenPage + "{ \"route\": \"/\", \"state\": \"menu\", \"control\": \"^Menu$\", \"width\": 4000 } ]")]
+	[InlineData(OpenPage + "{ \"route\": \"/\", \"state\": \"menu\", \"control\": \"^Menu$\", \"width\": 390 },"
+		+ " { \"route\": \"/\", \"state\": \"menu\", \"control\": \"^Nav$\", \"width\": 1280 } ]")]
 	public void Load_BadBrowserPreview_FailsWithConfigInvalid(string preview)
 	{
 		// Arrange
@@ -421,6 +475,60 @@ public sealed class WorkshopConfigTests : IDisposable
 
 		// Assert
 		outcome.Value!.UiPaths.Should().Equal("src/UI/Components/**");
+	}
+
+	[Fact]
+	public void Load_Repository_ReadsTheOwnerAndName()
+	{
+		// Arrange
+		string path = Write(WithRepository("\"owner/app.web\""));
+
+		// Act
+		Outcome<WorkshopConfig> outcome = WorkshopConfig.Load(path);
+
+		// Assert
+		outcome.ErrorCode.Should().BeNull();
+		outcome.Value!.Repository.Should().Be("owner/app.web");
+	}
+
+	[Fact]
+	public void Load_RepositoryLeftOut_NamesNone()
+	{
+		// Arrange
+		string path = Write(ValidJson);
+
+		// Act
+		Outcome<WorkshopConfig> outcome = WorkshopConfig.Load(path);
+
+		// Assert
+		outcome.ErrorCode.Should().BeNull();
+		outcome.Value!.Repository.Should().BeNull();
+	}
+
+	[Theory]
+	[InlineData("\"\"")]
+	[InlineData("\"app\"")]
+	[InlineData("\"owner/app/extra\"")]
+	[InlineData("\" owner/app\"")]
+	[InlineData("\"owner/..\"")]
+	[InlineData("\"owner/app?x=1\"")]
+	public void Load_RepositoryNotOwnerSlashName_FailsNamingIt(string repository)
+	{
+		// Arrange
+		string path = Write(WithRepository(repository));
+
+		// Act
+		Outcome<WorkshopConfig> outcome = WorkshopConfig.Load(path);
+
+		// Assert
+		outcome.ErrorCode.Should().Be("Config.Invalid");
+		outcome.Message.Should().Contain("repository");
+	}
+
+	private static string WithRepository(string repository)
+	{
+		return ValidJson.Replace(
+			"\"concurrency\": 1,", $"\"repository\": {repository},\n\t\"concurrency\": 1,", StringComparison.Ordinal);
 	}
 
 	[Fact]

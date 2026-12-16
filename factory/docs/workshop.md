@@ -62,9 +62,30 @@ feedback to an escalated job, or files a new issue.
 | Config | `factory/config.json` | Concurrency, rounds, labels, routing, protected paths, human paths, ports, prices |
 | Tests | `factory/tests/Workshop.Tests.Unit/` | xUnit v3 tests for the scripts, the same in every repository |
 | Repository tests | `factory/tests/Workshop.Tests.Repository/` | This repository's config, agents, skills and hooks |
+| Main-checkout hook | `.claude/hooks/main-checkout.py` | Refuses a Bash command that would change a main checkout; see below |
+| Temporary-space hook | `.claude/hooks/temp-space.py` | Warns when the temporary folder is nearly full; see below |
 
-The scripts are C# file-based apps (`dotnet run factory/bin/job.cs -- <args>`), so the Workshop needs only the .NET SDK,
-`gh` and pnpm, which the app needs anyway.
+The scripts are C# file-based apps (`dotnet run --no-launch-profile factory/bin/job.cs -- <args>`), so the Workshop
+needs only the .NET SDK, `gh` and pnpm, which the app needs anyway. Every run of one passes `--no-launch-profile`, so a
+launch profile beside it, which sandboxed commands can write, can't set its environment; the Workshop repository's own
+tests fail on a run written without it.
+
+Other sessions may be working in a repository's main checkout, so a session changes a repository only in a worktree of
+it. The main-checkout hook, a `PreToolUse` hook on Bash, refuses `git pull`, `checkout`, `switch`, `commit`, `merge`,
+`reset`, `rebase`, `stash` and `cherry-pick` where git's `--git-dir` and `--git-common-dir` are the same, and lets them
+run in a worktree. `apply.sh` merges its entry into a repository's `.claude/settings.json`, keeping the rest.
+`/workshop` keeps its own main checkout up to date with `WORKSHOP_PULL=1 git pull --ff-only`: that prefix lets a pull,
+and only a pull, run. The hook guards against a slip, not an adversary, and needs `python3`. Claude Code runs it from
+the project's own `.claude/hooks`, which its sandbox keeps sandboxed commands from writing.
+
+When `$TMPDIR` or `/tmp` has under 2 GB free, command output starts to disappear without a word. The temporary-space
+hook checks at session start and before each Bash call, and shows the person a warning naming the folder and its
+largest entries, for them to choose what to delete. It only warns: it never deletes or blocks a call.
+
+A session starts agents and never messages them afterwards: a reviewer whose answer is cut off is started again with a
+prompt asking for a compact answer. `.claude/settings.json` denies `SendMessage`, and `apply.sh` adds each deny rule
+the Workshop's settings have to a repository's, after its own. A reapply never removes one, so a rule the Workshop
+drops stays in each repository until someone removes it there.
 
 ## Models and routing
 
@@ -140,7 +161,7 @@ for p in Architecture.Tests Domain.Tests.Unit UI.Tests.Unit UI.Tests.Integration
 done
 
 # Line width: C# and Razor lines the branch adds over gate.maxLineWidth, as the Gate's Gate.LongLine
-dotnet run factory/bin/gate.cs -- --long-lines .
+dotnet run --no-launch-profile factory/bin/gate.cs -- --long-lines .
 ```
 
 - markdownlint-cli2 and html-validate are root devDependencies, so their versions are pinned in `pnpm-lock.yaml`.
@@ -171,6 +192,20 @@ visual snapshots.
   doesn't cost a job a Round. The gate lists it in `gate.json` as `flakyTests`, for a person to fix. A test that fails
   again fails the checks as before.
 - `checks.sh` never rewrites files: no `--fix`, no snapshot accept.
+- A build reads files above the folder it runs in, which no diff shows, so the gate refuses a job with
+  `Gate.BuildFileAbove` while one could change its checks. Inside the repository, where sandboxed commands can write,
+  a build file counts unless its bytes are the job's merge base's and GitHub's `main`'s; above it, unless the person
+  names it in `WORKSHOP_TRUSTED_BUILD_FILES`.
+- Sandboxed commands can also rewrite the checkout's `.git`, so before it judges a job or counts the baseline the gate
+  checks `origin/main` against `main` on GitHub, the repository `factory/config.json`'s `repository` names. Since
+  sandboxed commands can write that file too, it asks only when the person's `WORKSHOP_TRUSTED_REPOSITORIES` lists that
+  repository, and it's run with `dotnet run --no-launch-profile` and refuses a launch profile in `factory/bin`, either
+  of which could set that variable for it. It refuses with `Gate.OriginMismatch` when they differ, and with
+  `Gate.OriginUnverified` when it can't ask or the list leaves the repository out: no job is judged offline, since none
+  could be pushed anyway. It then judges the commit it checked, and the baseline refuses a checkout whose root build
+  files or `checks.sh` aren't GitHub's blobs. The list vouches for the repository's name, not the gate's own code and
+  build inputs in the main checkout, which the same commands can write: CI on GitHub, judging against the real `main`,
+  stays the last check.
 - `checks.sh` records each step's outcome and time and each test project's TRX report, and as it exits writes
   `TestResults/summary.md` with `factory/bin/summary.cs`, whatever the outcome and without changing its exit code. CI
   shows that summary on the run's page, so CI stays one job running `checks.sh` and still shows each step's result.
@@ -208,13 +243,13 @@ special cases, no test-only branches.
 
 Every job has a **kind**. Intake sets it, the spec repeats it, and it decides what the job may change:
 
-| Kind | For | Existing tests | `src/` |
-| --- | --- | --- | --- |
-| `feature` | New behavior | Unchanged; new tests only | May change |
-| `change` | Changing shipped behavior | Only those the spec names | May change |
-| `fix` | A bug in shipped code | Only those the spec names | May change |
-| `refactor` | Cleaner code, same behavior | Unchanged | May change |
-| `test-fix` | A test that's wrong, flaky or redundant | Only those the spec names | Unchanged |
+| Kind | For | Existing tests | `src/` | The gate refuses |
+| --- | --- | --- | --- | --- |
+| `feature` | New behavior | Unchanged; new tests only | May change | `Gate.NotTestFirst`: a `src/` change with no test commit before it |
+| `change` | Changing shipped behavior | Only those the spec names | May change | `Gate.NotTestFirst`: a `src/` change with no test commit before it |
+| `fix` | A bug in shipped code | Only those the spec names | May change | `Gate.NotTestFirst`: a `src/` change with no test commit before it |
+| `refactor` | Cleaner code, same behavior | Unchanged | May change | `Gate.KindViolation`: any changed test file |
+| `test-fix` | A test that's wrong, flaky or redundant | Only those the spec names | Unchanged | `Gate.KindViolation`: any changed `src/` file |
 
 1. **Changing behavior** is a `change` job. The spec lists the existing tests that describe the old behavior; the
    builder updates those first so they fail, then changes the code to pass them.
@@ -222,8 +257,12 @@ Every job has a **kind**. Intake sets it, the spec repeats it, and it decides wh
 3. **A wrong test** is a `test-fix` job. The test is corrected to match what the code does, and no app code changes.
 4. **Any other existing test that fails** during a job is a regression the job caused: the builder fixes its own code and
    leaves the test alone. If it can't tell, it stops with `STATUS: BLOCKED` and asks a human.
-5. **The gate enforces the table.** It compares the job's changed test files and `src/` files with the kind and the
-   spec's list, and fails any change the kind doesn't allow.
+   One exception: a job that raises an analyzer rule's severity, or turns a rule on, is a `change` whose first test
+   reads the rule's severity, and the builder may make the analyzer's own code fix in any file the rule flags, tests
+   included, listing each in `build.md`. Any other fix still blocks for a person.
+5. **The gate enforces the last column.** It reads `src/` and the tests as the folders `gate.codeFolders` and
+   `gate.testFolders` name in `factory/config.json`. No gate rule reads the spec's list: the code reviewer checks the
+   existing tests a job changed against it.
 
 ### No redundant tests
 
@@ -440,6 +479,11 @@ Management API token files) escalates at Approve without running the approver: t
 `gate.json`, so the rule is the same for every job. The approver also escalates a change that touches sign-in, the Admin
 policy, the Management API's scopes or token handling elsewhere, `.github/`, a new package, a snapshot baseline the spec
 didn't ask for, or a spec assumption that's really a product decision.
+
+An escalation, like any other wait on a person (a dirty or diverged main checkout, or a refusal that stops the run),
+ends with questions in the terminal, not only a comment on the pull request: numbered, each with its options spelled
+out as the words or commands that carry them out (a go-ahead at the head the person saw, changes for Build, a follow-up
+issue, a drop), and the one the orchestrator suggests, with why. The other jobs carry on meanwhile.
 
 ## Before the first run
 
