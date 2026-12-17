@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.208](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.208) | 2026-12-17 | chore(workshop): Reapply the Workshop v0.3.1 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-17-pr-756-chore-workshop-reapply-the-workshop-v0-3-1.md) |
 | [v0.1.207](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.207) | 2026-12-17 | docs(agents): Configure the engineering skills for this repository | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-17-pr-753-docs-agents-configure-the-engineering-skills-for-this-repository.md) |
 | [v0.1.206](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.206) | 2026-12-16 | chore(workshop): Reapply the Workshop v0.2.73 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-16-pr-750-chore-workshop-reapply-the-workshop-v0-2-73.md) |
 | [v0.1.205](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.205) | 2026-12-16 | chore(workshop): Reapply the Workshop v0.2.71 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-16-pr-747-chore-workshop-reapply-the-workshop-v0-2-71.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.201](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.201) | 2026-12-15 | docs(triage): Bring the filing rules up to the Workshop's current seed | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-15-pr-735-docs-triage-bring-the-filing-rules-up-to-the-workshop-s-current-seed.md) |
 | [v0.1.200](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.200) | 2026-12-15 | chore(workshop): Reapply the Workshop v0.2.66 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-15-pr-733-chore-workshop-reapply-the-workshop-v0-2-66.md) |
 | [v0.1.199](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.199) | 2026-12-14 | chore(workshop): Reapply the Workshop v0.2.62 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-730-chore-workshop-reapply-the-workshop-v0-2-62.md) |
-| [v0.1.198](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.198) | 2026-12-14 | fix(e2e): Time out a stuck docker pull or run in BrowserServer, and say it was Docker | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-14-pr-725-fix-e2e-time-out-a-stuck-docker-pull-or-run-in-browserserver-and-say-it-was-docker.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
