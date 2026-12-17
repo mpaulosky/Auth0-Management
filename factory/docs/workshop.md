@@ -13,7 +13,8 @@ script, prompt and config file here is written from scratch, and none of its fil
 ## The pipeline
 
 1. **Queue.** Open GitHub issues labelled `workshop`. Only people with triage or write access can add a label, so the
-   label is the trust boundary. Starting a job swaps it for `workshop:in-progress`, which `workshop:needs-info` or
+   label is the trust boundary. Starting a job swaps it for `workshop:in-progress` (a job `job.cs new` starts, such as
+   a manual one, only adds it), which `workshop:needs-info` or
    `workshop:needs-human` replaces while the job waits on someone; a merged, rejected or delivered job drops it. Job
    state lives in `factory/jobs/`, not in the labels, so if that folder is lost, add `workshop` again to requeue an
    issue. An issue gets one job, ever: one whose job was rejected isn't picked up again, so it's filed anew. A person
@@ -224,7 +225,10 @@ Every job is built test-first, and the gate and reviewers check that it was.
 
 1. The spec names, for each acceptance criterion, the test that proves it (project, class and method name).
 2. The builder writes those tests first and commits them on their own (`test(<scope>): ...`), runs them, and records in
-   `build.md` that they fail, with the failure output. Then it writes the code that makes them pass.
+   `build.md` that they fail, with the failure output. Then it writes the code that makes them pass. Each test must
+   fail for its criterion's `Fails if:` change; one that still passes, for that change or a variant the builder finds,
+   is strengthened in the same round, not left as a note for the reviewers. A gap the spec doesn't let it close goes
+   under `## Gaps the spec leaves open` with the spec's line, which the code reviewer checks.
 3. The gate checks the commit order: in a `feature`, `change` or `fix` job, a first code change with no test commit
    before it fails the gate.
 4. The gate fails when line coverage of the files the job changed is under 80%. `checks.sh` merges the coverage with
@@ -354,10 +358,11 @@ its own workflow, `milestone.yml`, rerun when the milestone or title changes, so
 request with its milestone would otherwise start CI twice, and the run the other cancelled could stand as its check.
 
 1. **Hand in.** `/workshop manual <n>` starts the job on the manual track (`job.cs new <n> <title> --manual`) and runs
-   Intake and Spec as for any job. The orchestrator tells intake and the spec-writer it's a manual job, outside the
-   issue text, so they accept and spec protected paths they'd otherwise refuse; the issue can't say so for itself. The
-   job then parks at Build, the orchestrator creates its worktree at `.worktrees/<n>` on the usual branch, and reports
-   the spec's criteria. The builder never runs.
+   Intake and Spec as for any job. Starting it labels the issue `workshop:in-progress` beside `manual-run`. The
+   orchestrator tells intake and the spec-writer it's a manual job, outside the issue text, so they accept and spec
+   protected paths they'd otherwise refuse; the issue can't say so for itself. The job then parks at Build, the
+   orchestrator creates its worktree at `.worktrees/<n>` on the usual branch, and reports the spec's criteria. The
+   builder never runs.
 2. **Build.** The person works test-first in that worktree and commits, without pushing. The Workshop doesn't write a
    manual job's change, but the person can ask the orchestrator to: it writes it in the worktree, shows the diff, and
    commits only on the person's word. Either way the builder never runs, and the Gate, reviewers and approver judge
