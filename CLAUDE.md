@@ -117,3 +117,18 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
   that work into its own issue, labelled `manual-run` and without `workshop`, and work it with `/workshop manual <n>`.
 - Pull requests target `main`, include tests for what they change, and are merged by the maintainer.
 - Commit subjects are `<type>(<scope>): <Summary>`, for example `feat(users): Add User search`.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in this repository's GitHub Issues and are handled with `gh`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five triage roles map onto the Workshop's labels: `ready-for-agent` is `workshop` and `ready-for-human` is
+`manual-run`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `CONTEXT.md` and `docs/adr/` at the root. See `docs/agents/domain.md`.
