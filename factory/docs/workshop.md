@@ -36,6 +36,12 @@ script, prompt and config file here is written from scratch, and none of its fil
 8. **Review** (routed, in parallel). Code always; security when intake flags `security`; UX and UI when it flags `ui`.
 9. **Approve** (Opus). APPROVE merges `main` into the branch locally, runs the merge gate (fast and slow tiers) before
    pushing it, waits for CI and squash-merges; ESCALATE marks the PR ready and labels the issue `workshop:needs-human`.
+   The dashboard's card shows each step it waits on, yellow until it's met and green after: `awaiting sync` until the
+   branch holds `origin/main` (`synced`), `awaiting approval` until the approver approves (`approved`) or a person gives
+   the go-ahead (`manual approved`), and `awaiting checks` until GitHub's checks pass (`checks passed`, or red
+   `checks failed`). They stay, green, on a job merged after reaching Approve.
+   Once a job ends, its card moves to Done, which shows the ten latest finished, newest first; the served dashboard
+   pages through the rest, and every job's folder stays as it is, for `retro.cs` and the costs.
 
 A job gets three build rounds, counting the first: after the third, a failed gate, review or approval escalates it
 instead of sending it back. Each time a person sends an escalated job back, it gets one more round. A job sent back
@@ -349,13 +355,15 @@ delivers every one: closed as completed by a pull request whose merge commit the
 
 How often a Release goes out is the repository variable `RELEASE_CADENCE`, which `release.yml` reads. Unset, each merge
 to `main` publishes one. Set to `milestone`, as the Workshop's own repository has it, a merge publishes nothing, and
-closing a milestone publishes one Release of every pull request merged since the newest, once one of them is in a
-closed milestone, bumped by the largest `semver:*` label among them. Its one blog post lists them and gathers their
-Merge Danger under "Before you reapply", so a repository reads what its reapply needs in one place, and a change that
-needs a target's config ships when the milestone closes, not on its own merge. The `Milestone` check fails on a
-person's pull request with no milestone, and a run of `release.yml` by hand still releases at once, for a hotfix. It's
-its own workflow, `milestone.yml`, rerun when the milestone or title changes, so CI runs once per push: opening a pull
-request with its milestone would otherwise start CI twice, and the run the other cancelled could stand as its check.
+closing a milestone publishes one Release of every pull request merged since the newest, once one of them is in a closed
+milestone, bumped by the largest `semver:*` label among them. The version comes from that bump, not from the milestone's
+title: closing an empty milestone publishes nothing, so the next can be named a version ahead, and the run warns when a
+milestone's title names a version other than its tag. Its one blog post lists them and gathers their Merge Danger under
+"Before you reapply", so a repository reads what its reapply needs in one place, and a change that needs a target's
+config ships when the milestone closes, not on its own merge. The `Milestone` check fails on a person's pull request
+with no milestone, and a run of `release.yml` by hand still releases at once, for a hotfix. It's its own workflow,
+`milestone.yml`, rerun when the milestone or title changes, so CI runs once per push: opening a pull request with its
+milestone would otherwise start CI twice, and the run the other cancelled could stand as its check.
 
 1. **Hand in.** `/workshop manual <n>` starts the job on the manual track (`job.cs new <n> <title> --manual`) and runs
    Intake and Spec as for any job. Starting it labels the issue `workshop:in-progress` beside `manual-run`. The

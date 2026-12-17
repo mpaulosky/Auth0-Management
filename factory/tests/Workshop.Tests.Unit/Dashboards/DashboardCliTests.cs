@@ -15,6 +15,7 @@ using System.Text.Json;
 using Workshop.Config;
 using Workshop.Costs;
 using Workshop.Dashboards;
+using Workshop.Issues;
 using Workshop.Jobs;
 
 namespace Workshop.Tests.Unit.Dashboards;
@@ -79,6 +80,36 @@ public sealed class DashboardCliTests : IDisposable
 		_output.ToString().Should().Contain($"DASHBOARD {page}");
 	}
 
+	[Fact]
+	public async Task RunAsync_ProbeGiven_ShowsTheSignalsOfAJobAtApprove()
+	{
+		// Arrange
+		Job job = Job.Start(42, "Add User search");
+		JobStage[] stages = [JobStage.Spec, JobStage.Build, JobStage.Gate, JobStage.Review, JobStage.Approve];
+		foreach (JobStage stage in stages)
+		{
+			job = job.MoveTo(stage, 3, FixedTime.Noon, null).Value!;
+		}
+
+		new JobFolders(_root.Path).For(42).WriteJob(job);
+		IApproveProbe probe = Substitute.For<IApproveProbe>();
+		probe.ReadAsync(Arg.Any<Job>(), Arg.Any<CancellationToken>())
+			.Returns(new ApproveSignals(true, ChecksState.Pending));
+		DashboardCli cli = new(
+			new JobFolders(_root.Path), Repository, WorkshopConfig.DefaultDashboardPort, new FixedTime(FixedTime.Noon),
+			_output,
+			_error, _browser, probe);
+
+		// Act
+		int exitCode = await cli.RunAsync([], TestContext.Current.CancellationToken);
+
+		// Assert
+		exitCode.Should().Be(0);
+		(await File.ReadAllTextAsync(Path.Combine(Jobs, "dashboard.html"), TestContext.Current.CancellationToken))
+			.Should().Contain("""<span class="chip good" data-indicator="sync">synced</span>""")
+			.And.Contain("""<span class="chip warn" data-indicator="checks">awaiting checks</span>""");
+	}
+
 	[Theory]
 	[InlineData("42")]
 	[InlineData("--serve", "0")]
@@ -99,6 +130,54 @@ public sealed class DashboardCliTests : IDisposable
 		// Assert
 		exitCode.Should().Be(2);
 		_error.ToString().Should().Contain("usage: dashboard [--serve [port] [--open]]");
+	}
+
+	[Fact]
+	public async Task RunAsync_ServeDonePage_AnswersThatPageOfTheDoneColumn()
+	{
+		// Arrange
+		int port = FreePort();
+		for (int issue = 1; issue <= 12; issue++)
+		{
+			Job job = Job.Start(issue, $"Finished {issue}")
+				.MoveTo(JobStage.Rejected, 3, FixedTime.Noon.AddMinutes(issue), null).Value!;
+			new JobFolders(_root.Path).For(issue).WriteJob(job);
+		}
+
+		DashboardCli cli = Cli(WorkshopConfig.DefaultDashboardPort);
+		using CancellationTokenSource stop =
+			CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+		Task<int> serving = cli.RunAsync(["--serve", port.ToString(CultureInfo.InvariantCulture)], stop.Token);
+		using HttpClient client = new() { BaseAddress = new Uri($"http://127.0.0.1:{port}/") };
+
+		// Act
+		string page =
+			await client.GetStringAsync(new Uri("/?done=2", UriKind.Relative), TestContext.Current.CancellationToken);
+		using HttpResponseMessage missing =
+			await client.GetAsync(new Uri("/older?done=2", UriKind.Relative), TestContext.Current.CancellationToken);
+		await stop.CancelAsync();
+		await serving;
+
+		// Assert
+		page.Should().Contain("Finished 2").And.Contain("Finished 1").And.Contain("11–12 of 12")
+			.And.NotContain("Finished 3<");
+		missing.StatusCode.Should().Be(HttpStatusCode.NotFound);
+	}
+
+	[Theory]
+	[InlineData(null, 1)]
+	[InlineData("", 1)]
+	[InlineData("two", 1)]
+	[InlineData("2", 2)]
+	[InlineData("-3", 1)]
+	[InlineData("99999999999", int.MaxValue)]
+	public void DonePage_QueryValue_ReadsThePageAsked(string? value, int page)
+	{
+		// Act
+		int read = DashboardCli.DonePage(value);
+
+		// Assert
+		read.Should().Be(page);
 	}
 
 	[Fact]
