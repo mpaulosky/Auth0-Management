@@ -9,6 +9,11 @@
 - `Pipeline` (`factory/src/Workshop/Jobs/`) makes every decision behind `job.cs` (start, move, queue, next, merge,
   sync) and answers with an `Outcome` and its stable code; `JobCli` only parses the arguments and prints. Test the rules
   through `Pipeline`, and only parsing and output through `JobCli`.
+- `job.cs answer <issue> <role>` saves an agent's answer, read on stdin, as `intake.json`, `approval.json` or
+  `review-<reviewer>.json` (`AgentAnswer`): its last fenced `json` block, or its one JSON object when it has no fence,
+  refused unless it names the issue and role and has the fields the role needs. A new intake answer moves the old
+  `intake.json` to `intake-<k>.json`. It writes the agent's text as it is, so the readers in `JobFolder` see what the
+  agent wrote.
 - `job.cs merge <issue>` merges only an approved job's one open PR (branch `feature/<issue>-*` or `fix/<issue>-*`), only
   once the pull request shows its branch's head and the newest run of each check on it finished green, marks a draft
   ready first, and squash-merges pinned to that head. A workflow run again on the same head leaves its earlier runs
@@ -40,6 +45,14 @@
   protected patch trust only those (`Job.TrustedProtectedFiles`): a file `intake.json` lists after the move, or on a
   job whose `job.json` can't be read, counts as unlisted. A manual job's person names its files, so its list is
   trusted as written.
+- `job.cs pr <issue> --title <title> --body-file <file>` opens a job's draft pull request from the branch its
+  worktree is on (`IWorktreeBranch`, `GitWorktreeBranch`), which must be the job's (`feature/<issue>-*` or
+  `fix/<issue>-*`), unless the branch already has one open, and prints `OPENED <pr>` or `EXISTS <pr>`. It creates it
+  with `gh api -i`, so a failure names GitHub's HTTP status even when the body is empty, and a 5xx is
+  `GitHub.ServerError`, which may still have opened one: it waits 2, 4 and 8 seconds before the three retries and
+  looks for an open pull request on the branch before each, and after the last, so it never opens a second. Then it
+  gives the pull request the issue's milestone, when it has one; a milestone it can't read or set refuses with
+  `PullRequest.MilestoneNotSet`, the pull request left open, so running it again only sets it.
 - `job.cs sync` ends a job whose pull request was merged without `job.cs merge`: a pull request into `main` on the
   job's branch, merged after the job started, with none still open on it. It's the only way to `Merged` besides `merge`
   and the move from `Approve`: a pull request closed without merging doesn't count. It writes each ended job's
@@ -48,15 +61,41 @@
   writes `gate.json` and `gate.log` to `factory/jobs/<issue>/`, with `gate.md`, a copy of the run's
   `TestResults/summary.md`, whenever the checks wrote one. It deletes an earlier `gate.json` and `gate.md` first, and
   keeps a copy of each run's three files in `gates/<k>/`, numbered from 1, so a later run never hides an earlier
-  failure. Only `job.cs` moves a job. It also fails a branch whose first change to code comes before a commit to tests,
-  that leaves a changed code file under 80% line coverage, or that runs fewer tests than `main` did where the branch
-  starts (`factory/jobs/main-tests.json`, from `gate.cs --baseline`). It fails a committed `*.received.*` snapshot, and
-  a changed `*.verified.*` baseline unless intake flagged `ui`. It fails a `.cs` or `.razor` line the branch adds that's
-  over 120 columns, a tab counting as 2, with `Gate.LongLine` naming each file, line and width; lines already on `main`
-  don't count, nor do lines in the files `factory/workshop.json`'s `owned` lists (`OwnedFiles.ForRepository`, read
-  from the checkout `gate.cs` runs in). `checks.sh` fails the same lines first, as its last step, so the Gate's rule
-  is a backstop for a branch pushed past the Checks. A protected or human path that starts with `**/` matches the
-  root's file too, as in a `.gitignore`.
+  failure. It doesn't run `checks.sh` again when the last `gate.json` passed, held nothing and listed no
+  `protectedChanged`, at the worktree's clean head, against the same GitHub `main` (`main`) and the same `intake.json`
+  bytes (`intake`, their SHA-256), with `--merge` only after a `--merge` run (`merge`): it takes that run's `gate.log`
+  as the checks' output, judges every other rule afresh, writes `checksFrom`, and prints `REUSED <issue> checks from
+  <when>` after `PASS`. Agents can write `gate.json` and `gate.log`, as they can the gate's own code: a forged pair can
+  skip `checks.sh`, which CI runs again, and with a planted coverage report the test-count and coverage rules, which CI
+  doesn't, leaving those to the reviewers; never the protected paths' rules or a push's hold. Deleting `gate.json`
+  forces the checks. Only `job.cs` moves a job. It also fails a branch whose first change to code comes before a commit
+  to tests, that leaves a changed code file under 80% line coverage, or that runs fewer tests than `main` did where the
+  branch starts (`factory/jobs/main-tests.json`, from `gate.cs --baseline`). A changed C# file missing from the merged
+  coverage passes as one with no executable lines only while the report lists another file of its project (the folder of
+  the nearest `*.csproj` above it, or its own folder): otherwise no test measured the project, as when its assembly's
+  name matches the coverage's `-*.Tests*` filter, and it fails with `Gate.NotMeasured`. The AppHost, which the coverage
+  leaves out on purpose, isn't judged, but only one whose `AppHost.csproj` the branch didn't add. A branch that can
+  compile a file from a measured project's folder into an assembly the coverage leaves out gets no missing file excused:
+  one that changes a `.csproj`, `.proj`, `.projitems`, `.props` or `.targets` file with a `<Compile>` that includes or
+  removes, `EnableDefault…`, `DefaultItemExcludes`, `DefaultExcludes…`, `CreateItem`, an `<Import>` or a property that
+  imports (`CustomBefore…`, `CustomAfter…`, `DirectoryBuild…`), in any case or attribute order; that changes a `.user`
+  or `.rsp` file, which MSBuild reads by itself; or that adds a project above a changed file's own. A missing file under
+  a nested `obj` folder, which the coverage's `-**/obj/**` filter drops, is never excused. It fails a committed
+  `*.received.*` snapshot, and a changed `*.verified.*` baseline unless intake flagged `ui`. It fails, with
+  `Gate.UnprovenCriterion`, the rows of the `## Fails if` table in the job's `build.md` (`FailsIfTable`, read through
+  `JobFolder.ReadBuildNotes`) whose Failed is `0`, naming each criterion and mutation, and each row it can't read,
+  whatever the checks did, cutting each cell or line it echoes to 80 characters and listing the criteria it names as
+  the failure's `criteria` in `gate.json`, which `/workshop` reads instead of the message. On a Workshop job whose
+  `spec.md` (`JobFolder.ReadSpec`) names a test for a criterion under `## Acceptance criteria`, it fails a `build.md`
+  without the table, or none, with `Gate.NoFailsIfTable`, and a table without a row for such a criterion with
+  `Gate.NoFailsIfRow`, counting every criterion but one whose `Test:` line says `unproven by the tests this job may
+  touch`; one with no `spec.md`, none listing an unindented numbered criterion there outside fenced blocks, or a fenced
+  block that never closes, fails with `Gate.UnreadableSpec`, which `/workshop` escalates. A manual job's `build.md`
+  passes without the table. It fails a `.cs` or `.razor` line the branch adds that's over 120 columns, a tab counting as
+  2, with `Gate.LongLine` naming each file, line and width; lines already on `main` don't count, nor do lines in the
+  files `factory/workshop.json`'s `owned` lists (`OwnedFiles.ForRepository`, read from the checkout `gate.cs` runs in).
+  `checks.sh` fails the same lines first, as its last step, so the Gate's rule is a backstop for a branch pushed past
+  the Checks. A protected or human path that starts with `**/` matches the root's file too, as in a `.gitignore`.
   Before judging a job or counting the baseline, it checks the local `origin/main` against `main` on GitHub
   (`GitHubOriginCheck`), with `gh api` and the `repository` `factory/config.json` names, never `.git/config`'s remote.
   It asks only when the person's `WORKSHOP_TRUSTED_REPOSITORIES`, owner/name entries separated by spaces or
@@ -236,4 +275,6 @@
   repository that runs the Workshop: what differs between them goes in `factory/config.json`, and its files carry the
   header with `Solution Name : Workshop`. Don't name this app's paths or pages in it. A test that reads this
   repository's own files (`RepositoryRoot`: its config, agents, skills or hooks) goes in `Workshop.Tests.Repository`,
-  which each repository keeps for itself.
+  which each repository keeps for itself. The Workshop's own checkout builds those tests too, with its own project and
+  `RepositoryRoot`, so `dotnet test` there runs them; one that reads a file only a repository's `factory/config.json`
+  comes with skips when the checkout has none.

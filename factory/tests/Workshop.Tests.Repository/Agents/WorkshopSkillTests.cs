@@ -371,7 +371,7 @@ public sealed class WorkshopSkillTests
 			.And.Contain("collaborators/<login>/permission --jq .permission")
 			.And.Contain("the author's permission must be `admin` or `write`")
 			.And.Contain("refuses with `Job.UntrustedAuthor`")
-			.And.Contain("Check `protectedFiles` yourself")
+			.And.Contain("Check `protectedFiles` in the saved `factory/jobs/<n>/intake.json` yourself")
 			.And.Contain("each entry must appear in the issue body as written");
 	}
 
@@ -433,6 +433,48 @@ public sealed class WorkshopSkillTests
 		// Assert
 		gate.Should().Contain("`PASS` then `HELD`").And.Contain("so open no pull request");
 		gate.Should().Contain("was for it too").And.Contain("\"gate failed again: Gate.ProtectedPath\"");
+	}
+
+	// A criterion only the spec can prove goes to a person instead of spending a Round the builder can't use. The
+	// criteria come from the failure's list, since its message copies the builder's text, which may name others.
+	[Fact]
+	public void Body_Gate_UnprovenCriterionTheSpecLeavesOpenEscalatesInsteadOfSendingBack()
+	{
+		// Arrange
+		string skill = ReadSkill();
+		const string note =
+			"`job.cs move <n> escalated --note \"gate failed: Gate.UnprovenCriterion, a gap only the spec can close\"`";
+		const string sendBack = "`job.cs move <n> build --note \"gate failed: <codes>\"`";
+
+		// Act
+		string gate = SkillText.Between(skill, "### 5. Gate and push", "### 6. Review");
+
+		// Assert
+		gate.Should().Contain("`Gate.UnprovenCriterion`")
+			.And.Contain("every one of them lists criteria in its `criteria` in `gate.json`")
+			.And.Contain("never from its message")
+			.And.Contain("(one without, a row or heading the gate can't read, the builder can fix)")
+			.And.Contain("`## Gaps the spec leaves open`")
+			.And.Contain(note)
+			.And.Contain(sendBack);
+		gate.IndexOf(note, StringComparison.Ordinal).Should().BeLessThan(gate.IndexOf(sendBack, StringComparison.Ordinal));
+	}
+
+	// The builder works from the spec but mustn't rewrite it, so a spec the gate can't read goes to a person.
+	[Fact]
+	public void Body_Gate_UnreadableSpecEscalates()
+	{
+		// Arrange
+		string skill = ReadSkill();
+		const string note = "`job.cs move <n> escalated --note \"gate failed: Gate.UnreadableSpec\"`";
+		const string sendBack = "`job.cs move <n> build --note \"gate failed: <codes>\"`";
+
+		// Act
+		string gate = SkillText.Between(skill, "### 5. Gate and push", "### 6. Review");
+
+		// Assert
+		gate.Should().Contain("when the failures include `Gate.UnreadableSpec`").And.Contain(note);
+		gate.IndexOf(note, StringComparison.Ordinal).Should().BeLessThan(gate.IndexOf(sendBack, StringComparison.Ordinal));
 	}
 
 	// A person reads a held job's change, with every review, before anything reaches GitHub; the issue gets no diff.
@@ -506,6 +548,42 @@ public sealed class WorkshopSkillTests
 		review.IndexOf("specForbidsFix", StringComparison.Ordinal).Should()
 			.BeLessThan(review.IndexOf("`job.cs move <n> build --note \"review findings\"`", StringComparison.Ordinal),
 				"the check comes before the send-back");
+	}
+
+	// Step 7 escalates without a round only when every blocking finding is marked, so an answer that leaves the mark out
+	// is asked for again instead of silently costing a round; the engine refuses such a file too.
+	[Fact]
+	public void Body_Review_AsksAgainForAnAnswerWithAnUnmarkedBlockingFinding()
+	{
+		// Arrange
+		string skill = ReadSkill();
+
+		// Act
+		string review = SkillText.Between(skill, "### 6. Review", "### 7. Approve");
+
+		// Assert
+		review.Should().Contain("Save each answer with [`job.cs answer <n> <reviewer>`]")
+			.And.Contain("or a `critical` or `warning` finding without a `specForbidsFix` of `true` or `false`")
+			.And.Contain("On a refusal, spawn that reviewer once more, telling it what the refusal says");
+	}
+
+	// An answer quotes text others wrote, the issue and the diff, so pasted into a command a line of it could end a
+	// heredoc and run what follows: it reaches job.cs answer only through a file the Write tool wrote.
+	[Fact]
+	public void SaveAnswer_KeepsTheAnswerOutOfTheShell()
+	{
+		// Arrange
+		string skill = ReadSkill();
+
+		// Act
+		string save = SkillText.Between(skill, "## Save an agent's answer", "## Ask the person");
+
+		// Assert
+		save.Should().Contain("The answer never goes into a shell command")
+			.And.Contain("with the Write tool")
+			.And.Contain("answer 42 code < factory/jobs/42/answer-code.txt")
+			.And.Contain("rm -f factory/jobs/42/answer-code.txt")
+			.And.NotContain("<<");
 	}
 
 	// A merge gate that holds pushed nothing, so merging then would merge the old head: a person reads it instead.

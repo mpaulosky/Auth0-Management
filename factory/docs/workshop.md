@@ -189,6 +189,22 @@ dotnet run --no-launch-profile factory/bin/gate.cs -- --long-lines .
 **Slow tier, before merge only** (`gate --merge`): `AppHost.Tests.Integration` and `UI.Tests.E2E`, including the
 visual snapshots.
 
+- Each slow-tier `dotnet test`, a rerun of its failed tests too, runs under a time limit:
+  `checks.slowTestTimeoutSeconds`, a whole number of seconds above 0, 1800 by default. It's read from the running
+  copy's `factory/config.json`, never from the tree under `--in`, so a job can't change the number, and `--list` prints
+  it as `slowTestTimeout`. Past it, `checks.sh` stops the run's whole process group (TERM, then KILL 10 seconds later),
+  fails the step with `checks.sh: <Project> timed out after <n> seconds` whatever the run's exit code, and doesn't rerun
+  the project. An interrupt to `checks.sh` stops the run and its watchdog too. A hung AppHost then fails the Merge Gate
+  with `Gate.ChecksFailed` instead of waiting with no end.
+- The fast tier has no limit, and a project's own package references decide its tier. So the limit guards against a
+  hang, not against a job that moves its tests out of the slow tier: review catches that.
+
+- A test project is any project in the `.slnx` MSBuild calls a test project, whatever its name or folder:
+  `IsTestProject` or `IsTestingPlatformApplication` is `true`. The test packages set one once restored
+  (`Microsoft.NET.Test.Sdk` sets `IsTestProject`; `xunit.v3` on Microsoft.Testing.Platform sets
+  `IsTestingPlatformApplication`), so `checks.sh` plans the tests after its restore, and `--list` restores first and
+  fails if it can't. A project MSBuild can't read fails the checks, naming it. A project can set either property
+  itself.
 - Run test projects one at a time; never `dotnet test --solution`.
 - `UseSharedCompilation=false` keeps parallel worktrees from sharing a compiler server.
 - `--locked-mode` needs `RestorePackagesWithLockFile` in `Directory.Build.props`.
@@ -234,7 +250,18 @@ Every job is built test-first, and the gate and reviewers check that it was.
    `build.md` that they fail, with the failure output. Then it writes the code that makes them pass. Each test must
    fail for its criterion's `Fails if:` change; one that still passes, for that change or a variant the builder finds,
    is strengthened in the same round, not left as a note for the reviewers. A gap the spec doesn't let it close goes
-   under `## Gaps the spec leaves open` with the spec's line, which the code reviewer checks.
+   under `## Gaps the spec leaves open` with the spec's line, which the code reviewer checks. Each `Fails if:` change
+   is a row of the `## Fails if` table in `build.md` (`| Criterion | Test | Mutation | Failed |`), and the gate fails a
+   row whose Failed is `0`, or one it can't read, with `Gate.UnprovenCriterion`, whatever the checks did. When every
+   criterion such a failure names is a gap the spec leaves open, `/workshop` escalates the job instead of spending a
+   round on it, reading the criteria from the failure's `criteria` list in `gate.json`, not from its message. On a
+   Workshop job, a `build.md` without the table fails with `Gate.NoFailsIfTable`, and a table without a row for a
+   criterion whose `Test:` line the spec doesn't mark unproven with `Gate.NoFailsIfRow`, so a builder can't turn the
+   rule off by leaving the table out, and one whose `spec.md` is missing or lists no criterion the gate can read fails
+   with `Gate.UnreadableSpec`, which `/workshop` escalates, since the builder mustn't rewrite its spec. A manual job's
+   `build.md` without the table passes, and a heading that's nearly `## Fails if` fails it. Each cell or line of the
+   builder's a failure echoes is cut to 80 characters. The table is the builder's own record, so the rule catches a gap
+   the builder reported, not one it hid: the code reviewer still checks each criterion's proof.
 3. The gate checks the commit order: in a `feature`, `change` or `fix` job, a first code change with no test commit
    before it fails the gate.
 4. The gate fails when line coverage of the files the job changed is under 80%. `checks.sh` merges the coverage with

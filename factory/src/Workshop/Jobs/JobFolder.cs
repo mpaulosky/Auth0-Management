@@ -8,6 +8,7 @@
 // =============================================
 
 using System.Globalization;
+using System.Security.Cryptography;
 
 using Workshop.Ci;
 using Workshop.Costs;
@@ -20,7 +21,8 @@ namespace Workshop.Jobs;
 /// <summary>
 ///   One job's folder, <c>factory/jobs/&lt;issue&gt;/</c>, and its worktree. It knows each file's name and schema: a file
 ///   the scripts read back is read typed, and comes back as <c>JobFile.Missing</c> or <c>JobFile.Unreadable</c>, naming
-///   it, when it isn't there or isn't what it should be. <c>spec.md</c>, the logs and the shots are paths only.
+///   it, when it isn't there or isn't what it should be. <c>spec.md</c> and <c>build.md</c> are read as text, and the
+///   logs and the shots are paths only.
 /// </summary>
 public sealed class JobFolder
 {
@@ -112,6 +114,18 @@ public sealed class JobFolder
 	}
 
 	/// <summary>
+	///   Gives the SHA-256 of <c>intake.json</c>'s bytes, which the Gate records so it can tell when a pass judged by an
+	///   older intake can't be reused.
+	/// </summary>
+	/// <returns>Its lowercase hex, or <see langword="null" /> when there's no <c>intake.json</c>.</returns>
+	public string? IntakeFingerprint()
+	{
+		return File.Exists(IntakePath)
+			? Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(IntakePath)))
+			: null;
+	}
+
+	/// <summary>
 	///   Reads what intake decided. A value intake didn't settle (no kind, a risk or surface it doesn't name) reads as
 	///   <see langword="null" />, so each caller decides what an unsettled value means; a list with any such surface reads
 	///   as no list, since a misspelled surface must never drop the review it asks for.
@@ -141,6 +155,35 @@ public sealed class JobFolder
 		string[] protectedFiles = [.. (file.ProtectedFiles ?? []).OfType<string>().Where(path => path.Length > 0)];
 		return Outcome<Intake>.Ok(new Intake(
 			JobKinds.Parse(file.Kind), TryParse(file.Risk, out Risk risk) ? risk : null, surfaces, protectedFiles));
+	}
+
+	/// <summary>
+	///   Saves an agent's checked answer under its file name. A new <c>intake.json</c> first moves the one already there
+	///   to <c>intake-&lt;k&gt;.json</c>, with <c>k</c> the next free number from 1, so every intake answer is kept.
+	/// </summary>
+	/// <param name="answer">The answer, from <see cref="AgentAnswer.Read" />.</param>
+	public void WriteAnswer(AgentAnswerFile answer)
+	{
+		ArgumentNullException.ThrowIfNull(answer);
+		Directory.CreateDirectory(Path);
+		string path = System.IO.Path.Combine(Path, answer.FileName);
+
+		// Written aside first, so a failed write leaves the earlier answer where it was.
+		string temporary = $"{path}.tmp";
+		File.WriteAllText(temporary, answer.Json);
+		if (path == IntakePath && File.Exists(IntakePath))
+		{
+			int k = 1;
+			while (File.Exists(System.IO.Path.Combine(Path, $"intake-{k}.json")))
+			{
+				k++;
+			}
+
+			File.Move(IntakePath, System.IO.Path.Combine(Path, $"intake-{k}.json"));
+		}
+
+		// Replaces the file whole, so a reader never sees half of it.
+		File.Move(temporary, path, overwrite: true);
 	}
 
 	/// <summary>
@@ -199,6 +242,27 @@ public sealed class JobFolder
 	{
 		string summary = System.IO.Path.Combine(Worktree, "TestResults", "summary.md");
 		return File.Exists(summary) ? File.ReadAllText(summary) : null;
+	}
+
+	/// <summary>
+	///   Reads the builder's notes, <c>build.md</c> in the job's folder, whose <c>## Fails if</c> table the Gate judges.
+	/// </summary>
+	/// <returns>The notes, or <see langword="null" /> when the job has none, as a manual job may not.</returns>
+	public string? ReadBuildNotes()
+	{
+		string notes = System.IO.Path.Combine(Path, "build.md");
+		return File.Exists(notes) ? File.ReadAllText(notes) : null;
+	}
+
+	/// <summary>
+	///   Reads the job's spec, <c>spec.md</c> in its folder, whose criteria the Gate holds the <c>## Fails if</c> table
+	///   to.
+	/// </summary>
+	/// <returns>The spec, or <see langword="null" /> when the job has none.</returns>
+	public string? ReadSpec()
+	{
+		string spec = System.IO.Path.Combine(Path, "spec.md");
+		return File.Exists(spec) ? File.ReadAllText(spec) : null;
 	}
 
 	/// <summary>
@@ -489,10 +553,21 @@ public sealed class JobFolder
 		Outcome<ReviewFile> read = JobJson.Read(path, WorkshopJson.Default.ReviewFile);
 		return read.Value switch
 		{
-			{ Verdict: string verdict } => Outcome<Review>.Ok(new Review(verdict)),
 			null => Outcome<Review>.Fail(read.ErrorCode!, read.Message!), // A failed outcome always has both.
-			_ => JobJson.Fail<Review>(path, "it has no verdict"),
+			{ Verdict: null } => JobJson.Fail<Review>(path, "it has no verdict"),
+			{ Findings: { } findings } when findings.Any(Unmarked) =>
+				JobJson.Fail<Review>(path, "a critical or warning finding has no specForbidsFix"),
+			{ Verdict: string verdict } => Outcome<Review>.Ok(new Review(verdict)),
 		};
+	}
+
+	// The workshop skill sends findings to a person instead of a round only when every critical and warning one says
+	// whether the spec forbids its fix, so an answer that leaves it out on one can't be taken as it stands.
+	private static bool Unmarked(FindingFile? finding)
+	{
+		return finding is { SpecForbidsFix: null, Severity: string severity }
+			&& (severity.Equals("critical", StringComparison.OrdinalIgnoreCase)
+				|| severity.Equals("warning", StringComparison.OrdinalIgnoreCase));
 	}
 
 	// A list the answer left out reads as empty, and an entry that isn't text is dropped.
