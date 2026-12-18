@@ -45,6 +45,11 @@ public sealed class GateCliTests : IDisposable
 				new FixedTime(FixedTime.Noon), _origin, scripts: _checks),
 			_output,
 			_error);
+		Directory.CreateDirectory(JobFolder);
+		// A Workshop job's spec, whose only criterion asks for no Fails if row.
+		File.WriteAllText(
+			Path.Combine(JobFolder, "spec.md"),
+			"## Acceptance criteria\n\n1. One.\n   Test: unproven by the tests this job may touch\n");
 	}
 
 	// A CLI over a branch that changes factory/ci.yml, a protected file, with its tests first.
@@ -99,6 +104,25 @@ public sealed class GateCliTests : IDisposable
 			.Should().Be("  total: 5\n");
 		(await File.ReadAllTextAsync(Path.Combine(JobFolder, "gate.json"), TestContext.Current.CancellationToken))
 			.Should().Contain("\"passed\": true").And.Contain(Head).And.Contain("2026-12-06T12:00:00+00:00");
+	}
+
+	[Fact]
+	public async Task RunAsync_AgainAtAPassedHead_SaysItReusedTheChecksAndExitsZero()
+	{
+		// Arrange
+		Directory.CreateDirectory(Path.Combine(_root.Path, ".worktrees", "42"));
+		await _cli.RunAsync(["--baseline"], TestContext.Current.CancellationToken);
+		await _cli.RunAsync(["42"], TestContext.Current.CancellationToken);
+		_output.GetStringBuilder().Clear();
+
+		// Act
+		int exitCode = await _cli.RunAsync(["42"], TestContext.Current.CancellationToken);
+
+		// Assert
+		exitCode.Should().Be(0);
+		_output.ToString().Should().Be(
+			$"PASS 42 at {Head}{Environment.NewLine}"
+			+ $"REUSED 42 checks from 2026-12-06T12:00:00Z: same head and main{Environment.NewLine}");
 	}
 
 	[Fact]

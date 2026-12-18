@@ -89,7 +89,9 @@ public sealed partial class Gate(
 	/// <summary>
 	///   Gates a job's worktree and writes the report, <c>gate.log</c> and <c>gate.md</c> to its folder. Every rule runs
 	///   even after one fails, so a builder sees everything to fix in one round. The last run's report is removed first,
-	///   so none outlives a run that couldn't judge the job.
+	///   so none outlives a run that couldn't judge the job. Besides the checks, it judges the <c>## Fails if</c> table
+	///   in the job's <c>build.md</c> (<see cref="FailsIfTable" />): a mutation no test caught fails the job, and so, on
+	///   a Workshop job, does a table that leaves out a criterion its <c>spec.md</c> names a test for.
 	/// </summary>
 	/// <param name="issue">The job's issue number.</param>
 	/// <param name="merge">Whether to run the slow tier too (<c>checks.sh --merge</c>), as before a merge.</param>
@@ -105,6 +107,7 @@ public sealed partial class Gate(
 	public async Task<Outcome<GateRun>> GateJobAsync(int issue, bool merge, bool push, CancellationToken cancellationToken)
 	{
 		JobFolder folder = folders.For(issue);
+		ChecksRun? lastChecks = LastPassingChecks(folder, merge);
 		folder.DeleteGate();
 		if (!Directory.Exists(folder.Worktree))
 		{
@@ -128,7 +131,10 @@ public sealed partial class Gate(
 		IReadOnlyList<string> protectedFiles = read?.TrustedProtectedFiles(intake.Value?.ProtectedFiles ?? []) ?? [];
 		GateJob job = new(
 			intake.Value?.Kind, intake.Value?.Surfaces?.Contains(Surface.Ui) == true, merge, manual, protectedFiles);
-		Outcome<GateResult> judged = await JudgeAsync(folder.Worktree, baseline, job, cancellationToken).ConfigureAwait(false);
+		string? intakeId = folder.IntakeFingerprint();
+		Outcome<GateResult> judged = await JudgeAsync(
+				folder.Worktree, baseline, job, lastChecks, folder.ReadBuildNotes(), folder.ReadSpec(), cancellationToken)
+			.ConfigureAwait(false);
 		if (judged.Value is not GateResult result)
 		{
 			return Outcome<GateRun>.Fail(judged.ErrorCode ?? "Gate.Unknown", judged.Message ?? string.Empty);
@@ -140,12 +146,22 @@ public sealed partial class Gate(
 			&& !await GoAheadCoversAsync(folder, result.Head, protectedFiles, cancellationToken).ConfigureAwait(false);
 		folder.WriteGate(
 			new GateReport(issue, result.Head, result.Passed, time.GetUtcNow(), result.Failures, result.HumanPaths,
-				result.ProtectedChanged, folder.ReadFlakyTests(), result.UiPaths, held),
+				result.ProtectedChanged, folder.ReadFlakyTests(), result.UiPaths, held, result.Main, merge, intakeId,
+				result.ChecksFrom),
 			result.Log,
 			folder.ReadChecksSummary());
 		GateRun run = new(
-			issue, result.Head, result.Failures, result.Tests, Pushed: false, ErrorCode: null, Message: null, held);
-		if (!push || !result.Passed || held)
+			issue, result.Head, result.Failures, result.Tests, Pushed: false, ErrorCode: null, Message: null, held,
+			result.ChecksFrom);
+		return held
+			? Outcome<GateRun>.Ok(run)
+			: await PushIfAskedAsync(folder, run, push, cancellationToken).ConfigureAwait(false);
+	}
+
+	private async Task<Outcome<GateRun>> PushIfAskedAsync(
+		JobFolder folder, GateRun run, bool push, CancellationToken cancellationToken)
+	{
+		if (!push || !run.Passed)
 		{
 			return Outcome<GateRun>.Ok(run);
 		}
@@ -155,6 +171,23 @@ public sealed partial class Gate(
 			? run with { Pushed = true }
 			: run with { ErrorCode = pushed.ErrorCode, Message = pushed.Message });
 	}
+
+	// The checks' run behind the last report, when the checks would now run on what they ran on: it passed, held
+	// nothing and listed no protected change, with checks at least as thorough, by the same intake.json. JudgeAsync
+	// reuses it only at the same head and GitHub main, and judges every other rule afresh, since gate.json is in a
+	// folder agents write: a forged report can skip checks.sh, never the protected paths or a push's hold.
+	private static ChecksRun? LastPassingChecks(JobFolder folder, bool merge)
+	{
+		return folder.ReadGate().Value is { Passed: true, Held: false, Main: string main, ProtectedChanged.Count: 0 } last
+			&& (!merge || last.Merge)
+			&& last.Intake == folder.IntakeFingerprint()
+			&& File.Exists(folder.GateLogPath)
+				? new ChecksRun(last.Head, main, last.ChecksFrom ?? last.At, File.ReadAllText(folder.GateLogPath))
+				: null;
+	}
+
+	// A passing run of the checks at a head against a GitHub main, and its log.
+	private sealed record ChecksRun(string Head, string Main, DateTimeOffset At, string Log);
 
 	/// <summary>
 	///   Pushes a held job once a person gave it the go-ahead, as it is and without judging it again: the commit the Gate
@@ -262,7 +295,13 @@ public sealed partial class Gate(
 
 	// Judges the committed state of the worktree.
 	private async Task<Outcome<GateResult>> JudgeAsync(
-		string worktree, TestBaseline? baseline, GateJob job, CancellationToken cancellationToken)
+		string worktree,
+		TestBaseline? baseline,
+		GateJob job,
+		ChecksRun? lastChecks,
+		string? buildNotes,
+		string? spec,
+		CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(job);
 		JobKind? kind = job.Kind;
@@ -331,8 +370,12 @@ public sealed partial class Gate(
 			failures.Add(notTestFirst);
 		}
 
+		// A passing run at this head against this main gives what a new one would, so only checks.sh is skipped.
+		ChecksRun? reused = lastChecks?.Head == branch.Head && lastChecks.Main == main.Commit ? lastChecks : null;
 		string[] checkArgs = job.Merge ? ["--merge", "--in", worktree] : ["--in", worktree];
-		CommandResult checkRun = await checks.RunAsync(checkArgs, cancellationToken).ConfigureAwait(false);
+		CommandResult checkRun = reused is null
+			? await checks.RunAsync(checkArgs, cancellationToken).ConfigureAwait(false)
+			: new CommandResult(0, reused.Log, string.Empty);
 		// One planted while the checks ran was read by them, so the run can't be judged.
 		if (await FindBuildFilesAboveAsync(worktree, branch.MergeBase, main.RootBlobs, cancellationToken)
 				.ConfigureAwait(false) is { Count: > 0 } after)
@@ -344,6 +387,10 @@ public sealed partial class Gate(
 			failures.Add(new GateFailure(
 				"Gate.ChecksFailed", $"factory/checks.sh exited with {checkRun.ExitCode}; see gate.log."));
 		}
+
+		// The builder's own record, so it's judged whatever the checks did: a criterion no test proves isn't proven by a
+		// later green run.
+		failures.AddRange(FailsIfTable.Judge(buildNotes, spec, job.Manual));
 
 		// Coverage and the test count are read only from a run that passed: a failed build or test run leaves no report
 		// or count worth judging.
@@ -363,7 +410,8 @@ public sealed partial class Gate(
 		// A change a person must decide on isn't a failure: the job still goes on to review, and is escalated at Approve.
 		IReadOnlyList<string> forPerson = ProtectedPaths.Touched(humanPaths, changed.Select(file => file.Path));
 		IReadOnlyList<string> seen = ProtectedPaths.Touched(uiPaths ?? [], changed.Select(file => file.Path));
-		return Outcome<GateResult>.Ok(new GateResult(branch.Head, failures, log, tests, forPerson, protectedChanged, seen));
+		return Outcome<GateResult>.Ok(new GateResult(
+			branch.Head, failures, log, tests, forPerson, protectedChanged, seen, main.Commit, reused?.At));
 	}
 
 	private async Task<Outcome<TestBaseline>> CountMainAsync(CancellationToken cancellationToken)
@@ -971,9 +1019,44 @@ public sealed partial class Gate(
 							+ "again adds it)."));
 		}
 
-		// A changed file missing from the report has no executable lines (an interface or a record, say), so there's
-		// nothing to cover.
+		// A changed C# file missing from the report has no executable lines (an interface or a record, say), so there's
+		// nothing to cover, but only while the report lists another file of its project: a project with none was never
+		// measured, as when no test runs it or its assembly's name matches the coverage's -*.Tests* filter. The AppHost,
+		// which checks.sh's -AppHost filter leaves out on purpose (orchestration, no logic), isn't judged: only one whose
+		// AppHost.csproj main has, since the filter drops any assembly of that name, a job's own included. And a branch
+		// that changes a build file moving compile items can compile a file into an assembly the coverage leaves out
+		// from a measured project's folder, so then no missing file is excused.
 		Dictionary<string, (int Covered, int Total)> coverage = LineCoverage.Read(report, worktree);
+		HashSet<string> measured = [.. coverage.Keys.Select(path => ProjectFolder(worktree, path))];
+		HashSet<string> added = [.. changed.Where(file => file.Status == "A").Select(file => file.Path)];
+		string[] moving =
+		[
+			.. changed.Where(file => file.Status != "D" && MovesCompileItems(worktree, file.Path)).Select(file => file.Path),
+			.. added.Where(path => path.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase)
+				&& code.Any(file => IsCSharp(file) && TakesFromBelow(worktree, path, file))),
+		];
+		string[] unmeasured =
+		[
+			.. code.Where(path => IsCSharp(path) && !coverage.ContainsKey(path))
+				.Where(path => moving.Length > 0
+					|| UnderObj(path)
+					|| (ProjectFolder(worktree, path) is var project
+						&& !measured.Contains(project)
+						&& !IsMainsAppHost(worktree, project, added))),
+		];
+		if (unmeasured.Length > 0)
+		{
+			return new GateFailure(
+				"Gate.NotMeasured",
+				moving.Length > 0
+					? "These changed files aren't in the merged coverage, and the branch changes build files that move "
+						+ $"compile items ({string.Join(", ", moving)}), so they may be compiled into an assembly the "
+						+ $"coverage leaves out: {string.Join(", ", unmeasured)}."
+					: "These changed files' projects have no file in the merged coverage, so no test measured them: "
+						+ $"{string.Join(", ", unmeasured)}. Test the project, or rename it if its assembly's name "
+						+ "contains .Tests, which the coverage leaves out.");
+		}
+
 		string[] low =
 		[
 			.. code
@@ -985,6 +1068,96 @@ public sealed partial class Gate(
 		return low.Length == 0
 			? null
 			: new GateFailure("Gate.LowCoverage", $"Line coverage of these changed files is under 80%: {string.Join(", ", low)}.");
+	}
+
+	// checks.sh's -**/obj/** file filter drops a file under any obj folder from the report, though a project's default
+	// glob leaves out only its own top-level obj, so such a file is never excused.
+	private static bool UnderObj(string path)
+	{
+		return path.Split('/').SkipLast(1).Contains("obj", StringComparer.OrdinalIgnoreCase);
+	}
+
+	// The repository's own AppHost: an AppHost.csproj in the project's folder that the branch didn't add.
+	private static bool IsMainsAppHost(string worktree, string project, HashSet<string> added)
+	{
+		string file = string.IsNullOrEmpty(project) ? "AppHost.csproj" : $"{project}/AppHost.csproj";
+		return File.Exists(Path.Combine(worktree, file)) && !added.Contains(file);
+	}
+
+	// A project the branch adds in a folder above a file's own project, whose default glob compiles that file too.
+	private static bool TakesFromBelow(string worktree, string project, string file)
+	{
+		string folder = Path.GetDirectoryName(project)?.Replace(Path.DirectorySeparatorChar, '/') ?? string.Empty;
+		return (folder.Length == 0 || file.StartsWith(folder + "/", StringComparison.Ordinal))
+			&& ProjectFolder(worktree, file) != folder;
+	}
+
+	// A project or MSBuild file that adds, removes or turns off items, or imports another file, any of which can move a
+	// file out of the project its folder belongs to. An import can bring them from a file of any name, so any <Import
+	// counts, Sdk ones included: such a branch can't have a declaration-only file excused, a cost kept on purpose.
+	private static bool MovesCompileItems(string worktree, string path)
+	{
+		// MSBuild reads a project's .user file and a Directory.Build.rsp by itself, and either can set anything.
+		if (ReadUnasked.Any(extension => path.EndsWith(extension, StringComparison.OrdinalIgnoreCase)))
+		{
+			return true;
+		}
+
+		if (!BuildFiles.Any(extension => path.EndsWith(extension, StringComparison.OrdinalIgnoreCase)))
+		{
+			return false;
+		}
+
+		string file = Path.Combine(worktree, path);
+		if (!File.Exists(file))
+		{
+			return false;
+		}
+
+		string text = File.ReadAllText(file);
+		return MovedCompileItem().IsMatch(text)
+			|| ItemMovers.Any(marker => text.Contains(marker, StringComparison.OrdinalIgnoreCase));
+	}
+
+	// What else moves items: turning default items off (EnableDefaultItems, EnableDefaultCompileItems), excluding folders
+	// from them, a task that makes items, and an import, which can bring any of these from a file of any name.
+	// The properties that import a file without an <Import> (CustomBefore…, CustomAfter…, DirectoryBuild…Path) count too,
+	// as does DefaultExcludesInProjectFolder.
+	private static readonly string[] ItemMovers =
+	[
+		"EnableDefault", "DefaultItemExcludes", "DefaultExcludes", "CreateItem", "<Import", "CustomBefore", "CustomAfter",
+		"DirectoryBuild",
+	];
+
+	// MSBuild files whose text is read for what moves items, and ones it reads by itself, which count whatever they hold.
+	private static readonly string[] BuildFiles = [".csproj", ".proj", ".projitems", ".props", ".targets"];
+
+	private static readonly string[] ReadUnasked = [".user", ".rsp"];
+
+	// A Compile item that adds or removes files, whatever its attributes' order and the names' case, both of which
+	// MSBuild ignores; one with only Update changes the metadata of files the project already has.
+	[GeneratedRegex(
+		@"<Compile\b[^>]*\b(Include|Remove)\s*=", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+	private static partial Regex MovedCompileItem();
+
+	// A project file's extension in any case, as Windows and MSBuild take it.
+	private static readonly EnumerationOptions ProjectFiles = new() { MatchCasing = MatchCasing.CaseInsensitive };
+
+	// The folder of the nearest project file above a path relative to the worktree, or the path's own folder when there's
+	// none, relative to the worktree with / separators.
+	private static string ProjectFolder(string worktree, string path)
+	{
+		string folder = Path.GetDirectoryName(path)?.Replace(Path.DirectorySeparatorChar, '/') ?? string.Empty;
+		for (string? candidate = folder; !string.IsNullOrEmpty(candidate); candidate = Path.GetDirectoryName(candidate))
+		{
+			string full = Path.Combine(worktree, candidate);
+			if (Directory.Exists(full) && Directory.EnumerateFiles(full, "*.csproj", ProjectFiles).Any())
+			{
+				return candidate.Replace(Path.DirectorySeparatorChar, '/');
+			}
+		}
+
+		return folder;
 	}
 
 	// Rounded down, so a file at 79.6% never reads as 80% in a failure.

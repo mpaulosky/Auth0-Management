@@ -2,14 +2,19 @@
 # The repository's checks: everything CI would reject, run locally first.
 #
 #   factory/checks.sh          fast tier: lint, restore, build, format, fast test projects
-#   factory/checks.sh --merge  adds the slow tier: the test projects that start the AppHost or drive a browser
+#   factory/checks.sh --merge  adds the slow tier: the test projects that start the AppHost or drive a browser, each
+#                              run stopped after checks.slowTestTimeoutSeconds (1800 by default)
 #   factory/checks.sh --docs   the lints only, for a pull request that changes only release documents
 #   factory/checks.sh --in DIR checks the tree at DIR (a job's worktree) with this copy of the checks
-#   factory/checks.sh --list   prints the solution and each test project's tier and needs, and runs nothing
+#   factory/checks.sh --list   restores, then prints the solution, the slow tier's time limit and each test
+#                              project's tier and needs, and runs nothing else; a failed restore or a project MSBuild
+#                              can't read fails it
 #
 # Nothing here names the repository's projects: they come from its one .slnx at the root, each time it runs, so a
-# project added to the solution is checked without editing this file. A test project is one whose name contains
-# .Tests. Its package references decide the rest:
+# project added to the solution is checked without editing this file. A test project is one MSBuild calls one,
+# whatever its name or folder: IsTestProject or IsTestingPlatformApplication is true. The test packages set one once
+# restored (Microsoft.NET.Test.Sdk sets IsTestProject; xunit.v3 on Microsoft.Testing.Platform sets
+# IsTestingPlatformApplication), and a project can set either itself. Its package references decide the rest:
 #
 #   Aspire.Hosting.Testing         slow tier, needs Docker (it starts the AppHost)
 #   Microsoft.Playwright           slow tier; needs Docker when its code names Playwright's image
@@ -25,6 +30,12 @@
 # from this copy's repository: under --in DIR the width and the owned list are this copy's, never DIR's. It's skipped
 # where origin/main doesn't resolve, as in CI's shallow checkout, where the branch shares no commit with it, as in that
 # checkout after a build fetched origin, and under --docs.
+#
+# Each slow-tier `dotnet test`, a rerun of its failed tests too, runs in its own process group under a time limit:
+# checks.slowTestTimeoutSeconds in this copy's factory/config.json, never DIR's, so a job can't change the number, and
+# 1800 seconds without one. Past it the whole group is stopped, KILL following TERM, and the step fails naming the
+# project, without a rerun, whatever the run's exit code. The fast tier has no limit, and a project's own references
+# decide its tier, so the limit guards against a hang, not against a job that moves its tests out of the slow tier.
 #
 # It never rewrites files: no --fix and no snapshot accept. Steps for things the repository doesn't have yet are
 # skipped and say so.
@@ -64,6 +75,28 @@ while (($# > 0)); do
 	shift
 done
 
+# The slow tier's time limit, from this copy's config: a whole number of seconds above 0, since 0 can read as no limit.
+slow_limit=1800
+copy_config="$copy_root/factory/config.json"
+if [[ -f "$copy_config" ]]; then
+	if ! command -v jq >/dev/null 2>&1; then
+		echo "checks.sh: missing tool: jq, which reads factory/config.json" >&2
+		exit 1
+	fi
+	# A missing or null key takes the default; any other value, false and "" too, must pass the check. The = keeps ""
+	# apart from a missing key.
+	configured="$(jq -r '.checks.slowTestTimeoutSeconds | if . == null then empty else "=" + tostring end' "$copy_config")"
+	if [[ -n "$configured" ]]; then
+		configured="${configured#=}"
+		if [[ ! "$configured" =~ ^[1-9][0-9]*$ ]]; then
+			echo "checks.sh: checks.slowTestTimeoutSeconds in factory/config.json must be a whole number of seconds" \
+				"above 0, not '$configured'" >&2
+			exit 1
+		fi
+		slow_limit="$configured"
+	fi
+fi
+
 cd "$tree"
 
 # Under a git hook, git sets GIT_DIR (and GIT_INDEX_FILE in a linked worktree). A test that runs git in a temp folder
@@ -84,14 +117,43 @@ solution="${solutions[0]:-}"
 # Whether a project's file references a package whose name starts with $2.
 references() { grep -q "Include=\"$2" "$1"; }
 
+# Whether MSBuild says a project is a test project: 0 when it is, 1 when it isn't, 2 when MSBuild can't read it. A test
+# package's props set the properties only after a restore.
+is_test_project() {
+	local answer
+	# Only stdout is the JSON: MSBuild's warnings and errors go to the terminal as they are.
+	answer="$(dotnet msbuild "$1" -getProperty:IsTestProject -getProperty:IsTestingPlatformApplication)" || return 2
+	jq -e '.Properties | [.IsTestProject, .IsTestingPlatformApplication] | map(ascii_downcase) | index("true")' \
+		<<<"$answer" >/dev/null 2>&1 && return 0
+	jq -e '.Properties' <<<"$answer" >/dev/null 2>&1 && return 1
+	printf "MSBuild's answer for %s isn't JSON: %s\n" "$1" "$answer" >&2
+	return 2
+}
+
 # One line per test project in the solution: tier, needs (chromium, docker, both as chromium,docker, or -) and path,
 # tab-separated.
+# A project MSBuild can't read fails the plan, naming it, so no test project is dropped without a word.
 plan_tests() {
-	local project name tier needs folder
+	local project tier needs folder status projects
+	if ! command -v jq >/dev/null 2>&1; then
+		echo "checks.sh: missing tool: jq, which reads MSBuild's answer about each project" >&2
+		return 1
+	fi
+	# Read first, so a listing that fails fails the plan instead of leaving it empty.
+	projects="$(dotnet sln "$solution" list)" || {
+		echo "checks.sh: dotnet sln couldn't list $solution's projects" >&2
+		return 1
+	}
 	while IFS= read -r project; do
 		project="${project//\\//}"
-		name="$(basename "$project" .csproj)"
-		[[ "$name" == *.Tests* && -f "$project" ]] || continue
+		[[ -f "$project" ]] || continue
+		status=0
+		is_test_project "$project" || status=$?
+		if ((status == 2)); then
+			echo "checks.sh: MSBuild couldn't say whether $project is a test project" >&2
+			return 1
+		fi
+		((status == 0)) || continue
 		folder="$(dirname "$project")"
 		tier=fast
 		needs=-
@@ -111,10 +173,18 @@ plan_tests() {
 			needs="${needs:+$needs,}docker"
 		fi
 		printf '%s\t%s\t%s\n' "$tier" "$needs" "$project"
-	done < <(dotnet sln "$solution" list | tail -n +3)
+	done < <(tail -n +3 <<<"$projects")
 }
 
 # Locked restore needs every project's packages.lock.json; a repository that doesn't keep them restores as it is.
+restore() {
+	if [[ "$(restore_mode)" == locked ]]; then
+		dotnet restore "$solution" --locked-mode
+	else
+		dotnet restore "$solution"
+	fi
+}
+
 restore_mode() {
 	local project
 	while IFS= read -r project; do
@@ -134,6 +204,13 @@ if [[ "$list" == true ]]; then
 	fi
 	printf 'solution\t%s\n' "$solution"
 	printf 'restore\t%s\n' "$(restore_mode)"
+	printf 'slowTestTimeout\t%s\n' "$slow_limit"
+	# The test packages' props come with the restore, so the list is the one a run plans after its own, and a list
+	# without them would leave their projects out: a failed restore fails it.
+	if ! restore >&2; then
+		echo "checks.sh: the restore failed, so the test projects can't be listed" >&2
+		exit 1
+	fi
 	plan_tests
 	exit 0
 fi
@@ -201,6 +278,15 @@ skip() {
 finish() {
 	local code=$?
 	set +e
+	# A limited test run is in its own process group, which an interrupt to the checks doesn't reach, and its watchdog
+	# would otherwise outlive the checks.
+	if [[ -n "${limited_watchdog:-}" ]]; then
+		kill -TERM "$limited_watchdog" 2>/dev/null
+	fi
+	if [[ -n "${limited_group:-}" ]]; then
+		stop_group "$limited_group"
+	fi
+	rm -f "$results/.timed-out"
 	if ((code == 0)); then
 		end_step passed
 	elif [[ -n "$current" ]]; then
@@ -320,8 +406,17 @@ if ! command -v aspire >/dev/null 2>&1 && ! command -v dnx >/dev/null 2>&1; then
 	export PATH
 fi
 
-# The test projects this run takes: the fast tier always, the slow tier with --merge.
-mapfile -t plan < <(plan_tests)
+step "dotnet restore"
+restore
+if [[ -f dotnet-tools.json || -f .config/dotnet-tools.json ]]; then
+	dotnet tool restore
+fi
+
+# The test projects this run takes, read after the restore that brings their packages' properties: the fast tier
+# always, the slow tier with --merge. Read into a variable, so a plan that fails stops the run.
+planned="$(plan_tests)"
+plan=()
+[[ -z "$planned" ]] || mapfile -t plan <<<"$planned"
 runs=()
 for line in "${plan[@]}"; do
 	IFS=$'\t' read -r tier needs project <<<"$line"
@@ -339,16 +434,6 @@ if printf '%s\n' "${runs[@]}" | awk -F'\t' '$2 ~ /(^|,)docker$/ { found = 1 } EN
 		printf '%s\n' "${runs[@]}" | awk -F'\t' '$2 ~ /(^|,)docker$/ { print "  " $3 }' >&2
 		exit 1
 	fi
-fi
-
-step "dotnet restore"
-if [[ "$(restore_mode)" == locked ]]; then
-	dotnet restore "$solution" --locked-mode
-else
-	dotnet restore "$solution"
-fi
-if [[ -f dotnet-tools.json || -f .config/dotnet-tools.json ]]; then
-	dotnet tool restore
 fi
 
 step "dotnet build"
@@ -375,12 +460,80 @@ for line in "${runs[@]}"; do
 	"$copy_root/factory/install-chromium.sh" "$(dirname "$project")"
 done
 
+# Stops a process group: TERM, then KILL once 10 seconds pass with any of it left.
+stop_group() {
+	local tries
+	kill -TERM -- "-$1" 2>/dev/null || return 0
+	for ((tries = 0; tries < 100; tries++)); do
+		kill -0 -- "-$1" 2>/dev/null || return 0
+		sleep 0.1
+	done
+	kill -KILL -- "-$1" 2>/dev/null || true
+}
+
+# Runs a test project's `dotnet test` (the rest of the arguments): a slow-tier one in its own process group, which a
+# watchdog stops whole once slow_limit seconds pass, TERM first and KILL 10 seconds later, so nothing it started keeps
+# running or holds the output open. It sets timed_out when the watchdog stopped it, whatever the run's exit code.
+limited_group=""
+limited_watchdog=""
+timed_out=false
+run_tests() {
+	local tier="$1" code=0 flag
+	shift
+	timed_out=false
+	if [[ "$tier" != slow ]]; then
+		"$@"
+		return
+	fi
+	flag="$results/.timed-out"
+	rm -f "$flag"
+	# Job control gives the run its own process group, named by its pid.
+	set -m
+	"$@" </dev/null &
+	limited_group=$!
+	set +m
+	# Stopped early, it stops each sleep it started, the one it may have just started too.
+	(
+		trap 'kill $(jobs -p) 2>/dev/null; exit 0' TERM
+		sleep "$slow_limit" &
+		wait $!
+		: >"$flag"
+		kill -TERM -- "-$limited_group" 2>/dev/null || true
+		sleep 10 &
+		wait $!
+		kill -KILL -- "-$limited_group" 2>/dev/null || true
+	) >/dev/null 2>&1 &
+	limited_watchdog=$!
+	wait "$limited_group" || code=$?
+	# The run's first process can end on TERM while a child that ignores it holds on: stop what's left of the group
+	# before the watchdog, which would KILL it.
+	if [[ -f "$flag" ]]; then
+		timed_out=true
+		stop_group "$limited_group"
+	fi
+	kill -TERM "$limited_watchdog" 2>/dev/null || true
+	wait "$limited_watchdog" 2>/dev/null || true
+	limited_watchdog=""
+	limited_group=""
+	rm -f "$flag"
+	if [[ "$timed_out" == true ]]; then
+		return 1
+	fi
+	return "$code"
+}
+
+# A slow-tier run the limit stopped fails its step, without a rerun.
+fail_timed_out() {
+	echo "checks.sh: $1 timed out after $slow_limit seconds" >&2
+	exit 1
+}
+
 # A project whose tests failed reruns only its failed tests, once, without coverage. A test that passes then is
 # flaky: it's listed in flaky.tsv and the summary, and doesn't fail the checks. The rerun writes to its own folder and
 # its output to a log, printed only when a test fails again, so the summary and the gate's test count stay the first
 # run's. Either way a failure exits with the test run's own code.
 rerun_failed() {
-	local project="$1" name="$2" code="$3" rerun="$results/rerun" methods method
+	local project="$1" name="$2" code="$3" tier="$4" rerun="$results/rerun" methods method
 	if ! methods="$(dotnet run --no-launch-profile "$summary_app" -- --failed "$results/$name.trx")" || [[ -z "$methods" ]]; then
 		echo "checks.sh: $name failed, and its TRX report names no failed test to rerun" >&2
 		exit "$code"
@@ -392,8 +545,12 @@ rerun_failed() {
 	mkdir -p "$rerun"
 	printf '\n%s failed; rerunning its failed tests once:\n%s\n' "$name" "$methods"
 	code=0
-	dotnet test --project "$project" -c Release --no-build --results-directory "$rerun" \
+	run_tests "$tier" dotnet test --project "$project" -c Release --no-build --results-directory "$rerun" \
 		--report-xunit-trx --report-xunit-trx-filename "$name.trx" "${filters[@]}" >"$rerun/$name.log" 2>&1 || code=$?
+	if [[ "$timed_out" == true ]]; then
+		cat "$rerun/$name.log"
+		fail_timed_out "$name"
+	fi
 	if ((code != 0)); then
 		cat "$rerun/$name.log"
 		echo "checks.sh: $name's failed tests failed again" >&2
@@ -414,11 +571,14 @@ for line in "${runs[@]}"; do
 	name="$(basename "$project" .csproj)"
 	step "dotnet test $name"
 	code=0
-	dotnet test --project "$project" -c Release --no-build --results-directory "$results" \
+	run_tests "$tier" dotnet test --project "$project" -c Release --no-build --results-directory "$results" \
 		--coverage --coverage-output-format cobertura --coverage-output "$name.cobertura.xml" \
 		--report-xunit-trx --report-xunit-trx-filename "$name.trx" || code=$?
+	if [[ "$timed_out" == true ]]; then
+		fail_timed_out "$name"
+	fi
 	if ((code != 0)); then
-		rerun_failed "$project" "$name" "$code"
+		rerun_failed "$project" "$name" "$code" "$tier"
 	fi
 done
 
@@ -427,7 +587,10 @@ if ((${#runs[@]} == 0)); then
 elif grep -qs reportgenerator dotnet-tools.json .config/dotnet-tools.json; then
 	step "Coverage (merged)"
 	# Only hand-written code counts: test assemblies, the AppHost (orchestration, no logic) and generated code under
-	# obj/ (such as the JSON source generator's) are left out.
+	# obj/ (such as the JSON source generator's) are left out. The filter is fixed, never built from the projects'
+	# names: a test project named like a code project, or with a filter's * or ; in its name, would hide that code
+	# from the Gate's coverage rule. A test project not named .Tests only adds its own lines to the summary, since
+	# the Gate judges each changed file under the code folders.
 	dotnet tool run reportgenerator -- \
 		"-reports:$results/*.cobertura.xml" \
 		"-targetdir:$results/coverage" \

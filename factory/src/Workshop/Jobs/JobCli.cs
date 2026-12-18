@@ -21,7 +21,8 @@ namespace Workshop.Jobs;
 /// <param name="pipeline">Where every decision about a job is made.</param>
 /// <param name="output">Where results go.</param>
 /// <param name="error">Where refusals, warnings and usage go.</param>
-public sealed class JobCli(Pipeline pipeline, TextWriter output, TextWriter error)
+/// <param name="input">Where <c>answer</c> reads an agent's answer; standard input when none is given.</param>
+public sealed class JobCli(Pipeline pipeline, TextWriter output, TextWriter error, TextReader? input = null)
 {
 	private const int Succeeded = 0;
 	private const int Refused = 1;
@@ -40,6 +41,8 @@ public sealed class JobCli(Pipeline pipeline, TextWriter output, TextWriter erro
 		       job next
 		       job merge <issue>
 		       job sync
+		       job pr <issue> --title <title> --body-file <file>
+		       job answer <issue> <role>    (the answer on stdin; role: intake, approver, code, security, ux, ui)
 		""";
 
 	/// <summary>
@@ -86,7 +89,15 @@ public sealed class JobCli(Pipeline pipeline, TextWriter output, TextWriter erro
 				job => job.Issue.ToString(CultureInfo.InvariantCulture)),
 			["merge", string issue] when TryParseIssue(issue, out int number) =>
 				PrintMerge(await pipeline.MergeAsync(number, cancellationToken).ConfigureAwait(false)),
+			["answer", string issue, string role] when TryParseIssue(issue, out int number) =>
+				Print(
+					pipeline.SaveAnswer(
+						number, role, await (input ?? Console.In).ReadToEndAsync(cancellationToken).ConfigureAwait(false)),
+					file => $"SAVED {file}"),
 			["sync"] => PrintSync(await pipeline.SyncAsync(cancellationToken).ConfigureAwait(false)),
+			["pr", string issue, "--title", string title, "--body-file", string bodyFile]
+				when TryParseIssue(issue, out int number) =>
+				await OpenPullRequestAsync(number, title, bodyFile, cancellationToken).ConfigureAwait(false),
 			_ => PrintUsage(),
 		};
 	}
@@ -113,6 +124,25 @@ public sealed class JobCli(Pipeline pipeline, TextWriter output, TextWriter erro
 		return Print(
 			await pipeline.MoveAsync(issue, stage, note, cancellationToken, conflict, goAhead).ConfigureAwait(false),
 			_ => null);
+	}
+
+	private async Task<int> OpenPullRequestAsync(
+		int issue, string title, string bodyFile, CancellationToken cancellationToken)
+	{
+		string body;
+		try
+		{
+			body = await File.ReadAllTextAsync(bodyFile, cancellationToken).ConfigureAwait(false);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
+		{
+			return Refuse("Job.BodyUnreadable", exception.Message);
+		}
+
+		return Print(
+			await pipeline.OpenPullRequestAsync(issue, title, body, cancellationToken).ConfigureAwait(false),
+			pull => string.Create(
+				CultureInfo.InvariantCulture, $"{(pull.Created ? "OPENED" : "EXISTS")} {pull.Number}"));
 	}
 
 	private static string? ListLines(IReadOnlyList<Job> jobs)

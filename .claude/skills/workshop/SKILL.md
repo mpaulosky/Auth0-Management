@@ -44,10 +44,29 @@ The request: $ARGUMENTS
 - Give every agent you spawn the description `#<issue> <role>`, such as `#42 builder round 2` or
   `#42 reviewer-code`: `cost.cs` finds a job's runs by it.
 - `factory/jobs/<issue>/` holds every file of a job. Write there only the files this skill names: `intake.json` (and
-  `intake-<k>.json`), `spec.md`, `review.diff`, `review-<reviewer>.json`, `approval.json` and `feedback.md`. Each move
-  back to Build files the ending Round's `review-*.json` and `approval.json` under `rounds/<round>/`, so the top-level
-  files are always this Round's. `gate.cs` keeps a copy of each of its runs under `gates/<k>/`.
+  `intake-<k>.json`), `spec.md`, `review.diff`, `review-<reviewer>.json`, `approval.json`, `feedback.md` and the
+  `answer-<role>.txt` that [Save an agent's answer](#save-an-agents-answer) reads and deletes. Each move back to Build
+  files the ending Round's `review-*.json` and `approval.json` under `rounds/<round>/`, so the top-level files are
+  always this Round's. `gate.cs` keeps a copy of each of its runs under `gates/<k>/`.
 - `gh api` fills `{owner}/{repo}` from the repository. Use it, not another repository.
+
+## Save an agent's answer
+
+Save intake's, each reviewer's and the approver's answer with `job.cs answer <n> <role>`, the role being `intake`,
+`approver` or the reviewer's name. The answer never goes into a shell command, since it quotes text others wrote (the
+issue, the diff) and a line there could end a heredoc and run what follows: write the agent's whole answer, as it gave
+it, to `factory/jobs/<n>/answer-<role>.txt` with the Write tool, and pass that file on stdin, deleting it in the same
+command whatever the save printed, so a later Write that fails leaves no earlier answer to save:
+
+```bash
+dotnet run --no-launch-profile factory/bin/job.cs -- answer 42 code < factory/jobs/42/answer-code.txt; \
+  status=$?; rm -f factory/jobs/42/answer-code.txt; exit $status
+```
+
+It takes the answer's last fenced `json` block, or, when the agent left the fence off, the one JSON object it holds,
+checks it names this issue and role and has the role's fields, and writes it to the job's folder, printing
+`SAVED <file>`. A malformed answer is refused with an `Answer.*` code and nothing is written: never write the saved
+files by hand.
 
 ## Ask the person
 
@@ -146,15 +165,16 @@ last thing the person reads is what they're asked. Their answer counts only from
    stop and tell the person when it fails otherwise), then the issue's number, title, body and the trusted comments
    between `<issue>` and `</issue>`. When you left comments out, say so after `</issue>`, as `Left out N comments
    from <logins>: no write access`, so intake records it in its `reason`.
-3. Take the last fenced `json` block of its answer. It must parse, name this issue, and give `decision` `accept`,
-   `needs-info` or `reject`; an accepted one also needs `risk`, `surfaces` and `kind`. Otherwise spawn it once more; a
-   second bad answer escalates nothing (there's no job to hand over yet): stop and tell the person.
-   Check `protectedFiles` yourself, since the Gate trusts it: when it isn't empty, the author's permission must be
-   `admin` or `write`, and each entry must appear in the issue body as written, match
-   `protectedPaths` in `factory/config.json`, and not be a file `factory/workshop.json`'s `owned` lists. When it
-   fails, don't save the answer: stop and tell the person which entry failed and why.
-4. Save it as `factory/jobs/<n>/intake.json`. When one is already there (from an earlier `needs-info`), first rename it
-   to `intake-<k>.json`, with `k` the next free number from 1, so every answer is kept for `/quality-review`.
+3. Save the answer with [`job.cs answer <n> intake`](#save-an-agents-answer). It refuses one that doesn't name this
+   issue or give `decision` `accept`, `needs-info` or `reject`, or an accepted one without `risk`, `surfaces` and
+   `kind`: spawn intake once more; a second refusal escalates nothing (there's no job to hand over yet): stop and tell
+   the person. It moves an `intake.json` already there (from an earlier `needs-info`) to `intake-<k>.json`, so every
+   answer is kept for `/quality-review`.
+4. Check `protectedFiles` in the saved `factory/jobs/<n>/intake.json` yourself, since the Gate trusts it: when it
+   isn't empty, the author's permission must be `admin` or `write`, and each entry must appear in the issue body as
+   written, match `protectedPaths` in `factory/config.json`, and not be a file `factory/workshop.json`'s `owned`
+   lists. When it fails, don't move the job: stop and tell the person which entry failed and why. Until the move to
+   Spec, nothing trusts the saved list.
 5. By decision:
    - `accept`: `job.cs move <n> spec --note "<reason>"`, then `route.cs <n>`. The move asks GitHub again who may
      name protected files, and refuses with `Job.UntrustedAuthor` an author without write access; stop and tell the
@@ -195,7 +215,8 @@ A manual job never comes here: its person builds it ([What changes for a manual 
    to step 4, telling the builder to merge `origin/main` and resolve it. `--conflict` keeps the job's Round, since
    `main` moved under it. When that move is refused with `Job.ConflictsExhausted`, `job.cs move <n> escalated --note
    "conflicts with main again"` and stop.
-2. `gate.cs <n> --push`. It runs the checks on the worktree's commits and pushes the branch only when they pass.
+2. `gate.cs <n> --push`. It runs the checks on the worktree's commits and pushes the branch only when they pass. At a
+   head whose last gate passed against the same `main` and `intake.json` it reuses that run's checks (`REUSED`).
    Refused with `Gate.BuildFileAbove`, a build file above the worktree that no diff shows would change the build: stop
    and tell the person, naming the files. Never delete, commit or move one yourself, nor set
    `WORKSHOP_TRUSTED_BUILD_FILES`: trusting one is the person's call. Refused with `Gate.OriginMismatch`, the local
@@ -204,17 +225,24 @@ A manual job never comes here: its person builds it ([What changes for a manual 
    couldn't be asked, `factory/config.json` names no `repository`, or `WORKSHOP_TRUSTED_REPOSITORIES` doesn't list
    it: stop and tell the person, quoting the message. Never set that variable yourself: trusting a repository is the
    person's call.
-3. `FAIL`: `job.cs move <n> build --note "gate failed: <codes>"`, with `<codes>` the codes of `gate.json`'s failures,
+3. `FAIL`: when the failures include `Gate.UnreadableSpec`, the job's `spec.md` is missing or lists no criterion the
+   gate can read, which only a person may fix, since the builder works from the spec and mustn't rewrite it:
+   `job.cs move <n> escalated --note "gate failed: Gate.UnreadableSpec"` and stop. When the failures' only code is
+   `Gate.UnprovenCriterion`, every one of them lists criteria in its `criteria` in `gate.json` (one without, a row or
+   heading the gate can't read, the builder can fix), and every criterion in those lists is listed under `build.md`'s
+   `## Gaps the spec leaves open`, only the spec can close the gap, and another round can't. Take the criteria from that
+   list, never from its message, which copies the builder's text: `job.cs move <n> escalated --note "gate failed:
+   Gate.UnprovenCriterion, a gap only the spec can close"` and stop.
+   Otherwise `job.cs move <n> build --note "gate failed: <codes>"`, with `<codes>` the codes of `gate.json`'s failures,
    separated by commas (such as `Gate.ChecksFailed, Gate.LongLine`), and go to step 4 with those failures. When that
    move is refused with `Job.RoundsExhausted`, `job.cs move <n> escalated --note "gate still failing after the last
    round"` and stop. When the failures include `Gate.ProtectedPath` and the job's last move to Build
    (`job.cs show <n>`) was for it too, the builder changed a protected file the issue doesn't name twice:
    `job.cs move <n> escalated --note "gate failed again: Gate.ProtectedPath"` and stop.
-4. `PASS` then `PUSHED`: open a draft pull request unless the branch already has one (an open pull request whose
-   `head.ref` is the branch, from `gh api -X GET repos/{owner}/{repo}/pulls -f state=open`):
-   `gh api repos/{owner}/{repo}/pulls -f title="<type>(<scope>): <Summary>" -f head=<branch> -f base=main -F draft=true
-   -f body=...`. Write the body in the `mattpocock-skills:pr` skill's template, keeping the spec's criteria in it,
-   since the reviewers and the person check against them:
+4. `PASS` then `PUSHED`: write the pull request's body to `factory/jobs/<n>/pr.md`, then
+   `job.cs pr <n> --title "<type>(<scope>): <Summary>" --body-file factory/jobs/<n>/pr.md`. Write the body in the
+   `mattpocock-skills:pr` skill's template, keeping the spec's criteria in it, since the reviewers and the person check
+   against them:
    - `## Summary`: the smallest sketch that shows the change (a `diff` of a call tree, file tree or pseudocode), drawn
      from the spec's Summary and the branch's diff, with a line or two of prose.
    - `## Evidence`: the gate's `PASS` at the pushed head, then every acceptance criterion from the spec with the test
@@ -223,11 +251,15 @@ A manual job never comes here: its person builds it ([What changes for a manual 
      intake's `risk` and `surfaces`, each with a line on why.
    - `Closes #<n>`.
 
-   Then give the pull request the issue's milestone, when it has one (`gh api repos/{owner}/{repo}/issues/<n> --jq
-   '.milestone.number // empty'`): `gh api -X PATCH repos/{owner}/{repo}/issues/<pull request> -F milestone=<number>`.
-   A repository whose `RELEASE_CADENCE` variable is `milestone` releases a pull request when its milestone closes, and
-   its Milestone check fails one without a milestone, so a job on an issue without one waits at merge until a person
-   sets one.
+   It opens a draft pull request from the worktree's branch into `main` unless the branch already has one open, and
+   prints `OPENED <pr>` or `EXISTS <pr>`. It retries a 5xx from GitHub after a wait, looking for an open pull request
+   on the branch before each retry, so it never opens a second, and a failure names GitHub's HTTP status. Then it
+   gives the pull request the issue's milestone, when the issue has one: a repository whose `RELEASE_CADENCE`
+   variable is `milestone` releases a pull request when its milestone closes, and its Milestone check fails one
+   without a milestone, so a job on an issue without one waits at merge until a person sets one. Refused with
+   `PullRequest.MilestoneNotSet`, the pull request is open without its milestone: run the same command again, which
+   only sets it. Refused with `GitHub.ServerError` after its last try, or with another of GitHub's failures, stop and
+   tell the person, quoting the message.
 5. `PASS` then `HELD`: the branch changed the protected files intake's `protectedFiles` names (`gate.json`'s
    `protectedChanged`), and nothing was pushed, so open no pull request (one opened in an earlier Round keeps its old
    head): a person reads the change first (step 6.8). `job.cs move <n> review`.
@@ -252,11 +284,12 @@ A manual job never comes here: its person builds it ([What changes for a manual 
    `browser.preview`, there's no app to click through: don't spawn the UX reviewer, and tell the approver so.
 5. Spawn every listed reviewer at once, each with its listed model and the issue number; give the UX reviewer the app's
    URL too.
-6. Take each answer's last fenced `json` block and save it as `factory/jobs/<n>/review-<reviewer>.json`. A reviewer
-   sometimes leaves the fence off: an answer with no fenced block counts when it holds exactly one JSON object, and that
-   object names this issue and this reviewer and has `verdict` and `findings`. A missing or unparseable answer: spawn
-   that reviewer once more, telling it to end with the fenced block, then leave the file out (the approver escalates it;
-   on a job whose go-ahead holds, step 7.1 does, since `job.cs go-ahead` lapses on it).
+6. Save each answer with [`job.cs answer <n> <reviewer>`](#save-an-agents-answer), which writes
+   `review-<reviewer>.json`. It refuses an answer that doesn't name this issue and this reviewer, or has no `verdict`
+   of `pass` or `changes` or no `findings` list, or a `critical` or `warning` finding without a `specForbidsFix` of
+   `true` or `false`, which step 7 needs to tell whether the spec forbids its fix. On a refusal, spawn that reviewer
+   once more, telling it what the refusal says and to end with the fenced block; a second refusal: leave the file out
+   (the approver escalates it; on a job whose go-ahead holds, step 7.1 does, since `job.cs go-ahead` lapses on it).
 7. When the job's go-ahead holds ([A go-ahead that holds](#a-go-ahead-that-holds)) and any answer has a `critical` or
    `warning` finding, disputed by the builder or not, the person hasn't seen those findings: go to step 7.3 with the
    reason "go-ahead lapsed: review findings" and the findings. The `## Findings not applied` rule below doesn't apply
@@ -290,8 +323,9 @@ A manual job never comes here: its person builds it ([What changes for a manual 
    When `factory/jobs/<n>/gate.json` lists any `humanPaths`, a person decides: don't spawn the approver, and go to
    step 3 with the reason "changes files a person decides on:" followed by those files.
    Otherwise spawn `workshop-approver` with the issue number, telling it, right after a held job's release, `A person
-   gave the go-ahead on the protected changes gate.json lists as protectedChanged.` Save its last fenced `json` block as
-   `factory/jobs/<n>/approval.json`.
+   gave the go-ahead on the protected changes gate.json lists as protectedChanged.` Save its answer with
+   [`job.cs answer <n> approver`](#save-an-agents-answer), which writes `approval.json`. On a refusal, spawn it once
+   more, telling it what the refusal says; a second refusal: go to step 3 with the reason "approver: no usable answer".
 2. `changes`: `job.cs move <n> build --note "approver: changes"` and go to step 4 with `mustFix` (escalate on
    `Job.RoundsExhausted`, as above).
 3. `escalate`: `job.cs move <n> escalated --note "<reason>"`, mark the pull request ready and comment the reason on

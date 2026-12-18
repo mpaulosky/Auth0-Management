@@ -54,6 +54,9 @@ public sealed class GateTests : IDisposable
 			new FixedTime(FixedTime.Noon), _origin, ownedFiles: ["factory/bin/"], protectedPatch: _patch, scripts: _scripts,
 			scratchFolder: _scratch.Path);
 		Directory.CreateDirectory(Worktree);
+		// A Workshop job has a spec; this one's only criterion is one the job's tests can't prove, so it asks for no row.
+		Directory.CreateDirectory(Folder.Path);
+		File.WriteAllText(Path.Combine(Folder.Path, "spec.md"), UnprovenSpec);
 		Baseline(new TestBaseline(Base, 10));
 		Git("status", new CommandResult(0, string.Empty, string.Empty));
 		// The main checkout sets no core.hooksPath, so the push runs git's own hooks folder.
@@ -387,6 +390,254 @@ public sealed class GateTests : IDisposable
 	}
 
 	[Fact]
+	public async Task GateJobAsync_ChangedFileOfAProjectMissingFromCoverage_FailsAsNotMeasured()
+	{
+		// Arrange: src/Lib.Testsupport matches checks.sh's -*.Tests* filter, so none of its files is in the report.
+		Project("src/UI/UI.csproj");
+		Project("src/Lib.Testsupport/Lib.Testsupport.csproj");
+		Diff("M\0src/UI/Program.cs\0A\0src/Lib.Testsupport/Service.cs\0");
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Failures.Should().Equal(new GateFailure(
+			"Gate.NotMeasured",
+			"These changed files' projects have no file in the merged coverage, so no test measured them: "
+				+ "src/Lib.Testsupport/Service.cs. Test the project, or rename it if its assembly's name contains "
+				+ ".Tests, which the coverage leaves out."));
+	}
+
+	[Fact]
+	public async Task GateJobAsync_ChangedFileMissingFromCoverageInAMeasuredProject_Passes()
+	{
+		// Arrange: an interface has no executable lines, so the report leaves it out while it lists its project's others.
+		Project("src/UI/UI.csproj");
+		Diff("M\0src/UI/Program.cs\0A\0src/UI/Services/IClock.cs\0");
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Passed.Should().BeTrue();
+	}
+
+	[Fact]
+	public async Task GateJobAsync_ChangedFileOfTheAppHost_IsNotJudgedForCoverage()
+	{
+		// Arrange: checks.sh leaves the AppHost (orchestration, no logic) out of the coverage on purpose.
+		Project("src/UI/UI.csproj");
+		Project("src/AppHost/AppHost.csproj");
+		Diff("M\0src/UI/Program.cs\0M\0src/AppHost/Program.cs\0");
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Passed.Should().BeTrue();
+	}
+
+	[Fact]
+	public async Task GateJobAsync_AppHostTheBranchAdds_IsJudgedForCoverage()
+	{
+		// Arrange: a job's own AppHost.csproj, which checks.sh's -AppHost filter would drop, earns no exemption.
+		Project("src/UI/UI.csproj");
+		Project("src/Billing/AppHost.csproj");
+		Diff("M\0src/UI/Program.cs\0A\0src/Billing/AppHost.csproj\0A\0src/Billing/Invoice.cs\0");
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Failures.Should().ContainSingle(failure => failure.Code == "Gate.NotMeasured")
+			.Which.Message.Should().Contain("src/Billing/Invoice.cs");
+	}
+
+	[Theory]
+	[InlineData("""<Compile Remove="Billing/**" />""")]
+	[InlineData("""<Compile Condition="'$(X)' == ''" Include="../Other/*.cs" />""")]
+	[InlineData("""<compile include="../Other/*.cs" />""")]
+	[InlineData("""<Compile Update="A.cs" Include="../Other/*.cs" />""")]
+	[InlineData("""<PropertyGroup><enabledefaultcompileitems>false</enabledefaultcompileitems></PropertyGroup>""")]
+	[InlineData("""<PropertyGroup><EnableDefaultItems>false</EnableDefaultItems></PropertyGroup>""")]
+	[InlineData("""<PropertyGroup><DefaultItemExcludes>Billing/**</DefaultItemExcludes></PropertyGroup>""")]
+	[InlineData("""<Target Name="T"><CreateItem Include="../Other/*.cs" /></Target>""")]
+	[InlineData("""<Import Project="../Other/items.txt" />""")]
+	[InlineData("""<CustomAfterMicrosoftCommonTargets>x</CustomAfterMicrosoftCommonTargets>""")]
+	[InlineData("""<PropertyGroup><DirectoryBuildTargetsPath>x.txt</DirectoryBuildTargetsPath></PropertyGroup>""")]
+	[InlineData("""<DefaultExcludesInProjectFolder>B/**</DefaultExcludesInProjectFolder>""")]
+	public async Task GateJobAsync_ChangedBuildFileThatMovesCompileItems_JudgesEveryMissingFile(string item)
+	{
+		// Arrange: src/UI is measured, but the branch's project file moves its compile items, so a file missing from the
+		// report may have been compiled into an assembly the coverage leaves out. MSBuild ignores the case of names and
+		// the order of attributes.
+		Project("src/UI/UI.csproj");
+		await File.WriteAllTextAsync(
+			Path.Combine(Worktree, "src/UI/UI.csproj"),
+			$"""<Project Sdk="Microsoft.NET.Sdk"><ItemGroup>{item}</ItemGroup></Project>""",
+			TestContext.Current.CancellationToken);
+		Diff("M\0src/UI/Program.cs\0M\0src/UI/UI.csproj\0A\0src/UI/Billing/Invoice.cs\0");
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Failures.Should().ContainSingle(failure => failure.Code == "Gate.NotMeasured")
+			.Which.Message.Should().Contain("src/UI/Billing/Invoice.cs").And.Contain("src/UI/UI.csproj");
+	}
+
+	[Fact]
+	public async Task GateJobAsync_ChangedBuildFileThatOnlyUpdatesCompileItems_KeepsMissingFilesExcused()
+	{
+		// Arrange: Update changes an item's metadata and moves no file, so an interface missing from the report passes.
+		Project("src/UI/UI.csproj");
+		await File.WriteAllTextAsync(
+			Path.Combine(Worktree, "src/UI/UI.csproj"),
+			"""<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><Compile Update="Strings.Designer.cs" /></ItemGroup></Project>""",
+			TestContext.Current.CancellationToken);
+		Diff("M\0src/UI/Program.cs\0M\0src/UI/UI.csproj\0A\0src/UI/Services/IClock.cs\0");
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Passed.Should().BeTrue();
+	}
+
+	[Fact]
+	public async Task GateJobAsync_ProjectTheBranchAddsAboveAMeasuredOne_JudgesEveryMissingFile()
+	{
+		// Arrange: a project added in a parent folder compiles src/UI's files through its default glob, into an assembly
+		// the coverage may leave out, while src/UI still looks measured.
+		Project("src/UI/UI.csproj");
+		Project("src/Billing.Tests.csproj");
+		Diff("M\0src/UI/Program.cs\0A\0src/Billing.Tests.csproj\0A\0src/UI/Billing/Invoice.cs\0");
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Failures.Should().ContainSingle(failure => failure.Code == "Gate.NotMeasured")
+			.Which.Message.Should().Contain("src/UI/Billing/Invoice.cs").And.Contain("src/Billing.Tests.csproj");
+	}
+
+	[Fact]
+	public async Task GateJobAsync_ProjectTheBranchAddsBesideOthers_KeepsMissingFilesExcused()
+	{
+		// Arrange: a new project beside src/UI takes none of its files, so an interface src/UI gains still passes.
+		Project("src/UI/UI.csproj");
+		Project("src/New/New.csproj");
+		Coverage(("src/UI/Program.cs", [1, 1, 1, 1, 0]), ("src/New/Thing.cs", [1, 1]));
+		Diff("M\0src/UI/Program.cs\0A\0src/New/New.csproj\0A\0src/New/Thing.cs\0A\0src/UI/Services/IClock.cs\0");
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Passed.Should().BeTrue();
+	}
+
+	[Fact]
+	public async Task GateJobAsync_ProjectTheBranchAddsWithItsOwnFiles_KeepsItsMissingFilesExcused()
+	{
+		// Arrange: the new project's own interface is missing from the report while its other file is measured.
+		Project("src/UI/UI.csproj");
+		Project("src/New/New.csproj");
+		Coverage(("src/UI/Program.cs", [1, 1, 1, 1, 0]), ("src/New/Thing.cs", [1, 1]));
+		Diff("M\0src/UI/Program.cs\0A\0src/New/New.csproj\0A\0src/New/Thing.cs\0A\0src/New/IThing.cs\0");
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Passed.Should().BeTrue();
+	}
+
+	[Fact]
+	public async Task GateJobAsync_ChangedSharedItemsFileThatMovesCompileItems_JudgesEveryMissingFile()
+	{
+		// Arrange: a shared project's .projitems carries Compile items as a .csproj does.
+		Project("src/UI/UI.csproj");
+		await File.WriteAllTextAsync(
+			Path.Combine(Worktree, "src/UI/Shared.projitems"),
+			"""<Project><ItemGroup><Compile Include="../Other/*.cs" /></ItemGroup></Project>""",
+			TestContext.Current.CancellationToken);
+		Diff("M\0src/UI/Program.cs\0A\0src/UI/Shared.projitems\0A\0src/UI/Billing/Invoice.cs\0");
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Failures.Should().ContainSingle(failure => failure.Code == "Gate.NotMeasured")
+			.Which.Message.Should().Contain("src/UI/Shared.projitems");
+	}
+
+	[Theory]
+	[InlineData("src/UI/UI.csproj.user")]
+	[InlineData("src/Directory.Build.rsp")]
+	[InlineData("src/UI/UI.CSPROJ")]
+	public async Task GateJobAsync_ChangedBuildFileMSBuildReadsUnasked_JudgesEveryMissingFile(string buildFile)
+	{
+		// Arrange: MSBuild reads a project's .user file and a Directory.Build.rsp by itself, and either can move items.
+		Project("src/UI/UI.csproj");
+		await File.WriteAllTextAsync(
+			Path.Combine(Worktree, buildFile),
+			"""<Project><ItemGroup><Compile Remove="Billing/**" /></ItemGroup></Project>""",
+			TestContext.Current.CancellationToken);
+		Diff($"M\0src/UI/Program.cs\0A\0{buildFile}\0A\0src/UI/Billing/Invoice.cs\0");
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Failures.Should().ContainSingle(failure => failure.Code == "Gate.NotMeasured")
+			.Which.Message.Should().Contain(buildFile);
+	}
+
+	[Fact]
+	public async Task GateJobAsync_ChangedFileUnderANestedObjFolder_IsJudgedForCoverage()
+	{
+		// Arrange: checks.sh's -**/obj/** file filter drops it from the report, though src/UI's glob still compiles it.
+		Project("src/UI/UI.csproj");
+		Diff("M\0src/UI/Program.cs\0A\0src/UI/Billing/obj/Invoice.cs\0");
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Failures.Should().ContainSingle(failure => failure.Code == "Gate.NotMeasured")
+			.Which.Message.Should().Contain("src/UI/Billing/obj/Invoice.cs");
+	}
+
+	[Fact]
+	public async Task GateJobAsync_ChangedNonCSharpFileWithNoProjectAbove_IsNotJudgedForCoverage()
+	{
+		// Arrange
+		Project("src/UI/UI.csproj");
+		Diff("M\0src/UI/Program.cs\0M\0src/Directory.Build.props\0A\0src/README.md\0");
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Passed.Should().BeTrue();
+	}
+
+	[Fact]
+	public async Task GateJobAsync_ChangedFileWithNoProjectAbove_IsJudgedByItsFolder()
+	{
+		// Arrange: no project file above it, so its folder stands in for the project, and no file of src/Tools is listed.
+		Diff("M\0src/UI/Program.cs\0A\0src/Tools/Script.cs\0");
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Failures.Should().ContainSingle(failure => failure.Code == "Gate.NotMeasured")
+			.Which.Message.Should().Contain("src/Tools/Script.cs");
+	}
+
+	[Fact]
 	public async Task GateJobAsync_DeletedCodeFile_IsNotJudgedForCoverage()
 	{
 		// Arrange
@@ -456,6 +707,394 @@ public sealed class GateTests : IDisposable
 
 		// Assert
 		outcome.Value!.Failures.Select(failure => failure.Code).Should().Equal("Gate.ChecksFailed");
+	}
+
+	[Fact]
+	public async Task GateJobAsync_MutationsThatFailedNoTest_FailsNamingEachCriterionAndMutation()
+	{
+		// Arrange
+		await BuildNotesAsync(FailsIf(
+			"| 1 | `GateTests.A` | Drop the guard | 2 |",
+			"| 2 | `GateTests.B` | Compare with `> 1` instead of `> 0` | 0 |",
+			"| 4 | `GateTests.C` | Skip the second file | 0 |"));
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Failures.Should().Equal(
+			new GateFailure(
+				"Gate.UnprovenCriterion",
+				"Mutations build.md records as failing no test, so their criteria are unproven: criterion 2: Compare with "
+				+ "`> 1` instead of `> 0`; criterion 4: Skip the second file.",
+				[2, 4]));
+		Folder.ReadGate().Value!.Failures.Should().Equal(outcome.Value.Failures);
+	}
+
+	// Step 5.3 of /workshop reads the criteria from the list, never from the message, which copies the builder's text.
+	[Fact]
+	public async Task GateJobAsync_MutationNamingAnotherCriterion_ListsOnlyTheRowsCriteria()
+	{
+		// Arrange
+		await BuildNotesAsync(FailsIf(
+			"| 2 | `GateTests.B` | Break criterion 3 and criterion 5 too | 0 |",
+			"| 2 | `GateTests.B` | Drop the guard | 0 |",
+			"| 1 | `GateTests.A` | Skip the second file | 0 |"));
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Failures.Should().ContainSingle().Which.Criteria.Should().Equal(1, 2);
+		Folder.ReadGate().Value!.Failures.Single().Criteria.Should().Equal(1, 2);
+	}
+
+	[Fact]
+	public async Task GateJobAsync_LongBuilderCells_ShortensEachInTheMessage()
+	{
+		// Arrange
+		string mutation = new('m', 200);
+		string row = $"| 2 | {new string('t', 200)} | x | none |";
+		string heading = "## Fails if " + new string('h', 200);
+		await BuildNotesAsync(FailsIf($"| 2 | `GateTests.B` | {mutation} | 0 |", row) + $"\n{heading}\n");
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Failures.Select(failure => failure.Message).Should().Equal(
+			"Mutations build.md records as failing no test, so their criteria are unproven: criterion 2: "
+			+ new string('m', 79) + "….",
+			"build.md has a heading the gate can't read as its Fails if table: " + heading[..79] + "….",
+			"build.md's Fails if table has a row the gate can't read: " + row[..79] + "….");
+	}
+
+	[Fact]
+	public async Task GateJobAsync_EveryMutationFailedATest_PassesWithNoUnprovenCriterion()
+	{
+		// Arrange
+		await BuildNotesAsync(FailsIf(
+			"| 1 | `GateTests.A` | Drop the guard | 1 |",
+			"| 2 | `GateTests.B` | Skip the second file | 3 |"));
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value.Should().BeEquivalentTo(new { Passed = true, Failures = Array.Empty<GateFailure>() });
+	}
+
+	[Theory]
+	[InlineData(null)]
+	[InlineData("# Build notes\n\n## Checks\n\nAll green.\n")]
+	[InlineData(
+		"# Build notes\n\n## Fails if\n\n| Criterion | Test | Mutation | Failed |\n| --- | --- | --- | --- |\n"
+		+ "| 1 | `GateTests.A` | Drop the guard | 1 |\n\n## Gaps the spec leaves open\n\n"
+		+ "| Criterion | Test | Mutation | Failed |\n| --- | --- | --- | --- |\n| 3 | `GateTests.C` | Drop it | 0 |\n")]
+	public async Task GateJobAsync_NoFailsIfTable_FailsNoCriterion(string? notes)
+	{
+		// Arrange
+		if (notes is not null)
+		{
+			await BuildNotesAsync(notes);
+		}
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value.Should().BeEquivalentTo(new { Passed = true, Failures = Array.Empty<GateFailure>() });
+	}
+
+	[Theory]
+	[InlineData("| 2 | T | drop the guard | none |")]
+	[InlineData("| 2 | T | drop the guard |")]
+	[InlineData("| two | T | drop the guard | 0 |")]
+	[InlineData("| 2 | T | drop the guard | -1 |")]
+	public async Task GateJobAsync_UnreadableFailsIfRow_FailsNamingTheRow(string row)
+	{
+		// Arrange
+		await BuildNotesAsync(FailsIf($"  {row}  "));
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Failures.Should().Equal(
+			new GateFailure("Gate.UnprovenCriterion", $"build.md's Fails if table has a row the gate can't read: {row}."));
+	}
+
+	[Theory]
+	[InlineData("## Fails If")]
+	[InlineData("## Fails if (round 2)")]
+	[InlineData("##  fails if")]
+	[InlineData("## Fails if:")]
+	public async Task GateJobAsync_HeadingNearlyFailsIf_FailsNamingTheHeading(string heading)
+	{
+		// Arrange
+		await BuildNotesAsync(
+			FailsIf("| 2 | `GateTests.B` | Drop the guard | 0 |").Replace("## Fails if", heading, StringComparison.Ordinal));
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Failures.Should().Equal(
+			new GateFailure(
+				"Gate.UnprovenCriterion",
+				$"build.md has a heading the gate can't read as its Fails if table: {heading}."));
+	}
+
+	[Fact]
+	public async Task GateJobAsync_MutationWithAnEscapedPipe_ReadsItAsOneCell()
+	{
+		// Arrange
+		await BuildNotesAsync(FailsIf(@"| 2 | `GateTests.B` | Use `a \|\| b` | 0 |"));
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Failures.Should().Equal(
+			new GateFailure(
+				"Gate.UnprovenCriterion",
+				"Mutations build.md records as failing no test, so their criteria are unproven: criterion 2: Use "
+				+ "`a || b`.",
+				[2]));
+	}
+
+	[Theory]
+	[InlineData(null)]
+	[InlineData("# Build notes\n\n## Checks\n\nAll green.\n")]
+	public async Task GateJobAsync_WorkshopJobWhoseSpecNamesTestsWithoutAFailsIfTable_FailsNamingTheMissingTable(
+		string? notes)
+	{
+		// Arrange
+		await SpecAsync(Spec);
+		if (notes is not null)
+		{
+			await BuildNotesAsync(notes);
+		}
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Failures.Should().Equal(
+			new GateFailure(
+				"Gate.NoFailsIfTable",
+				"build.md has no ## Fails if table, though spec.md's criteria 1, 2 each need a row: record each "
+				+ "criterion's mutation there.",
+				[1, 2]));
+	}
+
+	[Fact]
+	public async Task GateJobAsync_ManualJobWhoseSpecNamesTestsWithoutAFailsIfTable_Passes()
+	{
+		// Arrange
+		Folder.WriteJob(Job.Start(Issue, "Rotate the release token", JobTrack.Manual));
+		await SpecAsync(Spec);
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value.Should().BeEquivalentTo(new { Passed = true, Failures = Array.Empty<GateFailure>() });
+	}
+
+	[Fact]
+	public async Task GateJobAsync_FailsIfTableMissingARowForACriterionTheSpecTests_FailsNamingTheCriterion()
+	{
+		// Arrange
+		await SpecAsync(Spec);
+		await BuildNotesAsync(FailsIf("| 2 | `GateTests.B` | Drop the guard | 1 |", "| 4 | `GateTests.D` | Drop it | 1 |"));
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Failures.Should().Equal(
+			new GateFailure(
+				"Gate.NoFailsIfRow",
+				"build.md's Fails if table has no row for criteria 1, which spec.md doesn't mark unproven: record each "
+				+ "one's mutation there.",
+				[1]));
+	}
+
+	// A criterion counts as tested unless its Test: line says the job's tests can't prove it, so a Test: line written
+	// another way still asks for its row, and so does one whose other lines quote the words. Only an unindented number
+	// starts a criterion, and a fenced block is never read, closed only by a fence like the one that opened it.
+	[Theory]
+	[InlineData("   Test: `Workshop.Tests.Unit`, `Workshop.Gates.GateTests`, `GateJobAsync_C_D` (new)",
+		"   **Test:** `GateJobAsync_C_D` (new)")]
+	[InlineData("   Test: `Workshop.Tests.Unit`, `Workshop.Gates.GateTests`, `GateJobAsync_C_D` (new)",
+		"   - Test: `GateJobAsync_C_D` (new)")]
+	[InlineData("   Fails if: drop the guard",
+		"   Fails if: drop the guard\n   ```text\n# Not a heading\n7. Not a criterion\n   ```\n   9. A sub-point")]
+	[InlineData("   Fails if: drop the guard", "   Fails if: mark it unproven by the tests this job may touch")]
+	[InlineData("   Fails if: drop the guard", "   Fails if: drop the guard\n~~~\n## Not a heading\n~~~")]
+	[InlineData("   Fails if: drop the guard", "   Fails if: drop the guard\n```x``` is inline code\n")]
+	[InlineData("   Fails if: drop the guard", "   Fails if: drop the guard\n````markdown\n```\n## Inside\n```\n````")]
+	[InlineData("   Fails if: drop the guard", "   Fails if: drop the guard\n~~~\n```\n## Inside\n~~~")]
+	public async Task GateJobAsync_SpecWrittenLoosely_StillAsksForEachCriterionsRow(string line, string replacement)
+	{
+		// Arrange
+		await SpecAsync(Spec.Replace(line, replacement, StringComparison.Ordinal));
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		GateFailure failure = outcome.Value!.Failures.Should().ContainSingle().Which;
+		failure.Code.Should().Be("Gate.NoFailsIfTable");
+		failure.Criteria.Should().Equal(1, 2);
+	}
+
+	[Theory]
+	[InlineData(null)]
+	[InlineData("## Acceptance Criteria")]
+	[InlineData("## Acceptance criteria (3)")]
+	[InlineData("## Criteria")]
+	public async Task GateJobAsync_WorkshopJobWhoseSpecTheGateCantRead_FailsAsUnreadableSpec(string? heading)
+	{
+		// Arrange
+		if (heading is null)
+		{
+			File.Delete(Path.Combine(Folder.Path, "spec.md"));
+		}
+		else
+		{
+			await SpecAsync(Spec.Replace("## Acceptance criteria", heading, StringComparison.Ordinal));
+		}
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Failures.Should().Equal(
+			new GateFailure(
+				"Gate.UnreadableSpec",
+				heading is null
+					? "The job has no spec.md, so the gate can't tell which criteria build.md's Fails if table needs rows for."
+					: "spec.md has no numbered criterion under ## Acceptance criteria that the gate can read, so it can't "
+						+ "tell which criteria build.md's Fails if table needs rows for."));
+	}
+
+	// A fence that never closes hides everything after it, criteria included.
+	[Fact]
+	public async Task GateJobAsync_SpecWithAFenceThatNeverCloses_FailsAsUnreadableSpec()
+	{
+		// Arrange
+		await SpecAsync(Spec.Replace(
+			"   Fails if: drop the guard", "   Fails if: drop the guard\n   ```text\n", StringComparison.Ordinal));
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Failures.Should().Equal(
+			new GateFailure(
+				"Gate.UnreadableSpec",
+				"spec.md has a fenced block that never closes, so the gate can't tell which criteria build.md's Fails if "
+				+ "table needs rows for."));
+	}
+
+	[Fact]
+	public async Task GateJobAsync_ManualJobWithoutASpec_Passes()
+	{
+		// Arrange
+		Folder.WriteJob(Job.Start(Issue, "Rotate the release token", JobTrack.Manual));
+		File.Delete(Path.Combine(Folder.Path, "spec.md"));
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value.Should().BeEquivalentTo(new { Passed = true, Failures = Array.Empty<GateFailure>() });
+	}
+
+	[Theory]
+	[InlineData(80, 80)]
+	[InlineData(81, 79)]
+	public async Task GateJobAsync_MutationAtTheEchoLimit_EchoesItWholeOrCutsIt(int length, int kept)
+	{
+		// Arrange
+		string mutation = new('m', length);
+		await BuildNotesAsync(FailsIf($"| 2 | `GateTests.B` | {mutation} | 0 |"));
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Failures.Single().Message.Should().Be(
+			"Mutations build.md records as failing no test, so their criteria are unproven: criterion 2: "
+			+ mutation[..kept] + (kept < length ? "…" : string.Empty) + ".");
+	}
+
+	// A character outside the Basic Multilingual Plane is two UTF-16 units, and cutting between them would leave half
+	// of one in gate.json.
+	[Fact]
+	public async Task GateJobAsync_MutationCutInsideASurrogatePair_CutsBeforeThePair()
+	{
+		// Arrange
+		string mutation = new string('m', 78) + "😀" + new string('m', 10);
+		await BuildNotesAsync(FailsIf($"| 2 | `GateTests.B` | {mutation} | 0 |"));
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Failures.Single().Message.Should().Be(
+			"Mutations build.md records as failing no test, so their criteria are unproven: criterion 2: "
+			+ new string('m', 78) + "….");
+	}
+
+	[Theory]
+	[InlineData("   Test: unproven by the tests this job may touch")]
+	[InlineData("   Test: Unproven by the tests this job may touch")]
+	[InlineData("   **Test:** unproven by the tests this job may touch")]
+	[InlineData("   - Test: unproven by the tests this job may touch")]
+	public async Task GateJobAsync_SpecWhoseCriteriaAreAllUnproven_PassesWithoutATable(string test)
+	{
+		// Arrange
+		await SpecAsync(UnprovenSpec.Replace(
+			"   Test: unproven by the tests this job may touch", test, StringComparison.Ordinal));
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value.Should().BeEquivalentTo(new { Passed = true, Failures = Array.Empty<GateFailure>() });
+	}
+
+	[Fact]
+	public async Task GateJobAsync_FailsIfTableWithARowForEveryCriterionTheSpecTests_Passes()
+	{
+		// Arrange
+		await SpecAsync(Spec);
+		await BuildNotesAsync(FailsIf("| 1 | `GateTests.A` | Drop it | 1 |", "| 2 | `GateTests.B` | Drop the guard | 1 |"));
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value.Should().BeEquivalentTo(new { Passed = true, Failures = Array.Empty<GateFailure>() });
+	}
+
+	[Fact]
+	public async Task GateJobAsync_ChecksFailedAndAMutationFailedNoTest_ReportsBoth()
+	{
+		// Arrange
+		_checks.RunAsync(Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
+			.Returns(new CommandResult(1, string.Empty, string.Empty));
+		await BuildNotesAsync(FailsIf("| 2 | `GateTests.B` | Drop the guard | 0 |"));
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.Failures.Select(failure => failure.Code)
+			.Should().Equal("Gate.ChecksFailed", "Gate.UnprovenCriterion");
 	}
 
 	[Fact]
@@ -1694,6 +2333,14 @@ public sealed class GateTests : IDisposable
 
 	private string CoveragePath => Path.Combine(Worktree, "TestResults", "coverage", "Cobertura.xml");
 
+	// An empty project file in the worktree, which marks its folder as one project's.
+	private void Project(string path)
+	{
+		string file = Path.Combine(Worktree, path);
+		Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+		File.WriteAllText(file, "<Project Sdk=\"Microsoft.NET.Sdk\" />");
+	}
+
 	// Writes a merged Cobertura report as ReportGenerator does: absolute file names, one class per entry, and a hit
 	// count per line numbered from 1.
 	private void Coverage(params (string File, int[] Hits)[] classes)
@@ -1913,6 +2560,204 @@ public sealed class GateTests : IDisposable
 			new FixedTime(FixedTime.Noon), _origin, settings);
 	}
 
+	// A round that only disputed findings leaves the head where the last gate passed it: the checks would find the same.
+	[Fact]
+	public async Task GateJobAsync_AgainAtAPassedHeadAndMain_ReusesTheReportWithoutRunningTheChecks()
+	{
+		// Arrange
+		_origin.Answer = FixedOrigin.At(Base).Answer; // GitHub's main isn't the branch's head.
+		await IntakeAsync(JobKind.Feature);
+		await GateAsync();
+		_checks.ClearReceivedCalls();
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value.Should().BeEquivalentTo(new { Head, Passed = true, ReusedFrom = (DateTimeOffset?)FixedTime.Noon });
+		await _checks.DidNotReceiveWithAnyArgs().RunAsync(default!, TestContext.Current.CancellationToken);
+		Folder.ReadGate().Value.Should().BeEquivalentTo(new { Head, Passed = true, At = FixedTime.Noon });
+	}
+
+	[Fact]
+	public async Task GateJobAsync_Pass_RecordsMainTheTierAndTheIntakeItJudgedBy()
+	{
+		// Arrange
+		_origin.Answer = FixedOrigin.At(Base).Answer;
+		await IntakeAsync(JobKind.Feature);
+
+		// Act
+		await GateAsync(merge: true);
+
+		// Assert
+		Folder.ReadGate().Value.Should().BeEquivalentTo(new { Head, Main = Base, Merge = true });
+		Folder.ReadGate().Value!.Intake.Should().MatchRegex("^[0-9a-f]{64}$");
+	}
+
+	[Fact]
+	public async Task GateJobAsync_MergeAfterAPlainPass_RunsTheChecksAgain()
+	{
+		// Arrange
+		await GateAsync();
+		_checks.ClearReceivedCalls();
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync(merge: true);
+
+		// Assert
+		outcome.Value!.ReusedFrom.Should().BeNull();
+		await _checks.Received(1).RunAsync(
+			Arg.Is<IReadOnlyList<string>>(args => args.Contains("--merge")), Arg.Any<CancellationToken>());
+	}
+
+	[Fact]
+	public async Task GateJobAsync_PlainAfterAMergePass_ReusesIt()
+	{
+		// Arrange
+		await GateAsync(merge: true);
+		_checks.ClearReceivedCalls();
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.ReusedFrom.Should().Be(FixedTime.Noon);
+		await _checks.DidNotReceiveWithAnyArgs().RunAsync(default!, TestContext.Current.CancellationToken);
+	}
+
+	public static TheoryData<string> Changes => ["head", "main", "intake", "dirty", "failed", "protected"];
+
+	[Theory]
+	[MemberData(nameof(Changes))]
+	public async Task GateJobAsync_AgainAfterAChange_RunsTheChecksAgain(string change)
+	{
+		// Arrange
+		await IntakeAsync(JobKind.Feature);
+		if (change == "failed")
+		{
+			_checks.RunAsync(Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
+				.Returns(new CommandResult(1, PassingChecks(6, 4), string.Empty));
+		}
+
+		if (change == "protected")
+		{
+			await ProtectedFilesAsync(".github/workflows/ci.yml");
+			Diff("M\0.github/workflows/ci.yml\0M\0src/UI/Program.cs\0");
+		}
+
+		await GateAsync();
+		_checks.ClearReceivedCalls();
+		switch (change)
+		{
+			case "head":
+				_changes = _changes with { Head = Verified };
+				break;
+			case "main":
+				_origin.Answer = FixedOrigin.At(Verified).Answer;
+				break;
+			case "intake":
+				await IntakeAsync(JobKind.Fix);
+				break;
+			case "dirty":
+				_changes = _changes with { Clean = false };
+				break;
+		}
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value?.ReusedFrom.Should().BeNull();
+		await _checks.Received(change == "dirty" ? 0 : 1)
+			.RunAsync(Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>());
+	}
+
+	[Fact]
+	public async Task GateJobAsync_PushAtAPassedHead_ReusesThePassAndPushes()
+	{
+		// Arrange
+		Git("push", new CommandResult(0, string.Empty, string.Empty));
+		await GateAsync();
+		_checks.ClearReceivedCalls();
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync(push: true);
+
+		// Assert
+		outcome.Value.Should().BeEquivalentTo(
+			new { Passed = true, Pushed = true, ReusedFrom = (DateTimeOffset?)FixedTime.Noon });
+		await _checks.DidNotReceiveWithAnyArgs().RunAsync(default!, TestContext.Current.CancellationToken);
+	}
+
+	// A report that itself reused the checks names when they ran, not when it was written.
+	[Fact]
+	public async Task GateJobAsync_AgainAfterAReusedPass_NamesWhenTheChecksRan()
+	{
+		// Arrange
+		DateTimeOffset ran = FixedTime.Noon.AddHours(-2);
+		Folder.WriteGate(
+			new GateReport(
+				Issue, Head, true, FixedTime.Noon.AddHours(-1), [], [], [], Main: Head, Merge: true,
+				Intake: Folder.IntakeFingerprint(), ChecksFrom: ran),
+			PassingChecks(6, 4),
+			null);
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync();
+
+		// Assert
+		outcome.Value!.ReusedFrom.Should().Be(ran);
+		Folder.ReadGate().Value!.ChecksFrom.Should().Be(ran);
+	}
+
+	// gate.json is in a folder agents write: a pass one forged may skip checks.sh, never the protected paths' rules.
+	[Fact]
+	public async Task GateJobAsync_ForgedPassAtTheHead_StillHoldsThePushOfAProtectedChange()
+	{
+		// Arrange
+		await ProtectedFilesAsync(".github/workflows/ci.yml");
+		Diff("M\0.github/workflows/ci.yml\0M\0src/UI/Program.cs\0");
+		Git("push", new CommandResult(0, string.Empty, string.Empty));
+		Forge();
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync(push: true);
+
+		// Assert
+		outcome.Value.Should().BeEquivalentTo(
+			new { Passed = true, Pushed = false, Held = true, ReusedFrom = (DateTimeOffset?)FixedTime.Noon });
+		await _git.DidNotReceive().RunAsync(
+			Arg.Is<IReadOnlyList<string>>(args => args.Contains("push")), Arg.Any<CancellationToken>());
+	}
+
+	[Fact]
+	public async Task GateJobAsync_ForgedPassAtTheHead_StillFailsAProtectedChangeIntakeDidntList()
+	{
+		// Arrange
+		await ProtectedFilesAsync(".github/workflows/ci.yml");
+		Diff("M\0.github/workflows/release.yml\0M\0src/UI/Program.cs\0");
+		Git("push", new CommandResult(0, string.Empty, string.Empty));
+		Forge();
+
+		// Act
+		Outcome<GateRun> outcome = await GateAsync(push: true);
+
+		// Assert
+		outcome.Value!.Failures.Should().ContainSingle(failure => failure.Code == "Gate.ProtectedPath");
+		outcome.Value.Pushed.Should().BeFalse();
+		await _checks.DidNotReceiveWithAnyArgs().RunAsync(default!, TestContext.Current.CancellationToken);
+	}
+
+	// A gate.json naming the head, GitHub's main and intake.json as a pass with no protected change would.
+	private void Forge()
+	{
+		Folder.WriteGate(
+			new GateReport(
+				Issue, Head, true, FixedTime.Noon, [], [], [], Main: Head, Merge: true, Intake: Folder.IntakeFingerprint()),
+			PassingChecks(6, 4),
+			null);
+	}
+
 	private Task<Outcome<GateRun>> GateAsync(bool merge = false, bool push = false)
 	{
 		return _sut.GateJobAsync(Issue, merge, push, TestContext.Current.CancellationToken);
@@ -2040,6 +2885,44 @@ public sealed class GateTests : IDisposable
 	{
 		Directory.CreateDirectory(Folder.Path);
 		await File.WriteAllTextAsync(Path.Combine(Folder.Path, "intake.json"), json, TestContext.Current.CancellationToken);
+	}
+
+	// The builder's notes, build.md in the job's folder.
+	private async Task BuildNotesAsync(string notes)
+	{
+		Directory.CreateDirectory(Folder.Path);
+		await File.WriteAllTextAsync(Path.Combine(Folder.Path, "build.md"), notes, TestContext.Current.CancellationToken);
+	}
+
+	// A spec whose criteria 1 and 2 name a test, 3 is one the job's tests can't prove, and a later section whose
+	// numbered Test: line isn't a criterion.
+	private const string Spec =
+		"# Spec: Gate it (#42)\n\nKind: feature\n\n## Summary\n\n5. Not a criterion.\n   Test: `P`, `C`, `M` (new)\n\n"
+		+ "## Acceptance criteria\n\n"
+		+ "1. One.\n   Test: `Workshop.Tests.Unit`, `Workshop.Gates.GateTests`, `GateJobAsync_A_B` (new)\n"
+		+ "   Fails if: drop the guard\n"
+		+ "2. Two.\n   Test: `Workshop.Tests.Unit`, `Workshop.Gates.GateTests`, `GateJobAsync_C_D` (new)\n"
+		+ "   Fails if: compare with > 1\n"
+		+ "3. Three.\n   Test: unproven by the tests this job may touch\n   Fails if: skip it\n\n"
+		+ "## Files\n\n4. A file.\n   Test: `P`, `C`, `M` (new)\n";
+
+	// A spec whose only criterion the job's tests can't prove.
+	private const string UnprovenSpec =
+		"# Spec: Gate it (#42)\n\n## Acceptance criteria\n\n1. One.\n   Test: unproven by the tests this job may touch\n"
+		+ "   Fails if: drop the guard\n";
+
+	// The job's spec, spec.md in its folder.
+	private async Task SpecAsync(string spec)
+	{
+		Directory.CreateDirectory(Folder.Path);
+		await File.WriteAllTextAsync(Path.Combine(Folder.Path, "spec.md"), spec, TestContext.Current.CancellationToken);
+	}
+
+	// build.md with a Fails if table of these rows, and a section after it the rule must not read.
+	private static string FailsIf(params string[] rows)
+	{
+		return "# Build notes\n\n## Fails if\n\n| Criterion | Test | Mutation | Failed |\n| --- | --- | --- | --- |\n"
+			+ string.Join("\n", rows) + "\n\n## Checks\n\nAll green.\n";
 	}
 
 	// A report and a summary from an earlier run, which a new run must never leave behind.
