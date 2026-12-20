@@ -19,6 +19,13 @@ public class ClaudeMdTests
 		+ "a person opens; a Workshop Job merges through `job.cs merge` once the approver approves it and its Merge Gate "
 		+ "and its pull request's CI checks pass.";
 
+	private const string ProtectedPathsBullet =
+		"- An issue that changes protected paths (`protectedPaths` in `factory/config.json`) names each one as an exact "
+		+ "file, marked as protected, and is labelled `workshop` like any other when its author has write access. The "
+		+ "builder changes them, and the Gate holds the push until a person gives a go-ahead. `manual-run`, without "
+		+ "`workshop` and worked with `/workshop manual <n>`, is for work a person wants to write by hand; no path "
+		+ "requires it.";
+
 	// A launch profile next to a script can set its environment, trusted lists included, so every script runs without.
 	[Fact]
 	public void Commands_FactoryScripts_RunWithNoLaunchProfile()
@@ -74,6 +81,37 @@ public class ClaudeMdTests
 
 		// Assert
 		bullet.Should().Be(PullRequestBullet);
+	}
+
+	// factory/triage.md is the source: protected-path work is queued as `workshop`, and the Gate holds its push.
+	[Fact]
+	public void GitWorkflow_ProtectedPathsBullet_MatchesTriage()
+	{
+		// Arrange
+		string[] lines = ReadLines();
+
+		// Act
+		int start = Array.FindIndex(
+			lines,
+			line => line.StartsWith("- An issue that changes protected paths", StringComparison.Ordinal));
+		string? bullet = start < 0
+			? null
+			: string.Join(
+				' ',
+				lines
+					.Skip(start + 1)
+					.TakeWhile(line => line.StartsWith("  ", StringComparison.Ordinal))
+					.Select(line => line.Trim())
+					.Prepend(lines[start].Trim()));
+		string[] oldBullets =
+		[
+			.. lines.Where(line =>
+				line.StartsWith("- A person makes changes to protected paths", StringComparison.Ordinal)),
+		];
+
+		// Assert
+		bullet.Should().Be(ProtectedPathsBullet);
+		oldBullets.Should().BeEmpty("protected-path work is no longer split into a `manual-run` issue");
 	}
 
 	private static string[] ReadLines() =>
