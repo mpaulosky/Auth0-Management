@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-20 | [docs: Make CLAUDE.md's protected-paths rule match factory/triage.md](2026-12-20-pr-779-docs-make-claude-md-s-protected-paths-rule-match-factory-triage-md.md) | release,automation |
 | 2026-12-20 | [docs: Bring CLAUDE.md's commands and Git workflow in line with the Workshop](2026-12-20-pr-776-docs-bring-claude-md-s-commands-and-git-workflow-in-line-with-the-workshop.md) | release,automation |
 | 2026-12-20 | [docs(rules): Drop the Squad provenance line from testing.md](2026-12-20-pr-774-docs-rules-drop-the-squad-provenance-line-from-testing-md.md) | release,automation |
 | 2026-12-20 | [chore(workshop): Reapply the Workshop v0.3.9](2026-12-20-pr-768-chore-workshop-reapply-the-workshop-v0-3-9.md) | release,automation |

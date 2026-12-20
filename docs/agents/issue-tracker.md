@@ -36,8 +36,10 @@ session, check the target with `gh repo view --json nameWithOwner` and confirm i
 ## Filing issues for the Workshop
 
 The Workshop's queue can pick up a labelled issue at any time. File an issue without labels, set its blockers, then add
-its label. Work on protected paths (`protectedPaths` in `factory/config.json`) goes in its own issue, labelled
-`manual-run` and without `workshop`.
+its label. An issue that changes protected paths (`protectedPaths` in `factory/config.json`) names each one as an exact
+file, marked as protected, and is labelled `workshop` like any other when its author has write access; the Gate holds
+the push until a person gives a go-ahead. `manual-run`, without `workshop`, is for work a person wants to write by
+hand. `factory/triage.md` has the full rules.
 
 ## Pull requests as a triage surface
 

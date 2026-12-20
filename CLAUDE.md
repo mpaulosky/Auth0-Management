@@ -113,8 +113,10 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
 ## Git workflow
 
 - Every change starts from an issue. Branches are `feature/{issue}-{slug}` or `fix/{issue}-{slug}`.
-- A person makes changes to protected paths (`protectedPaths` in `factory/config.json`). When filing an issue, split
-  that work into its own issue, labelled `manual-run` and without `workshop`, and work it with `/workshop manual <n>`.
+- An issue that changes protected paths (`protectedPaths` in `factory/config.json`) names each one as an exact file,
+  marked as protected, and is labelled `workshop` like any other when its author has write access. The builder changes
+  them, and the Gate holds the push until a person gives a go-ahead. `manual-run`, without `workshop` and worked with
+  `/workshop manual <n>`, is for work a person wants to write by hand; no path requires it.
 - Pull requests target `main` and include tests for what they change. The maintainer merges the pull requests a
   person opens; a Workshop Job merges through `job.cs merge` once the approver approves it and its Merge Gate and
   its pull request's CI checks pass.
