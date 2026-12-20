@@ -49,17 +49,17 @@ The repo uses pnpm for Node tooling; npm is refused.
 factory/checks.sh                                       # every lint, build and fast test; what "ready to push" means
 factory/checks.sh --merge                               # adds the slow tier (AppHost and E2E tests)
 git config core.hooksPath .github/hooks                 # once per clone: the pre-push hook runs checks.sh
-dotnet run factory/bin/job.cs -- list                   # the Workshop's jobs (new, move, show, list, queue, next, merge, sync)
-dotnet run factory/bin/gate.cs -- <issue> [--merge] [--push]  # gate .worktrees/<issue>; --merge adds the slow tier
-dotnet run factory/bin/gate.cs -- --baseline            # on a clean main: record its test count for later gates
-dotnet run factory/bin/route.cs -- <issue>              # reviewers and models from the job's intake.json
-dotnet run factory/bin/shoot.cs -- <issue>              # screenshot the job's changed pages for the UI reviewer
-dotnet run factory/bin/cost.cs -- <issue>               # what the job's agent runs cost, into cost.json
-dotnet run factory/bin/cost.cs -- --run <session id>    # what a /workshop run's orchestrator itself cost
-dotnet run factory/bin/retro.cs -- [--since <issue>]    # count how the jobs went, for /workshop retro
-dotnet run factory/bin/clean.cs -- [--dry-run]          # delete merged branches and their clean worktrees
-dotnet run factory/bin/dashboard.cs                     # the board of jobs, into factory/jobs/dashboard.html
-dotnet run factory/bin/dashboard.cs -- --serve --open  # the same board, live on its dashboard.port (5090), in the browser
+dotnet run --no-launch-profile factory/bin/job.cs -- list                         # the Workshop's jobs (new, move, show, list, queue, next, merge, sync)
+dotnet run --no-launch-profile factory/bin/gate.cs -- <issue> [--merge] [--push]  # gate .worktrees/<issue>; --merge adds the slow tier
+dotnet run --no-launch-profile factory/bin/gate.cs -- --baseline                  # on a clean main: record its test count for later gates
+dotnet run --no-launch-profile factory/bin/route.cs -- <issue>                    # reviewers and models from the job's intake.json
+dotnet run --no-launch-profile factory/bin/shoot.cs -- <issue>                    # screenshot the job's changed pages for the UI reviewer
+dotnet run --no-launch-profile factory/bin/cost.cs -- <issue>                     # what the job's agent runs cost, into cost.json
+dotnet run --no-launch-profile factory/bin/cost.cs -- --run <session id>          # what a /workshop run's orchestrator itself cost
+dotnet run --no-launch-profile factory/bin/retro.cs -- [--since <issue>]          # count how the jobs went, for /workshop retro
+dotnet run --no-launch-profile factory/bin/clean.cs -- [--dry-run]                # delete merged branches and their clean worktrees
+dotnet run --no-launch-profile factory/bin/dashboard.cs                           # the board of jobs, into factory/jobs/dashboard.html
+dotnet run --no-launch-profile factory/bin/dashboard.cs -- --serve --open         # the same board, live on its dashboard.port (5090), in the browser
 dotnet test --project tests/<Project>/<Project>.csproj  # one test project
 aspire run                                              # the app and the Aspire dashboard, over HTTPS
 pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file with .markdownlint-cli2.jsonc
@@ -110,12 +110,13 @@ pnpm dlx markdownlint-cli2 <file>                       # lint a Markdown file w
   them. This repository's own parts are `factory/config.json`, `factory/triage.md`, `factory/review.md` (what the
   agents check in this app) and `factory/tests/Workshop.Tests.Repository/Config/`.
 
-## Git workflow (interim, until the Workshop defines it)
+## Git workflow
 
 - Every change starts from an issue. Branches are `feature/{issue}-{slug}` or `fix/{issue}-{slug}`.
 - A person makes changes to protected paths (`protectedPaths` in `factory/config.json`). When filing an issue, split
   that work into its own issue, labelled `manual-run` and without `workshop`, and work it with `/workshop manual <n>`.
-- Pull requests target `main`, include tests for what they change, and are merged by the maintainer.
+- Pull requests target `main` and include tests for what they change. The maintainer merges the ones a person opens;
+  a Workshop job merges through `job.cs merge` once the approver approves and its Merge Gate and CI checks pass.
 - Commit subjects are `<type>(<scope>): <Summary>`, for example `feat(users): Add User search`.
 
 ## Agent skills
