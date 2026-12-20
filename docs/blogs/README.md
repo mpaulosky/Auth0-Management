@@ -4,6 +4,7 @@ This directory contains concise release-review posts for merged PR releases.
 
 | Date | Title | Tags |
 | ---- | ----- | ---- |
+| 2026-12-20 | [chore(workshop): Reapply the Workshop v0.3.11](2026-12-20-pr-786-chore-workshop-reapply-the-workshop-v0-3-11.md) | release,automation |
 | 2026-12-20 | [docs: Say manual-run is for work a person chooses to write, in triage-labels.md](2026-12-20-pr-782-docs-say-manual-run-is-for-work-a-person-chooses-to-write-in-triage-labels-md.md) | release,automation |
 | 2026-12-20 | [chore(workshop): Work up to four jobs at once](2026-12-20-pr-778-chore-workshop-work-up-to-four-jobs-at-once.md) | release,automation |
 | 2026-12-20 | [docs: Make CLAUDE.md's protected-paths rule match factory/triage.md](2026-12-20-pr-779-docs-make-claude-md-s-protected-paths-rule-match-factory-triage-md.md) | release,automation |
