@@ -12,8 +12,8 @@ importers:
   .:
     devDependencies:
       html-validate:
-        specifier: ^11.26.0
-        version: 11.26.0
+        specifier: ^11.29.0
+        version: 11.29.0
       markdownlint-cli2:
         specifier: ^0.24.2
         version: 0.24.2
@@ -26,8 +26,8 @@ importers:
 
 packages:
 
-  '@html-validate/stylish@6.1.0':
-    resolution: {integrity: sha512-ceNvF6/5hgvw/OrxXtdl2KurRVLN/Q/OkD/qminRRY/IIERmVaqJOpDF1nhRZMrOG/vyKKW0+Nxw6lSoHUP4Ow==}
+  '@html-validate/stylish@6.2.0':
+    resolution: {integrity: sha512-KBuDUKbUGGQ2BE5Ld2dYB5vrs7OHga5mm5igrafdK8qySPWV0fhsV8uKfsBb6TYSMtzPrM8/7+EaZ6i15R78bQ==}
     engines: {node: ^22.16.0 || >= 24.0.0}
 
   '@jridgewell/gen-mapping@0.3.13':
@@ -344,8 +344,8 @@ packages:
   graceful-fs@4.2.12:
     resolution: {integrity: sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw==}
 
-  html-validate@11.26.0:
-    resolution: {integrity: sha512-v/EG5xoO7IVrUoEnbZlvlgqjZkyJQSS3cqBZhONy4MLfqi17ZokUdTrK7ypcM2J4RnWMHSUd8QbZM4BvQ8sKdg==}
+  html-validate@11.29.0:
+    resolution: {integrity: sha512-5rSDIABzf72W8MmfMdZJy/B4PjVFJHESH7IzrWc42tHbo9P7VibNXHDH7i1cWlAXkepHG8hLIx0Qn4NPcU5eEQ==}
     engines: {node: ^22.22.0 || >= 24.8.0}
     hasBin: true
     peerDependencies:
@@ -422,10 +422,6 @@ packages:
 
   kleur@3.0.3:
     resolution: {integrity: sha512-eTIzlVOSUR+JxdDFepEYcBMtZ9Qqdef+rnzWdRZuMbOywu5tO2w2N7rqjoANZ5k9vywhL6Br1VRjUIgTQx4E8w==}
-    engines: {node: '>=6'}
-
-  kleur@4.1.5:
-    resolution: {integrity: sha512-o+NO+8WrRiQEE4/7nwRJhN1HWpVmJm511pBHUxPLtp0BUISzlBplORYSmTclCnJvQq2tKu/sgl3xVpkc7ZWuQQ==}
     engines: {node: '>=6'}
 
   lightningcss-android-arm64@1.33.0:
@@ -713,7 +709,7 @@ packages:
 
 snapshots:
 
-  '@html-validate/stylish@6.1.0': {}
+  '@html-validate/stylish@6.2.0': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -973,12 +969,11 @@ snapshots:
 
   graceful-fs@4.2.12: {}
 
-  html-validate@11.26.0:
+  html-validate@11.29.0:
     dependencies:
-      '@html-validate/stylish': 6.1.0
+      '@html-validate/stylish': 6.2.0
       '@sidvind/better-ajv-errors': 7.0.0(ajv@8.20.0)
       ajv: 8.20.0
-      kleur: 4.1.5
       prompts: 2.4.2
       semver: 7.8.6
 
@@ -1022,8 +1017,6 @@ snapshots:
       commander: 8.3.0
 
   kleur@3.0.3: {}
-
-  kleur@4.1.5: {}
 
   lightningcss-android-arm64@1.33.0:
     optional: true
