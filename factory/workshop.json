@@ -1,7 +1,7 @@
 {
 	"source": "mpaulosky/workshop",
-	"version": "v0.3.9",
-	"commit": "9ff5881ca4fe072148133721a8cf06cb96a8ce75",
+	"version": "v0.3.11",
+	"commit": "838550fa7d71d9ddae7922584ea1a89ad570de11",
 	"owned": [
 		"factory/src/",
 		"factory/bin/",
