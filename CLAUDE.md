@@ -43,7 +43,7 @@ formatting and naming.
 The repo uses pnpm for Node tooling; npm is refused.
 
 ```bash
-/workshop run                                           # in Claude Code: work the queue, up to two jobs at once
+/workshop run                                           # in Claude Code: work the queue, up to four jobs at once
 /workshop retro [since <issue or date>]                 # in Claude Code: count how the jobs went, suggest changes
 /triage <issue>                                         # in Claude Code: propose splits, labels and blockers
 factory/checks.sh                                       # every lint, build and fast test; what "ready to push" means
