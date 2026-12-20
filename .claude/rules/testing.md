@@ -36,7 +36,7 @@ paths:
 ## What a test proves
 
 A test proves its criterion only if it fails when that behavior breaks. Before committing one, break the code it covers
-and watch it fail. These rules come from the `dotnet-tdd` and Squad `test-discipline` skills.
+and watch it fail.
 
 - **The expected value comes from outside the code**: a literal, a worked example or the spec, never recomputed the way
   the code computes it.
