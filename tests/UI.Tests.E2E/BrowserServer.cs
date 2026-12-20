@@ -22,7 +22,7 @@ namespace UI.Tests.E2E;
 internal sealed class BrowserServer : IAsyncDisposable
 {
 	// The image's browsers must match Microsoft.Playwright's version in Directory.Packages.props.
-	private const string PlaywrightVersion = "1.65.2";
+	private const string PlaywrightVersion = "1.66.0";
 	private const string Image = $"mcr.microsoft.com/playwright:v{PlaywrightVersion}-noble";
 	private static readonly TimeSpan s_startupTimeout = TimeSpan.FromMinutes(3);
 	private static readonly TimeSpan s_drainTimeout = TimeSpan.FromSeconds(5);
