@@ -17,7 +17,7 @@ namespace UI.Tests.E2E;
 [UnsupportedOSPlatform("windows")]
 public sealed class BrowserServerTests : IDisposable
 {
-	private const string Image = "mcr.microsoft.com/playwright:v1.65.2-noble";
+	private const string Image = "mcr.microsoft.com/playwright:v1.66.0-noble";
 	private static readonly TimeSpan s_short = TimeSpan.FromSeconds(1);
 	private static readonly TimeSpan s_long = TimeSpan.FromMinutes(5);
 	private static readonly TimeSpan s_deadline = TimeSpan.FromSeconds(10);
