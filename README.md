@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.211](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.211) | 2026-12-20 | chore(workshop): Reapply the Workshop v0.3.9 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-20-pr-768-chore-workshop-reapply-the-workshop-v0-3-9.md) |
 | [v0.1.210](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.210) | 2026-12-18 | chore(workshop): Reapply the Workshop v0.3.7 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-18-pr-762-chore-workshop-reapply-the-workshop-v0-3-7.md) |
 | [v0.1.209](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.209) | 2026-12-17 | chore(workshop): Reapply the Workshop v0.3.3 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-17-pr-759-chore-workshop-reapply-the-workshop-v0-3-3.md) |
 | [v0.1.208](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.208) | 2026-12-17 | chore(workshop): Reapply the Workshop v0.3.1 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-17-pr-756-chore-workshop-reapply-the-workshop-v0-3-1.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.204](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.204) | 2026-12-16 | chore(workshop): Reapply the Workshop v0.2.70 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-16-pr-744-chore-workshop-reapply-the-workshop-v0-2-70.md) |
 | [v0.1.203](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.203) | 2026-12-16 | chore(workshop): Reapply the Workshop v0.2.69 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-16-pr-741-chore-workshop-reapply-the-workshop-v0-2-69.md) |
 | [v0.1.202](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.202) | 2026-12-15 | chore(workshop): Reapply the Workshop v0.2.68 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-15-pr-738-chore-workshop-reapply-the-workshop-v0-2-68.md) |
-| [v0.1.201](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.201) | 2026-12-15 | docs(triage): Bring the filing rules up to the Workshop's current seed | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-15-pr-735-docs-triage-bring-the-filing-rules-up-to-the-workshop-s-current-seed.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
