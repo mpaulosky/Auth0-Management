@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.216](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.216) | 2026-12-20 | docs: Say manual-run is for work a person chooses to write, in triage-labels.md | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-20-pr-782-docs-say-manual-run-is-for-work-a-person-chooses-to-write-in-triage-labels-md.md) |
 | [v0.1.215](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.215) | 2026-12-20 | chore(workshop): Work up to four jobs at once | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-20-pr-778-chore-workshop-work-up-to-four-jobs-at-once.md) |
 | [v0.1.214](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.214) | 2026-12-20 | docs: Make CLAUDE.md's protected-paths rule match factory/triage.md | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-20-pr-779-docs-make-claude-md-s-protected-paths-rule-match-factory-triage-md.md) |
 | [v0.1.213](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.213) | 2026-12-20 | docs: Bring CLAUDE.md's commands and Git workflow in line with the Workshop | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-20-pr-776-docs-bring-claude-md-s-commands-and-git-workflow-in-line-with-the-workshop.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.209](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.209) | 2026-12-17 | chore(workshop): Reapply the Workshop v0.3.3 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-17-pr-759-chore-workshop-reapply-the-workshop-v0-3-3.md) |
 | [v0.1.208](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.208) | 2026-12-17 | chore(workshop): Reapply the Workshop v0.3.1 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-17-pr-756-chore-workshop-reapply-the-workshop-v0-3-1.md) |
 | [v0.1.207](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.207) | 2026-12-17 | docs(agents): Configure the engineering skills for this repository | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-17-pr-753-docs-agents-configure-the-engineering-skills-for-this-repository.md) |
-| [v0.1.206](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.206) | 2026-12-16 | chore(workshop): Reapply the Workshop v0.2.73 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-16-pr-750-chore-workshop-reapply-the-workshop-v0-2-73.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
