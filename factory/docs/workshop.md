@@ -410,7 +410,11 @@ title: closing an empty milestone publishes nothing, so the next can be named a 
 milestone's title names a version other than its tag. Its one blog post lists them and gathers their Merge Danger under
 "Before you reapply", so a repository reads what its reapply needs in one place, and a change that needs a target's
 config ships when the milestone closes, not on its own merge. The `Milestone` check fails on a person's pull request
-with no milestone, and a run of `release.yml` by hand still releases at once, for a hotfix. It's its own workflow,
+with no milestone, and a run of `release.yml` by hand still releases at once, for a hotfix. Once a milestone's close has
+released, the `next-milestone` job opens the next patch milestone, named from the newest Release's tag (`v0.3.12` opens
+`v0.3.13`), unless one by that name exists; a person renames it for a bigger bump, and closes it. A job's pull request
+takes its issue's milestone, so such a repository sets `queue.requireMilestone` in `factory/config.json`, and `job.cs
+next` leaves an issue without one in the queue until a person gives it one. The check is its own workflow,
 `milestone.yml`, rerun when the milestone or title changes, so CI runs once per push: opening a pull request with its
 milestone would otherwise start CI twice, and the run the other cancelled could stand as its check.
 
@@ -452,6 +456,27 @@ failing it would only send the work outside the Workshop. Instead the Manual Gat
 `protectedChanged`: routing adds the security reviewer whenever it lists any, and the escalation names them, so the
 person deciding the merge sees exactly what changed. Test-first, coverage, the test count and the kind's rules still
 apply. `retro.cs` counts manual jobs apart, so a person's rounds don't skew the builder's numbers.
+
+## Backing out
+
+Every change made through the Workshop must be able to come back out. What it takes depends on how far the change got.
+
+- **One job:** a job is one issue and one pull request, squash-merged, so it lands on `main` as one commit, and `git
+  revert` of that commit backs it out, in a pull request of its own like any change. A job's change is never folded into
+  another pull request, so no revert takes something else with it.
+- **Already released:** a revert fixes `main` only. Once the change went out in a Release and the apps reapplied it,
+  backing it out also takes a new Release with the revert in it, and a reapply in each app: its `workshop-update.yml`
+  opens one within a day, or run it by hand, or run `reapply.sh` on the app.
+- **Back to a Release:** each Release is a tag (`vX.Y.Z`), a known point to return to. Don't reset `main`, which the
+  ruleset forbids: revert every commit since that tag in one pull request, release it, and reapply the apps. If the
+  plugin changed since then, move the pin in `personal/settings.json` (`extraKnownMarketplaces.workshop.source.ref`)
+  back to that tag in a pull request of its own, as `CLAUDE.md` asks for any change of the pin.
+- **The person's machine:** a change under `personal/` or `plugins/` that reached a machine is undone there by running
+  `personal/install.sh` again once the revert has merged.
+- **GitHub itself:** a revert doesn't touch what a change did on GitHub, such as labels, milestones, rulesets or
+  repository variables. These rarely change once set, so the pull request template asks, under Merge Danger, for a line
+  naming any such change and how to undo it by hand. Merge Danger reaches the Release's blog post under "Before you
+  reapply", so the line does too.
 
 ## Visual snapshots
 
