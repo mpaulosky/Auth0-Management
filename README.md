@@ -49,6 +49,7 @@ each check costs one Management API request.
 
 | Version | Date | Title | Blog post |
 | ------- | ---- | ----- | --------- |
+| [v0.1.219](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.219) | 2026-12-22 | fix(deps): Pin YamlDotNet 18.1.2 for GHSA-r5w3-c3gf-w53h | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-22-pr-792-fix-deps-pin-yamldotnet-18-1-2-for-ghsa-r5w3-c3gf-w53h.md) |
 | [v0.1.218](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.218) | 2026-12-21 | chore(workshop): Reapply the Workshop v0.3.13 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-21-pr-789-chore-workshop-reapply-the-workshop-v0-3-13.md) |
 | [v0.1.217](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.217) | 2026-12-20 | chore(workshop): Reapply the Workshop v0.3.11 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-20-pr-786-chore-workshop-reapply-the-workshop-v0-3-11.md) |
 | [v0.1.216](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.216) | 2026-12-20 | docs: Say manual-run is for work a person chooses to write, in triage-labels.md | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-20-pr-782-docs-say-manual-run-is-for-work-a-person-chooses-to-write-in-triage-labels-md.md) |
@@ -58,7 +59,6 @@ each check costs one Management API request.
 | [v0.1.212](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.212) | 2026-12-20 | docs(rules): Drop the Squad provenance line from testing.md | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-20-pr-774-docs-rules-drop-the-squad-provenance-line-from-testing-md.md) |
 | [v0.1.211](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.211) | 2026-12-20 | chore(workshop): Reapply the Workshop v0.3.9 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-20-pr-768-chore-workshop-reapply-the-workshop-v0-3-9.md) |
 | [v0.1.210](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.210) | 2026-12-18 | chore(workshop): Reapply the Workshop v0.3.7 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-18-pr-762-chore-workshop-reapply-the-workshop-v0-3-7.md) |
-| [v0.1.209](https://github.com/mpaulosky/Auth0-Management/releases/tag/v0.1.209) | 2026-12-17 | chore(workshop): Reapply the Workshop v0.3.3 | [Post](https://github.com/mpaulosky/Auth0-Management/blob/main/docs/blogs/2026-12-17-pr-759-chore-workshop-reapply-the-workshop-v0-3-3.md) |
 
 <!-- RELEASES_END -->
 <!-- markdownlint-enable -->
