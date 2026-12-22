@@ -14,6 +14,9 @@
 		<PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
 		<PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
 		<PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.21.0" />
+		<!-- Pins the version Aspire.Hosting brings in, past GHSA-r5w3-c3gf-w53h (NU1903). Remove once Aspire depends on
+		     18.1.2 or later. -->
+		<PackageVersion Include="YamlDotNet" Version="18.1.2" />
 	</ItemGroup>
 	<ItemGroup Label="Workshop">
 		<PackageVersion Include="Microsoft.Playwright" Version="1.66.0" />
